@@ -120,6 +120,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #spotPanel .pClose{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:rgba(4,32,43,.6);color:#fff;font-weight:900;cursor:pointer}
 #spotPanel.mini .report,#spotPanel.mini .rpGrid,#spotPanel.mini .facts,#spotPanel.mini p,#spotPanel.mini .lbl{display:none}
 #spotPanel.mini h3{font-size:22px;padding-right:36px}
+#xmasCard{position:absolute;left:50%;transform:translateX(-50%);top:calc(78px + env(safe-area-inset-top,0px));width:min(430px,calc(100vw - 740px));padding:0;overflow:hidden;border:1px solid rgba(255,209,102,.55);background:linear-gradient(180deg,rgba(120,18,30,.92),rgba(60,10,20,.92))}
+#xmasCard::before{content:'';position:absolute;inset:0 0 auto;height:8px;background:repeating-linear-gradient(-45deg,#ff4d5e 0 10px,#fff 10px 20px)}
+.xHead{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 12px 6px;box-sizing:border-box;text-align:center}
+.xHead small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#ffd166}.xHead b{font:400 26px var(--display);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.xSnow{font-size:22px;color:#dff6ff;animation:xSpin 6s linear infinite}@keyframes xSpin{to{transform:rotate(360deg)}}
+.xBody{padding:0 14px 12px;display:grid;gap:9px}.xList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.xList li{display:grid;grid-template-columns:24px 1fr;align-items:center;font-size:12.5px;font-weight:800;line-height:1.2;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.08)}.xList li span{font-size:18px}
+.xBtns{display:flex;gap:8px}.xBtns .btn{flex:1;font-size:15px;padding:10px 8px}
+.brand span{background:repeating-linear-gradient(-45deg,#ff5a68 0 12px,#fff6ee 12px 24px);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 0 rgba(4,32,43,.55))}
+@media (max-width:1180px){#xmasCard{width:auto;left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;top:auto;bottom:calc(60px + env(safe-area-inset-bottom,0px));max-width:330px}#xmasCard:not(.open) .xBody{display:none}#xmasCard:not(.open) .xHead{padding:12px 16px 6px}#xmasCard:not(.open) .xHead b{font-size:20px}}
 #metaCard{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(78px + env(safe-area-inset-top,0px));width:min(330px,calc(100vw - 32px));padding:12px 14px 14px;display:grid;gap:10px;max-height:calc(100vh - 190px);overflow:auto}
 #metaTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
 #metaTabs button{border:0;border-radius:9px;padding:7px 0;background:transparent;color:#fff;font:400 15px var(--display);cursor:pointer;opacity:.75}
@@ -378,6 +388,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     </div>
     <button id="btnSurf" type="button">SURF <span class="k">ENTER</span></button>
   </div>
+  <div class="card" id="xmasCard">
+    <button class="xHead" type="button" id="xHead"><span class="xSnow">❄</span><span><small>New update</small><b>Holiday Swell</b></span><span class="xSnow">❄</span></button>
+    <div class="xBody">
+      <ul class="xList">
+        <li><span>🎅</span>Free Santa hat + festive gear</li>
+        <li><span>🐧</span>4 new characters</li>
+        <li><span>🥚</span>Legendary Golden Egg board</li>
+        <li><span>❄</span>Snow and beach lights</li>
+      </ul>
+      <div class="xBtns"><button class="btn gold" type="button" id="xGift">🎁 Open today’s present</button><button class="btn ghost" type="button" data-go="avatar">New gear</button></div>
+    </div>
+  </div>
   <div class="card" id="metaCard"><div id="metaTabs"><button type="button" data-t="today">Today</button><button type="button" data-t="badges">Badges</button><button type="button" data-t="scores">Scores</button></div><div id="metaBody"></div></div>
   <p class="foot" id="homeFoot">Best on a computer with a keyboard. Your shells and gear save in this browser.</p>
 </section>
@@ -530,7 +552,7 @@ THREE.ColorManagement.legacyMode=false;
 
 /* ================= Save ================= */
 const SAVE_KEY='shellbreak.v1';
-const defaultSave={name:'Surfer',shells:25,owned:[],eq:{skin:'skin2',hair:'hairShort',hairCol:'hcBrown',head:'headNone',eyes:'eyNone',top:'topRed',shorts:'shBlue',shape:'shortboard',deck:'dkWhite',art:'artNone',fin:'finBlack'},best:{pipeline:0},waves:0,spot:'pipeline'};
+const defaultSave={name:'Surfer',shells:25,owned:[],eq:{char:'chHuman',skin:'skin2',hair:'hairShort',hairCol:'hcBrown',head:'headNone',eyes:'eyNone',top:'topRed',shorts:'shBlue',shape:'shortboard',deck:'dkWhite',art:'artNone',fin:'finBlack'},best:{pipeline:0},waves:0,spot:'pipeline'};
 let save=JSON.parse(JSON.stringify(defaultSave));
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){Object.assign(save,s);save.eq=Object.assign({},defaultSave.eq,s.eq||{});save.best=Object.assign({},defaultSave.best,s.best||{})}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}if(typeof cloudDirty==='function')cloudDirty()}
@@ -538,15 +560,17 @@ function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch
 /* ================= Catalog ================= */
 const LOCKER={
  avatar:{title:'Avatar',sections:[
+  {title:'Character',slots:[
+   {key:'char',label:'Character',items:[{id:'chHuman',name:'Surfer',col:'#d39a6a'},{id:'chPip',name:'🐧 Pip the Penguin',col:'#1b1f27',price:1500},{id:'chJuniper',name:'🦌 Juniper the Reindeer',col:'#9a6b45',price:2000},{id:'chWalter',name:'🦭 Walter the Walrus',col:'#8a6248',price:2500},{id:'chCluck',name:'🐓 Captain Cluck',col:'#fff1d6',price:5000}]}]},
   {title:'Surfer',slots:[
    {key:'skin',label:'Skin',items:[{id:'skin1',name:'Light',col:'#f3cfb3'},{id:'skin2',name:'Tan',col:'#d39a6a'},{id:'skin3',name:'Golden',col:'#b97a48'},{id:'skin4',name:'Brown',col:'#87553a'},{id:'skin5',name:'Deep',col:'#573726'}]},
    {key:'hair',label:'Hair',items:[{id:'hairShort',name:'Short'},{id:'hairBuzz',name:'Buzz cut'},{id:'hairLong',name:'Long'},{id:'hairPony',name:'Ponytail'},{id:'hairBun',name:'Top bun',price:15},{id:'hairCurly',name:'Big curls',price:30},{id:'hairMohawk',name:'Mohawk',price:45}]},
    {key:'hairCol',label:'Hair colour',items:[{id:'hcBlack',name:'Black',col:'#1d1814'},{id:'hcBrown',name:'Brown',col:'#5a3a22'},{id:'hcBlonde',name:'Blonde',col:'#dcb76a'},{id:'hcRed',name:'Ginger',col:'#b5532a'},{id:'hcSun',name:'Sun-bleached',col:'#f0e0a8',price:15},{id:'hcPink',name:'Pink',col:'#ff7fb2',price:35},{id:'hcBlue',name:'Electric blue',col:'#3fa8ff',price:35},{id:'hcSilver',name:'★ Silver fox',col:'#d7dde4',price:300},{id:'hcFire',name:'★ Fire red',col:'#ff3b1f',price:350}]}]},
   {title:'Gear',slots:[
-   {key:'head',label:'Headwear',items:[{id:'headNone',name:'Nothing'},{id:'headBand',name:'Headband',col:'#ff6b57',price:12},{id:'headCap',name:'Surf cap',col:'#ffc04d',price:25},{id:'headHelmet',name:'Big-wave helmet',col:'#f3fbff',price:70}]},
+   {key:'head',label:'Headwear',items:[{id:'headNone',name:'Nothing'},{id:'headBand',name:'Headband',col:'#ff6b57',price:12},{id:'headCap',name:'Surf cap',col:'#ffc04d',price:25},{id:'headHelmet',name:'Big-wave helmet',col:'#f3fbff',price:70},{id:'headSanta',name:'🎄 Santa hat',col:'#d4202c'},{id:'headElf',name:'🎄 Elf hat',col:'#1f8a4c',price:40},{id:'headAntlers',name:'🎄 Antlers',col:'#7a5230',price:60}]},
    {key:'eyes',label:'Eyewear',items:[{id:'eyNone',name:'Nothing'},{id:'eySun',name:'Sunnies',col:'#141414',price:20},{id:'eyMirror',name:'Mirror shades',col:'#5fd0ff',price:45}]},
-   {key:'top',label:'Top',items:[{id:'topRed',name:'Lifeguard red',col:'#d8323a'},{id:'topNavy',name:'Navy rash vest',col:'#1d2f5c'},{id:'topTeal',name:'Teal rash vest',col:'#13a7a0',price:10},{id:'topYellow',name:'Sunshine',col:'#ffd23f',price:20},{id:'topSuit',name:'Full wetsuit',col:'#17191d',price:40,suit:true},{id:'topLava',name:'Lava wetsuit',col:'#ff7a1a',price:60,suit:true},{id:'topGold',name:'★ Champion gold suit',col:'#d9a521',price:600,suit:true},{id:'topChrome',name:'★ Chrome legend suit',col:'#aeb8c4',price:900,suit:true}]},
-   {key:'shorts',label:'Shorts',items:[{id:'shBlue',name:'Ocean blue',col:'#2a62c9'},{id:'shBlack',name:'Black',col:'#202226'},{id:'shOrange',name:'Orange',col:'#ff8c2b',price:15},{id:'shStripe',name:'Retro stripe',col:'#f3fbff',price:25,pattern:'stripe'},{id:'shFloral',name:'Hibiscus',col:'#e04f86',price:35,pattern:'floral'}]}]}
+   {key:'top',label:'Top',items:[{id:'topRed',name:'Lifeguard red',col:'#d8323a'},{id:'topSanta',name:'🎄 Santa suit',col:'#c8202a',price:150,suit:true,trim:'#ffffff'},{id:'topElf',name:'🎄 Elf vest',col:'#1f8a4c',price:60,trim:'#d4202c'},{id:'topNavy',name:'Navy rash vest',col:'#1d2f5c'},{id:'topTeal',name:'Teal rash vest',col:'#13a7a0',price:10},{id:'topYellow',name:'Sunshine',col:'#ffd23f',price:20},{id:'topSuit',name:'Full wetsuit',col:'#17191d',price:40,suit:true},{id:'topLava',name:'Lava wetsuit',col:'#ff7a1a',price:60,suit:true},{id:'topGold',name:'★ Champion gold suit',col:'#d9a521',price:600,suit:true},{id:'topChrome',name:'★ Chrome legend suit',col:'#aeb8c4',price:900,suit:true}]},
+   {key:'shorts',label:'Shorts',items:[{id:'shBlue',name:'Ocean blue',col:'#2a62c9'},{id:'shPine',name:'🎄 Pine green',col:'#1e6b46',price:25},{id:'shBlack',name:'Black',col:'#202226'},{id:'shOrange',name:'Orange',col:'#ff8c2b',price:15},{id:'shStripe',name:'Retro stripe',col:'#f3fbff',price:25,pattern:'stripe'},{id:'shFloral',name:'Hibiscus',col:'#e04f86',price:35,pattern:'floral'}]}]}
  ]},
  board:{title:'Board',sections:[
   {title:'Board',slots:[
@@ -556,8 +580,8 @@ const LOCKER={
     {id:'longboard',name:'Longboard',price:60,desc:'Smooth and steady',stats:{speed:1.05,turn:.72,air:.55,pump:.85}},
     {id:'skypin',name:'Sky pin',price:90,desc:'Built for big airs',stats:{speed:1,turn:1.15,air:1.4,pump:1.05}},
     {id:'gun',name:'Pipe gun',price:120,desc:'Top speed in big barrels',stats:{speed:1.25,turn:.82,air:.75,pump:.9}}]},
-   {key:'deck',label:'Colour',items:[{id:'dkWhite',name:'Fresh white',col:'#f4f1ea'},{id:'dkSky',name:'Sky',col:'#8fd3ff'},{id:'dkSunset',name:'Sunset',col:'#ff9f5a',price:15},{id:'dkLime',name:'Lime',col:'#b7f05a',price:20},{id:'dkRose',name:'Rose',col:'#ff8fb8',price:20},{id:'dkMidnight',name:'Midnight',col:'#1c2440',price:40},{id:'dkGold',name:'★ Gold leaf',col:'#e3b341',price:400},{id:'dkHolo',name:'★ Holo violet',col:'#b9a7ff',price:750}]},
-   {key:'art',label:'Artwork',items:[{id:'artNone',name:'Clean'},{id:'artStripe',name:'Centre stripe',price:15},{id:'artRails',name:'Painted rails',price:25},{id:'artFlame',name:'Flames',price:60},{id:'artCheck',name:'Checkerboard',price:70},{id:'artWave',name:'Wave crest',price:90}]},
+   {key:'deck',label:'Colour',items:[{id:'dkWhite',name:'Fresh white',col:'#f4f1ea'},{id:'dkHolly',name:'🎄 Holly red',col:'#c8202a',price:30},{id:'dkFrost',name:'🎄 Frost',col:'#dff6ff',price:30},{id:'dkSky',name:'Sky',col:'#8fd3ff'},{id:'dkSunset',name:'Sunset',col:'#ff9f5a',price:15},{id:'dkLime',name:'Lime',col:'#b7f05a',price:20},{id:'dkRose',name:'Rose',col:'#ff8fb8',price:20},{id:'dkMidnight',name:'Midnight',col:'#1c2440',price:40},{id:'dkGold',name:'★ Gold leaf',col:'#e3b341',price:400},{id:'dkHolo',name:'★ Holo violet',col:'#b9a7ff',price:750}]},
+   {key:'art',label:'Artwork',items:[{id:'artNone',name:'Clean'},{id:'artCandy',name:'🎄 Candy cane',price:60},{id:'artSnow',name:'🎄 Snowflakes',price:80},{id:'artEgg',name:'🥚 Golden egg',price:4000},{id:'artStripe',name:'Centre stripe',price:15},{id:'artRails',name:'Painted rails',price:25},{id:'artFlame',name:'Flames',price:60},{id:'artCheck',name:'Checkerboard',price:70},{id:'artWave',name:'Wave crest',price:90}]},
    {key:'fin',label:'Fins',items:[{id:'finBlack',name:'Black',col:'#1d2228'},{id:'finClear',name:'Clear',col:'#cfeaf0'},{id:'finGold',name:'Gold',col:'#e3b341',price:30}]}]}
  ]}
 };
@@ -1003,6 +1027,9 @@ function boardTexture(col,art){
   if(art==='artFlame'){for(let i=0;i<9;i++){const x=8+i*14;g.fillStyle=i%2?'#ff6b57':'#ffc04d';g.beginPath();g.moveTo(x-10,512);g.quadraticCurveTo(x-14,330,x+4,200+((i*37)%60));g.quadraticCurveTo(x+2,330,x+12,512);g.fill()}}
   if(art==='artCheck'){g.fillStyle='#16181c';for(let y=0;y<512;y+=32)for(let x=0;x<128;x+=32)if(((x+y)/32)%2===0)g.fillRect(x,y,32,32);g.fillStyle=col;g.fillRect(0,190,128,130)}
   if(art==='artWave'){g.strokeStyle=accent;g.lineWidth=10;for(let k=0;k<3;k++){g.beginPath();for(let y=0;y<=512;y+=4){const x=64+Math.sin(y/30+k*2)*30;y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.fillStyle='#13a7a0';g.beginPath();g.arc(64,256,26,0,TAU);g.fill()}
+  if(art==='artCandy'){g.save();g.beginPath();g.rect(0,0,128,512);g.clip();g.fillStyle='#d4202c';for(let y=-128;y<512;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(128,y+64);g.lineTo(128,y+84);g.lineTo(0,y+20);g.fill()}g.restore()}
+  if(art==='artSnow'){g.strokeStyle='#ffffff';g.lineWidth=3;for(let i=0;i<14;i++){const x=20+((i*53)%90),y=20+i*35;for(let k=0;k<3;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(x-Math.cos(a)*10,y-Math.sin(a)*10);g.lineTo(x+Math.cos(a)*10,y+Math.sin(a)*10);g.stroke()}}}
+  if(art==='artEgg'){const gr=g.createLinearGradient(0,0,128,512);gr.addColorStop(0,'#fff0a8');gr.addColorStop(.5,'#e3b341');gr.addColorStop(1,'#b8861b');g.fillStyle=gr;g.fillRect(0,0,128,512);g.fillStyle='rgba(140,90,20,.5)';for(let i=0;i<70;i++){g.beginPath();g.arc((i*37)%128,(i*71)%512,2+(i%3),0,TAU);g.fill()}g.fillStyle='#fff8dc';g.beginPath();g.ellipse(64,256,26,36,0,0,TAU);g.fill();g.strokeStyle='#b8861b';g.lineWidth=4;g.stroke()}
   g.fillStyle='rgba(120,90,60,.45)';g.fillRect(63,0,2,512);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function boardGeom(dim){
@@ -1022,6 +1049,29 @@ function patternTex(base,pattern){const c=document.createElement('canvas');c.wid
 const std=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function limb(r1,r2,len,m){const g=new THREE.CylinderGeometry(r2,r1,len,10,1);g.translate(0,-len/2,0);const mesh=new THREE.Mesh(g,m);
   const j=new THREE.Mesh(new THREE.SphereGeometry(r1,10,8),m);mesh.add(j);const e=new THREE.Mesh(new THREE.SphereGeometry(r2,10,8),m);e.position.y=-len;mesh.add(e);return mesh}
+const CHARS={chPip:{body:'#1b1f27',feet:'#ff9a2a',kind:'penguin'},chJuniper:{body:'#9a6b45',feet:'#3a2a1e',kind:'reindeer'},chWalter:{body:'#8a6248',feet:'#5a3d2c',kind:'walrus'},chCluck:{body:'#fff1d6',feet:'#ffae2a',kind:'rooster'}};
+function addAntlers(g,y){const am=std('#7a5230',.8);for(const sx of [-1,1]){const a=new THREE.Group();a.position.set(sx*.07,.12+y,-.01);a.rotation.z=-sx*.5;g.add(a);
+  const m=new THREE.Mesh(new THREE.CapsuleGeometry(.014,.16,4,8),am);m.position.y=.08;a.add(m);
+  for(const [h,r] of [[.06,.7],[.12,-.6],[.15,.8]]){const t=new THREE.Mesh(new THREE.CapsuleGeometry(.011,.07,4,6),am);t.position.set(0,h,0);t.rotation.z=r*sx;t.translateY(.035);a.add(t)}}}
+function animalHead(H,CH,ball,skinM){const eyeM=std('#141414',.25),hi=new THREE.MeshBasicMaterial({color:'#ffffff'});
+  const eyes=(x,y,z,r=.016)=>{for(const sx of [-1,1]){const e=ball(r,eyeM,sx*x,y,z,1,1.15,.6);H.add(e);H.add(ball(r*.32,hi,sx*x+.004,y+.008,z+.008))}};
+  if(CH.kind==='penguin'){H.add(ball(.13,skinM,0,0,0,1,1.05,1));H.add(ball(.105,std('#f6f6f2',.6),0,-.01,.045,.95,.95,.8));eyes(.042,.02,.118);
+    const bk=new THREE.Mesh(new THREE.ConeGeometry(.026,.07,12),std('#ff9a2a',.5));bk.rotation.x=Math.PI/2;bk.position.set(0,-.025,.15);H.add(bk);
+    const sc=new THREE.Mesh(new THREE.TorusGeometry(.085,.03,10,22),std('#d4202c',.85));sc.rotation.x=Math.PI/2;sc.position.y=-.13;H.add(sc);const tail=new THREE.Mesh(new THREE.BoxGeometry(.05,.14,.02),std('#d4202c',.85));tail.position.set(.05,-.2,.08);tail.rotation.z=.2;H.add(tail)}
+  if(CH.kind==='rooster'){H.add(ball(.12,skinM,0,0,0,.95,1.08,1.05));eyes(.05,.03,.1);
+    const bk=new THREE.Mesh(new THREE.ConeGeometry(.032,.085,12),std('#ffae2a',.45));bk.rotation.x=Math.PI/2;bk.position.set(0,-.01,.15);H.add(bk);
+    const red=std('#e0262f',.6);for(let i=0;i<5;i++)H.add(ball(.042-i*.004,red,0,.145-Math.abs(i-1.5)*.014,.07-i*.038,.45,1,1));H.add(ball(.03,red,0,-.075,.12,.7,1.4,.7));
+    const ruff=std('#e3a52a',.7);for(let i=0;i<10;i++){const a=i/10*TAU;H.add(ball(.04,ruff,Math.cos(a)*.085,-.12,Math.sin(a)*.075,1,.7,1))}
+    // aviator goggles pushed up on the forehead: Captain Cluck's own look
+    const gm=std('#5a3a22',.6),lm=new THREE.MeshStandardMaterial({color:'#5fd0ff',roughness:.1,metalness:.6});const st=new THREE.Mesh(new THREE.TorusGeometry(.117,.007,6,24),gm);st.rotation.x=Math.PI/2-.5;st.position.y=.07;H.add(st);
+    for(const sx of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.02,16),lm);l.rotation.x=Math.PI/2-.6;l.position.set(sx*.04,.095,.098);H.add(l)}
+    for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.08,4,6),std('#e3b341',.7));f.position.set((i-1)*.03,.03,-.13);f.rotation.x=-.9;H.add(f)}}
+  if(CH.kind==='walrus'){H.add(ball(.135,skinM,0,0,0,1.05,1,1));const mz=std('#c79a74',.7);for(const sx of [-1,1])H.add(ball(.05,mz,sx*.04,-.04,.11,1,.85,.8));H.add(ball(.024,std('#2a1d16',.5),0,-.005,.14,1.2,.8,.8));eyes(.05,.045,.11,.013);
+    for(const sx of [-1,1]){const t=new THREE.Mesh(new THREE.ConeGeometry(.014,.11,10),std('#fbf6e8',.3));t.rotation.x=Math.PI;t.position.set(sx*.035,-.12,.13);H.add(t)}
+    for(let i=0;i<6;i++)H.add(ball(.0045,std('#2a1d16'),(i%3-1)*.025*(i<3?1:-1)+(i<3?.04:-.04),-.035-(i%2)*.012,.155))}
+  if(CH.kind==='reindeer'){H.add(ball(.12,skinM,0,0,0,.95,1.05,1));H.add(ball(.065,std('#c99a6e',.7),0,-.045,.1,.9,.8,1));H.add(ball(.022,std('#2a1d16',.4),0,-.02,.16));eyes(.045,.035,.1);
+    for(const sx of [-1,1]){const e=ball(.035,skinM,sx*.11,.06,-.01,.5,1,.35);e.rotation.z=-sx*.8;H.add(e)}addAntlers(H,.02);
+    const bell=ball(.025,new THREE.MeshStandardMaterial({color:'#ffd166',metalness:.8,roughness:.2}),0,-.15,.09);H.add(bell);const col=new THREE.Mesh(new THREE.TorusGeometry(.075,.016,8,20),std('#c8202a',.7));col.rotation.x=Math.PI/2;col.position.y=-.13;H.add(col)}}
 function buildSurfer(eq){
   const root=new THREE.Group();
   const skin=std(ITEM[eq.skin].col,.55),topI=ITEM[eq.top],top=std(topI.col,.5),suit=!!topI.suit;
@@ -1038,7 +1088,8 @@ function buildSurfer(eq){
   const holder=new THREE.Group();holder.add(board);root.add(holder);
   const body=new THREE.Group();root.add(body);
   // clean stylised look: smooth matte shapes, seamless rounded limbs, simple friendly face
-  const skinC=new THREE.Color(ITEM[eq.skin].col);
+  const CH=CHARS[eq.char]||null;
+  const skinC=new THREE.Color(CH?CH.body:ITEM[eq.skin].col);
   const skinM=new THREE.MeshStandardMaterial({color:skinC,roughness:.62});
   const topM=suit?new THREE.MeshStandardMaterial({color:topI.col,roughness:.45,metalness:.05}):new THREE.MeshStandardMaterial({color:topI.col,roughness:.78});
   const accent=std(suit?(topI.id==='topLava'?'#17191d':'#454b55'):new THREE.Color(topI.col).lerp(new THREE.Color('#ffffff'),.55),.55);
@@ -1063,12 +1114,14 @@ function buildSurfer(eq){
   if(suit){const z=new THREE.Mesh(new THREE.BoxGeometry(.014,.42,.008),accent);z.position.set(0,.3,-.118);spine.add(z);
     for(const sx of [-1,1])spine.add(ball(.09,accent,sx*.168,.22,0,.22,1.9,.7));
     spine.add(ball(.1,accent,0,.44,.06,1.5,.32,.6))}
-  else{spine.add(ring(.145,.012,accent,.03,1.14,.68));const lg=new THREE.Mesh(new THREE.CircleGeometry(.035,20),accent);lg.position.set(-.07,.38,.123);spine.add(lg)}
+  if(topI.trim){const tm=std(topI.trim,.9);spine.add(ring(.15,.03,tm,.03,1.14,.7));if(suit){const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.02),tm);st.position.set(0,.3,.118);spine.add(st)}const belt=ring(.152,.022,std('#17191d',.5),.12,1.14,.7);if(suit)spine.add(belt)}
+  if(suit){}else{spine.add(ring(.145,.012,accent,.03,1.14,.68));const lg=new THREE.Mesh(new THREE.CircleGeometry(.035,20),accent);lg.position.set(-.07,.38,.123);spine.add(lg)}
   const neck=new THREE.Group();neck.position.y=.57;spine.add(neck);
   neck.add(rlimb(.058,.058,.06,skinM));neck.children[0].position.y=.08;
   neck.add(ring(.062,.014,suit?accent:topM,.005));
   // head: one smooth egg, soft jaw, simple eyes with a highlight, small nose, little smile
   const headG=new THREE.Group();headG.position.y=.165;neck.add(headG);
+  if(!CH){
   headG.add(ball(.128,skinM,0,.0,.005,.93,1.07,1));
   const eyeM=std('#1d1a19',.25),hiM=new THREE.MeshBasicMaterial({color:'#ffffff'}),browM=std(new THREE.Color(ITEM[eq.hairCol].col).multiplyScalar(.8),.8);
   for(const sx of [-1,1]){const e=new THREE.Mesh(new THREE.CapsuleGeometry(.0135,.012,4,10),eyeM);e.position.set(sx*.044,.012,.113);e.scale.set(1,1,.55);headG.add(e);
@@ -1078,9 +1131,10 @@ function buildSurfer(eq){
   headG.add(ball(.019,skinM,0,-.018,.123,1,.9,1));
   {const sm=new THREE.Mesh(new THREE.TorusGeometry(.02,.0045,6,14,Math.PI*.8),std(skinC.clone().multiplyScalar(.55),.6));sm.rotation.z=Math.PI+Math.PI*.1;sm.position.set(0,-.052,.111);headG.add(sm)}
   for(const sx of [-1,1])headG.add(ball(.018,std(skinC.clone().lerp(new THREE.Color('#ff7a6a'),.25),.7),sx*.068,-.03,.09,1,.6,.4));
+  }else animalHead(headG,CH,ball,skinM);
   const hg=new THREE.Group();hg.scale.setScalar(.95);hg.position.set(0,.012,-.004);headG.add(hg);
   const cap=(sc,phi=.55)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.142,24,14,0,TAU,0,Math.PI*phi),hairM);m.scale.setScalar(sc);m.rotation.x=-.35;return m};
-  const h=eq.hair;
+  const h=CH?'none':eq.hair;
   if(h==='hairShort'){hg.add(cap(1.03));const q=ball(.07,hairM,.025,.088,.065,1.3,.42,.9);q.rotation.set(-.35,0,-.2);hg.add(q)}
   if(h==='hairBuzz')hg.add(cap(.995,.5));
   if(h==='hairLong'||h==='hairPony')hg.add(cap(1.05,.58));
@@ -1092,6 +1146,11 @@ function buildSurfer(eq){
   if(h==='hairCurly'){for(let i=0;i<18;i++){const a=i/18*TAU;hg.add(ball(.058,hairM,Math.cos(a)*.115,.05+Math.sin(i*1.7)*.04,Math.sin(a)*.115-.025))}hg.add(ball(.128,hairM,0,.07,-.01))}
   if(eq.head==='headCap'){const m=std(ITEM.headCap.col);const cp=new THREE.Mesh(new THREE.SphereGeometry(.148,20,10,0,TAU,0,Math.PI*.5),m);cp.rotation.x=-.12;hg.add(cp);const br=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.014,20,1,false,0,Math.PI),m);br.position.set(0,.02,.1);br.rotation.y=-Math.PI/2;hg.add(br)}
   if(eq.head==='headHelmet'){const hm=new THREE.Mesh(new THREE.SphereGeometry(.162,20,12,0,TAU,0,Math.PI*.62),std(ITEM.headHelmet.col,.3));hm.rotation.x=-.2;hg.add(hm);const strap=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,6,16),std('#222'));strap.rotation.y=Math.PI/2;strap.position.y=-.06;hg.add(strap)}
+  if(eq.head==='headSanta'||eq.head==='headElf'){const red=eq.head==='headSanta',cm=std(red?'#d4202c':'#1f8a4c',.8),wm=std(red?'#ffffff':'#d4202c',.95);
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(.13,.3,20),cm);cone.position.set(0,.2,-.04);cone.rotation.set(-.55,0,.25);hg.add(cone);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,10,24),wm);rim.rotation.x=Math.PI/2+.22;rim.position.y=.07;hg.add(rim);
+    const pom=new THREE.Mesh(new THREE.SphereGeometry(.04,12,10),red?wm:std('#ffd166',.3));pom.position.set(.07,.3,-.16);hg.add(pom)}
+  if(eq.head==='headAntlers')addAntlers(hg,0);
   if(eq.head==='headBand'){const bd=new THREE.Mesh(new THREE.TorusGeometry(.138,.022,6,18),std(ITEM.headBand.col));bd.rotation.x=Math.PI/2+.25;bd.position.y=.04;hg.add(bd)}
   if(eq.eyes!=='eyNone'){const gm=new THREE.MeshStandardMaterial({color:ITEM[eq.eyes].col,roughness:.1,metalness:eq.eyes==='eyMirror'?.9:.2});
     for(const sx of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.032,.03,.012,20),gm);l.rotation.x=Math.PI/2;l.scale.set(1.2,1,.9);l.position.set(sx*.045,.014,.124);headG.add(l)}
@@ -1109,7 +1168,7 @@ function buildSurfer(eq){
     if(!suit){hp.add(rlimb(.106,.104,.28,shortsM));if(shI.pattern!=='stripe'){const st=new THREE.Mesh(new THREE.BoxGeometry(.012,.26,.012),shortsAcc);st.position.set(side*.1,-.14,0);hp.add(st)}}
     const kn=new THREE.Group();kn.position.y=-.42;hp.add(kn);kn.add(rlimb(.068,.043,.41,suit?topM:skinM,.012));
     const ft=new THREE.Group();ft.position.set(0,-.43,0);kn.add(ft);
-    const fo=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.13,4,12),suit&&topI.id==='topSuit'?topM:skinM);fo.rotation.x=Math.PI/2;fo.position.set(0,-.02,.05);fo.scale.set(1.05,1,.7);ft.add(fo);
+    const fo=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.13,4,12),CH&&CH.feet?std(CH.feet,.6):suit&&topI.id==='topSuit'?topM:skinM);fo.rotation.x=Math.PI/2;fo.position.set(0,-.02,.05);fo.scale.set(1.05,1,.7);ft.add(fo);
     legs.push({hp,kn})}
   return{root,holder,board,body,hips,spine,neck,arms,legs,dim};
 }
@@ -1395,7 +1454,7 @@ function updateWaveTime(dt){
 /* ================= Lineup: other surfers waiting out the back ================= */
 const LINEUP=[];
 function randEq(i){const eq={};for(const k in defaultSave.eq){const it=SLOT[k].items;eq[k]=it[(i*7+k.length*13+Math.floor(Math.random()*it.length))%it.length].id}
-  if(Math.random()<.6)eq.head='headNone';if(Math.random()<.6)eq.eyes='eyNone';if(Math.random()<.5)eq.art='artNone';return eq}
+  eq.char='chHuman';if(Math.random()<.22)eq.char=['chPip','chJuniper','chWalter','chCluck'][Math.floor(Math.random()*4)];if(Math.random()<.6)eq.head='headNone';if(Math.random()<.55)eq.head=Math.random()<.75?'headSanta':'headElf';if(Math.random()<.6)eq.eyes='eyNone';if(Math.random()<.5)eq.art='artNone';return eq}
 function buildLineup(){for(const L of LINEUP){scene.remove(L.S.root);L.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}LINEUP.length=0;
   const n=SP.report&&SP.report.hi>=20?3:5;
   for(let i=0;i<n;i++){const S=buildSurfer(randEq(i));S.root.scale.setScalar(1);scene.add(S.root);
@@ -1579,7 +1638,7 @@ for(const el of document.querySelectorAll('[data-go]'))el.addEventListener('clic
 $('acctBtn').addEventListener('click',()=>{if(G.mode==='play')return;openAccount()});
 $('roomTile').addEventListener('click',()=>openRoom());
 $('pLeave').addEventListener('click',()=>{roomLeave();setPaused(false)});
-function refreshHome(){refreshMeta();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=save.name||'Surfer'}
+function refreshHome(){refreshMeta();refreshXmas();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=save.name||'Surfer'}
 function showMenus(){if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
@@ -1593,6 +1652,7 @@ $('pHome').addEventListener('click',showMenus);
 $('sumNext').addEventListener('click',()=>{nextWave();$('sumNext').blur()});
 $('sumHome').addEventListener('click',showMenus);
 $('lbSave').addEventListener('click',()=>{const n=$('lbName').value.trim()||'Surfer';save.name=n;const L=lbAdd(n,G.score,G.bestBarrel||0);const rk=L.findIndex(e=>e.n===n.slice(0,16)&&e.s===G.score)+1;$('lbMsg').textContent='Saved! You are #'+rk+' at '+SP.name.replace(/ \(.*\)/,'');$('lbSave').disabled=true;$('sumNext').focus({preventScroll:true})});
+$('xGift').addEventListener('click',openPresent);$('xHead').addEventListener('click',()=>$('xmasCard').classList.toggle('open'));
 $('lbName').addEventListener('keydown',e=>{if(e.key==='Enter')$('lbSave').click()});
 document.querySelectorAll('#metaTabs button').forEach(b=>b.addEventListener('click',()=>{metaTab=b.dataset.t;refreshMeta()}));
 
@@ -1608,7 +1668,7 @@ function swatch(it){
   if(it.cat==='top'&&it.suit)return `background:linear-gradient(90deg,transparent 30%,${it.col} 30% 70%,transparent 70%),rgba(255,255,255,.06)`;
   const deck=ITEM[save.eq.deck].col;
   if(it.cat==='shape'){const d=BOARD_DIM[it.id];const rx=+(d.len*16).toFixed(1),ry=+(d.wid*26).toFixed(1);const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'><ellipse cx='50' cy='20' rx='${rx}' ry='${ry}' fill='${deck}'/>${d.swallow?`<path d='M${50-rx-1} 15 L${50-rx+7} 20 L${50-rx-1} 25Z' fill='#0b4a57'/>`:''}<line x1='${50-rx}' y1='20' x2='${50+rx}' y2='20' stroke='rgba(120,90,60,.5)'/></svg>`;return `background:rgba(255,255,255,.06) url("data:image/svg+xml,${encodeURIComponent(svg)}") center/contain no-repeat`}
-  if(it.cat==='art'){const arts={artNone:deck,artStripe:`linear-gradient(90deg,${deck} 44%,#0b4a57 44% 56%,${deck} 56%)`,artRails:`linear-gradient(90deg,#ff6b57 12%,${deck} 12% 88%,#ff6b57 88%)`,artFlame:`linear-gradient(0deg,#ff6b57,#ffc04d 50%,${deck} 51%)`,artCheck:'repeating-conic-gradient(#16181c 0 25%,#f4f1ea 0 50%) 0 0/16px 16px',artWave:`radial-gradient(circle,#13a7a0 0 22%,${deck} 23%)`};return 'background:'+arts[it.id]}
+  if(it.cat==='art'){const arts={artNone:deck,artStripe:`linear-gradient(90deg,${deck} 44%,#0b4a57 44% 56%,${deck} 56%)`,artRails:`linear-gradient(90deg,#ff6b57 12%,${deck} 12% 88%,#ff6b57 88%)`,artFlame:`linear-gradient(0deg,#ff6b57,#ffc04d 50%,${deck} 51%)`,artCheck:'repeating-conic-gradient(#16181c 0 25%,#f4f1ea 0 50%) 0 0/16px 16px',artWave:`radial-gradient(circle,#13a7a0 0 22%,${deck} 23%)`,artCandy:'repeating-linear-gradient(45deg,#d4202c 0 6px,#fff 6px 12px)',artSnow:`radial-gradient(circle 3px,#fff 0 90%,transparent) 0 0/12px 12px,${deck}`,artEgg:'radial-gradient(circle 2px,#a8741a 0 90%,transparent) 0 0/9px 9px,linear-gradient(135deg,#ffe48a,#d9a521)'};return 'background:'+arts[it.id]}
   if(it.col)return `background:${it.col}`;
   return 'background:rgba(255,255,255,.1)';
 }
@@ -2143,6 +2203,41 @@ if(NET.token)setTimeout(lobbyJoin,4000);
 window.__surfRoom=ROOM;window.__surfNet=NET;
 
 
+/* ================= Holiday Swell: snow, beach lights, a tree, daily presents ================= */
+const XMAS={};
+{ // snow
+  const N=1400,pos=new Float32Array(N*3),spd=new Float32Array(N);for(let i=0;i<N;i++){pos[i*3]=rnd(-40,40);pos[i*3+1]=rnd(0,30);pos[i*3+2]=rnd(-40,40);spd[i]=rnd(.7,1.6)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');const gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);
+  const m=new THREE.PointsMaterial({size:.16,map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:.9});
+  XMAS.snow=new THREE.Points(g,m);XMAS.snow.frustumCulled=false;XMAS.spd=spd;scene.add(XMAS.snow)}
+{ // fairy lights strung along the beach
+  const poles=[],bulbs=[];for(let x=-130;x<=230;x+=12)if(Math.abs(x-MENU_POS.x)>14)poles.push(x);
+  const pm=std('#5a4632',.8),poleG=new THREE.CylinderGeometry(.06,.08,3.2,6);XMAS.poles=new THREE.InstancedMesh(poleG,pm,poles.length);
+  const bg=new THREE.SphereGeometry(.1,8,6),bm=new THREE.MeshBasicMaterial({color:'#ffffff'});const per=8;XMAS.bulbs=new THREE.InstancedMesh(bg,bm,(poles.length-1)*per);
+  const m=new THREE.Matrix4(),z=SHORE_Z+4,y0=sandY(z)+.1;XMAS.cols=['#ff3b4a','#ffd166','#3ee07a','#4aa8ff','#ff8fd0'].map(c=>new THREE.Color(c));
+  poles.forEach((x,i)=>{m.makeTranslation(x,y0+1.6,z);XMAS.poles.setMatrixAt(i,m)});let n=0;
+  for(let i=0;i<poles.length-1;i++)for(let k=0;k<per;k++){if(poles[i+1]-poles[i]>13){XMAS.bulbs.setMatrixAt(n,new THREE.Matrix4().makeScale(0,0,0));XMAS.bulbs.setColorAt(n,XMAS.cols[0]);n++;continue}const u=(k+.5)/per,x=lerp(poles[i],poles[i+1],u),y=y0+3.1-Math.sin(Math.PI*u)*.9;m.makeTranslation(x,y,z);XMAS.bulbs.setMatrixAt(n,m);XMAS.bulbs.setColorAt(n,XMAS.cols[n%5]);n++}
+  scene.add(XMAS.poles,XMAS.bulbs)}
+{ // a Christmas tree next to you on the beach
+  const t=new THREE.Group(),gm=std('#1d6b3f',.8);for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.9-i*.18,.9,14),gm);c.position.y=.75+i*.48;t.add(c)}
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,.4,8),std('#5a3d2c'));tr.position.y=.2;t.add(tr);
+  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshStandardMaterial({color:'#ffd166',emissive:'#ffb000',emissiveIntensity:.8,metalness:.5}));star.position.y=2.65;t.add(star);XMAS.star=star;
+  XMAS.orn=[];const cols=['#ff3b4a','#ffd166','#4aa8ff','#ffffff'];for(let i=0;i<22;i++){const h=.5+Math.random()*1.9,r=(.95-h*.33)*.92,a=i*2.4;const o=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:cols[i%4]}));o.position.set(Math.cos(a)*r,h,Math.sin(a)*r);t.add(o);XMAS.orn.push(o)}
+  for(const [dx,dz,c] of [[.5,.5,'#c8202a'],[-.5,.4,'#2a62c9'],[.1,.75,'#ffd166']]){const b=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,.32),std(c,.6));b.position.set(dx,.13,dz);t.add(b);const rb=new THREE.Mesh(new THREE.BoxGeometry(.34,.27,.06),std('#ffffff',.5));rb.position.copy(b.position);t.add(rb)}
+  t.scale.setScalar(.85);t.position.set(MENU_POS.x-2.7,MENU_POS.y,MENU_POS.z-2.6);scene.add(t);XMAS.tree=t}
+function updateXmas(dt){const t=G.time,p=XMAS.snow.geometry.attributes.position,a=p.array,c=camera.position;
+  for(let i=0;i<XMAS.spd.length;i++){a[i*3+1]-=XMAS.spd[i]*dt;a[i*3]+=Math.sin(t*.7+i)*.3*dt;
+    if(a[i*3+1]<c.y-6||a[i*3+1]<-1)a[i*3+1]=c.y+18+Math.random()*6;
+    const dx=a[i*3]-c.x,dz=a[i*3+2]-c.z;if(dx>40)a[i*3]-=80;else if(dx<-40)a[i*3]+=80;if(dz>40)a[i*3+2]-=80;else if(dz<-40)a[i*3+2]+=80}
+  p.needsUpdate=true;
+  if(Math.floor(t*2)!==XMAS.blink){XMAS.blink=Math.floor(t*2);const n=XMAS.bulbs.count;for(let i=0;i<n;i++)XMAS.bulbs.setColorAt(i,XMAS.cols[(i+XMAS.blink)%5]);XMAS.bulbs.instanceColor.needsUpdate=true}
+  XMAS.star.rotation.y=t;XMAS.star.material.emissiveIntensity=.6+.4*Math.sin(t*3)}
+function openPresent(){if(M.gift===dayKey())return;M.gift=dayKey();let n=Math.round(rnd(30,120)),extra='';
+  if(Math.random()<.15){const c=Object.values(ITEM).filter(it=>it.price&&it.price<=150&&it.name.includes('🎄')&&!owns(it.id));if(c.length){const it=c[Math.floor(Math.random()*c.length)];save.owned.push(it.id);extra=' + '+it.name.replace('🎄 ','')}}
+  save.shells+=n;persist();updateShellHud(true);sfx('shell');toast('🎁','Merry Christmas!','Your present: +'+n+' shells'+extra);refreshXmas()}
+function refreshXmas(){const b=$('xGift');if(!b)return;const done=M.gift===dayKey();b.disabled=done;b.textContent=done?'🎁 Opened today. Come back tomorrow!':'🎁 Open today’s present'}
+
 /* ================= Main loop ================= */
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?78:66;camera.updateProjectionMatrix();sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
@@ -2152,7 +2247,7 @@ function frame(now){
   if(!(G.mode==='play'&&G.paused)){
     G.time+=dt;updateWaveTime(dt);
     if(G.mode==='play'){if(G.phase==='paddle')updatePaddle(dt);else updateRide(dt)}else updateMenuWaves();
-    placeSurfer();if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateZone();updateBirds(G.time);
+    placeSurfer();if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
     waterUniforms.uTime.value=W.t;skyMat.uniforms.uTime.value=W.t;
@@ -2162,7 +2257,7 @@ function frame(now){
   applyViewShift(dt);
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
-window.__surf={ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
+window.__surf={XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
 G.camPos.set(MENU_POS.x+.2,MENU_POS.y+1.15,MENU_POS.z+4.6);G.camLook.set(MENU_POS.x,MENU_POS.y+1.25,MENU_POS.z-3);
