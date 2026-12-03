@@ -276,6 +276,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 }
 @media (max-height:620px){#home .stat{display:none}}
 @media (prefers-reduced-motion:reduce){.pop,.bump{animation-duration:.01s}}
+/* online: account button, sign-in modal, world leaderboard */
+#acctBtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;height:42px;padding:0 12px;font-weight:900;font-size:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;max-width:180px}
+#acctBtn svg{width:20px;height:20px;flex:none}#acctBtn span{overflow:hidden;text-overflow:ellipsis}
+#acctBtn .dot{width:8px;height:8px;border-radius:50%;background:#7d8e96;flex:none}#acctBtn.on .dot{background:var(--glass);box-shadow:0 0 8px var(--glass)}
+#account .card{width:min(400px,100%);display:grid;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.22);padding:4px;border-radius:12px}
+.seg button{border:0;border-radius:9px;padding:8px 0;background:transparent;font:400 16px var(--display);opacity:.75}
+.seg button.on{background:linear-gradient(180deg,#ffd166,#ffb340);color:#04202b;opacity:1}
+.fld{display:grid;gap:5px}.fld input{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 16px var(--body);padding:11px 13px}
+.amsg{font-size:13.5px;font-weight:800;min-height:1.2em;line-height:1.4}.amsg.err{color:#ffb4a6}.amsg.ok{color:#9ff5e1}
+.small{font-size:12.5px;font-weight:700;opacity:.8;line-height:1.45;margin:0}
+.lbTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.lbTabs button{border:1px solid var(--line);border-radius:9px;padding:5px 0;background:transparent;font-weight:900;font-size:12px;opacity:.75}.lbTabs button.on{background:rgba(47,196,168,.35);opacity:1}
+.lb li.me{box-shadow:inset 0 0 0 2px var(--sun)}
+#sumWorld{font-weight:900;font-size:14px;color:#9ff5e1}#sumWorld button{border:0;background:none;color:var(--sun);font:inherit;text-decoration:underline;padding:0}
+@media (max-width:760px){#acctBtn span{display:none}#acctBtn{padding:0 11px}}
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -305,6 +320,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <button class="navb" data-go="spots" type="button"><svg><use href="#i-map"/></svg><span>Spots</span></button>
     <button class="navb" data-go="controls" type="button"><svg><use href="#i-help"/></svg><span>How to play</span></button>
   </nav>
+  <button id="acctBtn" type="button" aria-label="Your account"><i class="dot"></i><svg><use href="#i-user"/></svg><span id="acctName">Sign in</span></button>
   <button class="iconbtn" id="mute" type="button" aria-label="Turn sound off"><svg><use href="#i-sound"/></svg></button>
   <div class="pill" id="shellHud" title="Shells"><svg><use href="#shell"/></svg><span id="shellCount">0</span></div>
 </header>
@@ -329,7 +345,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <button id="btnSurf" type="button">SURF <span class="k">ENTER</span></button>
   </div>
   <div class="card" id="metaCard"><div id="metaTabs"><button type="button" data-t="today">Today</button><button type="button" data-t="badges">Badges</button><button type="button" data-t="scores">Scores</button></div><div id="metaBody"></div></div>
-  <p class="foot">Best on a computer with a keyboard. Your shells and gear save in this browser.</p>
+  <p class="foot" id="homeFoot">Best on a computer with a keyboard. Your shells and gear save in this browser.</p>
 </section>
 <div id="nameTag"></div>
 <div id="toasts" aria-live="polite"></div>
@@ -425,6 +441,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   </div>
 </div>
 
+<section class="screen modal" id="account" hidden>
+  <div class="card" id="acctCard"></div>
+</section>
+
 <section class="screen modal" id="pause" hidden>
   <div class="card">
     <h2>Paused</h2>
@@ -440,6 +460,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <div class="lbl" id="sumReason"></div>
     <div class="big" id="sumScore">0</div>
     <div class="lbl" id="sumBest"></div>
+    <div id="sumWorld" hidden></div>
     <ul id="sumList"></ul>
     <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
     <div id="sumLb" hidden><div class="lbl" id="lbMsg"></div><div class="lbRow"><input id="lbName" maxlength="16" placeholder="Your name" autocomplete="off"><button class="btn gold" id="lbSave" type="button">Save</button></div></div>
@@ -465,7 +486,7 @@ const SAVE_KEY='shellbreak.v1';
 const defaultSave={name:'Surfer',shells:25,owned:[],eq:{skin:'skin2',hair:'hairShort',hairCol:'hcBrown',head:'headNone',eyes:'eyNone',top:'topRed',shorts:'shBlue',shape:'shortboard',deck:'dkWhite',art:'artNone',fin:'finBlack'},best:{pipeline:0},waves:0,spot:'pipeline'};
 let save=JSON.parse(JSON.stringify(defaultSave));
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){Object.assign(save,s);save.eq=Object.assign({},defaultSave.eq,s.eq||{});save.best=Object.assign({},defaultSave.best,s.best||{})}}catch(e){}
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}if(typeof cloudDirty==='function')cloudDirty()}
 
 /* ================= Catalog ================= */
 const LOCKER={
@@ -1191,7 +1212,7 @@ function spit(){const p=riderWorld(),f=p.f;for(let i=0;i<110;i++){const v=rnd(10
 function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeReason=reason;G.air=null;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
   if(G.endT)return;G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
-  const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();
+  const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
   setTimeout(()=>{
     if(G.mode!=='play')return;
     $('sumTitle').textContent=G.closed?'Closed out!':complete?'Ride complete':'Wipeout';
@@ -1200,7 +1221,8 @@ function endRide(complete){
     $('sumBest').textContent=nb&&G.score>0?'New best ride at '+SP.name:'Best ride here '+(save.best[SP.id]||0).toLocaleString();
     const ul=$('sumList');ul.innerHTML='';for(const [n,p] of G.tricks.slice(-12)){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=n;b.textContent='+'+p;li.append(a,b);ul.appendChild(li)}
     $('sumShells').textContent='+'+G.earned+' shells'+(G.tubeTotal>=.3?' · tube time '+G.tubeTotal.toFixed(1)+'s':'')+(G.bestBarrel>=.6?' · longest '+G.bestBarrel.toFixed(1)+'s':'');$('summary').hidden=false;$('hint').hidden=true;$('sumNext').focus({preventScroll:true});
-    {const q=lbQualifies(G.score),lb=$('sumLb');lb.hidden=!q;if(q){$('lbName').value=save.name&&save.name!=='Surfer'?save.name:'';$('lbSave').disabled=false;$('lbMsg').textContent='Top 10 at '+SP.name.replace(/ \(.*\)/,'')+'! Put your name on the board:'}}
+    worldSubmit(SP.id,G.score,G.bestBarrel||0);
+    {const q=lbQualifies(G.score)&&!NET.token,lb=$('sumLb');lb.hidden=!q;if(q){$('lbName').value=save.name&&save.name!=='Surfer'?save.name:'';$('lbSave').disabled=false;$('lbMsg').textContent='Top 10 at '+SP.name.replace(/ \(.*\)/,'')+'! Put your name on the board:'}}
   },complete?700:1500);
 }
 function nextWave(){$('summary').hidden=true;$('hint').hidden=false;resetSession()}
@@ -1488,7 +1510,7 @@ syncMute();$('mute').addEventListener('click',()=>{initAudio();toggleMute();$('m
 document.addEventListener('pointerdown',()=>initAudio(),{once:true});
 
 /* ================= Screens ================= */
-const SCREENS=['home','locker','spots','controls','pause','summary'];
+const SCREENS=['home','locker','spots','controls','pause','summary','account'];
 let lockerKind='avatar',openSlot=null,preview=null,controlsFrom='home';
 function showOnly(id){for(const s of SCREENS)$(s).hidden=s!==id}
 function setNav(id){for(const b of document.querySelectorAll('.navb'))b.setAttribute('aria-current',b.dataset.go===id?'page':'false')}
@@ -1500,6 +1522,7 @@ function go(id){
   setNav(id);$('nameTag').hidden=id!=='home';
 }
 for(const el of document.querySelectorAll('[data-go]'))el.addEventListener('click',()=>{if(G.mode==='play')return;go(el.dataset.go)});
+$('acctBtn').addEventListener('click',()=>{if(G.mode==='play')return;openAccount()});
 function refreshHome(){refreshMeta();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=save.name||'Surfer'}
 function showMenus(){G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;if(p)$('pResume').focus({preventScroll:true})}
@@ -1537,7 +1560,8 @@ function renderLocker(){
   const L=LOCKER[lockerKind];$('lockTitle').textContent=L.title;const body=$('lockBody');body.innerHTML='';
   if(!openSlot){
     if(lockerKind==='avatar'){const sec=document.createElement('div');sec.className='sect';sec.innerHTML='<span class="lbl">Name</span><div class="nameRow"><input id="nameInput" maxlength="16" autocomplete="off" aria-label="Surfer name"></div>';body.appendChild(sec);
-      const inp=sec.querySelector('input');inp.value=save.name||'';inp.addEventListener('input',()=>{save.name=inp.value.trim()||'Surfer';persist();$('nameTag').textContent=save.name})}
+      const inp=sec.querySelector('input');inp.value=save.name||'';inp.addEventListener('input',()=>{save.name=inp.value.trim()||'Surfer';persist();$('nameTag').textContent=save.name});
+      if(NET.token){inp.value=NET.name;inp.disabled=true;const n=document.createElement('p');n.className='small';n.textContent='Signed in, so your name is your account name.';sec.appendChild(n)}}
     for(const s of L.sections){const sec=document.createElement('div');sec.className='sect';const t=document.createElement('span');t.className='lbl';t.textContent=s.title;sec.appendChild(t);
       const grid=document.createElement('div');grid.className='slots';
       for(const sl of s.slots){const it=ITEM[save.eq[sl.key]];const b=document.createElement('button');b.type='button';b.className='slot';
@@ -1757,7 +1781,7 @@ function updateTreasure(dt){const T=treasure,show=G.mode==='play'&&G.phase==='pa
     save.shells+=n;persist();updateShellHud(true);sfx('shell');burst(T.x,y,T.z,0,3,0,80,3,1);toast(T.kind==='chest'?'🧰':'🐚',T.kind==='chest'?'Treasure!':'Rare shell!','+'+n+' shells'+extra)}
   if(T.t>45||(W.state==='approach'&&W.crestZ>T.z-2)){T.on=false;T.cool=rnd(25,50);T.grp.visible=false}}
 // home screen panel
-let metaTab='today';
+let metaTab='today',lbMode='world';
 function refreshMeta(){const p=$('metaBody');if(!p)return;ensureDaily();p.innerHTML='';
   document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===metaTab));
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
@@ -1768,11 +1792,82 @@ function refreshMeta(){const p=$('metaBody');if(!p)return;ensureDaily();p.innerH
     p.appendChild(el('div','lbl','New challenges every day at midnight'))}
   else if(metaTab==='badges'){const n=Object.keys(M.ach).length;p.appendChild(el('div','lbl',n+' of '+ACH.length+' badges'));const g=el('div','badges');
     for(const [id,nm,ds,rw,ic] of ACH){const b=el('div','badge'+(M.ach[id]?' got':''));b.title=ds+' (+'+rw+' shells)';b.append(el('span','bi',M.ach[id]?ic:'🔒'),el('b',null,nm),el('small',null,ds));g.appendChild(b)}p.appendChild(g)}
-  else{const sel=el('select','lbSel');for(const s of SPOTS){const o=el('option',null,s.name.replace(/ \(.*\)/,''));o.value=s.id;if(s.id===SP.id)o.selected=true;sel.appendChild(o)}
+  else{const tabs=el('div','lbTabs');for(const [k,t] of [['world','World'],['local','This browser']]){const b=el('button',lbMode===k?'on':'',t);b.type='button';b.addEventListener('click',()=>{lbMode=k;refreshMeta()});tabs.appendChild(b)}p.appendChild(tabs);
+    const sel=el('select','lbSel');for(const s of SPOTS){const o=el('option',null,s.name.replace(/ \(.*\)/,''));o.value=s.id;if(s.id===SP.id)o.selected=true;sel.appendChild(o)}
     sel.addEventListener('change',()=>{refreshMeta._sp=sel.value;refreshMeta()});if(refreshMeta._sp)sel.value=refreshMeta._sp;p.appendChild(sel);const id=sel.value;
+    if(lbMode==='world'){renderWorldBoard(p,id,el);return}
     const L=lbFor(id);if(!L.length)p.appendChild(el('div','lbl','No scores here yet. Surf it and put your name up!'));
     const ol=el('ol','lb');L.forEach((e,i)=>{const li=el('li');li.append(el('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),el('span','nm',e.n),el('span','sc',e.s.toLocaleString()),el('small',null,e.b?e.b+'s tube':''));ol.appendChild(li)});p.appendChild(ol);
     p.appendChild(el('div','lbl','Longest barrel here: '+((M.barrel[id]||0).toFixed(1))+'s'))}}
+
+
+/* ================= Online: accounts, cloud save and world leaderboards (Supabase) =================
+   The game talks to a private "surf" area through a handful of database functions. Accounts are a
+   game username + password (no email). If the server can't be reached the game just plays offline. */
+const NET={url:'https://oueezojubdwmdcgfhjwd.supabase.co',key:'sb_publishable_3cUfPOnpvbvkiEJosSgI8A_VE0ALljm',token:null,name:null,reach:null};
+const PUBLIC_URL='https://ajr-workspace.github.io/shellbreak-surf/';
+try{const a=JSON.parse(localStorage.getItem('shellbreak.acct')||'null');if(a&&a.token){NET.token=a.token;NET.name=a.name}}catch(_){}
+async function rpc(fn,args){let r;
+  try{r=await fetch(NET.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}
+  catch(e){NET.reach=false;const er=new Error('offline');er.code='offline';throw er}
+  NET.reach=true;const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}
+  if(!r.ok){const er=new Error((j&&j.message)||('error '+r.status));er.code=(j&&j.message)||'error';if(er.code==='not_signed_in')signedOut(true);throw er}return j}
+const ERRTXT={bad_username:'Usernames are 3 to 16 letters, numbers, spaces or _.',bad_password:'Passwords need at least 6 characters.',name_taken:'That username is taken. Try another.',
+  wrong_login:'That username and password don’t match.',too_many_tries:'Too many tries. Wait 10 minutes and try again.',offline:'Can’t reach the game server from here.'};
+const errText=e=>ERRTXT[e&&e.code]||'Something went wrong. Try again.';
+function setAcct(token,name){NET.token=token;NET.name=name;try{if(token)localStorage.setItem('shellbreak.acct',JSON.stringify({token,name}));else localStorage.removeItem('shellbreak.acct')}catch(_){}syncAcctBtn()}
+function syncAcctBtn(){const b=$('acctBtn');b.classList.toggle('on',!!NET.token);$('acctName').textContent=NET.token?NET.name:'Sign in';
+  const f=$('homeFoot');if(f)f.textContent='Best on a computer with a keyboard. '+(NET.token?'Signed in: your shells and gear are saved online.':'Sign in (top right) to save your shells and gear online.')}
+function signedOut(expired){setAcct(null,null);if(expired)toast('👋','Signed out','Sign in again to keep saving online')}
+// cloud save: the account's copy wins when it is newer than what this browser last synced
+let cloudT=null,cloudTimer=0,cloudBusy=false;try{cloudT=localStorage.getItem('shellbreak.cloudT')}catch(_){}
+function setCloudT(t){cloudT=t;try{localStorage.setItem('shellbreak.cloudT',t||'')}catch(_){}}
+function cloudDirty(){if(!NET.token)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,3000)}
+async function cloudPush(){if(!NET.token||cloudBusy)return;cloudBusy=true;try{const t=await rpc('surf_save',{p_token:NET.token,p_save:save});setCloudT(t)}catch(e){}cloudBusy=false}
+function adoptCloud(srv,t){try{localStorage.setItem(SAVE_KEY,JSON.stringify(srv))}catch(_){}setCloudT(t);location.reload()}
+async function cloudCheck(){if(!NET.token)return;try{const me=await rpc('surf_me',{p_token:NET.token});if(me.name&&me.name!==NET.name)setAcct(NET.token,me.name);
+    if(me.save&&me.save_updated&&(!cloudT||new Date(me.save_updated)>new Date(cloudT))){adoptCloud(me.save,me.save_updated);return}
+    if(!me.save)cloudPush()}catch(e){}}
+async function afterSignIn(res,isNew){setAcct(res.token,res.name);save.name=res.name;
+  if(res.save&&!isNew){adoptCloud(Object.assign(res.save,{name:res.name}),new Date().toISOString());return}
+  persist();await cloudPush();renderAccount();refreshHome();toast('🌊',isNew?'Account made!':'Signed in','Your shells and gear now save online')}
+let acctMode='login';
+function openAccount(){showOnly('account');setNav(null);$('nameTag').hidden=true;renderAccount()}
+function renderAccount(){const c=$('acctCard');c.innerHTML='';const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
+  if(NET.token){c.append(el('h2',null,NET.name),el('p','tip','You’re signed in. Your shells, gear, badges and best scores save to your account, so they follow you to any computer.'));
+    const r=el('div','row2');const back=el('button','btn gold','Back to the beach');back.type='button';back.onclick=()=>go('home');
+    const out=el('button','btn ghost','Sign out');out.type='button';out.onclick=async()=>{const t=NET.token;await cloudPush();signedOut();try{await rpc('surf_logout',{p_token:t})}catch(_){}renderAccount();refreshHome()};
+    r.append(back,out);c.appendChild(r);return}
+  c.appendChild(el('h2',null,acctMode==='login'?'Sign in':'Make an account'));
+  const seg=el('div','seg');for(const [k,t] of [['login','Sign in'],['new','New account']]){const b=el('button',acctMode===k?'on':'',t);b.type='button';b.onclick=()=>{acctMode=k;renderAccount()};seg.appendChild(b)}c.appendChild(seg);
+  const f=el('form');f.style.cssText='display:grid;gap:12px';f.noValidate=true;
+  const mk=(lbl,type,ac)=>{const d=el('label','fld');d.appendChild(el('span','lbl',lbl));const i=el('input');i.type=type;i.autocomplete=ac;i.maxLength=type==='password'?72:16;d.appendChild(i);f.appendChild(d);return i};
+  const u=mk('Username','text','username'),pw=mk('Password','password',acctMode==='login'?'current-password':'new-password');
+  if(acctMode==='new'&&save.name&&save.name!=='Surfer')u.value=save.name;
+  const msg=el('div','amsg');f.appendChild(msg);
+  f.appendChild(el('p','small',acctMode==='new'?'Pick any username (no email needed). Your shells and gear from this browser come with you.':'Use the username and password you made in Shellbreak.'));
+  const go2=el('button','btn gold',acctMode==='login'?'Sign in':'Make account');go2.type='submit';f.appendChild(go2);
+  const back=el('button','btn ghost','Not now');back.type='button';back.onclick=()=>go('home');f.appendChild(back);
+  f.onsubmit=async e=>{e.preventDefault();msg.className='amsg';msg.textContent='…';go2.disabled=true;
+    try{const res=await rpc(acctMode==='login'?'surf_login':'surf_signup',{p_username:u.value.trim(),p_password:pw.value});await afterSignIn(res,acctMode==='new')}
+    catch(er){msg.className='amsg err';msg.textContent=errText(er);if(er.code==='offline')msg.textContent+=' Online play works on the public game link: '+PUBLIC_URL;go2.disabled=false}};
+  c.appendChild(f);setTimeout(()=>u.focus({preventScroll:true}),30)}
+// world leaderboard
+const worldCache={};
+function renderWorldBoard(p,id,el){const box=el('div');p.appendChild(box);
+  const draw=rows=>{box.innerHTML='';if(!rows){box.appendChild(el('div','lbl','Loading world scores…'));return}
+    if(rows.err){box.appendChild(el('div','lbl',rows.err));return}
+    if(!rows.length)box.appendChild(el('div','lbl','No world scores here yet. Be the first!'));
+    const ol=el('ol','lb');rows.forEach(e=>{const li=el('li',NET.name&&e.name===NET.name?'me':'');li.append(el('span','rk',e.rank<=3?['🥇','🥈','🥉'][e.rank-1]:e.rank+'.'),el('span','nm',e.name),el('span','sc',(+e.score).toLocaleString()),el('small',null,+e.barrel?(+e.barrel).toFixed(1)+'s tube':''));ol.appendChild(li)});box.appendChild(ol);
+    if(!NET.token){const b=el('button','back','Sign in to get on the world board');b.type='button';b.onclick=openAccount;box.appendChild(b)}};
+  const c=worldCache[id];draw(c&&c.rows);if(c&&Date.now()-c.t<20000)return;
+  rpc('surf_leaderboard',{p_spot:id,p_limit:10}).then(rows=>{worldCache[id]={rows,t:Date.now()};if(box.isConnected)draw(rows)})
+    .catch(er=>{const rows={err:er.code==='offline'?'World scores need the public game link: '+PUBLIC_URL:'Couldn’t load world scores.'};if(box.isConnected)draw(rows)})}
+async function worldSubmit(spot,score,barrel){const w=$('sumWorld');w.hidden=true;w.innerHTML='';
+  if(!NET.token){if(score>0&&NET.reach!==false){w.hidden=false;const b=document.createElement('button');b.type='button';b.textContent='Sign in';b.onclick=()=>{showMenus();openAccount()};w.append(b,' to put your scores on the world leaderboard')}return}
+  if(score<=0)return;try{const r=await rpc('surf_submit_score',{p_token:NET.token,p_spot:spot,p_score:score,p_barrel:+barrel.toFixed(1)});delete worldCache[spot];
+    w.hidden=false;w.textContent=r.improved?'🌍 New world best for you: #'+r.rank+' in the world at '+SP.name.replace(/ \(.*\)/,''):'🌍 Your world best here is '+(+r.best).toLocaleString()+' (#'+r.rank+')'}catch(e){}}
+syncAcctBtn();cloudCheck();
 
 /* ================= Main loop ================= */
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?78:66;camera.updateProjectionMatrix();sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
