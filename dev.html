@@ -2042,7 +2042,7 @@ function frame(now){
     waterUniforms.uTime.value=W.t;skyMat.uniforms.uTime.value=W.t;
     ocean.position.x=camera.position.x;ocean.position.z=camera.position.z;sky.position.copy(camera.position);
     if(G.mode==='play')updateHud();
-  }
+  }else if(ROOM.on)roomTick(dt);// paused in a room: keep your friends moving and the shared waves coming
   applyViewShift(dt);
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
