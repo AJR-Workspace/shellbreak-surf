@@ -2024,7 +2024,7 @@ function renderRoom(){const c=$('roomCard');if($('room').hidden)return;c.innerHT
   const msg=el('div','amsg'+(roomMsg&&!/…$/.test(roomMsg)?' err':''),roomMsg);c.appendChild(msg);
   const bk=el('button','back','‹ Back to the beach');bk.type='button';bk.onclick=()=>go('home');c.appendChild(bk)}
 window.addEventListener('pagehide',()=>{if(ROOM.ch)try{ROOM.ch.untrack()}catch(_){}});
-window.__surf.ROOM=ROOM;window.__surf.NET=NET;
+window.__surfRoom=ROOM;window.__surfNet=NET;
 
 
 /* ================= Main loop ================= */
