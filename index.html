@@ -302,6 +302,27 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #roomHud{top:calc(64px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:8px 10px;width:210px;display:grid;gap:4px;font-size:12.5px;font-weight:800}
 #roomHud .rh{display:flex;justify-content:space-between;align-items:baseline}#roomHud .rh b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.12em;color:var(--sun)}
 #roomHud .pr{display:grid;grid-template-columns:12px 1fr auto;gap:6px;align-items:center}#roomHud .pr i{width:10px;height:10px;border-radius:50%}#roomHud .pr small{opacity:.75;font-size:11px}
+/* heats */
+.heatBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.heatBtns .btn{font-size:17px;padding:10px 6px}
+#roomHud .heat{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-radius:9px;background:linear-gradient(90deg,rgba(255,122,89,.45),rgba(255,192,77,.25));font-weight:900}
+#roomHud .heat b{font:400 18px var(--display);font-variant-numeric:tabular-nums}
+#heatCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(4,32,43,.55);padding:16px}
+#heatCard .card{width:min(420px,100%);padding:24px;display:grid;gap:10px;text-align:center;box-sizing:border-box}
+#heatCard .trophy{font-size:64px;line-height:1}#heatCard h2{font-family:var(--display);font-weight:400;font-size:36px;margin:0}
+#heatCard ol{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left}#heatCard li{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-weight:800}
+#heatCard li.win{background:linear-gradient(90deg,rgba(255,209,102,.35),rgba(255,209,102,.08))}#heatCard li small{grid-column:2/4;font-size:11px;opacity:.75}#heatCard .tot{font:400 20px var(--display)}
+/* chat */
+#chat{bottom:calc(190px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));width:min(300px,calc(100vw - 32px));display:grid;gap:4px;pointer-events:none}
+#chatFeed{display:grid;gap:3px}#chatFeed div{background:rgba(4,32,43,.72);border-radius:9px;padding:4px 9px;font-size:13px;font-weight:700;transition:opacity .6s;overflow-wrap:anywhere}#chatFeed div.old{opacity:0}#chat.open #chatFeed div.old{opacity:1}
+#chatFeed b{margin-right:5px}#chatBox{pointer-events:auto;display:grid;gap:5px}
+#chatBox input{border-radius:10px;border:1px solid var(--sun);background:rgba(4,32,43,.9);color:var(--foam);font:800 14px var(--body);padding:8px 10px}
+.quick{display:flex;flex-wrap:wrap;gap:4px}.quick button{border:1px solid var(--line);background:rgba(4,32,43,.85);border-radius:99px;padding:3px 9px;font-weight:800;font-size:12px}
+#chatTip{font-size:11px;font-weight:800;opacity:.7;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lobbyChat{display:grid;gap:6px}.lobbyChat .feed{max-height:120px;overflow:auto;display:grid;gap:3px;font-size:13px;font-weight:700}.lobbyChat form{display:flex;gap:6px}.lobbyChat input{flex:1;min-width:0;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 14px var(--body);padding:8px 10px}
+.flist li .jn{margin-left:auto;border:0;border-radius:8px;background:var(--sun);color:#04202b;font-weight:900;font-size:12px;padding:4px 10px}
+.plist .af{margin-left:6px;border:1px solid var(--line);background:transparent;border-radius:8px;font-weight:900;font-size:11px;padding:2px 7px}
+.on-dot{width:9px;height:9px;border-radius:50%;background:#7d8e96;flex:none}.on-dot.on{background:var(--glass);box-shadow:0 0 6px var(--glass)}
+@media (max-width:760px){#chat{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:760px){#roomHud{width:150px;top:calc(60px + env(safe-area-inset-top,0px))}#roomHud .pr small{display:none}}
 </style>
 
@@ -362,6 +383,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </section>
 <div id="nameTag"></div>
 <div id="toasts" aria-live="polite"></div>
+<div id="heatCard" hidden><div class="card" id="heatBody"></div></div>
 
 <section class="screen" id="locker" hidden>
   <div class="card panel">
@@ -407,6 +429,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
         <p><span class="kbd">W</span> <span class="kbd">S</span> Flip</p>
         <p><span class="kbd">Space</span> Grab the rail · <span class="kbd">Q</span> Superman</p>
         <p>Land feet down, facing forward or fully backwards</p></div>
+      <div class="ctl"><h3>With friends</h3>
+        <p><b>Play with friends</b> on the home screen: make a room and share the 4-letter code</p>
+        <p>One surfer per wave. Whoever catches it first has priority</p>
+        <p>The host can start a <b>heat</b>: your best two waves add up</p>
+        <p><span class="kbd">Enter</span> Chat with your room</p></div>
       <div class="ctl"><h3>Shells</h3>
         <p>Catch a wave 3 · Snap 2 · Cutback 3</p>
         <p>Barrel 2 every second · Airs 4 and up</p>
@@ -440,6 +467,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <div class="bTxt"><span class="bLbl" id="barrelLbl">In the barrel</span><span class="bTime"><b id="barrelTime">0.0</b><small>s</small></span><span class="bPts" id="barrelPts">+0</span></div></div>
   <div class="hud" id="scoreBox"><div id="rideScore">0</div><div class="lbl">Ride score</div></div>
   <div class="hud card" id="roomHud" hidden></div>
+  <div class="hud" id="chat" hidden><div id="chatFeed"></div><div id="chatBox" hidden><input id="chatIn" maxlength="80" placeholder="Say something nice… (Enter to send)" autocomplete="off"><div class="quick" id="chatQuick"></div></div><div id="chatTip">Press Enter to chat</div></div>
   <div class="hud pill" id="gameShells"><svg><use href="#shell"/></svg><span id="shellCount2">0</span></div>
   <div class="hud" id="popups"></div>
   <div class="hud card" id="hint"></div>
@@ -1181,6 +1209,7 @@ window.addEventListener('keydown',e=>{
   if(k==='m'){toggleMute();return}
   if(G.mode==='play'){
     if(k==='escape'){if($('summary').hidden)setPaused(!G.paused);return}
+    if(k==='enter'&&ROOM.on&&$('summary').hidden&&!G.paused){e.preventDefault();openChat();return}
     if(k==='enter'&&!$('summary').hidden){nextWave();return}
     if(e.repeat)return;keys[k]=true;if(G.paused)return;
     if(k==='t'){const show=$('trickList').classList.contains('off');setTricks(show);try{localStorage.setItem('shellbreak.tl',show?'1':'0')}catch(_){}}
@@ -1225,7 +1254,7 @@ const vA=new THREE.Vector3(),vB=new THREE.Vector3(),vC=new THREE.Vector3(),vR=ne
 const wx=x=>W.peak+G.dir*(x-W.peak);// rider physics run in a right-going frame; this maps them onto the chosen side of the peak
 function riderWorld(){const f=facePos(wx(G.x),G.s);return{x:wx(G.x),y:f.y,z:W.crestZ+f.z,f}}
 function startRide(){
-  metaCatch();G.tubeTotal=0;G.bestBarrel=0;
+  G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
   G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6;W.peak=G.px-G.dir*9;W.px=W.peak;
   G.x=W.peak+9;G.s=.82;G.theta=-.75;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;
@@ -1551,11 +1580,11 @@ $('acctBtn').addEventListener('click',()=>{if(G.mode==='play')return;openAccount
 $('roomTile').addEventListener('click',()=>openRoom());
 $('pLeave').addEventListener('click',()=>{roomLeave();setPaused(false)});
 function refreshHome(){refreshMeta();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=save.name||'Surfer'}
-function showMenus(){if(ROOM.on)setTimeout(roomTrack,50);G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
+function showMenus(){if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
 function startGame(){initAudio();let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
-  rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
+  rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
 $('btnSurf').addEventListener('click',startGame);
 $('ctlBack').addEventListener('click',()=>{if(controlsFrom==='pause'){showOnly(null);$('pause').hidden=false}else go('home')});
 $('pResume').addEventListener('click',()=>setPaused(false));
@@ -1842,7 +1871,7 @@ async function rpc(fn,args){let r;
 const ERRTXT={bad_username:'Usernames are 3 to 16 letters, numbers, spaces or _.',bad_password:'Passwords need at least 6 characters.',name_taken:'That username is taken. Try another.',
   wrong_login:'That username and password don’t match.',too_many_tries:'Too many tries. Wait 10 minutes and try again.',offline:'Can’t reach the game server from here.'};
 const errText=e=>ERRTXT[e&&e.code]||'Something went wrong. Try again.';
-function setAcct(token,name){NET.token=token;NET.name=name;try{if(token)localStorage.setItem('shellbreak.acct',JSON.stringify({token,name}));else localStorage.removeItem('shellbreak.acct')}catch(_){}syncAcctBtn()}
+function setAcct(token,name){NET.token=token;NET.name=name;if(typeof FR!=='undefined'){FR.loaded=false;FR.list=[];FR.names=new Set();if(token)setTimeout(lobbyJoin,500);else lobbyTrack()}try{if(token)localStorage.setItem('shellbreak.acct',JSON.stringify({token,name}));else localStorage.removeItem('shellbreak.acct')}catch(_){}syncAcctBtn()}
 function syncAcctBtn(){const b=$('acctBtn');b.classList.toggle('on',!!NET.token);$('acctName').textContent=NET.token?NET.name:'Sign in';
   const f=$('homeFoot');if(f)f.textContent='Best on a computer with a keyboard. '+(NET.token?'Signed in: your shells and gear are saved online.':'Sign in (top right) to save your shells and gear online.')}
 function signedOut(expired){setAcct(null,null);if(expired)toast('👋','Signed out','Sign in again to keep saving online')}
@@ -1915,20 +1944,22 @@ function roomHost(){const m=roomMembers();return m[0]||null}
 // the wave clock is run by the first member we've heard from recently (a host in a background tab stops sending)
 function clockOwner(){const now=Date.now();return roomMembers().find(m=>m.id===myId||(ROOM.peers[m.id]&&now-ROOM.peers[m.id].last<4000))||{id:myId}}
 function myName(){return (NET.token&&NET.name)||save.name||'Surfer'}
-function roomTrack(){if(!ROOM.ch||!ROOM.me)return;ROOM.me.name=myName();ROOM.me.eq=save.eq;ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.ch.track(ROOM.me).catch(()=>{})}
+function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=save.eq;ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.ch.track(ROOM.me).catch(()=>{})}
 function roomSend(ev,payload){if(!ROOM.ch)return;payload.id=myId;ROOM.ch.send({type:'broadcast',event:ev,payload}).catch(()=>{})}
 let roomMsg='';
 async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(code.length!==4){roomMsg='Room codes are 4 letters.';renderRoom();return}
   if(ROOM.on)await roomLeave(true);roomMsg=make?'Making room…':'Joining '+code+'…';renderRoom();
   let sb;try{sb=await loadSupabase()}catch(e){roomMsg='Can’t reach the game server from here. Friend rooms work on the public game link: '+PUBLIC_URL;renderRoom();return}
   const ch=sb.channel('surf-room-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:myId}}});
-  ROOM.ch=ch;ROOM.code=code;ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:save.eq,spot:SP.id,acct:!!NET.token,play:false};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;
+  ROOM.ch=ch;ROOM.code=code;ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:save.eq,spot:SP.id,acct:NET.token?NET.name:'',play:false};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;ROOM.heat=null;ROOM.chat=[];
   ch.on('presence',{event:'sync'},()=>roomSync());
   ch.on('broadcast',{event:'p'},({payload})=>roomPos(payload));
   ch.on('broadcast',{event:'w'},({payload})=>roomWave(payload));
   ch.on('broadcast',{event:'st'},({payload})=>roomState(payload));
   ch.on('broadcast',{event:'c'},({payload})=>roomCatch(payload));
   ch.on('broadcast',{event:'r'},({payload})=>roomRide(payload));
+  ch.on('broadcast',{event:'h'},({payload})=>heatStart(payload));
+  ch.on('broadcast',{event:'m'},({payload})=>chatGot(payload));
   let settled=false;
   ch.subscribe(async status=>{
     if(status==='SUBSCRIBED'){await ch.track(ROOM.me).catch(()=>{});
@@ -1938,11 +1969,11 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
         if(others.length>=ROOM_MAX){await roomLeave(true);roomMsg='Room '+code+' is full (6 surfers max).';renderRoom();return}
         settled=true;ROOM.on=true;roomMsg='';const h=roomHost();if(h&&h.id!==myId&&h.spot&&h.spot!==SP.id)chooseSpot(h.spot,true);
         if(!make&&h&&h.id!==myId)ROOM.clock.timer=8;
-        toast('🏄',make?'Room '+code+' is open':'Joined room '+code,make?'Tell your friends the code':'Surfing with '+others.map(o=>o.name).join(', '));roomSync();renderRoom();refreshRoomTile()},1300)}
+        lobbyTrack();toast('🏄',make?'Room '+code+' is open':'Joined room '+code,make?'Tell your friends the code':'Surfing with '+others.map(o=>o.name).join(', '));roomSync();renderRoom();refreshRoomTile()},1300)}
     else if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!settled&&ROOM.ch===ch){await roomLeave(true);roomMsg='Couldn’t connect to the room. Check your internet and try again.';renderRoom()}});}
 async function roomLeave(quiet){const ch=ROOM.ch;ROOM.on=false;ROOM.ch=null;ROOM.code='';for(const id in ROOM.peers)dropPeer(id);ROOM.peers={};W.remote=null;ROOM.pending=null;
   if(ch){try{await ch.untrack();await sbClient.removeChannel(ch)}catch(_){}}
-  $('roomHud').hidden=true;refreshRoomTile();if(!quiet){toast('👋','Left the room','Back to solo surfing');if(!$('room').hidden)renderRoom()}}
+  $('roomHud').hidden=true;$('chat').hidden=true;ROOM.heat=null;$('heatCard').hidden=true;refreshRoomTile();lobbyTrack();if(!quiet){toast('👋','Left the room','Back to solo surfing');if(!$('room').hidden)renderRoom()}}
 function refreshRoomTile(){$('roomTileT').textContent=ROOM.on?'Room '+ROOM.code:'Play with friends';$('roomTileS').textContent=ROOM.on?Object.keys(ROOM.peers).length+1+' surfer'+(Object.keys(ROOM.peers).length?'s':'')+' · tap for the room':'Make a room or join one with a 4-letter code'}
 // ----- presence: build/remove friends' surfers
 function peerColor(id){const ids=roomMembers().map(m=>m.id);const i=ids.indexOf(id);return PCOLS[(i<0?ids.length:i)%PCOLS.length]}
@@ -1967,8 +1998,9 @@ function roomTick(dt){
   if(clockOwner().id===myId){const c=ROOM.clock;c.timer-=dt;
     if(c.timer<=0){if(!c.q.length){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.random()*(n-1));c.q=[];c.setN=n;c.setI=0;for(let i=0;i<n;i++)c.q.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:i===big?rnd(1.08,1.2):rnd(.8,1.02)})}
       const q=c.q.shift();c.n++;c.setI++;const m={n:c.n,peak:q.peak,hs:q.hs,seed:rnd(0,TAU*4),setN:c.setN,setI:c.setI,q:c.q.slice()};c.timer=c.q.length?18:rnd(26,34);roomSend('w',m);roomWave(m,true)}
-    stateT-=dt;if(stateT<=0){stateT=2;roomSend('st',{t:c.timer,n:c.n,setN:c.setN,setI:c.setI,q:c.q})}}
+    stateT-=dt;if(stateT<=0){stateT=2;const H=ROOM.heat,hh=H&&!H.done?{id:H.id,toStart:H.start-Date.now(),left:H.end-Date.now(),dur:H.dur}:null;roomSend('st',{t:c.timer,n:c.n,setN:c.setN,setI:c.setI,q:c.q,heat:hh})}}
   else ROOM.clock.timer=Math.max(0,ROOM.clock.timer-dt);
+  heatTick();
   // apply a wave that arrived while we were busy
   if(ROOM.pending&&Date.now()-ROOM.pending.t>8000)ROOM.pending=null;
   if(ROOM.pending&&canTakeWave()){spawnWave(ROOM.pending.m);ROOM.pending=null}
@@ -1986,7 +2018,7 @@ function roomTick(dt){
     if(P.pose==='stand')poseSurfer(P.S,'stand',G.time,{crouch:P.c,tilt:P.tl,twist:P.tw,arm:P.a,sway:Math.sin(G.time*2.3+P.t)*.04});
     else if(P.pose==='wipe')poseSurfer(P.S,'wipe',P.t);else if(P.pose==='grab')poseSurfer(P.S,'grab',G.time,{crouch:.8});else poseSurfer(P.S,P.pose,G.time+P.t*.3,{rate:1});
     P.label.position.set(P.cur.x,P.cur.y+(P.pose==='paddle'||P.pose==='sit'?1.7:2.5),P.cur.z)}
-  hudT-=dt;if(hudT<=0){hudT=.5;renderRoomHud()}}
+  hudT-=dt;if(hudT<=0){hudT=.5;renderRoomHud()}chatFade()}
 let hudT=0;
 function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;if(P.pose!=='wipe'&&m.po==='wipe')P.t=0;P.ph=m.ph;P.spot=m.s;P.pose=m.po;P.c=m.c;P.tl=m.tl;P.tw=m.tw;P.a=m.a;P.sc=m.sc;
   if(!P.tgt||Date.now()-P.last>3000||Math.hypot(P.cur.x-m.x,P.cur.z-m.z)>25){P.cur.x=m.x;P.cur.y=m.y;P.cur.z=m.z;P.tq.set(m.q[0],m.q[1],m.q[2],m.q[3]);P.q.copy(P.tq)}
@@ -1995,25 +2027,37 @@ function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;if(P.pose!=='wipe'&&m.
 function canTakeWave(){return G.mode==='play'&&G.phase==='paddle'&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&!W.caught&&W.crestZ>12))}
 function roomWave(m){const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?18:28;
   if(canTakeWave())spawnWave(m);else ROOM.pending={m,t:Date.now()}}
-function roomState(m){if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
+function roomState(m){if(m.heat&&(!ROOM.heat||ROOM.heat.id!==m.heat.id))heatStart(m.heat,true);if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
 function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';ROOM.taken[m.n]=m.id;
   if(G.mode==='play'&&G.phase==='paddle'&&W.rid===m.n&&W.state==='approach'){W.remote={id:m.id,name};W.state='breaking';W.speed=2.6;W.peak=m.peak;W.px=m.peak;W.crestZ=m.cz;popup(name+' caught it!',null,true)}
   else if(G.mode==='play'&&G.phase==='ride'&&W.rid===m.n)popup(name+' dropped in too!',null,true)}
-function roomRideDone(score,barrel){roomSend('r',{sc:score,b:+barrel.toFixed(1),s:SP.id});const me=ROOM.scores[myId]||(ROOM.scores[myId]={best:0,rides:0,list:[]});me.rides++;me.best=Math.max(me.best,score);me.list.push(score)}
-function roomRide(m){const P=ROOM.peers[m.id];const s=ROOM.scores[m.id]||(ROOM.scores[m.id]={best:0,rides:0,list:[]});s.rides++;s.best=Math.max(s.best,m.sc);s.list.push(m.sc);
+function roomRideDone(score,barrel){const H=ROOM.heat,inHeat=!!(H&&!H.done&&G.rideAt>=H.start&&G.rideAt<=H.end);roomSend('r',{sc:score,b:+barrel.toFixed(1),s:SP.id,h:inHeat?H.id:0});
+  const me=ROOM.scores[myId]||(ROOM.scores[myId]={best:0,rides:0,list:[]});me.rides++;me.best=Math.max(me.best,score);me.list.push(score);if(inHeat)heatAdd(myId,score)}
+function roomRide(m){if(m.h&&ROOM.heat&&ROOM.heat.id===m.h)heatAdd(m.id,m.sc);const P=ROOM.peers[m.id];const s=ROOM.scores[m.id]||(ROOM.scores[m.id]={best:0,rides:0,list:[]});s.rides++;s.best=Math.max(s.best,m.sc);s.list.push(m.sc);
   if(P&&m.sc>0)toast('🌊',P.name+' scored '+m.sc.toLocaleString(),(m.b>=1?m.b.toFixed(1)+'s barrel · ':'')+'their best this session: '+s.best.toLocaleString());renderRoomHud()}
 // ----- HUD + room screen
 function renderRoomHud(){const h=$('roomHud');h.hidden=!(ROOM.on&&G.mode==='play');if(h.hidden)return;
-  const rows=[{id:myId,name:myName()+' (you)',col:peerColor(myId),st:G.phase==='ride'?'riding':'paddling'}].concat(Object.values(ROOM.peers).map(P=>({id:P.id,name:P.name,col:P.col,st:P.ph==='ride'?(P.sc?P.sc.toLocaleString():'riding'):P.ph==='beach'?'on the beach':P.spot!==SP.id?'elsewhere':'paddling'})));
-  const key=JSON.stringify(rows)+ROOM.code;if(h._k===key)return;h._k=key;h.innerHTML='';
+  const H=ROOM.heat,live=H&&!H.done;
+  let rows=[{id:myId,name:myName()+' (you)',col:peerColor(myId),st:G.phase==='ride'?'riding':'paddling'}].concat(Object.values(ROOM.peers).map(P=>({id:P.id,name:P.name,col:P.col,st:P.ph==='ride'?(P.sc?P.sc.toLocaleString():'riding'):P.ph==='beach'?'on the beach':P.spot!==SP.id?'elsewhere':'paddling'})));
+  if(live){rows.forEach(r=>{r.st=heatTotal(r.id).toLocaleString()+' pts'});rows.sort((a,b)=>heatTotal(b.id)-heatTotal(a.id))}
+  const now=Date.now(),hl=live?(now<H.start?'Starts in '+Math.ceil((H.start-now)/1000):fmtClock(H.end-now)):'';
+  const key=JSON.stringify(rows)+ROOM.code+hl;if(h._k===key)return;h._k=key;h.innerHTML='';
   const hd=document.createElement('div');hd.className='rh';const a=document.createElement('span');a.className='lbl';a.textContent='Room';const b=document.createElement('b');b.textContent=ROOM.code;hd.append(a,b);h.appendChild(hd);
+  if(live){const hb=document.createElement('div');hb.className='heat';const l=document.createElement('span');l.textContent=now<H.start?'Heat':'Heat · best 2 waves';const t=document.createElement('b');t.textContent=hl;hb.append(l,t);h.appendChild(hb)}
   for(const r of rows){const d=document.createElement('div');d.className='pr';const i=document.createElement('i');i.style.background=r.col;const n=document.createElement('span');n.textContent=r.name;const sm=document.createElement('small');sm.textContent=r.st;d.append(i,n,sm);h.appendChild(d)}}
 function openRoom(){if(G.mode==='play')return;showOnly('room');setNav(null);$('nameTag').hidden=true;renderRoom()}
 function renderRoom(){const c=$('roomCard');if($('room').hidden)return;c.innerHTML='';const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
   if(ROOM.on){c.append(el('h2',null,'Your room'),el('div','code',ROOM.code),el('p','tip','Friends press Play with friends and type this code. Up to 6 surfers. Everyone gets the same waves, and only one person can ride each wave.'));
-    const ul=el('ul','plist');roomMembers().forEach((m,i)=>{const li=el('li');const dot=el('span','pc');dot.style.background=peerColor(m.id);li.append(dot,el('span',null,m.name+(m.id===myId?' (you)':'')),el('span','tag',i===0?'👑 host':m.play?'surfing':'on the beach'));ul.appendChild(li)});c.appendChild(ul);
+    const ul=el('ul','plist');roomMembers().forEach((m,i)=>{const li=el('li');const dot=el('span','pc');dot.style.background=peerColor(m.id);li.append(dot,el('span',null,m.name+(m.id===myId?' (you)':'')));
+      if(NET.token&&m.id!==myId&&m.acct&&!FR.names.has(m.acct.toLowerCase())){const af=el('button','af','+ friend');af.type='button';af.onclick=()=>friendAdd(m.acct);li.appendChild(af)}
+      li.appendChild(el('span','tag',i===0?'👑 host':m.play?'surfing':'on the beach'));ul.appendChild(li)});c.appendChild(ul);
     const sp=SPOTS.find(z=>z.id===SP.id);c.appendChild(el('p','small','Spot: '+sp.name+(ROOM.isHost()?' · you pick the spot (use Spots in the top bar)':' · the host picks the spot')));
+    const H=ROOM.heat;
+    if(H&&!H.done)c.appendChild(el('p','small','🏁 Heat running: '+fmtClock(Math.max(0,H.end-Date.now()))+' left. Your best two waves count.'));
+    else if(ROOM.isHost()){c.appendChild(el('span','lbl','Start a heat (best two waves win)'));const hb=el('div','heatBtns');for(const mins of [5,10,15]){const b=el('button','btn',mins+' min');b.type='button';b.onclick=()=>{hostHeat(mins);startGame()};hb.appendChild(b)}c.appendChild(hb)}
+    else c.appendChild(el('p','small','The host can start a timed heat. Best two waves win.'));
     const r=el('div','row2');const go1=el('button','btn gold','Paddle out');go1.type='button';go1.onclick=()=>startGame();const lv=el('button','btn ghost','Leave room');lv.type='button';lv.onclick=()=>roomLeave();r.append(go1,lv);c.appendChild(r);
+    c.appendChild(lobbyChat(el));c.appendChild(friendsBlock(el));
     const bk=el('button','back','‹ Back to the beach');bk.type='button';bk.onclick=()=>go('home');c.appendChild(bk);return}
   c.append(el('h2',null,'Play with friends'),el('p','tip','Make a room and share its code, or type a friend’s code to join them. You’ll see each other surfing the same waves.'));
   c.appendChild(el('p','small','You’ll show up as “'+myName()+'”. '+(NET.token?'':'Change your name in Avatar, or sign in.')));
@@ -2022,8 +2066,80 @@ function renderRoom(){const c=$('roomCard');if($('room').hidden)return;c.innerHT
   const jr=el('form','joinRow');const inp=el('input');inp.maxLength=4;inp.placeholder='CODE';inp.autocomplete='off';inp.setAttribute('aria-label','Room code');const jb=el('button','btn','Join');jb.type='submit';jr.append(inp,jb);
   jr.onsubmit=e=>{e.preventDefault();roomJoin(inp.value,false)};c.appendChild(jr);
   const msg=el('div','amsg'+(roomMsg&&!/…$/.test(roomMsg)?' err':''),roomMsg);c.appendChild(msg);
+  c.appendChild(friendsBlock(el));
   const bk=el('button','back','‹ Back to the beach');bk.type='button';bk.onclick=()=>go('home');c.appendChild(bk)}
 window.addEventListener('pagehide',()=>{if(ROOM.ch)try{ROOM.ch.untrack()}catch(_){}});
+
+/* ---------- Heats: a shared countdown, everyone's best two waves add up, winner card at the end ---------- */
+const fmtClock=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function hostHeat(mins){const m={id:Math.random().toString(36).slice(2,8),toStart:5000,left:5000+mins*60000,dur:mins};roomSend('h',m);heatStart(m)}
+function heatStart(m,late){const now=Date.now();ROOM.heat={id:m.id,start:now+m.toStart,end:now+m.left,dur:m.dur,scores:{},done:false};$('heatCard').hidden=true;
+  toast('🏁',late?'A heat is running':m.dur+' minute heat!',late?fmtClock(m.left)+' left. Best two waves count':'Starts in 5 seconds. Your best two waves count');sfx('shell');renderRoomHud();if(!$('room').hidden)renderRoom()}
+function heatAdd(id,score){const H=ROOM.heat;if(!H)return;(H.scores[id]||(H.scores[id]=[])).push(score);H.scores[id].sort((a,b)=>b-a);renderRoomHud();if(H.done&&!$('heatCard').hidden)showHeatCard()}
+function heatTotal(id){const H=ROOM.heat;if(!H||!H.scores[id])return 0;return H.scores[id].slice(0,2).reduce((a,b)=>a+b,0)}
+function heatTick(){const H=ROOM.heat;if(!H||H.done)return;const now=Date.now();
+  if(!H.go&&now>=H.start){H.go=true;toast('📣','Heat on!',fmtClock(H.end-H.start)+' on the clock. Go get some waves!');sfx('splash')}
+  if(!H.warn&&H.end-now<60000&&H.end-H.start>90000){H.warn=true;toast('⏱️','One minute left','Get one more wave!')}
+  if(now>=H.end){H.done=true;setTimeout(()=>{if(ROOM.heat===H){showHeatCard();heatReward()}},G.phase==='ride'?6000:1500)}}
+function heatRanking(){const H=ROOM.heat;const mem=roomMembers();const ids=new Set(mem.map(m=>m.id).concat(Object.keys(H.scores)));
+  const nameOf=id=>id===myId?myName():(ROOM.peers[id]&&ROOM.peers[id].name)||((mem.find(m=>m.id===id)||{}).name)||'Surfer';
+  return [...ids].map(id=>({id,name:nameOf(id),tot:heatTotal(id),waves:(H.scores[id]||[]).slice(0,2)})).sort((a,b)=>b.tot-a.tot)}
+function showHeatCard(){const H=ROOM.heat;if(!H)return;const box=$('heatBody');box.innerHTML='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const rk=heatRanking(),w=rk[0];box.append(el('div','trophy',w&&w.tot?'🏆':'🌊'),el('span','lbl',H.dur+' minute heat · Room '+ROOM.code),el('h2',null,w&&w.tot?(w.id===myId?'You won!':w.name+' wins!'):'No waves scored'));
+  const ol=el('ol');rk.forEach((r,i)=>{const li=el('li',i===0&&r.tot?'win':'');li.append(el('span',null,['🥇','🥈','🥉'][i]||(i+1)+'.'),el('span',null,r.name+(r.id===myId?' (you)':'')),el('span','tot',r.tot.toLocaleString()),el('small',null,r.waves.length?r.waves.map(x=>x.toLocaleString()).join(' + '):'no waves'));ol.appendChild(li)});box.appendChild(ol);
+  const b=el('button','btn gold','Keep surfing');b.type='button';b.onclick=()=>{$('heatCard').hidden=true};box.appendChild(b);$('heatCard').hidden=false;sfx('shell')}
+function heatReward(){const H=ROOM.heat;if(!H||H.paid)return;H.paid=true;const rk=heatRanking();if(!rk[0]||!rk[0].tot)return;
+  if(rk[0].id===myId){save.shells+=50;persist();updateShellHud(true);toast('🏆','Heat winner','+50 shells')}else if(heatTotal(myId)>0){save.shells+=15;persist();updateShellHud(true);toast('🏄','Good heat','+15 shells for competing')}}
+
+/* ---------- Room chat ---------- */
+const BAD=/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick\w*|piss\w*|bastard\w*|slut\w*|whore\w*|fag\w*|nigg\w*|retard\w*|wank\w*|twat\w*|asshole\w*|arsehole\w*)\b/gi;
+const clean=t=>String(t||'').slice(0,80).replace(BAD,m=>m[0]+'*'.repeat(m.length-1));
+const QUICK=['🤙','Nice one!','Party wave!','Your wave','Mine!','GG'];
+function chatSend(t){t=clean(t).trim();if(!t||!ROOM.on)return;const m={t,n:myName()};roomSend('m',m);m.id=myId;chatGot(m,true)}
+function chatGot(m,mine){const P=ROOM.peers[m.id];const msg={id:m.id,n:mine?myName():(P?P.name:clean(m.n)||'Surfer'),t:clean(m.t),at:Date.now(),col:mine?peerColor(myId):(P?P.col:'#fff')};
+  ROOM.chat=(ROOM.chat||[]).concat(msg).slice(-30);renderChat();if(!mine)sfx('pump');const lf=document.querySelector('.lobbyChat .feed');if(lf&&!$('room').hidden)renderRoom()}
+function renderChat(){const c=$('chat');c.hidden=!(ROOM.on&&G.mode==='play');if(c.hidden)return;const f=$('chatFeed');f.innerHTML='';
+  for(const m of (ROOM.chat||[]).slice(-6)){const d=document.createElement('div');d.dataset.at=m.at;const b=document.createElement('b');b.style.color=m.col;b.textContent=m.n;d.append(b,m.t);f.appendChild(d)}chatFade()}
+function chatFade(){const now=Date.now();for(const d of $('chatFeed').children)d.classList.toggle('old',now-(+d.dataset.at)>12000)}
+function openChat(){renderChat();$('chat').classList.add('open');$('chatBox').hidden=false;$('chatTip').hidden=true;for(const k in keys)keys[k]=false;const i=$('chatIn');i.value='';i.focus()}
+function closeChat(){$('chat').classList.remove('open');$('chatBox').hidden=true;$('chatTip').hidden=false;$('chatIn').blur()}
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){chatSend($('chatIn').value);closeChat();e.preventDefault()}else if(e.key==='Escape'){closeChat();e.preventDefault()}e.stopPropagation()});
+$('chatIn').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('chatIn')&&!$('chatBox').contains(document.activeElement))closeChat()},150));
+for(const q of QUICK){const b=document.createElement('button');b.type='button';b.textContent=q;b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>{chatSend(q);closeChat()});$('chatQuick').appendChild(b)}
+function lobbyChat(el){const w=el('div','lobbyChat');w.appendChild(el('span','lbl','Room chat'));const f=el('div','feed');
+  const list=(ROOM.chat||[]).slice(-12);if(!list.length)f.appendChild(el('div','small','No messages yet. Say hi!'));
+  for(const m of list){const d=el('div');const b=el('b',null,m.n+' ');b.style.color=m.col;d.append(b,m.t);f.appendChild(d)}w.appendChild(f);
+  const fm=el('form');const i=el('input');i.maxLength=80;i.placeholder='Say something nice…';i.autocomplete='off';const sb=el('button','btn','Send');sb.type='submit';sb.style.cssText='font-size:15px;padding:8px 12px';fm.append(i,sb);
+  fm.onsubmit=e=>{e.preventDefault();chatSend(i.value);i.value=''};w.appendChild(fm);
+  const q=el('div','quick');for(const t of QUICK){const b=el('button',null,t);b.type='button';b.onclick=()=>chatSend(t);q.appendChild(b)}w.appendChild(q);setTimeout(()=>{f.scrollTop=f.scrollHeight},0);return w}
+
+/* ---------- Friends (signed-in players): a list kept on the server + who's online right now ---------- */
+const FR={list:[],names:new Set(),online:{},lobby:null,loaded:false,msg:''};
+async function friendsLoad(){if(!NET.token)return;try{FR.list=await rpc('surf_friends',{p_token:NET.token})||[];FR.names=new Set(FR.list.map(f=>f.name.toLowerCase()));FR.loaded=true}catch(e){FR.msg=e.code==='offline'?'Friends need the public game link.':''}if(!$('room').hidden)renderRoom()}
+async function friendAdd(name){FR.msg='';try{const r=await rpc('surf_friend_add',{p_token:NET.token,p_name:String(name||'').trim()});toast('🤝',r.name+' added','They’re on your friends list now');await friendsLoad()}
+  catch(e){FR.msg={no_such_player:'No surfer with that username.',self:'That’s you!',bad_name:'Type their username.'}[e.code]||errText(e);if(!$('room').hidden)renderRoom()}}
+async function friendRemove(name){try{await rpc('surf_friend_remove',{p_token:NET.token,p_name:name});await friendsLoad()}catch(e){}}
+async function lobbyJoin(){if(!NET.token||FR.lobby)return;let sb;try{sb=await loadSupabase()}catch(e){return}if(FR.lobby||!NET.token)return;
+  const ch=sb.channel('surf-lobby',{config:{presence:{key:myId}}});FR.lobby=ch;
+  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),on={};for(const k in st){const m=st[k][0];if(m&&m.name){const key=m.name.toLowerCase();if(!on[key]||m.room)on[key]=m}}FR.online=on;if(!$('room').hidden)renderRoom()});
+  ch.subscribe(st=>{if(st==='SUBSCRIBED')lobbyTrack()})}
+function lobbyTrack(){if(!FR.lobby)return;if(!NET.token){const ch=FR.lobby;FR.lobby=null;FR.online={};try{ch.untrack();sbClient.removeChannel(ch)}catch(_){}return}
+  FR.lobby.track({name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play'}).catch(()=>{})}
+function ago(t){if(!t)return'';const s=(Date.now()-new Date(t))/1000;return s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'}
+function friendsBlock(el){const w=el('div','sect');w.appendChild(el('span','lbl','Friends'));
+  if(!NET.token){const b=el('button','back','Sign in to add friends and see when they’re online');b.type='button';b.onclick=openAccount;w.appendChild(b);return w}
+  if(!FR.loaded&&!FR.loading){FR.loading=true;friendsLoad().then(()=>{FR.loading=false});lobbyJoin()}
+  const ul=el('ul','plist flist');if(FR.loaded&&!FR.list.length)w.appendChild(el('p','small','No friends yet. Add one by their username, or tap + friend on someone in your room.'));
+  for(const f of FR.list){const on=FR.online[f.name.toLowerCase()];const li=el('li');const d=el('span','on-dot'+(on?' on':''));li.append(d,el('span',null,f.name));
+    if(on&&on.room&&on.room!==ROOM.code){const j=el('button','jn','Join '+on.room);j.type='button';j.onclick=()=>roomJoin(on.room,false);li.appendChild(j)}
+    else li.appendChild(el('span','tag',on?(on.room?'in your room':'online'):(f.last_seen?'seen '+ago(f.last_seen):'')));
+    const x=el('button','af','✕');x.type='button';x.title='Remove '+f.name;x.setAttribute('aria-label','Remove '+f.name);x.onclick=()=>friendRemove(f.name);li.appendChild(x);ul.appendChild(li)}
+  w.appendChild(ul);
+  const fm=el('form','joinRow');const i=el('input');i.maxLength=16;i.placeholder='Friend’s username';i.autocomplete='off';i.style.cssText='font:800 15px var(--body);letter-spacing:0;text-transform:none;text-align:left;padding:8px 10px';
+  const b=el('button','btn','Add');b.type='submit';b.style.cssText='font-size:16px;padding:8px 14px';fm.append(i,b);fm.onsubmit=e=>{e.preventDefault();friendAdd(i.value)};w.appendChild(fm);
+  if(FR.msg)w.appendChild(el('div','amsg err',FR.msg));return w}
+if(NET.token)setTimeout(lobbyJoin,4000);
+
 window.__surfRoom=ROOM;window.__surfNet=NET;
 
 
