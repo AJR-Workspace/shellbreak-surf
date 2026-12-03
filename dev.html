@@ -1949,7 +1949,7 @@ function peerColor(id){const ids=roomMembers().map(m=>m.id);const i=ids.indexOf(
 function nameSprite(name,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='900 34px Nunito, sans-serif';const w=Math.min(250,g.measureText(name).width+36);
   g.fillStyle='rgba(4,32,43,.82)';g.beginPath();if(g.roundRect)g.roundRect((256-w)/2,6,w,50,25);else g.rect((256-w)/2,6,w,50);g.fill();g.fillStyle=col;g.beginPath();g.arc((256-w)/2+20,31,8,0,TAU);g.fill();
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(name,128+8,33,w-40);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));sp.scale.set(2.6,.65,1);sp.renderOrder=5;return sp}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));sp.scale.set(3.4,.85,1);sp.renderOrder=5;return sp}
 function dropPeer(id){const P=ROOM.peers[id];if(!P)return;scene.remove(P.S.root);scene.remove(P.label);P.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});P.label.material.map.dispose();delete ROOM.peers[id]}
 function roomSync(){if(!ROOM.ch)return;const mem=roomMembers(),seen={};
   for(const m of mem){if(m.id===myId)continue;seen[m.id]=1;let P=ROOM.peers[m.id];const col=peerColor(m.id),ek=JSON.stringify(m.eq||{});
