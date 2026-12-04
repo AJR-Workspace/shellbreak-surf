@@ -1591,7 +1591,7 @@ function poseSurfer(S,mode,t,o={}){
   const {body,hips,spine,neck,arms,legs,holder}=S;
   body.rotation.set(0,0,0);body.position.set(0,0,0);spine.rotation.set(0,0,0);neck.rotation.set(0,0,0);holder.position.set(0,0,0);holder.rotation.set(0,0,0);
   for(const a of arms){a.sh.rotation.set(0,0,0);a.el.rotation.set(0,0,0)}
-  for(const l of legs){l.hp.rotation.set(0,0,0);l.kn.rotation.set(0,0,0)}
+  for(const l of legs){l.hp.rotation.set(0,0,0);l.kn.rotation.set(0,0,0);if(l.ft)l.ft.rotation.set(0,0,0)}
   if(mode==='hold'){
     hips.position.y=.94;holder.rotation.set(-Math.PI/2,Math.PI,0);holder.quaternion.premultiply(HOLD_LEAN);holder.position.set(.72,S.dim.len/2-.34,-.08);// board planted tail-first in the sand, leaning in
     arms[1].sh.rotation.set(-.05,0,.42);arms[1].el.rotation.set(-.55,0,0);
@@ -1620,6 +1620,10 @@ function poseSurfer(S,mode,t,o={}){
     for(const [i,l] of legs.entries()){const sgn=i?-1:1,kk=clamp(k+sgn*fw*.35,0,1.2);l.hp.rotation.z=sgn*(.36+.1*k)-fw*.1;l.hp.rotation.x=-.75*kk;l.kn.rotation.x=1.35*kk}
     spine.rotation.x=.22+.55*k+tilt*.35;spine.rotation.z=lean*.3+sw*.25;spine.rotation.y=tw;neck.rotation.x=-.18-.45*k-tilt*.25;neck.rotation.y=-1.0-tw*.7;neck.rotation.z=-sw*.2;
     for(const [i,a] of arms.entries()){const sgn=i?1:-1,lead=i?1:-1;a.sh.rotation.z=sgn*(1.05-.3*k)+lean*.25+ar*.35;a.sh.rotation.x=-.25-ar*.5*lead-tw*.4*lead;a.el.rotation.x=-.45-Math.abs(ar)*.35}
+    if(o.tuck){const u=o.tuck;// deep barrel tuck: drop low, slide the front foot right up the board (hang ten), back knee nearly on the deck, arms reaching forward
+      hips.position.y-=.08*u;hips.position.x-=.3*u;
+      for(const [i,l] of legs.entries()){const front=i===1;l.hp.rotation.z+=(i?-1:1)*(front?.42:-.12)*u;l.hp.rotation.x+=(front?-.05:-.3)*u;l.kn.rotation.x+=(front?.1:.45)*u;l.ft.rotation.x=(front?-.05:-.5)*u}
+      spine.rotation.x+=.35*u;neck.rotation.x-=.3*u;for(const [i,a] of arms.entries()){const sgn=i?1:-1;a.sh.rotation.z=lerp(a.sh.rotation.z,sgn*.75,u);a.sh.rotation.x=lerp(a.sh.rotation.x,-1.1,u);a.el.rotation.x=lerp(a.el.rotation.x,-.35,u)}}
     if(o.air){const up=o.air;for(const [i,a] of arms.entries()){const sgn=i?1:-1;a.sh.rotation.z=sgn*(1.35+up*.3);a.el.rotation.x=-.25}}
     if(mode==='grab'){arms[1].sh.rotation.set(-1.25,0,.3);arms[1].el.rotation.x=-.2;spine.rotation.x=1.0}
     if(mode==='super'){body.rotation.x=.9;body.rotation.z=.45;for(const [i,a] of arms.entries())a.sh.rotation.z=(i?1:-1)*(1.5+Math.sin(1.8)*.6)}
@@ -1632,6 +1636,7 @@ function poseSurfer(S,mode,t,o={}){
       holder.position.set(Math.sin(t*1.7)*1.2*(1-k),1.4*Math.sin(Math.min(t*2.6,Math.PI))-.3*(1-k),-2.4*(1-k));holder.rotation.set(t*8*k+1.2*(1-k),t*4*k,t*5*k)}
   }
 }
+
 
 /* ================= Game state ================= */
 let surfer=null;
@@ -2070,7 +2075,7 @@ function updateLineup(dt){const vis=(G.mode==='play'||G.mode==='menu')&&!ROOM.on
     if(L.st==='sit')poseSurfer(L.S,'sit',G.time+L.ph,{look:Math.sin(G.time*.4+L.ph)*.9+(W.state==='approach'?0:0)});
     else{L.pp=(L.pp==null?L.ph:L.pp)+dt*3*(L.st==='duck'?.5:L.st==='back'?.8:1.05);poseSurfer(L.S,'paddle',G.time,{ph:L.pp})}}}
 /* ================= Body dynamics: springy weight, lean and arm lag ================= */
-const BD={c:0,cv:0,t:0,tv:0,w:0,wv:0,f:0,fv:0,s:0,sv:0,a:0,av:0};
+const BD={c:0,cv:0,t:0,tv:0,w:0,wv:0,f:0,fv:0,s:0,sv:0,a:0,av:0,k:0,kv:0};
 function spr(k,tgt,K,C,dt){const v=k+'v';BD[v]+=(K*(tgt-BD[k])-C*BD[v])*dt;BD[k]+=BD[v]*dt}
 function kick(c){BD.cv+=c}
 /* ================= Placement & camera ================= */
@@ -2111,10 +2116,10 @@ function placeSurfer(){
   const dt=G.dt||.016,steer=(keys['a']?1:keys['d']?-1:0)*G.dir,gT=clamp((G.om||0)*G.V*.045,-1,1);
   let cT=keys[' ']?1:G.inCurl?.78:.3+.25*Math.abs(gT)+.1*(keys['a']||keys['d']?1:0);
   if(G.air){const vy=G.air.vy||0;cT=vy>2?.55:vy<-3?.15:.35}
-  spr('c',cT,70,9,dt);spr('t',G.air?0:gT*.38,38,8,dt);spr('w',G.air?0:-gT*.55,26,6,dt);
+  spr('c',cT,70,9,dt);spr('k',keys[' ']&&!G.air&&!G.wipeT?1:0,40,11,dt);spr('t',G.air?0:gT*.38,38,8,dt);spr('w',G.air?0:-gT*.55,26,6,dt);
   spr('f',clamp((G.V-10)*.04,-.4,.5)+(G.s>.8?-.2:0),20,7,dt);spr('s',0,30,4,dt);spr('a',G.air?0:gT,14,3.2,dt);
   if(G.wipeT)poseSurfer(S,'wipe',G.wipeT);else if(G.air&&(keys[' ']||keys['q']))poseSurfer(S,keys['q']?'super':'grab',G.time,{crouch:.8});
-  else poseSurfer(S,'stand',G.time,{crouch:BD.c,lean:steer*.6,tilt:BD.t,twist:BD.w,fwd:BD.f,sway:BD.s+Math.sin(G.time*2.3)*.04,arm:BD.a,air:G.air?clamp((G.air.vy||0)*.12,-1,1):0});
+  else poseSurfer(S,'stand',G.time,{crouch:BD.c,tuck:clamp(BD.k,0,1),lean:steer*.6,tilt:BD.t,twist:BD.w,fwd:BD.f,sway:BD.s+Math.sin(G.time*2.3)*.04,arm:BD.a,air:G.air?clamp((G.air.vy||0)*.12,-1,1):0});
 }
 const want=new THREE.Vector3(),look=new THREE.Vector3();
 let viewShift=0;
