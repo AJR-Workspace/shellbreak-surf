@@ -1173,20 +1173,21 @@ function applySpot(sp){
    dir: +1 peels toward +x (a left for the surfer), -1 toward -x (a right), 0 both ways (A-frame).
    ft: the usual range in feet; today's report picks inside it and sets the wave height.
    curl: how hollow it barrels. thick: how far the lip throws. peel: how fast it breaks down the line.
+   spray = how much offshore spray feathers off the lip, heavy = how thick and white the throwing lip is, roll = a soft wave whose crest crumbles over instead of barrelling.
    optional: tube = how far the barrel runs ahead of the curl, hold = how hollow even the open sections stay, run = how slowly the wave walks to the beach (longer rides). */
 const SPOTS=[
- {id:'pipeline',name:'Banzai Pipeline',where:'Oʻahu, Hawaiʻi',lat:21.66,lon:-158.05,dir:0,ft:[6,15],curl:1,thick:1,peel:10.5,pal:'tropical',scene:'jungle',temp:25,desc:'The most famous barrel in the world. Pipeline goes left and Backdoor goes right, over a shallow lava reef off Ehukai Beach.',facts:['A-frame','Barrel','Reef']},
- {id:'jaws',name:'Peʻahi (Jaws)',where:'Maui, Hawaiʻi',lat:20.94,lon:-156.3,dir:-1,ft:[25,45],curl:.72,thick:1.2,peel:12,pal:'tahiti',scene:'greenCliffs',temp:24,desc:'Outer-reef giants under green cliffs. A huge, fast right with a giant face to draw lines on.',facts:['Right','Giant','Reef']},
- {id:'teahupoo',name:'Teahupoʻo',where:'Tahiti',lat:-17.85,lon:-149.27,dir:1,ft:[6,14],curl:1.2,thick:1.5,peel:11.5,pal:'tahiti',scene:'mountains',temp:27,desc:'The heaviest left on the planet. The lip is almost as thick as the wave is tall.',facts:['Left','Heavy','Barrel']},
- {id:'mavericks',name:'Mavericks',where:'California, USA',lat:37.49,lon:-122.5,dir:-1,ft:[18,35],curl:.6,thick:1.15,peel:11,pal:'cold',scene:'rock',temp:12,desc:'Cold, grey and enormous. A big-wave right that breaks far off the rocks near Half Moon Bay.',facts:['Right','Big wave','Cold']},
- {id:'nazare',name:'Nazaré',where:'Portugal',lat:39.6,lon:-9.07,dir:0,ft:[25,60],curl:.45,thick:1,peel:9,pal:'atlantic',scene:'nazare',temp:15,desc:'The tallest waves ever ridden, pushed up by an undersea canyon. A moving mountain of water with a lighthouse watching.',facts:['A-frame','Giant','Beach']},
- {id:'snapper',name:'Snapper Rocks',where:'Gold Coast, Australia',lat:-28.16,lon:153.55,dir:-1,ft:[3,6],curl:.75,thick:.9,peel:13,pal:'gold',scene:'town',temp:23,desc:'A long, fast right-hand point break. Speed down the line and pull into little sand barrels.',facts:['Right','Point','Fast']},
- {id:'uluwatu',name:'Uluwatu',where:'Bali, Indonesia',lat:-8.81,lon:115.09,dir:1,ft:[4,9],curl:.68,thick:.95,peel:12,pal:'tahiti',scene:'limestone',temp:28,desc:'Long lefts peeling below pale limestone cliffs. Great walls for big turns.',facts:['Left','Reef','Walls']},
- {id:'jbay',name:'Jeffreys Bay',where:'South Africa',lat:-34.05,lon:24.93,dir:-1,ft:[4,9],curl:.7,thick:.95,peel:14.5,pal:'cape',scene:'scrub',temp:19,desc:'One of the longest, most perfect rights anywhere. It runs and runs, so keep your speed up.',facts:['Right','Point','Long']},
- {id:'cloudbreak',name:'Cloudbreak',where:'Fiji',lat:-17.86,lon:177.19,dir:1,ft:[6,12],curl:.88,thick:1.05,peel:12.5,pal:'tahiti',scene:'jungle',temp:27,desc:'A powerful left on a reef far out at sea. Fast, hollow sections and warm blue water.',facts:['Left','Reef','Hollow']},
- {id:'hossegor',name:'Hossegor',where:'France',lat:43.66,lon:-1.44,dir:0,ft:[3,8],curl:.9,thick:1.05,peel:10,pal:'biscay',scene:'dunes',temp:18,desc:'Punchy beach-break peaks that go left and right, with sand dunes and pine forest behind.',facts:['A-frame','Beach','Punchy']},
- {id:'skeleton',name:'Skeleton Bay',where:'Namibia',lat:-22.9,lon:14.4,dir:1,ft:[4,8],curl:1,thick:1.15,peel:16,tube:1.7,hold:.9,run:.7,pal:'namib',scene:'desert',temp:16,desc:'One of the longest left barrels on earth: a sand point that runs for over a kilometre, with nothing but desert dunes on the shore.',facts:['Left','Point','Endless']},
- {id:'malibu',name:'Malibu',where:'California, USA',lat:34.03,lon:-118.68,dir:-1,ft:[2,4],curl:.22,thick:.8,peel:9,pal:'calm',scene:'scrub',temp:18,desc:'Small, smooth, peeling rights. The classic longboard wave, perfect for learning.',facts:['Right','Point','Mellow']}];
+ {id:'pipeline',name:'Banzai Pipeline',where:'Oʻahu, Hawaiʻi',lat:21.66,lon:-158.05,dir:0,ft:[6,15],curl:1,thick:1,peel:10.5,spray:0.9,heavy:1,pal:'tropical',scene:'jungle',temp:25,desc:'The most famous barrel in the world. Pipeline goes left and Backdoor goes right, over a shallow lava reef off Ehukai Beach.',facts:['A-frame','Barrel','Reef']},
+ {id:'jaws',name:'Peʻahi (Jaws)',where:'Maui, Hawaiʻi',lat:20.94,lon:-156.3,dir:-1,ft:[25,45],curl:.72,thick:1.2,peel:12,spray:1,heavy:1.1,pal:'tahiti',scene:'greenCliffs',temp:24,desc:'Outer-reef giants under green cliffs. A huge, fast right with a giant face to draw lines on.',facts:['Right','Giant','Reef']},
+ {id:'teahupoo',name:'Teahupoʻo',where:'Tahiti',lat:-17.85,lon:-149.27,dir:1,ft:[6,14],curl:1.2,thick:1.5,peel:11.5,spray:1,heavy:1.35,pal:'tahiti',scene:'mountains',temp:27,desc:'The heaviest left on the planet. The lip is almost as thick as the wave is tall.',facts:['Left','Heavy','Barrel']},
+ {id:'mavericks',name:'Mavericks',where:'California, USA',lat:37.49,lon:-122.5,dir:-1,ft:[18,35],curl:.6,thick:1.15,peel:11,spray:0.75,heavy:1,roll:0.2,pal:'cold',scene:'rock',temp:12,desc:'Cold, grey and enormous. A big-wave right that breaks far off the rocks near Half Moon Bay.',facts:['Right','Big wave','Cold']},
+ {id:'nazare',name:'Nazaré',where:'Portugal',lat:39.6,lon:-9.07,dir:0,ft:[25,60],curl:.45,thick:1,peel:9,spray:0.6,heavy:0.85,roll:0.55,pal:'atlantic',scene:'nazare',temp:15,desc:'The tallest waves ever ridden, pushed up by an undersea canyon. A moving mountain of water with a lighthouse watching.',facts:['A-frame','Giant','Beach']},
+ {id:'snapper',name:'Snapper Rocks',where:'Gold Coast, Australia',lat:-28.16,lon:153.55,dir:-1,ft:[3,6],curl:.75,thick:.9,peel:13,spray:0.6,heavy:0.65,pal:'gold',scene:'town',temp:23,desc:'A long, fast right-hand point break. Speed down the line and pull into little sand barrels.',facts:['Right','Point','Fast']},
+ {id:'uluwatu',name:'Uluwatu',where:'Bali, Indonesia',lat:-8.81,lon:115.09,dir:1,ft:[4,9],curl:.68,thick:.95,peel:12,spray:0.65,heavy:0.7,pal:'tahiti',scene:'limestone',temp:28,desc:'Long lefts peeling below pale limestone cliffs. Great walls for big turns.',facts:['Left','Reef','Walls']},
+ {id:'jbay',name:'Jeffreys Bay',where:'South Africa',lat:-34.05,lon:24.93,dir:-1,ft:[4,9],curl:.7,thick:.95,peel:14.5,spray:0.7,heavy:0.7,pal:'cape',scene:'scrub',temp:19,desc:'One of the longest, most perfect rights anywhere. It runs and runs, so keep your speed up.',facts:['Right','Point','Long']},
+ {id:'cloudbreak',name:'Cloudbreak',where:'Fiji',lat:-17.86,lon:177.19,dir:1,ft:[6,12],curl:.88,thick:1.05,peel:12.5,spray:0.85,heavy:0.95,pal:'tahiti',scene:'jungle',temp:27,desc:'A powerful left on a reef far out at sea. Fast, hollow sections and warm blue water.',facts:['Left','Reef','Hollow']},
+ {id:'hossegor',name:'Hossegor',where:'France',lat:43.66,lon:-1.44,dir:0,ft:[3,8],curl:.9,thick:1.05,peel:10,spray:0.7,heavy:0.9,pal:'biscay',scene:'dunes',temp:18,desc:'Punchy beach-break peaks that go left and right, with sand dunes and pine forest behind.',facts:['A-frame','Beach','Punchy']},
+ {id:'skeleton',name:'Skeleton Bay',where:'Namibia',lat:-22.9,lon:14.4,dir:1,ft:[4,8],curl:1,thick:1.15,peel:16,tube:1.7,hold:.9,run:.7,spray:0.85,heavy:1,pal:'namib',scene:'desert',temp:16,desc:'One of the longest left barrels on earth: a sand point that runs for over a kilometre, with nothing but desert dunes on the shore.',facts:['Left','Point','Endless']},
+ {id:'malibu',name:'Malibu',where:'California, USA',lat:34.03,lon:-118.68,dir:-1,ft:[2,4],curl:.22,thick:.8,peel:9,spray:0.3,heavy:0.4,roll:1,pal:'calm',scene:'scrub',temp:18,desc:'Small, smooth, peeling rights. The classic longboard wave, perfect for learning.',facts:['Right','Point','Mellow']}];
 const PAL={
  tropical:{deep:'#04303a',body:'#0a5b5c',glass:'#33bfa0',sky:'#5aa7dc',hor:'#d6e8ee',fog:'#c9e1e8',cloud:0,sun:2.2},
  tahiti:{deep:'#022f48',body:'#06607e',glass:'#2fd3c4',sky:'#4f9fe0',hor:'#d3e9f2',fog:'#c6e2ec',cloud:0,sun:2.3},
@@ -1297,7 +1298,7 @@ function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if
 
   const mp=mainGeom.attributes.position.array,mf=mainGeom.attributes.aFoam.array,mt=mainGeom.attributes.aThin.array;
   const lp=lipGeom.attributes.position.array,lf=lipGeom.attributes.aFoam.array,lt=lipGeom.attributes.aThin.array;
-  const ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
+  const HV=clamp(SP.heavy||.7,0,1.4)*.75,RL=SP.roll||0,ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
   const topRow=(NF-1)*SUB;
   for(let i=0;i<NX;i++){
     const x=x0+i*dx,p=waveAt(x);section(p);
@@ -1317,13 +1318,14 @@ function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if
       if(!front&&p.b>0)foam=Math.max(foam,p.b*.12*smooth(-14,-3,zr));
       if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.45*(1-smooth(4,22,zr)));
       if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
+      if(RL&&front&&!idle&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
       if(idle)foam=0;
       mf[i*NMAIN+j]=foam*edge;mt[i*NMAIN+j]=thin;
       if(yn<.12&&foam*edge<.25)mp[o+1]-=.14*(1-smooth(.02,.12,yn))*(1-foam*edge*4);// flat, foam-free rows tuck just under the open ocean so the two never z-fight
     }
     for(let j=0;j<NLIP;j++){
       const o=(i*NLIP+j)*3,u=j/(NLIP-1);lp[o]=x;lp[o+1]=secLip[j*2+1]*H;lp[o+2]=W.crestZ+secLip[j*2];
-      lt[i*NLIP+j]=(.85-.45*u)*(1-p.b)*edge;lf[i*NLIP+j]=clamp(smooth(.75,1,u)*p.c*.9+p.b*.8,0,1)*edge;
+      const lfo=clamp(smooth(.9-.4*HV,1,u)*p.c*(.8+.4*HV)+p.b*.8,0,1);lt[i*NLIP+j]=(.85-.45*u)*(1-p.b)*(1-.7*lfo)*edge;lf[i*NLIP+j]=lfo*edge;
     }
   }
   for(const g of [mainGeom,lipGeom]){g.attributes.position.needsUpdate=true;g.attributes.aFoam.needsUpdate=true;g.attributes.aThin.needsUpdate=true;g.computeVertexNormals()}
@@ -1368,7 +1370,11 @@ function waveSpray(dt,cx){
   for(const sd of [1,-1]){if(SP.dir&&sd!==SP.dir)continue;const px=W.peak+sd*(W.px-W.peak),mx=x=>W.peak+sd*(x-W.peak);if(Math.abs(px-cx)>260)continue;
   for(let k=0;k<rate*1.2;k++){const x=mx(W.px+rnd(-2,3));emit(x,rnd(.2,1.6)*CAMS,W.crestZ+rnd(3.5,5.5)*WS*SP.thick,rnd(-2,2),rnd(4,11),rnd(-1,3),rnd(.9,2.4),.85,rnd(.6,1.3),.6,1.2)}
   for(let k=0;k<rate*.5;k++){const x=mx(W.px+rnd(-12,0));emit(x,rnd(.5,2.8),W.crestZ+rnd(0,6)*WS,rnd(-1,1),rnd(1,3),rnd(-1,1),rnd(2,4),.35,rnd(1.2,2.2),1.5,1.5)}
-  for(let k=0;k<rate*.6;k++){const lx=W.px+rnd(0,45),x=mx(lx),p=waveAt(x);if(p.H<1.5)continue;emit(x,p.H*rnd(1,1.12),W.crestZ+rnd(-.5,.8),rnd(-.5,.5),rnd(.8,2.2),rnd(-4,-2),rnd(1.5,3.5),.22*smooth(1.5,3.5,p.H),rnd(1.8,3.2),2.2,1.6)}}
+  const spr=SP.spray!=null?SP.spray:.6;
+  for(let k=0;k<rate*(.4+.8*spr);k++){const lx=W.px+rnd(0,45),x=mx(lx),p=waveAt(x);if(p.H<1.5)continue;emit(x,p.H*rnd(1,1.12),W.crestZ+rnd(-.5,.8),rnd(-.5,.5),rnd(.8,2.2),rnd(-4,-2),rnd(1.5,3.5),.22*smooth(1.5,3.5,p.H),rnd(1.8,3.2),2.2,1.6)}
+  // offshore wind feathering: streaks of spray torn up and back off the throwing lip all along the barrel
+  for(let k=0;k<rate*5*spr;k++){const lx=W.px+rnd(-3,38),x=mx(lx),p=waveAt(x);if(p.H<1.2||p.c<.25||p.b>.6)continue;section(p);const tz=secLip[(NLIP-1)*2]*.6,ty=Math.max(p.H,secLip[(NLIP-1)*2+1]*p.H);
+    for(let q=0;q<3;q++)emit(x+rnd(-.3,.3),ty+(.2+q*.45)*CAMS,W.crestZ+tz*.5,rnd(-.3,.3),rnd(4,8)*CAMS,-rnd(1.2,3)*CAMS,rnd(1.1,2.4)*CAMS,.9*smooth(.25,.7,p.c),rnd(.9,1.6),1.6,1.8)}}
 }
 
 /* ================= Surfer & board ================= */
