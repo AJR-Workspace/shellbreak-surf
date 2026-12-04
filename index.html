@@ -1320,13 +1320,13 @@ function poseSurfer(S,mode,t,o={}){
   }else if(mode==='paddle'){
     // prone paddling is a crawl stroke: reach forward, pull a long straight-ish arm down through the water to the hip,
     // then a quicker bent-elbow recovery out to the side; the body rolls toward the pulling arm and the head stays up
-    const ph=t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;body.position.set(0,.17,-.55);hips.position.y=0;
+    const ph=t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;body.position.set(0,.1,-.5);hips.position.y=0;
     body.rotation.y=Math.sin(ph)*.16;neck.rotation.x=-1.05+Math.sin(ph*2)*.04;neck.rotation.z=-Math.sin(ph)*.1;neck.rotation.y=Math.sin(ph)*.06;spine.rotation.x=-.12;
     for(const [i,a] of arms.entries()){const sd=i?1:-1,u=(((ph+(i?Math.PI:0))/TAU)%1+1)%1;let th,el,ab;
       if(u<.58){const k=u/.58,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;th=Math.PI+Math.PI*e;el=-.18-.55*Math.sin(Math.PI*k);ab=.1+.06*Math.sin(Math.PI*k)}
       else{const k=(u-.58)/.42;th=TAU+Math.PI*k;el=-.2-1.35*Math.sin(Math.PI*k);ab=.2+.75*Math.sin(Math.PI*k)}
       a.sh.rotation.set(th,0,sd*ab);a.el.rotation.x=el}
-    for(const [i,l] of legs.entries()){l.hp.rotation.z=(i?-1:1)*.06;l.hp.rotation.x=.06;l.kn.rotation.x=.22+Math.sin(ph*2+i*Math.PI)*.06}
+    for(const [i,l] of legs.entries()){l.hp.rotation.z=(i?-1:1)*.05;l.hp.rotation.x=-.1;l.kn.rotation.x=.1+Math.sin(ph*2+i*Math.PI)*.05}// legs rest together along the deck, feet just off the tail
   }else{
     const k=clamp(o.crouch||0,0,1.15),lean=o.lean||0,tilt=o.tilt||0,tw=o.twist||0,fw=o.fwd||0,sw=o.sway||0,ar=o.arm||0;
     body.rotation.order='ZYX';body.rotation.set(0,Math.PI/2,tilt);
