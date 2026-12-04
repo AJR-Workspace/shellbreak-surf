@@ -35,13 +35,13 @@ body.artOn #game{background:transparent}
 .hc.career .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fff,#eafff4);box-shadow:0 0 12px rgba(255,255,255,.6)}
 .hc.career .sub{display:block;font:400 18px var(--display);font-style:italic;letter-spacing:.02em}
 .hrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.hc.mini{height:128px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
-.hc.mini b{font:400 25px var(--display);font-style:italic;line-height:.95;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.hc.mini{height:62px;padding:8px 12px;display:flex;flex-direction:row;align-items:center;gap:10px}.hc.mini br{display:none}.hc.mini .stk.sm{font-size:12px;padding:2px 8px;flex:none}
+.hc.mini b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font:400 18px var(--display);font-style:italic;line-height:.95;text-shadow:0 3px 0 rgba(0,0,0,.3)}
 .hc.xm{background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.25),transparent 40%),linear-gradient(160deg,#a2182b,#d9303a 60%,#7a1020)}
-.hc.xm::after{content:'❄';position:absolute;right:12px;top:6px;font-size:46px;opacity:.6;animation:xSpin 9s linear infinite}
+.hc.xm{padding-right:40px}.hc.xm::after{content:'❄';position:absolute;right:10px;top:50%;margin-top:-16px;font-size:28px;line-height:1;opacity:.6;animation:xSpin 9s linear infinite}
 .hc.xm::before{content:'';position:absolute;inset:auto 0 0;height:7px;background:repeating-linear-gradient(-45deg,#fff 0 9px,#ff4d5e 9px 18px)}
 .hc.daily{background:linear-gradient(160deg,#2c3d8c,#4b62cf 65%,#6a5bd1)}
-.hc.daily .ring{align-self:flex-start;font:400 22px var(--display);font-style:italic;background:rgba(0,0,0,.25);border-radius:99px;padding:3px 12px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.hc.daily .ring{flex:none;font:400 17px var(--display);font-style:italic;background:rgba(0,0,0,.25);border-radius:99px;padding:3px 12px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
 .hc.contest{flex:none;min-height:84px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:14px 14px 14px 20px;background:linear-gradient(100deg,#8e1b2a,#c9303a 55%,#e3524a)}
 .hc.contest .tro{width:40px;height:40px}
 .hc.contest b{display:block;font:400 30px var(--display);font-style:italic;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.3)}
@@ -66,7 +66,7 @@ body.artOn #game{background:transparent}
 .hfoot button{border:0;background:none;color:rgba(255,255,255,.75);padding:0}.hfoot button:hover{color:#fff}
 #home .foot{display:none}
 @media (max-width:1100px){#metaCard{display:none}#metaCard.show{display:grid}}
-@media (max-width:760px){#homeCol{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px))}.hc.career{min-height:120px}.hc.mini{height:96px}.hfoot{gap:12px;font-size:12px;left:16px;right:auto}#earnBtn{display:none}}
+@media (max-width:760px){#homeCol{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px))}.hc.career{min-height:120px}.hc.mini{height:56px}.hfoot{gap:12px;font-size:12px;left:16px;right:auto}#earnBtn{display:none}}
 </style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -194,14 +194,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #spotPanel .pClose{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:rgba(4,32,43,.6);color:#fff;font-weight:900;cursor:pointer}
 #spotPanel.mini .report,#spotPanel.mini .rpGrid,#spotPanel.mini .facts,#spotPanel.mini p,#spotPanel.mini .lbl{display:none}
 #spotPanel.mini h3{font-size:22px;padding-right:36px}
-#xmasCard{position:absolute;left:50%;transform:translateX(-50%);top:calc(78px + env(safe-area-inset-top,0px));width:min(430px,calc(100vw - 740px));padding:0;overflow:hidden;border:1px solid rgba(255,209,102,.55);background:linear-gradient(180deg,rgba(120,18,30,.92),rgba(60,10,20,.92))}
+#xmasCard{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(78px + env(safe-area-inset-top,0px));width:min(330px,calc(100vw - 32px));z-index:5;padding:0;overflow:hidden;border:1px solid rgba(255,209,102,.55);background:linear-gradient(180deg,rgba(120,18,30,.92),rgba(60,10,20,.92))}
 #xmasCard::before{content:'';position:absolute;inset:0 0 auto;height:8px;background:repeating-linear-gradient(-45deg,#ff4d5e 0 10px,#fff 10px 20px)}
 .xHead{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 12px 6px;box-sizing:border-box;text-align:center}
-.xHead small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#ffd166}.xHead b{font:400 26px var(--display);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.xHead b{font-size:22px!important}.xHead small{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#ffd166}.xHead b{font:400 26px var(--display);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .xSnow{font-size:22px;color:#dff6ff;animation:xSpin 6s linear infinite}@keyframes xSpin{to{transform:rotate(360deg)}}
 .xBody{padding:0 14px 12px;display:grid;gap:9px}.xList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.xList li{display:grid;grid-template-columns:24px 1fr;align-items:center;font-size:12.5px;font-weight:800;line-height:1.2;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.08)}.xList li span{font-size:18px}
-.xBtns{display:flex;gap:8px}.xBtns .btn{flex:1;font-size:15px;padding:10px 8px}
+.xList li{display:grid;grid-template-columns:20px 1fr;align-items:center;font-size:11.5px;font-weight:800;line-height:1.2;padding:4px 6px;border-radius:10px;background:rgba(255,255,255,.08)}.xList li span{font-size:18px}
+.xBtns{display:flex;gap:8px}.xBtns .btn{flex:1;font-size:13px;padding:8px 6px}#home:has(#xmasCard.show) #metaCard{display:none}#home:has(#xmasCard.show) #logo10,#home:has(#metaCard.show) #logo10{visibility:hidden}
 .brand span{background:repeating-linear-gradient(-45deg,#ff5a68 0 12px,#fff6ee 12px 24px);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 0 rgba(4,32,43,.55))}
 @media (max-width:1180px){#xmasCard{width:auto;left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;top:auto;bottom:calc(60px + env(safe-area-inset-bottom,0px));max-width:330px}#xmasCard:not(.open) .xBody{display:none}#xmasCard:not(.open) .xHead{padding:12px 16px 6px}#xmasCard:not(.open) .xHead b{font-size:20px}}
 #metaCard{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(78px + env(safe-area-inset-top,0px));width:min(330px,calc(100vw - 32px));padding:12px 14px 14px;display:grid;gap:10px;max-height:calc(100vh - 190px);overflow:auto}
@@ -621,8 +621,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
       <span class="rname" id="hcRank">Grom</span><span class="bar"><i id="hcBar" style="width:0%"></i></span><span class="sub" id="hcNext">80 CP to Local hero</span></button>
     <button class="hc story" id="hcStory" type="button"><span class="dots"></span><svg class="van" viewBox="0 0 74 46" aria-hidden="true"><rect x="10" y="2" width="44" height="3" rx="1.5" fill="#f6f2e6"/><rect x="3" y="6" width="66" height="30" rx="7" fill="#f1e9d2"/><path d="M3 22h66v8a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="#5fb8a6"/><rect x="9" y="10" width="14" height="9" rx="2" fill="#1d2a33"/><rect x="27" y="10" width="14" height="9" rx="2" fill="#1d2a33"/><rect x="45" y="10" width="11" height="9" rx="2" fill="#1d2a33"/><path d="M59 10h5l3 9h-8z" fill="#1d2a33"/><circle cx="17" cy="37" r="6" fill="#1b1c1e"/><circle cx="17" cy="37" r="2.6" fill="#d9dde2"/><circle cx="56" cy="37" r="6" fill="#1b1c1e"/><circle cx="56" cy="37" r="2.6" fill="#d9dde2"/></svg><span><b>Story mode</b><small>Van life and road trips on Driftwood Island</small></span><span class="go">›</span></button>
     <div class="hrow">
-      <button class="hc mini xm" id="hcXmas" type="button"><span class="stk sm">New</span><b>Holiday<br>Swell</b></button>
-      <button class="hc mini daily" id="hcDaily" type="button"><span class="dots"></span><span class="ring" id="hcDailyN">0/3</span><b>Daily<br>challenges</b></button>
+      <button class="hc mini xm" id="hcXmas" type="button"><span class="stk sm">New</span><b>Holiday Swell</b></button>
+      <button class="hc mini daily" id="hcDaily" type="button"><span class="dots"></span><span class="ring" id="hcDailyN">0/3</span><b>Daily challenges</b></button>
     </div>
     <button class="hc contest" id="hcContest" type="button"><span class="dots"></span><svg class="tro"><use href="#i-trophy"/></svg><span><b id="hcContestName">Contest</b><small id="hcContestSub">5 minutes · best two waves count · surfers at your level</small></span><span class="go">›</span></button>
   <div class="card" id="playCard">
@@ -2442,10 +2442,10 @@ function swatch(it){
 }
 /* ---------- Board painter: paint your own board with colours and brushes ---------- */
 // you paint the board lying sideways (nose on the right); it's stored as the board's 128x512 artwork
-function painterOpen(){if(!save.owned.includes('artPaint'))return;for(const k in keys)keys[k]=false;let P=$('painter');if(P)P.remove();
+function painterOpen(){const owned=save.owned.includes('artPaint');for(const k in keys)keys[k]=false;let P=$('painter');if(P)P.remove();
   const h=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   P=h('div');P.id='painter';const card=h('div','pcard');P.appendChild(card);
-  const top=h('div','ptop');top.append(h('h3',null,'🖌️ Paint your board'),h('small',null,'Nose on the right · tail on the left'));card.appendChild(top);
+  const top=h('div','ptop');top.append(h('h3',null,owned?'🖌️ Paint your board':'🖌️ Try painting your board'),h('small',null,owned?'Nose on the right · tail on the left':'Free to try · 2,000 shells to keep it on your board'));card.appendChild(top);
   const W2=1024,H2=256,deckCol=ITEM[save.eq.deck].col;
   const wrap=h('div','pwrap');const cv=h('canvas','pc');cv.width=W2;cv.height=H2;wrap.appendChild(cv);card.appendChild(wrap);
   const g=cv.getContext('2d');
@@ -2480,7 +2480,9 @@ function painterOpen(){if(!save.owned.includes('artPaint'))return;for(const k in
   // save / cancel
   const foot=h('div','pfoot');const msg=h('small',null,'Your painting saves to your account and friends in your room see it on your board.');
   const btns=h('div','tl');const cancel=h('button',null,'Cancel');cancel.type='button';cancel.onclick=()=>P.remove();
-  const ok=h('button','on','Save paint job ✓');ok.type='button';ok.onclick=()=>{const d=paintEncode(layer);if(!d){msg.textContent='That painting is too detailed to save. Try fewer tiny strokes.';return}
+  const ok=h('button','on',owned?'Save paint job ✓':'Buy and save · 🐚 2,000');ok.type='button';if(!owned)msg.textContent='Paint anything you like to see how it looks. It only goes on your board when you buy it.';
+  ok.onclick=()=>{const d=paintEncode(layer);if(!d){msg.textContent='That painting is too detailed to save. Try fewer tiny strokes.';return}
+    if(!save.owned.includes('artPaint')){if(save.shells<2000){msg.textContent='You need '+(2000-save.shells).toLocaleString()+' more shells to keep this paint job. Keep surfing and come back!';return}save.shells-=2000;save.owned.push('artPaint');updateShellHud(true)}
     const id=Math.random().toString(36).slice(2,10);save.paint={id,d};PAINTS[id]=d;save.eq.art='artPaint';persist();rebuildSurfer(save.eq);if(typeof roomTrack==='function'&&ROOM.on)roomTrack();
     if(typeof cloudPush==='function')cloudPush();sfx('shell');toast('🎨','Paint job saved','Looking sharp');P.remove();if(!$('locker').hidden)renderLocker()};
   btns.append(cancel,ok);foot.append(msg,btns);card.appendChild(foot);
@@ -2539,14 +2541,14 @@ function renderLocker(){
       sec.appendChild(grid);body.appendChild(sec)}
     if(lockerKind==='board'){const sec=document.createElement('div');sec.className='sect';const own=save.owned.includes('artPaint');
       const pb=document.createElement('button');pb.type='button';pb.className='btn '+(own?'gold':'ghost');pb.style.width='100%';
-      pb.textContent=own?'🖌️ Paint your board':'🖌️ Paint your own board · 2,000 shells';pb.onclick=()=>{if(own)painterOpen();else{openSlot='art';preview='artPaint';applyPreview();renderLocker()}};
+      pb.textContent=own?'🖌️ Paint your board':'🖌️ Try painting your board · 2,000 shells to keep';pb.onclick=()=>painterOpen();
       sec.appendChild(pb);if((CR.stk||[]).some(x=>x&&CR.signed[x])){const eb=document.createElement('button');eb.type='button';eb.className='btn ghost';eb.style.cssText='width:100%;margin-top:8px';eb.textContent='🏷️ Edit your stickers';eb.onclick=()=>stickerEditor();sec.appendChild(eb)}
       body.appendChild(sec);body.appendChild(statsBlock(save.eq.shape))}
     $('buyRow').hidden=true;return}
   const sl=SLOT[openSlot];
   const back=document.createElement('button');back.type='button';back.className='back';back.textContent='‹ Back';back.addEventListener('click',()=>{openSlot=null;preview=null;applyPreview();renderLocker()});body.appendChild(back);
   const t=document.createElement('span');t.className='lbl';t.textContent=sl.label;body.appendChild(t);
-  if(openSlot==='art'&&save.owned.includes('artPaint')){const pb=document.createElement('button');pb.type='button';pb.className='btn gold';pb.style.cssText='width:100%;margin:6px 0 10px';pb.textContent='🖌️ Paint your board';pb.onclick=()=>painterOpen();body.appendChild(pb)}
+  if(openSlot==='art'){const own=save.owned.includes('artPaint');const pb=document.createElement('button');pb.type='button';pb.className='btn '+(own?'gold':'ghost');pb.style.cssText='width:100%;margin:6px 0 10px';pb.textContent=own?'🖌️ Paint your board':'🖌️ Try painting your own (free to try)';pb.onclick=()=>painterOpen();body.appendChild(pb)}
   const grid=document.createElement('div');grid.className='opts';
   for(const it of sl.items){const b=document.createElement('button');b.type='button';const eq=save.eq[sl.key]===it.id,own=owns(it.id);
     b.className='opt'+(eq?' eq':'')+(preview===it.id?' sel':'');
