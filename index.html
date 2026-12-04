@@ -131,7 +131,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .brand span{background:repeating-linear-gradient(-45deg,#ff5a68 0 12px,#fff6ee 12px 24px);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 0 rgba(4,32,43,.55))}
 @media (max-width:1180px){#xmasCard{width:auto;left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;top:auto;bottom:calc(60px + env(safe-area-inset-bottom,0px));max-width:330px}#xmasCard:not(.open) .xBody{display:none}#xmasCard:not(.open) .xHead{padding:12px 16px 6px}#xmasCard:not(.open) .xHead b{font-size:20px}}
 #metaCard{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(78px + env(safe-area-inset-top,0px));width:min(330px,calc(100vw - 32px));padding:12px 14px 14px;display:grid;gap:10px;max-height:calc(100vh - 190px);overflow:auto}
-#metaTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
+#metaTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
 #metaTabs button{border:0;border-radius:9px;padding:7px 0;background:transparent;color:#fff;font:400 15px var(--display);cursor:pointer;opacity:.75}
 #metaTabs button.on{background:linear-gradient(180deg,#ffd166,#ffb340);color:#04202b;opacity:1}
 #metaBody{display:grid;gap:9px}
@@ -188,6 +188,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .tip{font-size:14px;font-weight:700;line-height:1.5;margin:0;max-width:72ch;opacity:.92}
 #pause .card,#summary .card{width:min(390px,100%);display:grid;gap:12px}
 #summary .big{font-family:var(--display);font-size:56px;line-height:1}
+#summary .card{position:relative}
+.sumTools{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.sumTools .btn{padding:7px 11px;font-size:13px;min-height:0}
+#sumFav.on{background:#ffd166;color:#04202b;border-color:#ffd166}
+#summary h2{padding-right:190px}
+@media (max-width:460px){#summary h2{padding-right:0;padding-top:38px}}
+body.replaying #gameHud,body.replaying #toasts{display:none!important}
+#replayBar{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:16px;background:rgba(4,32,43,.72);backdrop-filter:blur(8px);color:#e9fbff;font-weight:900;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}
+#replayBar[hidden]{display:none}
+#replayBar .rpTag{color:#ff6b57;letter-spacing:.08em;font-size:13px;animation:rpBlink 1.2s steps(2) infinite}
+@keyframes rpBlink{50%{opacity:.35}}
+#replayBar #rpInfo{font-size:14px;min-width:120px}
+#replayBar .rpProg{width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#replayBar .rpProg i{display:block;height:100%;width:0;background:#ffd166}
+#replayBar .btn{padding:6px 11px;font-size:13px;min-height:0}
+#rpSlow.on{background:#9ffcff;color:#04202b}
+#favList{display:grid;gap:6px;max-height:300px;overflow:auto}
+#favList .empty{font-size:13px;opacity:.7;font-weight:700}
+.favRow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.07)}
+.favRow b{display:block;font-size:14px}
+.favRow small{display:block;font-size:12px;opacity:.75;font-weight:700}
+.favRow .btn{padding:6px 10px;font-size:12px;min-height:0}
+.favRow .x{background:none;border:0;color:inherit;opacity:.5;font-size:16px;cursor:pointer;padding:4px}
+.favRow .x:hover{opacity:1}
 #summary ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-weight:800;font-size:14px;max-height:160px;overflow:auto}
 #summary li{display:flex;justify-content:space-between;gap:10px}
 .earn{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:24px;color:var(--sun)}
@@ -400,7 +424,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
       <div class="xBtns"><button class="btn gold" type="button" id="xGift">🎁 Open today’s present</button><button class="btn ghost" type="button" data-go="avatar">New gear</button></div>
     </div>
   </div>
-  <div class="card" id="metaCard"><div id="metaTabs"><button type="button" data-t="today">Today</button><button type="button" data-t="badges">Badges</button><button type="button" data-t="scores">Scores</button></div><div id="metaBody"></div></div>
+  <div class="card" id="metaCard"><div id="metaTabs"><button type="button" data-t="today">Today</button><button type="button" data-t="badges">Badges</button><button type="button" data-t="scores">Scores</button><button type="button" data-t="faves">⭐ Faves</button></div><div id="metaBody"></div></div>
   <p class="foot" id="homeFoot">Best on a computer with a keyboard. Your shells and gear save in this browser.</p>
 </section>
 <div id="nameTag"></div>
@@ -523,8 +547,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   </div>
 </section>
 
+<div id="replayBar" hidden><span class="rpTag">● REPLAY</span><span id="rpInfo"></span><div class="rpProg"><i id="rpProg"></i></div><button class="btn ghost" id="rpSlow" type="button">Slow-mo</button><button class="btn gold" id="rpClose" type="button">Close <kbd>Esc</kbd></button></div>
 <section class="screen modal" id="summary" hidden>
   <div class="card">
+    <div class="sumTools"><button class="btn ghost" id="sumReplay" type="button" title="Watch this ride again">▶ Replay</button><button class="btn ghost" id="sumFav" type="button" title="Keep this wave on the home screen">☆ Favourite</button></div>
     <h2 id="sumTitle">Ride complete</h2>
     <div class="lbl" id="sumReason"></div>
     <div class="big" id="sumScore">0</div>
@@ -1386,6 +1412,8 @@ function endRide(complete){
   const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(ROOM.on)roomRideDone(G.score,G.bestBarrel||0);if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
   setTimeout(()=>{
     if(G.mode!=='play')return;
+    {const rec=recFinish(),top=G.tricks.filter(t=>t[0]!=='Takeoff').sort((a,b)=>b[1]-a[1])[0];G.lastRide=rec?{id:Date.now(),spot:SP.id,spotName:SP.name.replace(/ \(.*\)/,''),score:G.score,barrel:G.bestBarrel||0,top:top?top[0]:'',closed:!!G.closed,rec}:null;
+     $('sumReplay').hidden=!rec;$('sumFav').hidden=!rec;$('sumFav').classList.remove('on');$('sumFav').textContent='☆ Favourite'}
     $('sumTitle').textContent=G.closed?'Closed out!':complete?'Ride complete':'Wipeout';
     $('sumReason').textContent=G.closed?'You rode it all the way into the closeout':complete?'You made it all the way to the inside':G.wipeReason;
     $('sumScore').textContent=G.score.toLocaleString();
@@ -1397,6 +1425,64 @@ function endRide(complete){
   },complete?700:1500);
 }
 function nextWave(){$('summary').hidden=true;$('hint').hidden=false;resetSession()}
+/* ================= Replays & favourite waves ================= */
+// every ride is recorded at 20 fps (wave + rider state), so it can be played back with the normal chase camera
+const REC={on:false,f:[],t:0,acc:0,rideAt:0,meta:null},RP={on:false};
+function recStart(){REC.on=true;REC.f=[];REC.t=0;REC.acc=1;REC.rideAt=G.rideAt;
+  REC.meta={spot:SP.id,SPH,WS,WSF,CAMS,END_Z,seed:W.seed,peak:W.peak,hs:W.hs||1,dir:G.dir,eq:Object.assign({},save.eq)}}
+function recTick(dt){if(!REC.on)return;REC.t+=dt;REC.acc+=dt;if(REC.acc<.05)return;REC.acc=0;const a=G.air,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
+  const k=(keys['a']?1:0)|(keys['d']?2:0)|(keys[' ']?4:0)|(keys['q']?8:0);
+  REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0)]);
+  if(REC.f.length>20*90)REC.on=false}
+function recFinish(){REC.on=false;if(REC.f.length<10)return null;return{meta:REC.meta,f:REC.f}}
+const FAV_KEY='shellbreak.favs';
+let FAVMEM=null;// used when the browser won't let us store (private mode); favourites then last for this visit
+function favLoad(){if(FAVMEM)return FAVMEM.slice();try{const v=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');return Array.isArray(v)?v:[]}catch(_){return[]}}
+function favStore(list){if(FAVMEM){FAVMEM=list.slice();return true}try{localStorage.setItem(FAV_KEY,JSON.stringify(list));return true}catch(e){if(e&&e.name==='QuotaExceededError'||e&&e.code===22)return false;FAVMEM=list.slice();return true}}
+function favAddLast(){const L=G.lastRide;if(!L||!L.rec)return;const list=favLoad();if(list.some(f=>f.id===L.id)){toast('⭐','Already in your favourites','Find it on the home screen');return}
+  list.unshift(L);while(list.length>12)list.pop();
+  while(!favStore(list)&&list.length>1)list.pop();// out of space: drop the oldest
+  $('sumFav').classList.add('on');$('sumFav').textContent='★ Saved';metaTab='faves';toast('⭐','Saved to favourites','Watch it from ⭐ Faves on the home screen')}
+function renderFavs(p){const list=favLoad(),box=document.createElement('div');box.id='favList';const hd=document.createElement('div');hd.className='lbl';hd.textContent=list.length?list.length+' favourite wave'+(list.length>1?'s':''):'Favourite waves';p.append(hd,box);
+  if(!list.length){box.innerHTML='<div class="empty">Finish a wave and tap ☆ Favourite to keep it here.</div>';return}
+  for(const f of list){const row=document.createElement('div');row.className='favRow';
+    const info=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
+    b.textContent=f.spotName+' · '+f.score.toLocaleString();
+    sm.textContent=(f.barrel>=.3?'🌀 '+f.barrel.toFixed(1)+'s barrel · ':'')+(f.top?f.top+' · ':'')+new Date(f.id).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+    info.append(b,sm);const w=document.createElement('button');w.className='btn gold';w.type='button';w.textContent='▶ Watch';w.addEventListener('click',()=>watchFav(f.id));
+    const x=document.createElement('button');x.className='x';x.type='button';x.title='Remove';x.textContent='✕';x.addEventListener('click',()=>{favStore(favLoad().filter(z=>z.id!==f.id));refreshMeta()});
+    row.append(info,w,x);box.appendChild(row)}}
+function watchFav(id){const f=favLoad().find(z=>z.id===id);if(!f||G.mode==='play')return;initAudio();
+  G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;viewShift=0;camera.clearViewOffset();replayStart(f.rec,true)}
+function replayStart(rec,fromHome){if(!rec||!rec.f||rec.f.length<2)return;const m=rec.meta;
+  RP.saved={spot:SP.id};if(m.spot!==SP.id){const sp=SPOTS.find(z=>z.id===m.spot);if(sp)applySpot(sp)}
+  SPH=m.SPH;WS=m.WS;WSF=m.WSF;CAMS=m.CAMS;END_Z=m.END_Z;W.seed=m.seed;W.peak=m.peak;W.hs=m.hs;G.dir=m.dir;
+  if(JSON.stringify(m.eq)!==JSON.stringify(save.eq))rebuildSurfer(m.eq);
+  Object.assign(RP,{on:true,rec,t:0,speed:1,fromHome,end:rec.f[rec.f.length-1][0]});
+  G.phase='ride';G.endT=1;$('summary').hidden=true;document.body.classList.add('replaying');$('replayBar').hidden=false;$('rpSlow').classList.remove('on');
+  replayApply(0);updateCamera(9)}
+function replayApply(t){const F=RP.rec.f;let i=RP.i||0;if(i>=F.length-1||F[i][0]>t)i=0;while(i<F.length-2&&F[i+1][0]<=t)i++;RP.i=i;
+  const a=F[i],b=F[i+1],u=clamp((t-a[0])/Math.max(1e-3,b[0]-a[0]),0,1),L=j=>a[j]+(b[j]-a[j])*u,N=u<.5?a:b;
+  W.crestZ=L(1);W.px=L(2);W.cx=a[3]&&b[3]?L(3):N[3];W.t=L(4);W.state=N[5]===2?'done':'breaking';W.caught=true;
+  G.x=L(6);G.s=L(7);G.theta=L(8);G.V=L(9);G.om=L(10);
+  G.air=a[11]>-900&&b[11]>-900?{y:L(11),spin:L(12),flip:L(13),vy:L(14),t:0}:N[11]>-900?{y:N[11],spin:N[12],flip:N[13],vy:N[14],t:0}:null;
+  G.wipeT=a[15]&&b[15]?L(15):N[15];G.wipeV=N[20]||8;G.cutT=N[16];G.closed=!!N[19];G.inCurl=false;
+  const k=N[17];keys['a']=!!(k&1);keys['d']=!!(k&2);keys[' ']=!!(k&4);keys['q']=!!(k&8);
+  $('rpInfo').textContent=N[18].toLocaleString()+' pts · '+Math.min(t,RP.end).toFixed(1)+'s';$('rpProg').style.width=(100*Math.min(1,t/RP.end))+'%'}
+function replayStep(dt){RP.t+=dt*RP.speed;if(RP.t>RP.end+1.2){RP.t=0;RP.i=0}// loops until you close it
+  replayApply(Math.min(RP.t,RP.end));
+  if(G.V>6&&!G.air&&!G.wipeT){const p=riderWorld();emit(p.x-.6*G.dir,p.y+.05,p.z+.25,rnd(-3,-1)*G.dir,rnd(1.5,3.5)+G.V*.12,rnd(.5,3),rnd(.15,.4),.9,rnd(.35,.7),.5,.2);
+    const r=faceFrame(),carve=Math.abs(G.om)*G.V;if(carve>14){const kk=Math.min(1,(carve-14)/26);fan(r,-.35,G.om>0?-.7:.7,.9,.7,Math.round(dt*RP.speed*240*kk),5+G.V*.45,1,.32*CAMS,.85,.7,.4)}}}
+function replayStop(){if(!RP.on)return;RP.on=false;for(const k of ['a','d',' ','q'])keys[k]=false;document.body.classList.remove('replaying');$('replayBar').hidden=true;
+  if(RP.saved.spot!==SP.id){const sp=SPOTS.find(z=>z.id===RP.saved.spot);if(sp){applySpot(sp);drawSpotCard()}}else applySpot(SP);
+  if(RP.fromHome){showMenus();return}
+  rebuildSurfer(save.eq);$('summary').hidden=false;$('sumReplay').focus({preventScroll:true})}
+$('sumReplay').addEventListener('click',()=>{if(G.lastRide&&G.lastRide.rec)replayStart(G.lastRide.rec,false);else toast('🎬','No replay for this ride','It was too short to record')});
+$('sumFav').addEventListener('click',favAddLast);
+$('rpClose').addEventListener('click',replayStop);
+$('rpSlow').addEventListener('click',()=>{RP.speed=RP.speed<1?1:.35;$('rpSlow').classList.toggle('on',RP.speed<1)});
+window.addEventListener('keydown',e=>{if(!RP.on)return;if(e.key==='Escape'||e.key==='Enter')replayStop();else if(e.key==='s'||e.key==='S')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
+window.addEventListener('keyup',e=>{if(RP.on){e.stopImmediatePropagation()}},true);
 function updateRide(dt){
   const st=shapeStats();
   if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.wipeT>1.3)endRide(!!G.closed);return}
@@ -1718,6 +1804,7 @@ $('ctlBack').addEventListener('click',()=>{if(controlsFrom==='pause'){showOnly(n
 $('pResume').addEventListener('click',()=>setPaused(false));
 $('pControls').addEventListener('click',()=>{controlsFrom='pause';$('pause').hidden=true;$('controls').hidden=false});
 $('pHome').addEventListener('click',showMenus);
+window.__replay={RP,REC,favLoad,replayStop,watchFav};
 $('sumNext').addEventListener('click',()=>{nextWave();$('sumNext').blur()});
 $('sumHome').addEventListener('click',showMenus);
 $('lbSave').addEventListener('click',()=>{const n=$('lbName').value.trim()||'Surfer';save.name=n;const L=lbAdd(n,G.score,G.bestBarrel||0);const rk=L.findIndex(e=>e.n===n.slice(0,16)&&e.s===G.score)+1;$('lbMsg').textContent='Saved! You are #'+rk+' at '+SP.name.replace(/ \(.*\)/,'');$('lbSave').disabled=true;$('sumNext').focus({preventScroll:true})});
@@ -1970,6 +2057,7 @@ let metaTab='today',lbMode='world';
 function refreshMeta(){const p=$('metaBody');if(!p)return;ensureDaily();p.innerHTML='';
   document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===metaTab));
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+  if(metaTab==='faves'){renderFavs(p);return}
   if(metaTab==='today'){const st=el('div','streak');st.append(el('span','fl','🔥'),el('b',null,(M.lastDay===dayKey()||M.lastDay===dayKey(-1)?M.streak:0)+' day streak'),el('small',null,M.lastDay===dayKey()?'Surfed today ✓':'Catch a wave today to keep it going'));p.appendChild(st);
     for(const c of M.daily.ch){const r=el('div','chal'+(c.done?' done':''));const top=el('div','ct');top.append(el('span',null,c.desc),el('em',null,c.done?'✓':'+'+c.r));r.appendChild(top);
       const bar=el('div','cb');const i=el('i');i.style.width=(c.prog/c.goal*100)+'%';bar.appendChild(i);r.appendChild(bar);r.appendChild(el('small',null,(c.k==='barrelT'?c.prog.toFixed(1):Math.round(c.prog))+' / '+c.goal.toLocaleString()));p.appendChild(r)}
@@ -2315,7 +2403,7 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;G.dt=dt;
   if(!(G.mode==='play'&&G.paused)){
     G.time+=dt;updateWaveTime(dt);
-    if(G.mode==='play'){if(G.phase==='paddle')updatePaddle(dt);else updateRide(dt)}else updateMenuWaves();
+    if(G.mode==='play'){if(RP.on)replayStep(dt);else if(G.phase==='paddle')updatePaddle(dt);else{if(REC.rideAt!==G.rideAt)recStart();updateRide(dt);recTick(dt)}}else updateMenuWaves();
     placeSurfer();if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
