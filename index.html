@@ -364,6 +364,28 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 @media (max-width:760px){#chat{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:760px){#roomHud{width:150px;top:calc(60px + env(safe-area-inset-top,0px))}#roomHud .pr small{display:none}}
 .ropt{display:grid;gap:6px;margin:8px 0 10px}.ropt label{display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer}.ropt label small{display:block;font-weight:600;opacity:.75}.ropt input{width:20px;height:20px;accent-color:#ffc04d;flex:none}
+
+/* career */
+#career .card{width:min(600px,100%);max-height:calc(100vh - 110px);overflow:auto;display:grid;gap:12px}
+.crHead{display:flex;gap:14px;align-items:center}.crRank{min-width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe9a8,#ffc04d 55%,#d68a1a);color:#3a2300;font:400 30px var(--display);box-shadow:0 4px 0 rgba(4,32,43,.5);text-align:center;line-height:1}
+.crRank small{display:block;font:900 10px Nunito,sans-serif;letter-spacing:.08em}.crHead h2{margin:0}.crHead .tip{margin:2px 0 0}
+.crStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.crStats div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 8px;text-align:center}.crStats b{display:block;font:400 20px var(--display);color:var(--sun)}.crStats span{font-size:11px;font-weight:800;opacity:.8}
+.spons{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.spon{border-radius:12px;padding:8px;background:rgba(255,255,255,.06);display:grid;gap:5px;font-size:12px;font-weight:700}
+.spon.lock{opacity:.6}.spon .stk{height:46px;border-radius:9px;display:grid;place-items:center;font:400 17px var(--display);letter-spacing:.03em;text-align:center;line-height:1;padding:2px 6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.spon.lock .stk{filter:grayscale(1) brightness(.6)}.spon .cb{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.spon .cb i{display:block;height:100%;background:var(--sun)}
+.stkRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stkRow label{display:grid;gap:4px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.stkRow select,.crSel{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 13px Nunito,sans-serif;padding:7px}
+.stkRow option,.crSel option{color:#04202b}.crChk{display:flex;gap:8px;align-items:center;font-weight:800}.crChk input{width:20px;height:20px;accent-color:#ffc04d}
+.lbTot{font-size:11px;opacity:.75}
+
+.crStats{grid-template-columns:repeat(4,1fr)}.ladder{display:grid;gap:5px}.ladder .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.ladder .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc04d,#ff8a3d)}
+.ladder .lt{display:flex;justify-content:space-between;font-size:12px;font-weight:800}.rungs{display:flex;gap:3px;flex-wrap:wrap}.rungs span{font-size:10px;font-weight:900;padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.07);opacity:.6}.rungs span.on{background:#ffc04d;color:#3a2300;opacity:1}
+.compete{border-radius:14px;padding:12px;background:linear-gradient(150deg,rgba(255,192,77,.22),rgba(255,138,61,.12));display:grid;gap:8px}.compete b{font:400 20px var(--display)}
+.tierH{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:4px}
+#contestHud{top:calc(64px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:8px 10px;width:220px;display:grid;gap:4px;font-size:12.5px;font-weight:800}
+#contestHud .rh{display:flex;justify-content:space-between;align-items:baseline}#contestHud .rh b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--sun)}
+#contestHud .pr{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center}#contestHud .pr small{opacity:.75;font-size:11px}#contestHud .pr.me{color:var(--sun)}
+@media (max-width:760px){#contestHud{width:160px;top:calc(60px + env(safe-area-inset-top,0px))}}
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -378,6 +400,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 16c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 11c1-5 5-8 10-8 3 0 5 1 6 3-3-1-6 0-7 3 2-1 4 0 5 1-4 0-7 1-9 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-board" viewBox="0 0 24 24"><path d="M17 3c3 3-3 15-8 18-2 1-4-1-3-3C9 13 14 3 17 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 17l7-11" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z M7 5H3c0 4 2 6 4 6 M17 5h4c0 4-2 6-4 6 M12 13v4 M8 21h8 M9 17h6v4H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10h2M10 10h2M14 10h2M7 14h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8c1.5 1 1.5 7 0 8M19 5c3 3 3 11 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -390,6 +413,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <button class="navb" data-go="home" aria-current="page" type="button"><svg><use href="#i-wave"/></svg><span>Surf</span></button>
     <button class="navb" data-go="avatar" type="button"><svg><use href="#i-user"/></svg><span>Avatar</span></button>
     <button class="navb" data-go="board" type="button"><svg><use href="#i-board"/></svg><span>Board</span></button>
+    <button class="navb" data-go="career" type="button"><svg><use href="#i-trophy"/></svg><span>Career</span></button>
     <button class="navb" data-go="spots" type="button"><svg><use href="#i-map"/></svg><span>Spots</span></button>
     <button class="navb" data-go="controls" type="button"><svg><use href="#i-help"/></svg><span>How to play</span></button>
   </nav>
@@ -521,6 +545,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <div class="bTxt"><span class="bLbl" id="barrelLbl">In the barrel</span><span class="bTime"><b id="barrelTime">0.0</b><small>s</small></span><span class="bPts" id="barrelPts">+0</span></div></div>
   <div class="hud" id="scoreBox"><div id="rideScore">0</div><div class="lbl">Ride score</div></div>
   <div class="hud card" id="roomHud" hidden></div>
+  <div class="hud card" id="contestHud" hidden></div>
   <div class="hud" id="chat" hidden><div id="chatFeed"></div><div id="chatBox" hidden><input id="chatIn" maxlength="80" placeholder="Say something nice… (Enter to send)" autocomplete="off"><div class="quick" id="chatQuick"></div></div><div id="chatTip">Press Enter to chat</div></div>
   <div class="hud pill" id="gameShells"><svg><use href="#shell"/></svg><span id="shellCount2">0</span></div>
   <div class="hud" id="popups"></div>
@@ -537,6 +562,9 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
   </div>
 </div>
 
+<section class="screen modal" id="career" hidden>
+  <div class="card" id="careerCard"></div>
+</section>
 <section class="screen modal" id="room" hidden>
   <div class="card" id="roomCard"></div>
 </section>
@@ -1235,7 +1263,7 @@ function buildSurfer(eq){
   const hairM=std(ITEM[eq.hairCol].col,.8);
   const legTop=suit?top:shorts,legLow=suit?top:skin,armLow=suit?top:skin;
   const dim=boardDim(eq);
-  const tex=boardTexture(ITEM[eq.deck].col,eq.art);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1/dim.wid,1/dim.len);tex.offset.set(.5,.5);
+  const tex=boardTexture(ITEM[eq.deck].col,eq.art);if(eq.stk||eq.rk)drawStickers(tex,eq.stk||[],eq.rk||0);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1/dim.wid,1/dim.len);tex.offset.set(.5,.5);
   const board=new THREE.Mesh(boardGeom(dim),[new THREE.MeshPhysicalMaterial({map:tex,roughness:.4,clearcoat:1,clearcoatRoughness:.06}),new THREE.MeshPhysicalMaterial({color:ITEM[eq.deck].col,roughness:.4,clearcoat:1,clearcoatRoughness:.06})]);
   const finM=new THREE.MeshStandardMaterial({color:ITEM[eq.fin].col,roughness:.3,transparent:eq.fin==='finClear',opacity:eq.fin==='finClear'?.6:1});
   const fs=new THREE.Shape();fs.moveTo(-.06,0);fs.quadraticCurveTo(-.045,-.09,.035,-.13);fs.quadraticCurveTo(.03,-.06,.055,0);fs.lineTo(-.06,0);
@@ -1398,7 +1426,7 @@ function poseSurfer(S,mode,t,o={}){
 
 /* ================= Game state ================= */
 let surfer=null;
-function rebuildSurfer(eq){if(surfer){scene.remove(surfer.root);surfer.root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}surfer=buildSurfer(eq);surfer.root.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(surfer.root)}
+function rebuildSurfer(eq){if(surfer){scene.remove(surfer.root);surfer.root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}surfer=buildSurfer(withStickers(eq));surfer.root.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(surfer.root)}
 const keys={};
 // friend room state (filled in by the Rooms section further down)
 const ROOM={on:false,code:'',ch:null,me:null,peers:{},clock:{timer:6,q:[],setN:0,setI:0,n:0},pending:null,taken:{},scores:{},isHost:()=>false};
@@ -1539,7 +1567,7 @@ function spit(){const p=riderWorld(),f=p.f;for(let i=0;i<110;i++){const v=rnd(10
 function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
   if(G.endT)return;if(G.barrelT>=.3&&!G.closed&&!G.wipeT)bankBarrel('still inside at the end');G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
-  const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(ROOM.on)roomRideDone(G.score,G.bestBarrel||0);if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
+  const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(ROOM.on)roomRideDone(G.score,G.bestBarrel||0);careerRide(G.score);if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
   setTimeout(()=>{
     if(G.mode!=='play')return;
     {const rec=recFinish(),top=G.tricks.filter(t=>t[0]!=='Takeoff').sort((a,b)=>b[1]-a[1])[0];G.lastRide=rec?{id:Date.now(),spot:SP.id,spotName:SP.name.replace(/ \(.*\)/,''),score:G.score,barrel:G.bestBarrel||0,top:top?top[0]:'',closed:!!G.closed,rec}:null;
@@ -1927,7 +1955,7 @@ function updateHud(){
    const pm=G.phase==='ride'?G.pumpMeter:0,n=Math.ceil(pm*6-.05),flow=pm>.6;if(sw._n!==n||sw._f!==flow){sw._n=n;sw._f=flow;[...$('pumpSegs').children].forEach((e,i)=>e.classList.toggle('on',i<n));sw.classList.toggle('flow',flow);$('pumpTxt').textContent=flow?'Flowing':''}}
   drawMap();if(!$('summary').hidden)return;
   if(G.phase==='paddle'){
-    if(W.remote&&W.state!=='idle')hint(ROOM.opt.party?'Party wave! '+W.remote.name+' is riding it. Paddle <kbd>W</kbd> onto the open shoulder, ahead of the whitewater, to join them.':W.remote.name+' has this wave (party waves are off). Wait for the next one!');
+    if(W.remote&&W.state!=='idle')hint(ROOM.on&&ROOM.opt.party?'Party wave! '+W.remote.name+' is riding it. Paddle <kbd>W</kbd> onto the open shoulder, ahead of the whitewater, to join them.':W.remote.name+(CT.on?' has priority on this wave in the heat. Wait for the next one!':' has this wave (party waves are off). Wait for the next one!'));
     else if(W.state==='idle')hint(G.inZone||true?(W.queue.length?`Set wave ${W.setI+1} of ${W.setN} in ${Math.max(1,Math.ceil(W.timer))}s. Watch the map for where it peaks · Paddle <kbd>W</kbd> · Look back <kbd>C</kbd>`:`Lull between sets. Next set in ${Math.max(1,Math.ceil(W.timer))}s · Paddle <kbd>W</kbd> · Steer <kbd>A</kbd> <kbd>D</kbd>`):'Paddle back inside the yellow buoys. Waves are easiest to catch there.');
     else if(W.state==='approach'){const rel=G.pz-W.crestZ,facing=Math.cos(G.heading)>Math.cos(.95);
       if(rel<26)hint(!facing?'Turn to face the beach with <kbd>A</kbd> <kbd>D</kbd>!':'Wave behind you! Hold <kbd>W</kbd> and paddle hard. '+(SP.dir?'':'Angle with <kbd>A</kbd> <kbd>D</kbd> to pick left or right.'));
@@ -1956,7 +1984,7 @@ syncMute();$('mute').addEventListener('click',()=>{initAudio();toggleMute();$('m
 document.addEventListener('pointerdown',()=>initAudio(),{once:true});
 
 /* ================= Screens ================= */
-const SCREENS=['home','locker','spots','controls','pause','summary','account','room'];
+const SCREENS=['home','locker','spots','controls','pause','summary','account','room','career'];
 let lockerKind='avatar',openSlot=null,preview=null,controlsFrom='home';
 function showOnly(id){for(const s of SCREENS)$(s).hidden=s!==id}
 function setNav(id){for(const b of document.querySelectorAll('.navb'))b.setAttribute('aria-current',b.dataset.go===id?'page':'false')}
@@ -1964,6 +1992,7 @@ function go(id){
   if(id==='avatar'||id==='board'){lockerKind=id;openSlot=null;preview=null;applyPreview();showOnly('locker');renderLocker()}
   else if(id==='spots'){showOnly('spots');requestAnimationFrame(drawChart)}
   else if(id==='controls'){controlsFrom='home';showOnly('controls')}
+  else if(id==='career'){showOnly('career');renderCareer();careerFetch()}
   else{id='home';showOnly('home');refreshHome();if(preview){preview=null;applyPreview()}}
   setNav(id);$('nameTag').hidden=id!=='home';
 }
@@ -1971,7 +2000,7 @@ for(const el of document.querySelectorAll('[data-go]'))el.addEventListener('clic
 $('acctBtn').addEventListener('click',()=>{if(G.mode==='play')return;openAccount()});
 $('roomTile').addEventListener('click',()=>openRoom());
 $('pLeave').addEventListener('click',()=>{roomLeave();setPaused(false)});
-function refreshHome(){refreshMeta();refreshXmas();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=save.name||'Surfer'}
+function refreshHome(){refreshMeta();refreshXmas();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=(careerRank()?'#'+careerRank()+' ':'')+(save.name||'Surfer')}
 function showMenus(){if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
@@ -2258,8 +2287,8 @@ function refreshMeta(){const p=$('metaBody');if(!p)return;ensureDaily();p.innerH
   else if(metaTab==='badges'){const n=Object.keys(M.ach).length;p.appendChild(el('div','lbl',n+' of '+ACH.length+' badges'));const g=el('div','badges');
     for(const [id,nm,ds,rw,ic] of ACH){const b=el('div','badge'+(M.ach[id]?' got':''));b.title=ds+' (+'+rw+' shells)';b.append(el('span','bi',M.ach[id]?ic:'🔒'),el('b',null,nm),el('small',null,ds));g.appendChild(b)}p.appendChild(g)}
   else{const tabs=el('div','lbTabs');for(const [k,t] of [['world','World'],['local','This browser']]){const b=el('button',lbMode===k?'on':'',t);b.type='button';b.addEventListener('click',()=>{lbMode=k;refreshMeta()});tabs.appendChild(b)}p.appendChild(tabs);
-    const sel=el('select','lbSel');for(const s of SPOTS){const o=el('option',null,s.name.replace(/ \(.*\)/,''));o.value=s.id;if(s.id===SP.id)o.selected=true;sel.appendChild(o)}
-    sel.addEventListener('change',()=>{refreshMeta._sp=sel.value;refreshMeta()});if(refreshMeta._sp)sel.value=refreshMeta._sp;p.appendChild(sel);const id=sel.value;
+    const sel=el('select','lbSel');if(lbMode==='world'){const o=el('option',null,'🌍 Overall: all spots');o.value='_all';sel.appendChild(o)}for(const s of SPOTS){const o=el('option',null,s.name.replace(/ \(.*\)/,''));o.value=s.id;if(s.id===SP.id)o.selected=true;sel.appendChild(o)}
+    sel.addEventListener('change',()=>{refreshMeta._sp=sel.value;refreshMeta()});if(refreshMeta._sp&&(refreshMeta._sp!=='_all'||lbMode==='world'))sel.value=refreshMeta._sp;p.appendChild(sel);const id=sel.value;
     if(lbMode==='world'){renderWorldBoard(p,id,el);return}
     const L=lbFor(id);if(!L.length)p.appendChild(el('div','lbl','No scores here yet. Surf it and put your name up!'));
     const ol=el('ol','lb');L.forEach((e,i)=>{const li=el('li');li.append(el('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),el('span','nm',e.n),el('span','sc',e.s.toLocaleString()),el('small',null,e.b?e.b+'s tube':''));ol.appendChild(li)});p.appendChild(ol);
@@ -2323,15 +2352,178 @@ function renderWorldBoard(p,id,el){const box=el('div');p.appendChild(box);
   const draw=rows=>{box.innerHTML='';if(!rows){box.appendChild(el('div','lbl','Loading world scores…'));return}
     if(rows.err){box.appendChild(el('div','lbl',rows.err));return}
     if(!rows.length)box.appendChild(el('div','lbl','No world scores here yet. Be the first!'));
-    const ol=el('ol','lb');rows.forEach(e=>{const li=el('li',NET.name&&e.name===NET.name?'me':'');li.append(el('span','rk',e.rank<=3?['🥇','🥈','🥉'][e.rank-1]:e.rank+'.'),el('span','nm',e.name),el('span','sc',(+e.score).toLocaleString()),el('small',null,+e.barrel?(+e.barrel).toFixed(1)+'s tube':''));ol.appendChild(li)});box.appendChild(ol);
+    const ol=el('ol','lb');rows.forEach(e=>{const li=el('li',NET.name&&e.name===NET.name?'me':'');li.append(el('span','rk',e.rank<=3?['🥇','🥈','🥉'][e.rank-1]:e.rank+'.'),el('span','nm',e.name),el('span','sc',(+e.score).toLocaleString()),el('small',null,e.tot?e.spots+' spot'+(e.spots>1?'s':''):+e.barrel?(+e.barrel).toFixed(1)+'s tube':''));ol.appendChild(li)});box.appendChild(ol);
+    {const R=CR.ranks,mine=R&&(id==='_all'?R.overall:R.spots&&R.spots[id]);if(mine)box.appendChild(el('div','lbl','You: #'+mine.rank+' of '+mine.of+(id==='_all'?' overall':' here')));if(id==='_all')box.appendChild(el('div','lbTot','Overall = your best ride at every spot added together. Surf more spots to climb.'))}
     if(!NET.token){const b=el('button','back','Sign in to get on the world board');b.type='button';b.onclick=openAccount;box.appendChild(b)}};
   const c=worldCache[id];draw(c&&c.rows);if(c&&Date.now()-c.t<20000)return;
-  rpc('surf_leaderboard',{p_spot:id,p_limit:10}).then(rows=>{worldCache[id]={rows,t:Date.now()};if(box.isConnected)draw(rows)})
+  (id==='_all'?rpc('surf_overall',{p_limit:20}).then(r=>r.map(e=>Object.assign(e,{score:e.total,tot:1}))):rpc('surf_leaderboard',{p_spot:id,p_limit:20})).then(rows=>{worldCache[id]={rows,t:Date.now()};if(box.isConnected)draw(rows)})
     .catch(er=>{const rows={err:er.code==='offline'?'World scores need the public game link: '+PUBLIC_URL:'Couldn’t load world scores.'};if(box.isConnected)draw(rows)})}
 async function worldSubmit(spot,score,barrel){const w=$('sumWorld');w.hidden=true;w.innerHTML='';
   if(!NET.token){if(score>0&&NET.reach!==false){w.hidden=false;const b=document.createElement('button');b.type='button';b.textContent='Sign in';b.onclick=()=>{showMenus();openAccount()};w.append(b,' to put your scores on the world leaderboard')}return}
   if(score<=0)return;try{const r=await rpc('surf_submit_score',{p_token:NET.token,p_spot:spot,p_score:score,p_barrel:+barrel.toFixed(1)});delete worldCache[spot];
-    w.hidden=false;w.textContent=r.improved?'🌍 New world best for you: #'+r.rank+' in the world at '+SP.name.replace(/ \(.*\)/,''):'🌍 Your world best here is '+(+r.best).toLocaleString()+' (#'+r.rank+')'}catch(e){}}
+    careerFetch(true);w.hidden=false;w.textContent=r.improved?'🌍 New world best for you: #'+r.rank+' in the world at '+SP.name.replace(/ \(.*\)/,''):'🌍 Your world best here is '+(+r.best).toLocaleString()+' (#'+r.rank+')'}catch(e){}}
+
+/* ================= Career: sponsors, stats, rank ladder, contests ================= */
+// 30 made-up sponsor brands in five tiers. Higher tiers need a higher career rank. Sponsors pay shells after every ride.
+const TIERS=['Grom sponsors','Local sponsors','Regional sponsors','National sponsors','World tour sponsors'],TIER_LVL=[0,1,3,5,7],TIER_PAY=[.4,.6,.9,1.3,2];
+const avgPts=()=>CR.rides?Math.round(CR.pts/CR.rides):0;
+const SP_=(id,name,short,bg,fg,t,goal,p)=>({id,name,short,bg,fg,t,goal,p,bonus:[20,40,80,140,250][t]});
+const SPONSORS=[
+ SP_('rascal','Reef Rascal Wax','REEF\nRASCAL','#ff6b57','#fff',0,'Catch 10 waves',()=>[save.waves||0,10]),
+ SP_('tide','Tidepool Tees','TIDEPOOL','#13a7a0','#fff',0,'Score 3,000 in one ride',()=>[bestRide(),3000]),
+ SP_('snack','Saltwater Snacks','SALT\nSNACKS','#ffd23a','#3a2300',0,'Get a 2 second barrel',()=>[longestBarrel(),2]),
+ SP_('coral','Coral Coast Fins','CORAL\nFINS','#ff8fb8','#4a0f2a',0,'Land an air',()=>[M.stats.airs||0,1]),
+ SP_('sandy','Sandy Toes Sunscreen','SANDY\nTOES','#fff3c4','#c0392b',0,'Surf 3 different spots',()=>[(M.stats.spots||[]).length,3]),
+ SP_('pelican','Pelican Pops','PELICAN\nPOPS','#5fd0ff','#0a2a4a',0,'Do 10 snaps',()=>[M.stats.snaps||0,10]),
+ SP_('gull','Gull & Gale Leashes','GULL&\nGALE','#f4f1ea','#16323d',1,'Ride 10 waves to the end',()=>[M.stats.ends||0,10]),
+ SP_('lava','Lava Rock Wetsuits','LAVA\nROCK','#17191d','#ff7a3d',1,'Surf 5 different spots',()=>[(M.stats.spots||[]).length,5]),
+ SP_('drift','Driftwood Decks','DRIFT\nWOOD','#8a5a2b','#ffe9c2',1,'Score 6,000 in one ride',()=>[bestRide(),6000]),
+ SP_('kelp','Kelp Kings','KELP\nKINGS','#2e6b45','#d8ff8a',1,'Land a 360',()=>[M.ach.spin360?1:0,1]),
+ SP_('barnacle','Barnacle Boardshorts','BARNACLE','#3d5a73','#ffd166',1,'Win a contest',()=>[CR.wins||0,1]),
+ SP_('seafoam','Seafoam Soda','SEAFOAM\nSODA','#9ff5e1','#06503f',1,'Catch 50 waves',()=>[save.waves||0,50]),
+ SP_('kahuna','Big Kahuna Boards','BIG\nKAHUNA','#1c2440','#ffc04d',2,'Score 10,000 in one ride',()=>[bestRide(),10000]),
+ SP_('moon','Moonwave Shades','MOON\nWAVE','#b9a7ff','#20124a',2,'Get a 5 second barrel',()=>[longestBarrel(),5]),
+ SP_('swell','Swellmaker Surf Co.','SWELL\nMAKER','#0a6b88','#fff',2,'Surf 8 different spots',()=>[(M.stats.spots||[]).length,8]),
+ SP_('riptide','Riptide Fins','RIPTIDE','#d4202c','#fff',2,'Win 3 contests',()=>[CR.wins||0,3]),
+ SP_('thunder','Thunderwave Energy','THUNDER\nWAVE','#111','#ffd23a',2,'Average 4,000 a ride (20+ rides)',()=>[CR.rides>=20?avgPts():0,4000]),
+ SP_('mako','Mako Traction','MAKO','#5a6b78','#9fe3ff',2,'Land a flip',()=>[M.ach.flip?1:0,1]),
+ SP_('gold','Golden Swell Co.','GOLDEN\nSWELL','#e3b341','#3a2300',3,'Be #1 in the world at any spot',()=>[CR.ranks&&CR.ranks.spots&&Object.values(CR.ranks.spots).some(r=>r.rank===1)?1:0,1]),
+ SP_('shore','Shoreline Supply','SHORE\nLINE','#f2b8a6','#4a1d12',3,'Catch 150 waves',()=>[save.waves||0,150]),
+ SP_('barrelclub','The Barrel Club','BARREL\nCLUB','#04202b','#2fd3c4',3,'Get a 7 second barrel',()=>[longestBarrel(),7]),
+ SP_('tsunami','Tsunami Fuel','TSUNAMI\nFUEL','#ff3d2e','#fff36b',3,'Score 15,000 in one ride',()=>[bestRide(),15000]),
+ SP_('hightide','Hightide Wetsuits','HIGH\nTIDE','#2a2f6b','#ff8fb8',3,'Win 8 contests',()=>[CR.wins||0,8]),
+ SP_('optics','Outer Reef Optics','OUTER\nREEF','#c9ccd2','#16181c',3,'Reach skill rating 70',()=>[skillRating(),70]),
+ SP_('pro','Shellbreak Pro Team','PRO\nTEAM','#0b4a57','#9ff5e1',4,'Reach the world top 10 overall',()=>[CR.ranks&&CR.ranks.overall&&CR.ranks.overall.rank<=10?1:0,1]),
+ SP_('apex','Apex Ocean','APEX\nOCEAN','#06263a','#ffffff',4,'Win 15 contests',()=>[CR.wins||0,15]),
+ SP_('horizon','Horizon Line','HORIZON','#ff9a2a','#3a1600',4,'Surf every spot',()=>[(M.stats.spots||[]).length,SPOTS.length]),
+ SP_('cyclone','Cyclone Cola','CYCLONE\nCOLA','#7a1020','#fff',4,'Score 20,000 in one ride',()=>[bestRide(),20000]),
+ SP_('legends','Sunset Legends','SUNSET\nLEGENDS','#ff6b57','#ffe066',4,'Reach skill rating 85',()=>[skillRating(),85]),
+ SP_('kraken','Kraken Gear','KRAKEN','#14111f','#b7f05a',4,'Become World Champ',()=>[ladderIdx()>=LADDER.length-1?1:0,1])];
+const SPON_MAP=Object.fromEntries(SPONSORS.map(x=>[x.id,x]));
+// career rank ladder, climbed with career points from contests
+const LADDER=[['Grom',0],['Local hero',80],['Amateur',200],['Regional qualifier',380],['National pro',620],['Qualifying Series',920],['Championship Tour',1300],['Title contender',1760],['World Champ',2300]];
+var CR=save.career=Object.assign({signed:{},stk:[null,null,null],showRank:true,rank:0,rides:0,pts:0,cp:0,contests:0,wins:0,podiums:0},save.career||{});
+if(!Array.isArray(CR.stk))CR.stk=[null,null,null];
+function ladderIdx(cp=CR.cp){let i=0;LADDER.forEach((l,k)=>{if(cp>=l[1])i=k});return i}
+function bestRide(){let b=0;for(const k in save.best)b=Math.max(b,save.best[k]||0);return b}
+function longestBarrel(){let b=0;for(const k in M.barrel||{})b=Math.max(b,M.barrel[k]||0);return b}
+function skillRating(){const r=Math.min(40,avgPts()/8000*40)+Math.min(20,bestRide()/15000*20)+Math.min(15,longestBarrel()/6*15)+Math.min(10,Object.keys(M.ach).length/ACH.length*10)+Math.min(15,(CR.wins||0)*1.5);return Math.round(Math.min(100,r))}
+function careerRank(){return NET.token&&CR.showRank&&CR.rank>0?CR.rank:0}
+function withStickers(eq){const stk=(CR.stk||[]).map(x=>x&&CR.signed[x]?x:null);return Object.assign({},eq,{stk,rk:careerRank()})}
+function sponsorOpen(sp){return ladderIdx()>=TIER_LVL[sp.t]}
+function careerCheck(){let got=0;for(const sp of SPONSORS){if(CR.signed[sp.id]||!sponsorOpen(sp))continue;const [v,g]=sp.p();if(v>=g){CR.signed[sp.id]=Date.now();save.shells+=sp.bonus;got++;
+    setTimeout(()=>toast('🤝','Sponsored by '+sp.name+'!','+'+sp.bonus+' shell signing bonus · they pay you after every ride'),got*900);
+    const free=CR.stk.indexOf(null);if(free>=0)CR.stk[free]=sp.id}}
+  if(got){persist();updateShellHud(true);sfx('shell');if(G.mode!=='play')rebuildSurfer(save.eq);if(!$('career').hidden)renderCareer()}}
+// after every ride: stats, then sponsors pay out based on how well you surfed
+function careerRide(score){if(score>0){CR.rides++;CR.pts+=score}
+  let pay=0;for(const id in CR.signed){const sp=SPON_MAP[id];if(sp)pay+=TIER_PAY[sp.t]*score/1000}
+  pay=Math.min(300,Math.round(pay));if(pay>0){save.shells+=pay;updateShellHud(true);setTimeout(()=>toast('💸','Sponsor pay +'+pay+' shells',Object.keys(CR.signed).length+' sponsor'+(Object.keys(CR.signed).length>1?'s':'')+' · better rides pay more'),1200)}
+  if(CT.on&&G.rideAt>=CT.startAt)contestPlayerRide(score);
+  persist();setTimeout(careerCheck,2400)}
+// a contest or room heat finished: career points by placing
+function careerPlace(place,n,what){const tier=ladderIdx(),mult=1+.1*tier,base=[100,60,35,15][Math.min(place,3)]*(n>=3?1:.7),cp=Math.round(base*mult),sh=[60,35,20,10][Math.min(place,3)];
+  const before=tier;CR.cp+=cp;CR.contests++;if(place===0)CR.wins++;if(place<3)CR.podiums++;save.shells+=sh;persist();updateShellHud(true);
+  toast(place===0?'🏆':'🏄',what+': '+['1st','2nd','3rd','4th','5th','6th'][place]+' place','+'+cp+' career points · +'+sh+' shells');
+  const after=ladderIdx();if(after>before)setTimeout(()=>toast('⬆️','New rank: '+LADDER[after][0]+'!',after===LADDER.length-1?'You are the World Champ!':'New sponsors can sign you now'),1800);careerCheck()}
+async function careerFetch(quiet){if(!NET.token)return;try{const r=await rpc('surf_my_ranks',{p_token:NET.token});CR.ranks=r;const nr=r&&r.overall?r.overall.rank:0;
+    if(nr!==CR.rank){CR.rank=nr;persist();if(G.mode!=='play')rebuildSurfer(save.eq);if(ROOM.on)roomTrack()}careerCheck();if(!$('career').hidden)renderCareer();if(!$('home').hidden)refreshHome()}catch(e){}}
+function drawStickers(tex,stk,rk){const c=tex.image,g=c.getContext('2d');const ys=[118,212,306];g.save();g.translate(0,512);g.scale(1,-1);// the deck's texture runs flipped, so draw upside down to read right way up
+  const card=(x,y,w,h,bg)=>{g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.roundRect?g.roundRect(x+2,y+3,w,h,10):g.rect(x+2,y+3,w,h);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(x-3,y-3,w+6,h+6,12):g.rect(x-3,y-3,w+6,h+6);g.fill();g.fillStyle=bg;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,9):g.rect(x,y,w,h);g.fill()};
+  stk.forEach((id,i)=>{const sp=SPON_MAP[id];if(!sp)return;const y=ys[i];card(14,y-30,100,60,sp.bg);g.fillStyle=sp.fg;g.textAlign='center';g.textBaseline='middle';
+    const L=sp.short.split('\n');g.font='900 '+(L.length>1?19:17)+'px "Arial Black",Nunito,sans-serif';L.forEach((t,k)=>g.fillText(t,64,y+(k-(L.length-1)/2)*20,92))});
+  if(rk>0){const y=410;g.fillStyle='#fff';g.beginPath();g.arc(64,y,40,0,TAU);g.fill();const gr=g.createRadialGradient(54,y-12,4,64,y,36);gr.addColorStop(0,'#ffe9a8');gr.addColorStop(1,rk===1?'#e3a21a':rk<=3?'#c9ccd2':'#ffc04d');g.fillStyle=gr;g.beginPath();g.arc(64,y,35,0,TAU);g.fill();
+    g.fillStyle='#3a2300';g.textAlign='center';g.textBaseline='middle';g.font='900 '+(rk<10?40:rk<100?30:22)+'px "Arial Black",Nunito,sans-serif';g.fillText((rk<1000?'#':'')+rk,64,y+2,66)}
+  g.restore();tex.needsUpdate=true}
+
+/* ---------- Contests: a timed heat against computer surfers who actually ride the waves ---------- */
+const BOT_NAMES=['Kai','Mia','Taj','Lani','Zeke','Noa','Ruby','Finn','Koa','Isla','Jett','Sol','Maya','Reef','Tama','Ava'];
+const CT={on:false,bots:[],mine:[],left:0,dur:0,startAt:0,decided:-1,rider:null};
+function contestName(){return ['Grom Grovel','Local Boardriders Cup','Amateur Open','Regional Qualifier','National Titles','Qualifying Series event','Championship Tour event','Title showdown','World Title Final'][ladderIdx()]}
+function contestStart(){if(ROOM.on){toast('🏄','You’re in a room','Room heats count for your career. Leave the room for a solo contest.');return}
+  contestClear();const tier=ladderIdx(),rate=skillRating(),names=BOT_NAMES.slice().sort(()=>Math.random()-.5);
+  for(let i=0;i<3;i++){const skill=clamp(.22+rate/100*.5+tier*.05+rnd(-.12,.12),.12,.97);const S=buildSurfer(randEq(i+3));S.root.visible=false;scene.add(S.root);
+    const label=nameSprite(names[i],PCOLS[(i+1)%PCOLS.length]);label.visible=false;scene.add(label);CT.bots.push({id:'bot'+i,name:names[i],skill,S,label,scores:[],ride:null})}
+  CT.dur=CT.left=300;CT.mine=[];CT.decided=-1;CT.rider=null;startGame();CT.on=true;CT.startAt=Date.now();
+  toast('🏁',contestName()+' · 5 minutes','Best two waves count. Waves you don’t take, the others will!');renderContestHud()}
+function contestClear(){for(const b of CT.bots){scene.remove(b.S.root);scene.remove(b.label);b.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(b.label.material.map)b.label.material.map.dispose()}CT.bots=[];CT.on=false;CT.rider=null;$('contestHud').hidden=true}
+const best2=a=>a.slice().sort((x,y)=>y-x).slice(0,2).reduce((s,v)=>s+v,0);
+function contestRanking(){return [{id:'me',name:myName()+' (you)',waves:CT.mine}].concat(CT.bots.map(b=>({id:b.id,name:b.name,waves:b.scores}))).map(r=>Object.assign(r,{tot:best2(r.waves)})).sort((a,b)=>b.tot-a.tot)}
+function contestPlayerRide(score){CT.mine.push(score);
+  // while you were riding, the others were surfing waves further down the set
+  for(const b of CT.bots)if(b!==CT.rider&&Math.random()<.45){const sc=botScore(b,rnd(10,22),Math.random()<b.skill*.6?1:0);b.scores.push(sc)}renderContestHud()}
+function botScore(b,t,airs){return Math.round((500+t*(110+420*b.skill))*rnd(.75,1.2)+airs*(500+1600*b.skill))}
+function botCatch(b){const dir=SP.dir||(Math.random()<.5?1:-1);W.remote={id:b.id,name:b.name};W.remoteDir=dir;W.owner=b.id;W.state='breaking';W.speed=2.6;W.px=W.peak;
+  b.ride={t:0,dir,d:7,ph:rnd(0,TAU),air:null,airs:0,s:.7,th:0};CT.rider=b;popup(b.name+' caught it!',null,true)}
+function botEnd(b,wiped){const r=b.ride;if(!r)return;const sc=wiped?Math.round(botScore(b,r.t,r.airs)*.5):botScore(b,r.t,r.airs);if(r.t>2.5){b.scores.push(sc);toast('🌊',b.name+' scored '+sc.toLocaleString(),wiped?'Wiped out near the end':r.airs?r.airs+' air'+(r.airs>1?'s':'')+' on that one':'Clean ride')}
+  b.ride=null;b.S.root.visible=b.label.visible=false;if(CT.rider===b)CT.rider=null;renderContestHud()}
+let ctHudT=0;
+function contestLoop(){requestAnimationFrame(contestLoop);if(!window.__simOnly)contestStep(G.dt||.016)}
+function contestStep(dt){if(!CT.on)return;
+  if(G.mode!=='play'||ROOM.on){contestClear();return}
+  if(G.paused)return;
+  CT.left-=dt;if(CT.left<=0&&G.phase!=='ride'&&!CT.rider){contestFinish();return}
+  // a bot takes a wave you're not going for (one surfer per wave, like a real heat)
+  if(CT.left>0&&W.state==='approach'&&!W.caught&&!W.remote&&W.crestZ>-14&&CT.decided!==W.num){CT.decided=W.num;
+    const going=G.phase==='paddle'&&Math.abs(G.px-W.peak)<30&&G.pspeed>1&&G.pz>W.crestZ-2;
+    if(!going&&Math.random()<.85){const b=CT.bots.slice().sort((x,y)=>x.scores.length-y.scores.length||Math.random()-.5)[0];botCatch(b)}}
+  const b=CT.rider;
+  if(b&&b.ride){const r=b.ride;r.t+=dt;
+    if(W.state==='idle'||W.state==='approach'||W.crestZ>END_Z-8||(W.state==='done'&&W.doneT>.5)){botEnd(b,false)}
+    else if(!r.air&&Math.random()<dt*(1-b.skill)*.05&&r.t>4){botEnd(b,true)}
+    else{const tgtD=4+3.5*b.skill*0+5*(1-b.skill)+2.5*Math.sin(r.t*.6);r.d=lerp(r.d,tgtD,1-Math.exp(-dt*1.5));r.ph+=dt*(1.3+b.skill*1.2);
+      if(r.air){r.air.t+=dt;r.air.spin+=r.air.rate*dt;if(r.air.t>=r.air.dur){r.air=null;r.airs++;r.ph=Math.PI*1.2}}
+      else if(b.skill>.35&&Math.sin(r.ph)>.92&&Math.random()<dt*b.skill*1.2&&r.t>3)r.air={t:0,dur:1+b.skill*.4,spin:0,rate:(b.skill>.6?TAU:Math.PI)/(1+b.skill*.4)};
+      r.s=r.air?1:clamp(.52+.36*Math.sin(r.ph),.08,.97);r.th=r.air?.6:.75*Math.cos(r.ph);
+      const x=W.peak+r.dir*((W.px-W.peak)+r.d),P={S:b.S};const air=r.air?{spin:r.air.spin*r.dir,flip:0}:null;const f=peerOrient(P,x,r.s,r.th,r.dir,-Math.sin(r.ph)*1.6,air);
+      let y=f.y;if(r.air)y+=Math.sin(Math.PI*r.air.t/r.air.dur)*(2.2+2*b.skill)*CAMS;b.S.root.position.set(x,y+.03,W.crestZ+f.z);b.S.root.visible=b.label.visible=true;
+      poseSurfer(b.S,'stand',G.time,{crouch:.35+.25*Math.max(0,-Math.cos(r.ph)),tilt:.25*Math.cos(r.ph),arm:.4*Math.cos(r.ph),air:r.air?.5:0});b.label.position.set(x,y+2.5,W.crestZ+f.z)}}
+  ctHudT-=dt;if(ctHudT<=0){ctHudT=.5;renderContestHud()}}
+requestAnimationFrame(contestLoop);window.__ct={CT,step:contestStep};
+function renderContestHud(){const h=$('contestHud');h.hidden=!(CT.on&&G.mode==='play');if(h.hidden)return;h.innerHTML='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const top=el('div','rh');top.append(el('span',null,'🏁 '+(CT.left>0?'Heat':'Last wave')),el('b',null,CT.left>0?fmtClock(CT.left*1000):'0:00'));h.appendChild(top);
+  contestRanking().forEach((r,i)=>{const row=el('div','pr'+(r.id==='me'?' me':''));row.append(el('span',null,(i+1)+'.'),el('span',null,r.name+(CT.rider&&CT.rider.id===r.id?' 🏄':'')),el('small',null,r.tot.toLocaleString()));h.appendChild(row)})}
+function contestFinish(){const rk=contestRanking(),me=rk.findIndex(r=>r.id==='me');const nm=contestName();
+  const box=$('heatBody');box.innerHTML='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};const w=rk[0];
+  box.append(el('div','trophy',me===0?'🏆':me<3?'🥈':'🌊'),el('span','lbl',nm+' · '+SP.name.replace(/ \(.*\)/,'')),el('h2',null,me===0?'You won!':w.name.replace(' (you)','')+' wins'));
+  const ol=el('ol');rk.forEach((r,i)=>{const li=el('li',i===0?'win':'');li.append(el('span',null,['🥇','🥈','🥉'][i]||(i+1)+'.'),el('span',null,r.name),el('span','tot',r.tot.toLocaleString()),el('small',null,r.waves.length?r.waves.slice().sort((a,b)=>b-a).slice(0,2).map(x=>x.toLocaleString()).join(' + ')+(r.waves.length>2?' (best 2 of '+r.waves.length+')':''):'no waves'));ol.appendChild(li)});box.appendChild(ol);
+  const b1=el('button','btn gold','Career');b1.type='button';b1.onclick=()=>{$('heatCard').hidden=true;showMenus();go('career')};const b2=el('button','btn ghost','Keep surfing');b2.type='button';b2.onclick=()=>{$('heatCard').hidden=true};box.append(b1,b2);
+  contestClear();$('heatCard').hidden=false;sfx('shell');careerPlace(me,rk.length,nm)}
+
+function renderCareer(){const c=$('careerCard');if($('career').hidden)return;c.innerHTML='';const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
+  careerCheck();const n=Object.keys(CR.signed).length,R=CR.ranks,li=ladderIdx();
+  const hd=el('div','crHead');const rk=el('div','crRank');if(NET.token&&R&&R.overall){rk.append('#'+R.overall.rank);rk.appendChild(el('small',null,'IN THE WORLD'))}else{rk.append(String(skillRating()));rk.appendChild(el('small',null,'SKILL'))}
+  const tt=el('div');tt.append(el('h2',null,myName()),el('p','tip',LADDER[li][0]+' · skill '+skillRating()+'/100 · '+n+' of '+SPONSORS.length+' sponsors'+(NET.token&&R&&R.overall?' · '+(+R.overall.total).toLocaleString()+' world points':'')));hd.append(rk,tt);c.appendChild(hd);
+  if(!NET.token){const b=el('button','btn','Sign in to get a world rank');b.type='button';b.onclick=openAccount;c.appendChild(b)}
+  // rank ladder
+  const ld=el('div','ladder');const nx=LADDER[li+1];const lt=el('div','lt');lt.append(el('span',null,'Career rank: '+LADDER[li][0]),el('span',null,nx?CR.cp+' / '+nx[1]+' pts to '+nx[0]:'Top of the world!'));ld.appendChild(lt);
+  const bar=el('div','bar'),bi=el('i');bi.style.width=(nx?(CR.cp-LADDER[li][1])/(nx[1]-LADDER[li][1])*100:100)+'%';bar.appendChild(bi);ld.appendChild(bar);
+  const rg=el('div','rungs');LADDER.forEach((l,k)=>rg.appendChild(el('span',k<=li?'on':'',l[0])));ld.appendChild(rg);c.appendChild(ld);
+  // compete
+  const cp=el('div','compete');cp.append(el('b',null,'🏁 '+contestName()),el('span',null,'A 5 minute heat at '+SP.name.replace(/ \(.*\)/,'')+' against 3 surfers matched to your skill. Best two waves win. Place to earn career points and climb the ranks.'));
+  const go1=el('button','btn gold',ROOM.on?'Room heats count for your career':'Enter contest');go1.type='button';go1.disabled=ROOM.on;go1.onclick=()=>contestStart();cp.appendChild(go1);
+  cp.appendChild(el('span','small','Want to race real people? Make a room with friends and the host can start a heat. Your placing counts here too.'));c.appendChild(cp);
+  const st=el('div','crStats');for(const [v,l] of [[skillRating(),'Skill rating'],[avgPts().toLocaleString(),'Avg per wave'],[bestRide().toLocaleString(),'Best ride'],[longestBarrel().toFixed(1)+'s','Longest barrel'],[(CR.rides||0).toLocaleString(),'Rides'],[(CR.wins||0)+' / '+(CR.contests||0),'Wins / contests'],[(save.waves||0).toLocaleString(),'Waves'],[Object.keys(M.ach).length+'/'+ACH.length,'Badges']]){const d=el('div');d.append(el('b',null,String(v)),el('span',null,l));st.appendChild(d)}c.appendChild(st);
+  // sponsors by tier
+  c.appendChild(el('span','lbl','Sponsors · '+n+' signed · they pay shells after every ride'));
+  TIERS.forEach((tn,t)=>{const open=li>=TIER_LVL[t];c.appendChild(el('div','tierH',tn+(open?'':' · unlocks at '+LADDER[TIER_LVL[t]][0])));const g=el('div','spons');
+    for(const sp of SPONSORS.filter(x=>x.t===t)){const got=!!CR.signed[sp.id],[v,goal]=sp.p();const d=el('div','spon'+(got?'':' lock'));const k=el('div','stk',sp.short.replace('\n',' '));k.style.background=sp.bg;k.style.color=sp.fg;d.appendChild(k);
+      d.appendChild(el('b',null,sp.name));d.appendChild(el('span',null,got?'✓ Signed · pays '+TIER_PAY[t]+' shells per 1,000 pts':!open?'Reach '+LADDER[TIER_LVL[t]][0]+', then: '+sp.goal.toLowerCase():sp.goal+(/world/.test(sp.goal)&&!NET.token?' (sign in)':'')));
+      if(!got&&open){const b2=el('div','cb'),i=el('i');i.style.width=Math.min(100,v/goal*100)+'%';b2.appendChild(i);d.appendChild(b2)}g.appendChild(d)}c.appendChild(g)});
+  c.appendChild(el('span','lbl','Board stickers'));const sr=el('div','stkRow');
+  ['Sticker 1','Sticker 2','Sticker 3'].forEach((nm,i)=>{const lb=el('label',null,nm);const se=el('select');const o0=el('option',null,'None');o0.value='';se.appendChild(o0);
+    for(const sp of SPONSORS)if(CR.signed[sp.id]){const o=el('option',null,sp.name);o.value=sp.id;se.appendChild(o)}se.value=CR.stk[i]||'';
+    se.onchange=()=>{CR.stk[i]=se.value||null;persist();rebuildSurfer(save.eq);if(ROOM.on)roomTrack()};lb.appendChild(se);sr.appendChild(lb)});c.appendChild(sr);
+  if(!n)c.appendChild(el('p','small','Sign your first sponsor to unlock stickers. Catch 10 waves to get started.'));
+  const ck=el('label','crChk');const cb=el('input');cb.type='checkbox';cb.checked=!!CR.showRank;cb.onchange=()=>{CR.showRank=cb.checked;persist();rebuildSurfer(save.eq);if(ROOM.on)roomTrack()};
+  ck.append(cb,el('span',null,'Show my world rank number on my board'+(NET.token?'':' (sign in first)')));c.appendChild(ck);
+  c.appendChild(el('span','lbl','Best rides'));const ol=el('ol','lb');
+  const rows=SPOTS.map(s=>({s,b:save.best[s.id]||0})).filter(r=>r.b>0).sort((a,b)=>b.b-a.b);
+  if(!rows.length)c.appendChild(el('p','small','No rides yet. Paddle out!'));
+  rows.forEach(r=>{const li2=el('li');const wr=R&&R.spots&&R.spots[r.s.id];li2.append(el('span','rk',wr?(wr.rank<=3?['🥇','🥈','🥉'][wr.rank-1]:'#'+wr.rank):'·'),el('span','nm',r.s.name.replace(/ \(.*\)/,'')),el('span','sc',r.b.toLocaleString()),el('small',null,wr?'of '+wr.of+' in the world':M.barrel[r.s.id]?M.barrel[r.s.id]+'s tube':''));ol.appendChild(li2)});c.appendChild(ol);
+  const bk=el('button','back','‹ Back to the beach');bk.type='button';bk.onclick=()=>go('home');c.appendChild(bk)}
+setTimeout(()=>{careerCheck();careerFetch(true)},1500);
+
 syncAcctBtn();cloudCheck();
 
 /* ================= Friend rooms: Supabase Realtime (broadcast + presence) =================
@@ -2365,14 +2557,14 @@ function roomOptBox(el,edit){const box=el('div','ropt');const o=ROOM.on?ROOM.opt
     const lb=el('label');const cb=el('input');cb.type='checkbox';cb.checked=!!o[k];cb.disabled=!edit;cb.onchange=()=>{setRoomOpt(k,cb.checked);renderRoom()};
     const sp=el('span',null,t);sp.appendChild(el('small',null,d+(edit?'':' (the host decides)')));lb.append(cb,sp);box.appendChild(lb)}return box}
 function myName(){return (NET.token&&NET.name)||save.name||'Surfer'}
-function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=save.eq;ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.ch.track(ROOM.me).catch(()=>{})}
+function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=withStickers(save.eq);ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.ch.track(ROOM.me).catch(()=>{})}
 function roomSend(ev,payload){if(!ROOM.ch)return;payload.id=myId;ROOM.ch.send({type:'broadcast',event:ev,payload}).catch(()=>{})}
 let roomMsg='';
 async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(code.length!==4){roomMsg='Room codes are 4 letters.';renderRoom();return}
   if(ROOM.on)await roomLeave(true);roomMsg=make?'Making room…':'Joining '+code+'…';renderRoom();
   let sb;try{sb=await loadSupabase()}catch(e){roomMsg='Can’t reach the game server from here. Friend rooms work on the public game link: '+PUBLIC_URL;renderRoom();return}
   const ch=sb.channel('surf-room-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:myId}}});
-  ROOM.ch=ch;ROOM.code=code;ROOM.opt=loadRoomOpt();ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:save.eq,spot:SP.id,acct:NET.token?NET.name:'',play:false,opt:ROOM.opt};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;ROOM.heat=null;ROOM.chat=[];
+  ROOM.ch=ch;ROOM.code=code;ROOM.opt=loadRoomOpt();ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:withStickers(save.eq),spot:SP.id,acct:NET.token?NET.name:'',play:false,opt:ROOM.opt};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;ROOM.heat=null;ROOM.chat=[];
   ch.on('presence',{event:'sync'},()=>roomSync());
   ch.on('broadcast',{event:'p'},({payload})=>roomPos(payload));
   ch.on('broadcast',{event:'w'},({payload})=>roomWave(payload));
@@ -2406,7 +2598,7 @@ function dropPeer(id){const P=ROOM.peers[id];if(!P)return;scene.remove(P.S.root)
 function roomSync(){if(!ROOM.ch)return;const mem=roomMembers(),seen={};
   for(const m of mem){if(m.id===myId)continue;seen[m.id]=1;let P=ROOM.peers[m.id];const col=peerColor(m.id),ek=JSON.stringify(m.eq||{});
     if(P&&(P.ek!==ek||P.name!==m.name||P.col!==col)){dropPeer(m.id);P=null}
-    if(!P){let eq=Object.assign({},defaultSave.eq);for(const k in m.eq||{})if(ITEM[m.eq[k]])eq[k]=m.eq[k];const S=buildSurfer(eq);scene.add(S.root);const label=nameSprite(m.name||'Surfer',col);scene.add(label);
+    if(!P){let eq=Object.assign({},defaultSave.eq);for(const k in m.eq||{})if(ITEM[m.eq[k]])eq[k]=m.eq[k];if(m.eq&&Array.isArray(m.eq.stk))eq.stk=m.eq.stk.map(x=>SPON_MAP[x]?x:null).slice(0,3);if(m.eq&&m.eq.rk>0)eq.rk=Math.min(9999,m.eq.rk|0);const S=buildSurfer(eq);scene.add(S.root);const label=nameSprite(m.name||'Surfer',col);scene.add(label);
       P=ROOM.peers[m.id]={id:m.id,name:m.name||'Surfer',col,ek,S,label,cur:{x:ZONE.x,y:0,z:ZONE.z},d:{x:0,s:.5,th:0},k:null,mode:'',tgt:null,q:new THREE.Quaternion(),tq:new THREE.Quaternion(),pose:'sit',vis:false,t:0,last:0,c:0,sc:0,ph:'beach'};S.root.visible=false;label.visible=false}
     P.spot=m.spot;P.play=m.play}
   for(const id in ROOM.peers)if(!seen[id])dropPeer(id);
@@ -2542,7 +2734,7 @@ function showHeatCard(){const H=ROOM.heat;if(!H)return;const box=$('heatBody');b
   const rk=heatRanking(),w=rk[0];box.append(el('div','trophy',w&&w.tot?'🏆':'🌊'),el('span','lbl',H.dur+' minute heat · Room '+ROOM.code),el('h2',null,w&&w.tot?(w.id===myId?'You won!':w.name+' wins!'):'No waves scored'));
   const ol=el('ol');rk.forEach((r,i)=>{const li=el('li',i===0&&r.tot?'win':'');li.append(el('span',null,['🥇','🥈','🥉'][i]||(i+1)+'.'),el('span',null,r.name+(r.id===myId?' (you)':'')),el('span','tot',r.tot.toLocaleString()),el('small',null,r.waves.length?r.waves.map(x=>x.toLocaleString()).join(' + '):'no waves'));ol.appendChild(li)});box.appendChild(ol);
   const b=el('button','btn gold','Keep surfing');b.type='button';b.onclick=()=>{$('heatCard').hidden=true};box.appendChild(b);$('heatCard').hidden=false;sfx('shell')}
-function heatReward(){const H=ROOM.heat;if(!H||H.paid)return;H.paid=true;const rk=heatRanking();if(!rk[0]||!rk[0].tot)return;
+function heatReward(){const H=ROOM.heat;if(!H||H.paid)return;H.paid=true;const rk=heatRanking();if(!rk[0]||!rk[0].tot)return;{const me=rk.findIndex(r=>r.id===myId);if(me>=0&&heatTotal(myId)>0)careerPlace(me,rk.length,'Room heat')}
   if(rk[0].id===myId){save.shells+=50;persist();updateShellHud(true);toast('🏆','Heat winner','+50 shells')}else if(heatTotal(myId)>0){save.shells+=15;persist();updateShellHud(true);toast('🏄','Good heat','+15 shells for competing')}}
 
 /* ---------- Room chat ---------- */
