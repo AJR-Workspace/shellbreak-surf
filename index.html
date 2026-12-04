@@ -480,6 +480,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #stTop .lbl{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 #stTop b{display:block;font:400 22px var(--display);font-style:italic;margin-top:2px}#stTop span#stNextD{font-weight:700;color:#9fe3c9}
 #stClock{left:16px;top:calc(96px + env(safe-area-inset-top,0px));padding:6px 12px;font-size:14px;font-weight:700}
+#stCop{left:50%;top:30%;transform:translateX(-50%);padding:14px 20px;font-size:20px;font-weight:800;text-align:center;border:2px solid #4a7aff}#stCop b{margin-left:8px;color:#ffd166}#stCop span{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:4px}#stCop[hidden]{display:none}
 #stMap{right:16px;top:calc(14px + env(safe-area-inset-top,0px));width:180px;height:180px;padding:0;border-radius:50%;overflow:hidden}
 #stSpeed{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:8px 14px;text-align:right}
 #stSpeed b{font:400 34px var(--display);font-style:italic}#stSpeed small{font-size:12px;opacity:.8;margin-left:4px}#stSpeed i{display:block;font-style:normal;font-weight:800;color:#ffb347;font-size:14px}
@@ -724,6 +725,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
   <canvas class="sh" id="stMap" width="220" height="220" aria-label="Island map"></canvas>
   <div class="sh" id="stSpeed"><b id="stSpd">0</b><small>km/h</small><i id="stGear">D1</i></div>
   <div class="sh" id="stPrompt" hidden></div>
+  <div class="sh" id="stCop" hidden>🚔 Pulled over by Island Patrol <b>12s</b><span></span></div>
   <div class="sh" id="stHelp"><kbd>W</kbd>go <kbd>S</kbd>brake / reverse <kbd>A</kbd><kbd>D</kbd>steer <kbd>Space</kbd>handbrake<br><kbd>E</kbd>park and surf <kbd>H</kbd>horn <kbd>L</kbd>lights <kbd>V</kbd>camera <kbd>C</kbd>look back · drag to look around<br><kbd>Esc</kbd>pause <kbd>Tab</kbd>show these keys · keep left!</div>
   <div class="sh" id="stBanner" style="background:none;box-shadow:none;backdrop-filter:none"><b></b><span></span></div>
 </div>
@@ -3650,54 +3652,98 @@ const STORY_SPOTS=[
 for(const s of STORY_SPOTS){const b=SPOTS.find(z=>z.id===s.base)||SPOTS[0];s.sp=Object.assign({},b,{id:s.id,name:s.name,where:s.area+', Driftwood Island',ft:s.ft,pal:s.pal,scene:s.scene,temp:s.temp,desc:s.desc,story:1})}
 // dream breaks: perfect-looking waves out on offshore reefs and islets that you can see from the road but can't drive to
 const DREAMS=[{th:.98,off:430,dir:1,H:2.8,islet:1},{th:3.38,off:330,dir:-1,H:2.4},{th:5.72,off:520,dir:0,H:3.4,islet:1},{th:2.0,off:260,dir:-1,H:1.9}];
-const ISL={R0:1150,N:1800,cell:40,half:1600};
+const ISL={RAD:1150,R0:null,N:1800,cell:40,half:1950,roads:[]};
 const pn=(th,k,sd)=>vfbm(Math.cos(th)*k+sd,Math.sin(th)*k+sd*.7,3);// smooth noise around the island (no seam at ±180°)
-function islRoadR(th){return ISL.R0*(1+.07*Math.sin(3*th+.5)+.04*Math.sin(5*th+1.3)+.018*Math.sin(9*th+2.1))}
+/* the coast road: an island with a big northern headland, a deep western bay and a long southern spit, and the road winding along it */
+function islRoadR(th){return ISL.RAD*(1+.15*Math.sin(2*th+.4)+.09*Math.sin(3*th+2.2)+.05*Math.sin(5*th+.9)+.022*Math.sin(9*th+1.7)+.011*Math.sin(17*th+.3)+.006*Math.sin(29*th+2.4))}
 function islNearSpot(th){let m=0;for(const s of STORY_SPOTS)m=Math.max(m,smooth(.15,.055,Math.abs(wrapAng(th-s.th))));return m}
-function islGap(th){return 30+26*pn(th,4,1.1)+64*islNearSpot(th)}
+function islSecretNear(th){let m=0;for(const s of STORY_SPOTS)if(s.secret)m=Math.max(m,smooth(.13,.03,Math.abs(wrapAng(th-s.th))));return m}
+function islGap(th){return 30+26*pn(th,4,1.1)+64*islNearSpot(th)+170*islSecretNear(th)}// secret spots sit out on hidden headlands, well away from the road
 function islCoastR(th){return islRoadR(th)+islGap(th)}
 function islCliff(th){return clamp(pn(th,2.6,3)*2.5-1.05,0,1)*(1-islNearSpot(th))}
-// the natural land before the road is cut in: sea floor, beach, cliffs, rolling hills and a big mountain in the middle
+// the town sits inland of the main beach on a flat terrace
+const TOWN={th:.35,e:7};
+function islTownW(x,z){if(!TOWN.cx)return 0;const dx=x-TOWN.cx,dz=z-TOWN.cz,u=dx*TOWN.tx+dz*TOWN.tz,v=dx*TOWN.nx+dz*TOWN.nz;return smooth(40,0,Math.max(Math.abs(u)-150,0))*smooth(40,0,Math.max(Math.abs(v-0)-130,0))}
+// the natural land before the roads are cut in: sea floor, beach, cliffs, rolling hills and a big mountain in the middle
 function islN(x,z){const r=Math.hypot(x,z),th=Math.atan2(z,x),c=islCoastR(th),d=c-r;
   if(d<0){let h=Math.max(-16,d*.055-Math.max(0,-d-70)*.06);for(const D of DREAMS){const rr=c+D.off,rx=Math.cos(D.th)*rr,rz=Math.sin(D.th)*rr,dd=Math.hypot(x-rx,z-rz);if(dd<160){h=lerp(h,-1.1-dd*.004,smooth(150,35,dd));if(D.islet){const ix=Math.cos(D.th)*(rr+70),iz=Math.sin(D.th)*(rr+70),di=Math.hypot(x-ix,z-iz);if(di<45)h=Math.max(h,11*Math.pow(1-di/45,1.4)-1+3*vfbm(x*.08,z*.08,2))}}}return h}
   let h=Math.min(d,30)*.068;const cl=islCliff(th);if(cl>0)h+=cl*(14+30*pn(th,6,2))*smooth(2,15,d);
   h+=Math.max(0,d-28)*.03+30*(vfbm(x*.0042+3,z*.0042,4)-.33)*smooth(25,150,d);
   const m=smooth(1060,90,r),rg=1-Math.abs(2*vfbm(x*.0021+7,z*.0021,4)-1);h+=m*m*(330+300*rg);
+  // a cliff band on the mountain's north-west flank: the creek pours off it as a waterfall over the cross-island road
+  if(ISL.fall){const dx=x-ISL.fall.x,dz=z-ISL.fall.z,dd=Math.hypot(dx,dz);if(dd<140){const side=dx*ISL.fall.ix+dz*ISL.fall.iz;h+=smooth(4,22,side)*smooth(140,60,dd)*38}}
+  const tw=islTownW(x,z);if(tw>0)h=lerp(h,TOWN.e,tw);
   return h}
-function islBuild(){const N=ISL.N,P=new Float32Array(N*2),T=new Float32Array(N*2),E=new Float32Array(N),S=new Float32Array(N+1);
-  for(let i=0;i<N;i++){const th=i/N*TAU,r=islRoadR(th);P[2*i]=r*Math.cos(th);P[2*i+1]=r*Math.sin(th);E[i]=islN(P[2*i],P[2*i+1])}
-  for(let i=0;i<N;i++){const a=(i+N-1)%N,b=(i+1)%N,dx=P[2*b]-P[2*a],dz=P[2*b+1]-P[2*a+1],l=Math.hypot(dx,dz);T[2*i]=dx/l;T[2*i+1]=dz/l}
-  for(let i=0;i<N;i++){const b=(i+1)%N;S[i+1]=S[i]+Math.hypot(P[2*b]-P[2*i],P[2*b+1]-P[2*i+1])}ISL.len=S[N];
+/* ---------- roads: a coastal loop plus side roads that branch off it ---------- */
+function islSpline(W,step){const out=[];for(let k=0;k<W.length-1;k++){const p0=W[Math.max(0,k-1)],p1=W[k],p2=W[k+1],p3=W[Math.min(W.length-1,k+2)],L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),n=Math.max(1,Math.ceil(L/step));
+  for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;const f=(a,b,c,d)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);out.push([f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])])}}
+  out.push(W[W.length-1].slice());return out}
+function islMakeRoad(pts,o){const N=pts.length,P=new Float32Array(N*2),T=new Float32Array(N*2),E=new Float32Array(N),S=new Float32Array(N+1),cl=!!o.closed;
+  for(let i=0;i<N;i++){P[2*i]=pts[i][0];P[2*i+1]=pts[i][1];E[i]=islN(P[2*i],P[2*i+1])}
+  for(let i=0;i<N;i++){const a=cl?(i+N-1)%N:Math.max(0,i-1),b=cl?(i+1)%N:Math.min(N-1,i+1),dx=P[2*b]-P[2*a],dz=P[2*b+1]-P[2*a+1],l=Math.hypot(dx,dz)||1;T[2*i]=dx/l;T[2*i+1]=dz/l}
+  const M=cl?N:N-1;for(let i=0;i<M;i++){const b=(i+1)%N;S[i+1]=S[i]+Math.hypot(P[2*b]-P[2*i],P[2*b+1]-P[2*i+1])}if(!cl)S[N]=S[N-1];
   // a road follows the land but smooths it out: no steep pinches, never below the high-tide line
-  const tmp=new Float32Array(N);for(let pass=0;pass<10;pass++){for(let i=0;i<N;i++){let s=0;for(let k=-10;k<=10;k++)s+=E[(i+k+N)%N];tmp[i]=s/21}E.set(tmp)}
+  const tmp=new Float32Array(N),K=o.smooth==null?10:o.smooth;for(let pass=0;pass<(o.passes||10);pass++){for(let i=0;i<N;i++){let s=0,c=0;for(let k=-K;k<=K;k++){let j=i+k;if(cl)j=(j+N)%N;else if(j<0||j>=N)continue;s+=E[j];c++}tmp[i]=s/c}E.set(tmp)}
   for(let i=0;i<N;i++)E[i]=Math.max(E[i],3.2);
-  ISL.P=P;ISL.T=T;ISL.E=E;ISL.S=S;
-  // car parks: a flat sealed pad on the ocean side of the road at every spot
-  ISL.cps=STORY_SPOTS.map(s=>{const i0=Math.round(s.th/TAU*N)%N;
-    for(let k=-26;k<=26;k++){const j=(i0+k+N)%N;E[j]=lerp(E[j],E[i0],smooth(26,10,Math.abs(k)))}
-    const tx=T[2*i0],tz=T[2*i0+1],nx=tz,nz=-tx,sec=!!s.secret,hd=sec?9:14,hw=sec?10:19,track=sec?30:0,off=5.6+hd+track;// secret spots: a dirt clearing at the end of an unmarked track
-    return{spot:s,i:i0,cx:P[2*i0]+nx*off,cz:P[2*i0+1]+nz*off,tx,tz,nx,nz,hw,hd,track,sec,e:E[i0]}});
+  const R=Object.assign({P,T,E,S,N,len:cl?S[N]:S[N-1],closed:cl,kind:'rural',hw:4.7,id:ISL.roads.length},o);ISL.roads.push(R);return R}
+function islRoadPt(R,i){return[R.P[2*i],R.P[2*i+1]]}
+function islIdxAt(R,s){const S=R.S,N=R.N;let lo=0,hi=R.closed?N:N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]<=s)lo=m;else hi=m}return lo}
+function islPolar(r,th){return[Math.cos(th)*r,Math.sin(th)*r]}
+function islR0At(th){const i=Math.round(((th%TAU)+TAU)%TAU/TAU*ISL.N)%ISL.N;return i}
+// blend a side road's ends into the road it joins so junctions are level
+function islJoin(R,end,A,iA){const e=A.E[iA];if(end===0){R.j0={road:A,i:iA};for(let i=0;i<R.N;i++){const s=R.S[i];if(s>70)break;R.E[i]=lerp(R.E[i],e,smooth(70,12,s))}}
+  else{R.j1={road:A,i:iA};for(let i=R.N-1;i>=0;i--){const s=R.len-R.S[i];if(s>70)break;R.E[i]=lerp(R.E[i],e,smooth(70,12,s))}}}
+function islBuild(){ISL.roads=[];const N=ISL.N;
+  // the waterfall site on the cross-island road (set first so the land includes its cliff)
+  {const th=3.02,r=690,x=Math.cos(th)*r,z=Math.sin(th)*r;ISL.fall={x,z,ix:-Math.cos(th),iz:-Math.sin(th),th}}
+  // town frame: inland of the main beach
+  {const th=TOWN.th,r=islRoadR(th),tx=-Math.sin(th),tz=Math.cos(th);TOWN.tx=tx;TOWN.tz=tz;TOWN.nx=-Math.cos(th);TOWN.nz=-Math.sin(th);TOWN.cx=Math.cos(th)*r+TOWN.nx*120;TOWN.cz=Math.sin(th)*r+TOWN.nz*120}
+  const pts=[];for(let i=0;i<N;i++){const th=i/N*TAU;pts.push(islPolar(islRoadR(th),th))}
+  const R0=islMakeRoad(pts,{closed:true,name:'Coast Road',limit:80});ISL.R0=R0;ISL.P=R0.P;ISL.T=R0.T;ISL.E=R0.E;ISL.S=R0.S;ISL.len=R0.len;
+  // car parks: a flat sealed pad on the ocean side of the coast road at every public spot
+  const flat=(i0,K)=>{for(let k=-K;k<=K;k++){const j=(i0+k+N)%N;R0.E[j]=lerp(R0.E[j],R0.E[i0],smooth(K,10,Math.abs(k)))}};
+  ISL.cps=[];for(const s of STORY_SPOTS){const i0=islR0At(s.th);if(!s.secret)flat(i0,26);const tx=R0.T[2*i0],tz=R0.T[2*i0+1],nx=tz,nz=-tx;
+    if(!s.secret){const hd=14,hw=19,off=5.6+hd;ISL.cps.push({spot:s,i:i0,i0,s0:R0.S[i0],road:R0,cx:R0.P[2*i0]+nx*off,cz:R0.P[2*i0+1]+nz*off,tx,tz,nx,nz,hw,hd,track:0,sec:false,e:R0.E[i0]})}}
+  // mountain road: switchbacks up the eastern face to the summit lookout, on ledges cut into the slope
+  {const th0=.78,i0=islR0At(th0),W=[islRoadPt(R0,i0)];for(const [r,th] of [[islRoadR(th0)-70,.8],[1080,.64],[1030,.92],[975,.62],[925,.93],[870,.63],[815,.93],[760,.64],[705,.93],[650,.66],[598,.92],[548,.68],[500,.9],[470,.8]])W.push(islPolar(r,th));
+    const R=islMakeRoad(islSpline(W,2.5),{name:'Summit Road',kind:'mtn',limit:60,smooth:14,passes:14});islJoin(R,0,R0,i0);ISL.mtn=R;
+    const L=R.N-1,ex=R.P[2*L],ez=R.P[2*L+1],tx=R.T[2*L],tz=R.T[2*L+1];ISL.cps.push({spot:null,lookout:1,i:L,i0,s0:R0.S[i0],road:R,cx:ex+tx*14,cz:ez+tz*14,tx:tz,tz:-tx,nx:tx,nz:tz,hw:16,hd:12,track:0,sec:false,e:R.E[L]})}
+  // cross-island road: over the north-west shoulder of the mountain, through the rainforest and under the waterfall
+  {const ta=1.9,tb=4.32,ia=islR0At(ta),ib=islR0At(tb),W=[islRoadPt(R0,ia)];for(const [r,th] of [[islRoadR(ta)-80,1.98],[900,2.18],[790,2.45],[715,2.75],[690,3.02],[705,3.3],[790,3.7],[930,4.05],[islRoadR(tb)-80,4.25]])W.push(islPolar(r,th));W.push(islRoadPt(R0,ib));
+    const R=islMakeRoad(islSpline(W,2.5),{name:'Rainforest Road',kind:'rural',limit:70,smooth:12,passes:12});islJoin(R,0,R0,ia);islJoin(R,1,R0,ib);ISL.cross=R}
+  // dirt tracks out to the secret spots
+  for(const s of STORY_SPOTS){if(!s.secret)continue;const ta=s.th-.055,ia=islR0At(ta),rr=islRoadR(s.th),gap=islGap(s.th),W=[islRoadPt(R0,ia)];
+    for(const [dr,dth] of [[25,-.045],[55,-.02],[85,-.035],[gap*.62,-.008],[gap-40,0]])W.push(islPolar(rr+dr,s.th+dth));
+    const R=islMakeRoad(islSpline(W,2),{name:'Dirt track',kind:'dirt',hw:2.7,limit:40,smooth:6,passes:6});islJoin(R,0,R0,ia);
+    const L=R.N-1,ex=R.P[2*L],ez=R.P[2*L+1],tx=R.T[2*L],tz=R.T[2*L+1],hd=9,hw=10;
+    ISL.cps.push({spot:s,i:L,i0:ia,s0:R0.S[ia],road:R,cx:ex+tx*(hd+1),cz:ez+tz*(hd+1),tx:tz,tz:-tx,nx:tx,nz:tz,hw,hd,track:0,sec:true,e:R.E[L]})}
+  // town streets: three running up from the coast road, two across them, with traffic lights at the crossings
+  {ISL.town=[];const ic=islR0At(TOWN.th),sC=R0.S[ic];const mk=(a,b,name)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/2),p=[];for(let k=0;k<=n;k++)p.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)]);const R=islMakeRoad(p,{name,kind:'town',hw:4.2,limit:50,smooth:0,passes:0});for(let i=0;i<R.N;i++)R.E[i]=TOWN.e;ISL.town.push(R);return R};
+    const up=[];for(const ds of [-95,0,95]){const i=islIdxAt(R0,((sC+ds)%R0.len+R0.len)%R0.len),a=islRoadPt(R0,i),b=[a[0]+TOWN.nx*235,a[1]+TOWN.nz*235];const R=mk(a,b,ds?(ds<0?'Shell Street':'Reef Street'):'Main Street');islJoin(R,0,R0,i);up.push({R,i})}
+    for(const v of [85,170]){const a=[TOWN.cx+TOWN.nx*(v-120)-TOWN.tx*150,TOWN.cz+TOWN.nz*(v-120)-TOWN.tz*150],b=[TOWN.cx+TOWN.nx*(v-120)+TOWN.tx*150,TOWN.cz+TOWN.nz*(v-120)+TOWN.tz*150];mk(a,b,v<100?'Bay Parade':'Hill Street')}
+    for(const R of ISL.town)if(R.j0)for(let i=0;i<R.N;i++){if(R.S[i]>60)break;R.E[i]=lerp(R0.E[R.j0.i],TOWN.e,smooth(0,60,R.S[i]))}
+    ISL.townUp=up}
   for(const s of STORY_SPOTS)s.cp=ISL.cps.find(c=>c.spot===s);
-  const g=new Map(),c=ISL.cell;for(let i=0;i<N;i++){const k=Math.floor((P[2*i]+ISL.half)/c)*1000+Math.floor((P[2*i+1]+ISL.half)/c);let L=g.get(k);if(!L)g.set(k,L=[]);L.push(i)}ISL.grid=g}
-// nearest point on the road centre line: arc length s, signed offset d (+ toward the sea) and the road height e
-const islQ={i:0,s:0,d:0,e:0,tx:0,tz:1};
-function islNear(x,z){const P=ISL.P,N=ISL.N,c=ISL.cell,cx=Math.floor((x+ISL.half)/c),cz=Math.floor((z+ISL.half)/c);let best=1e18,bi=-1;
-  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=ISL.grid.get((cx+a)*1000+cz+b);if(!L)continue;for(const i of L){const dx=x-P[2*i],dz=z-P[2*i+1],dd=dx*dx+dz*dz;if(dd<best){best=dd;bi=i}}}
-  if(bi<0)return null;let bd=1e18;
-  for(const j of [(bi+1)%N,(bi+N-1)%N]){const a=j===(bi+1)%N?bi:j,b=j===(bi+1)%N?j:bi,ax=P[2*a],az=P[2*a+1],sx=P[2*b]-ax,sz=P[2*b+1]-az,l2=sx*sx+sz*sz;
+  // spatial hash of every road point for nearest-road queries
+  const g=new Map(),c=ISL.cell;for(const R of ISL.roads)for(let i=0;i<R.N;i++){const k=Math.floor((R.P[2*i]+ISL.half)/c)*1000+Math.floor((R.P[2*i+1]+ISL.half)/c);let L=g.get(k);if(!L)g.set(k,L=[]);L.push(R.id*65536+i)}ISL.grid=g}
+// nearest point on any road centre line: the road, arc length s, signed offset d (+ toward the sea on the coast road) and the road height e
+const islQ={r:null,i:0,s:0,d:0,e:0,tx:0,tz:1};
+function islNear(x,z,only){const c=ISL.cell,cx=Math.floor((x+ISL.half)/c),cz=Math.floor((z+ISL.half)/c);let best=1e18,bi=-1;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=ISL.grid.get((cx+a)*1000+cz+b);if(!L)continue;for(const k of L){const R=ISL.roads[k>>16];if(only&&R!==only)continue;const i=k&65535,dx=x-R.P[2*i],dz=z-R.P[2*i+1],dd=dx*dx+dz*dz;if(dd<best){best=dd;bi=k}}}
+  if(bi<0)return null;const R=ISL.roads[bi>>16],P=R.P,N=R.N,i0=bi&65535;let bd=1e18;
+  for(const [a,b] of [[i0,R.closed?(i0+1)%N:Math.min(N-1,i0+1)],[R.closed?(i0+N-1)%N:Math.max(0,i0-1),i0]]){if(a===b)continue;const ax=P[2*a],az=P[2*a+1],sx=P[2*b]-ax,sz=P[2*b+1]-az,l2=sx*sx+sz*sz||1e-6;
     const u=clamp(((x-ax)*sx+(z-az)*sz)/l2,0,1),px=ax+sx*u,pz=az+sz*u,dd=(x-px)*(x-px)+(z-pz)*(z-pz);
-    if(dd<bd){bd=dd;const l=Math.sqrt(l2),tx=sx/l,tz=sz/l;islQ.i=a;islQ.s=ISL.S[a]+u*l;islQ.d=(x-ax)*tz-(z-az)*tx;islQ.e=lerp(ISL.E[a],ISL.E[b],u);islQ.tx=tx;islQ.tz=tz}}
+    if(dd<bd){bd=dd;const l=Math.sqrt(l2),tx=sx/l,tz=sz/l;islQ.r=R;islQ.i=a;islQ.s=R.S[a]+u*l;islQ.d=(x-ax)*tz-(z-az)*tx;islQ.e=lerp(R.E[a],R.E[b],u);islQ.tx=tx;islQ.tz=tz}}
   return islQ}
 function islCP(x,z,cp){const dx=x-cp.cx,dz=z-cp.cz;return[dx*cp.tx+dz*cp.tz,dx*cp.nx+dz*cp.nz]}
-// how far a point is outside a car park (and its track, for the secret ones); 0 = inside
-function islCPout(x,z,cp){const [lx,lz]=islCP(x,z,cp),a=Math.hypot(Math.max(0,Math.abs(lx)-cp.hw),Math.max(0,Math.abs(lz)-cp.hd));if(!cp.track)return a;
-  const z0=-cp.hd-cp.track,dz=lz<z0?z0-lz:lz>-cp.hd?lz+cp.hd:0;return Math.min(a,Math.hypot(Math.max(0,Math.abs(lx)-2.6),dz))}
-// final ground height: the land with the road and car parks cut in (cuttings into hills, low embankments over dips)
-function islH(x,z){let h=islN(x,z);const q=islNear(x,z);if(q){const w=1-smooth(8,36,Math.abs(q.d));if(w>0)h=lerp(h,q.e-.14,w)}
+// how far a point is outside a car park; 0 = inside
+function islCPout(x,z,cp){const [lx,lz]=islCP(x,z,cp);return Math.hypot(Math.max(0,Math.abs(lx)-cp.hw),Math.max(0,Math.abs(lz)-cp.hd))}
+// final ground height: the land with the roads and car parks cut in (cuttings into hills, embankments and ledges on the slopes)
+function islH(x,z){let h=islN(x,z);const q=islNear(x,z);if(q){const hw=q.r.hw,w=1-smooth(hw+3.3,hw+(q.r.kind==='town'?14:q.r.kind==='dirt'?16:31),Math.abs(q.d));if(w>0)h=lerp(h,q.e-.14,w)}
   for(const cp of ISL.cps){const o=islCPout(x,z,cp);if(o<16)h=lerp(h,cp.e-.1,1-smooth(0,cp.sec?9:16,o))}
   return h}
-// what the wheels sit on: the sealed road, a car park, or the ground
-function islSurf(x,z){const q=islNear(x,z);if(q&&Math.abs(q.d)<4.7)return q.e+.04*(1-Math.abs(q.d)/4.7);
+// what the wheels sit on: a road, a car park, or the ground
+function islSurf(x,z){const q=islNear(x,z);if(q&&Math.abs(q.d)<q.r.hw)return q.e+.04*(1-Math.abs(q.d)/q.r.hw);
   for(const cp of ISL.cps)if(islCPout(x,z,cp)<=0)return cp.e
   return islH(x,z)}
 function stTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
@@ -3713,7 +3759,7 @@ function stBuildWorld(){const SC=new THREE.Scene();ST.scene=SC;islBuild();
   const sun=new THREE.DirectionalLight(0xfff0d8,2.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);{const c=sun.shadow.camera;c.left=-45;c.right=45;c.top=45;c.bottom=-45;c.near=40;c.far=260}
   sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;SC.add(sun,sun.target);ST.sun=sun;
   /* terrain: one height field over the whole island, coloured by height, slope and closeness to the sea */
-  const SEG=400,EXT=ISL.half*2,tg=new THREE.PlaneGeometry(EXT,EXT,SEG,SEG);tg.rotateX(-Math.PI/2);
+  const SEG=460,EXT=ISL.half*2,tg=new THREE.PlaneGeometry(EXT,EXT,SEG,SEG);tg.rotateX(-Math.PI/2);
   const P=tg.attributes.position,n=P.count,col=new Float32Array(n*3),hs=new Float32Array(n);
   for(let i=0;i<n;i++){const x=P.getX(i),z=P.getZ(i),h=islH(x,z);P.setY(i,h);hs[i]=h}
   tg.computeVertexNormals();const NR=tg.attributes.normal,c=new THREE.Color(),sandC=new THREE.Color('#e8d4a2'),wetC=new THREE.Color('#bba57a'),grass=new THREE.Color('#5c8a3c'),dry=new THREE.Color('#8e9a52'),lush=new THREE.Color('#3d6a30'),rock=new THREE.Color('#7d756a'),dirt=new THREE.Color('#8a7a5e'),sea=new THREE.Color('#c9b88a');
@@ -3757,7 +3803,7 @@ function stBuildWorld(){const SC=new THREE.Scene();ST.scene=SC;islBuild();
       #include <encodings_fragment>
     }`});
   const wg=new THREE.PlaneGeometry(9000,9000,1,1);wg.rotateX(-Math.PI/2);const water=new THREE.Mesh(wg,wm);water.frustumCulled=false;SC.add(water);ST.water=water;
-  stBuildRoad(SC);stRoadDetail(SC);stRails(SC);stFences(SC);stBuildCarParks(SC);stBuildLamps(SC);stGrass(SC);stBuildVeg(SC);stBuildWaves(SC);
+  stBuildRoad(SC);stRoadDetail(SC);stRails(SC);stFences(SC);stBuildCarParks(SC);stBuildLamps(SC);stBuildTown(SC);stBuildFall(SC);stBuildLookout(SC);stGrass(SC);stBuildVeg(SC);stBuildWaves(SC);
   ST.built=true}
 function stRoadTex(){return stTex(256,1024,(g,w,h)=>{noiseFill(g,w,h,'#4a4b4d',34,.02);
   g.globalAlpha=.18;for(let k=0;k<30;k++){g.fillStyle=Math.random()<.5?'#2c2d2f':'#68686a';const x=Math.random()*w,y=Math.random()*h;g.fillRect(x,y,8+Math.random()*50,4+Math.random()*30)}// patches
@@ -3765,17 +3811,28 @@ function stRoadTex(){return stTex(256,1024,(g,w,h)=>{noiseFill(g,w,h,'#4a4b4d',3
   g.globalAlpha=.25;g.strokeStyle='#202122';g.lineWidth=1.5;for(let k=0;k<14;k++){g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let j=0;j<6;j++){x+=(Math.random()-.5)*30;y+=Math.random()*30;g.lineTo(x,y)}g.stroke()}// cracks
   g.globalAlpha=.92;g.fillStyle='#f2f0e6';const lw=w*.12/9;g.fillRect(w*(.5/9),0,lw,h);g.fillRect(w*(8.5/9)-lw,0,lw,h);// edge lines
   g.globalAlpha=1},true)}
-function stBuildRoad(SC){const {P,T,E,N}=ISL,cols=[-4.5,-2.6,0,2.6,4.5],nc=cols.length,pos=[],uv=[],idx=[];
-  for(let i=0;i<=N;i++){const j=i%N,nx=T[2*j+1],nz=-T[2*j],v=ISL.S[i]/24;for(let k=0;k<nc;k++){const o=cols[k];pos.push(P[2*j]+nx*o,E[j]+.04*(1-Math.abs(o)/4.7),P[2*j+1]+nz*o);uv.push(k/(nc-1),v)}}
-  for(let i=0;i<N;i++)for(let k=0;k<nc-1;k++){const a=i*nc+k,b=a+nc;idx.push(a,b,a+1,a+1,b,b+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const road=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:stRoadTex(),roughness:.88}));road.receiveShadow=true;SC.add(road);ST.road=road;
-  // gravel shoulders that drop just below the seal
-  const sp=[],si=[],su=[];for(let i=0;i<=N;i++){const j=i%N,nx=T[2*j+1],nz=-T[2*j];for(const o of [-7,-4.5,4.5,7]){const y=E[j]-(Math.abs(o)>5?.16:.02);sp.push(P[2*j]+nx*o,y,P[2*j+1]+nz*o);su.push(o/7,ISL.S[i]/6)}}
-  for(let i=0;i<N;i++){const a=i*4,b=a+4;si.push(a,b,a+1,a+1,b,b+1,a+2,b+2,a+3,a+3,b+2,b+3)}
-  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(su,2));sg.setIndex(si);sg.computeVertexNormals();
-  const gt=stTex(128,128,(g2,w,h)=>{noiseFill(g2,w,h,'#9a8b72',60,.05)},true);
-  const sh=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:gt,roughness:1}));sh.receiveShadow=true;SC.add(sh);
+function stRibbon(R,cols,yOf,uOf,vS,i0,i1){const {P,T,E,N}=R,nc=cols.length,pos=[],uv=[],idx=[];let rows=0;
+  for(let i=i0;i<=i1;i++){const j=R.closed?i%N:Math.min(i,N-1),nx=T[2*j+1],nz=-T[2*j],v=(R.closed&&i===N?R.len:R.S[j])/vS;for(let k=0;k<nc;k++){const o=cols[k];pos.push(P[2*j]+nx*o,E[j]+yOf(o),P[2*j+1]+nz*o);uv.push(uOf(o,k),v)}rows++}
+  for(let r=0;r<rows-1;r++)for(let k=0;k<nc-1;k++){const a=r*nc+k,b=a+nc;idx.push(a,b,a+1,a+1,b,b+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+// where a side road starts and ends: just off the edge of the road it joins
+function stRange(R){let i0=0,i1=R.closed?R.N:R.N-1;if(R.j0){const pw=R.j0.road.hw+.2;while(i0<i1&&R.S[i0]<pw)i0++}if(R.j1){const pw=R.j1.road.hw+.2;while(i1>i0&&R.len-R.S[i1]<pw)i1--}return[i0,i1]}
+function stBuildRoad(SC){const {P,T,E,N}=ISL;const roadM=new THREE.MeshStandardMaterial({map:stRoadTex(),roughness:.88});ST.roadMats=[roadM];
+  const gt=stTex(128,128,(g2,w,h)=>{noiseFill(g2,w,h,'#9a8b72',60,.05)},true),shM=new THREE.MeshStandardMaterial({map:gt,roughness:1});
+  const dirtM=new THREE.MeshStandardMaterial({map:stTex(128,256,(g2,w,h)=>{noiseFill(g2,w,h,'#8f7656',50,.08);g2.globalAlpha=.25;g2.fillStyle='#5f4b33';for(const x of [.27,.73])g2.fillRect(x*w-9,0,18,h);g2.globalAlpha=.3;g2.fillStyle='#6f8a4a';g2.fillRect(w*.45,0,w*.1,h)},true),roughness:1});
+  const townT=stTex(256,256,(g2,w,h)=>{noiseFill(g2,w,h,'#47484b',26,.02);g2.globalAlpha=.12;for(let k=0;k<12;k++){g2.fillStyle=Math.random()<.5?'#2c2d2f':'#68686a';g2.fillRect(Math.random()*w,Math.random()*h,10+Math.random()*40,6+Math.random()*30)}g2.globalAlpha=.9;g2.fillStyle='#f1efe6';for(let y=0;y<h;y+=64)g2.fillRect(w/2-3,y,6,30)},true);
+  const townM=new THREE.MeshStandardMaterial({map:townT,roughness:.85});ST.roadMats.push(townM);
+  const walkM=new THREE.MeshStandardMaterial({map:stTex(128,128,(g2,w,h)=>{noiseFill(g2,w,h,'#b9b4aa',18,0);g2.strokeStyle='rgba(80,78,72,.5)';g2.lineWidth=2;for(let y=0;y<h;y+=32){g2.beginPath();g2.moveTo(0,y);g2.lineTo(w,y);g2.stroke()}g2.fillStyle='#d9d6cf';g2.fillRect(0,0,14,h)},true),roughness:.9});
+  for(const R of ISL.roads){const [i0,i1]=stRange(R);let m;
+    if(R.kind==='dirt'){m=new THREE.Mesh(stRibbon(R,[-3.6,-2.7,0,2.7,3.6],o=>Math.abs(o)>3?-.1:.02,(o,k)=>k/4,10,i0,i1),dirtM)}
+    else if(R.kind==='town'){m=new THREE.Mesh(stRibbon(R,[-4.2,0,4.2],o=>.03,(o,k)=>k/2,8,i0,i1),townM);
+      // footpaths with a kerb on both sides, broken at the crossings
+      const near=(x,z)=>{for(const O of ISL.roads){if(O===R)continue;if(O.kind!=='town'&&O!==ISL.R0)continue;const q=islNear(x,z,O);if(q&&Math.abs(q.d)<O.hw+3.2)return true}return false};
+      let run=null;const flush=()=>{if(run&&run[1]-run[0]>1)for(const sd of [-1,1]){const cols=sd<0?[-7,-4.25,-4.2]:[4.2,4.25,7];const g=stRibbon(R,cols,o=>Math.abs(o)<4.22?.03:.16,(o,k)=>sd<0?1-Math.abs(o)/7:Math.abs(o)/7,4,run[0],run[1]);const w=new THREE.Mesh(g,walkM);w.receiveShadow=true;SC.add(w)}run=null};
+      for(let i=i0;i<=i1;i++){const x=R.P[2*i],z=R.P[2*i+1];if(near(x,z)){flush()}else{if(!run)run=[i,i];run[1]=i}}flush()}
+    else{m=new THREE.Mesh(stRibbon(R,[-4.5,-2.6,0,2.6,4.5],o=>.04*(1-Math.abs(o)/4.7),(o,k)=>k/4,24,i0,i1),roadM);
+      const sh=new THREE.Mesh(stRibbon(R,[-7,-4.5],o=>Math.abs(o)>5?-.16:-.02,o=>Math.abs(o)/7,6,i0,i1),shM),sh2=new THREE.Mesh(stRibbon(R,[4.5,7],o=>Math.abs(o)>5?-.16:-.02,o=>Math.abs(o)/7,6,i0,i1),shM);sh.receiveShadow=sh2.receiveShadow=true;SC.add(sh,sh2)}
+    m.receiveShadow=true;SC.add(m);if(R===ISL.R0)ST.road=m}
   // roadside furniture: guide posts, power poles with sagging wires, guard rails where the sea side drops away
   const post=new THREE.InstancedMesh(new THREE.BoxGeometry(.1,1,.1).translate(0,.5,0),stStd('#f4f2ea',.6),900),refl=new THREE.InstancedMesh(new THREE.BoxGeometry(.105,.14,.105).translate(0,.82,0),stStd('#ff3b2f',.3,{emissive:'#300000'}),900);
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s1=new THREE.Vector3(1,1,1),p=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);let np=0;
@@ -3791,7 +3848,8 @@ function stBuildRoad(SC){const {P,T,E,N}=ISL,cols=[-4.5,-2.6,0,2.6,4.5],nc=cols.
   // road signs: tourist signs before each spot, speed limits
   for(const s of STORY_SPOTS){if(s.secret)continue;const i0=s.cp.i;for(const dir of [1,-1]){const i=(i0-dir*90+N)%N,sd=dir;// keep left: the sign sits on your left as you drive toward the spot
       const nx=T[2*i+1]*sd,nz=-T[2*i]*sd,x=P[2*i]+nx*8.2,z=P[2*i+1]+nz*8.2;const sg2=stSign(['🏄 '+s.name,'300 m  '+(dir>0?'←':'→')],'#6a3b1f','#fff7e6');sg2.position.set(x,E[i]-.15,z);sg2.rotation.y=Math.atan2(-T[2*i]*dir,-T[2*i+1]*dir);SC.add(sg2)}}
-  for(let i=40;i<N;i+=300){const nx=T[2*i+1],nz=-T[2*i],x=P[2*i]+nx*8,z=P[2*i+1]+nz*8,sg2=stSpeedSign(80);sg2.position.set(x,E[i]-.15,z);sg2.rotation.y=Math.atan2(-T[2*i],-T[2*i+1]);SC.add(sg2)}}
+  for(let i=40;i<N;i+=300){const nx=T[2*i+1],nz=-T[2*i],x=P[2*i]+nx*8,z=P[2*i+1]+nz*8,sg2=stSpeedSign(80);sg2.position.set(x,E[i]-.15,z);sg2.rotation.y=Math.atan2(-T[2*i],-T[2*i+1]);SC.add(sg2)}
+  for(const R of [ISL.mtn,ISL.cross,...ISL.town.filter(r=>r.j0)]){const i=Math.min(R.N-1,stRange(R)[0]+12),nx=-R.T[2*i+1],nz=R.T[2*i],o=R.kind==='town'?7.6:8,sg2=stSpeedSign(R.limit);sg2.position.set(R.P[2*i]+nx*o,R.E[i]-.15+(R.kind==='town'?.16:0),R.P[2*i+1]+nz*o);sg2.rotation.y=Math.atan2(-R.T[2*i],-R.T[2*i+1]);SC.add(sg2)}}
 function stSign(lines,bg,fg){const g=new THREE.Group(),w=3.4,h=1.1+lines.length*.25;
   const t=stTex(512,Math.round(512*h/w),(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle=fg;c.lineWidth=10;c.strokeRect(12,12,W-24,H-24);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';
     lines.forEach((l,k)=>{c.font=(k?'600 52px ':'700 60px ')+'system-ui,sans-serif';c.fillText(l,W/2,H*(k+.75)/(lines.length+.5))})});
@@ -3810,10 +3868,9 @@ function stPadTex(hw,hd){const W=1024,H=Math.round(1024*hd/hw);return stTex(W,H,
   g.globalAlpha=.85;g.fillStyle='#f1efe6';g.font='700 '+Math.round(1.2*sz)+'px system-ui';g.textAlign='center';g.save();g.translate(w*.08,h*.2);g.fillText('▲',0,0);g.restore();g.globalAlpha=1})}
 function stTimber(){if(!stMats.timber)stMats.timber=stStd('#8a6a48',.85);return stMats.timber}
 function stBuildCarParks(SC){ST.parked=[];
-  for(const cp of ISL.cps){const s=cp.spot,G2=new THREE.Group();G2.position.set(cp.cx,cp.e,cp.cz);G2.rotation.y=Math.atan2(cp.nx,cp.nz);SC.add(G2);cp.grp=G2;
+  for(const cp of ISL.cps){if(cp.lookout){cp.pathL=0;continue}const s=cp.spot,G2=new THREE.Group();G2.position.set(cp.cx,cp.e,cp.cz);G2.rotation.y=Math.atan2(cp.nx,cp.nz);SC.add(G2);cp.grp=G2;
     const pt=cp.sec?stTex(256,256,(g,w,h)=>{noiseFill(g,w,h,'#9b8463',55,.06);g.globalAlpha=.2;g.fillStyle='#5f4b33';for(let k=0;k<30;k++){g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,6+Math.random()*30,4+Math.random()*14,Math.random()*3,0,TAU);g.fill()}},true):stPadTex(cp.hw,cp.hd);if(cp.sec)pt.repeat.set(3,3);
     const pad=new THREE.Mesh(new THREE.PlaneGeometry(cp.hw*2,cp.hd*2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:pt,roughness:.9}));pad.position.y=.02;pad.receiveShadow=true;G2.add(pad);
-    if(cp.sec){const tr=new THREE.Mesh(new THREE.PlaneGeometry(4.6,cp.track+2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:pt,roughness:1}));tr.position.set(0,.03,-cp.hd-cp.track/2);tr.receiveShadow=true;G2.add(tr)}
     // timber bollards around three sides (the road side is the way in), with a gap for the beach path
     const bol=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.1,.7,7).translate(0,.35,0),stTimber(),80);let nb=0;const m=new THREE.Matrix4();
     for(let x=-cp.hw;x<=cp.hw;x+=1.7)if(Math.abs(x)>1.6){m.makeTranslation(x,0,cp.hd+.4);bol.setMatrixAt(nb++,m)}
@@ -3835,7 +3892,7 @@ function stBuildCarParks(SC){ST.parked=[];
     for(const [x,z] of [[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]]){const po=new THREE.Mesh(new THREE.BoxGeometry(.12,2.6,.12),stTimber());po.position.set(x,1.3,z);pic.add(po)}
     const pr=new THREE.Mesh(new THREE.ConeGeometry(2.8,1,4),stStd('#3f6f7a',.6,{metalness:.3}));pr.position.y=3.1;pr.rotation.y=Math.PI/4;pr.castShadow=true;pic.add(pr);}
     // the sandy track down to the beach
-    const path=[],pi=[],L=Math.max(20,islGap(s.th)-5.6-2*cp.hd+10);for(let k=0;k<=24;k++){const u=k/24*L;for(const sx of [-1.2,1.2]){const lx=sx+Math.sin(u*.08)*1.5,lz=cp.hd+.6+u,wx=cp.cx-cp.tx*lx+cp.nx*lz,wz=cp.cz-cp.tz*lx+cp.nz*lz;path.push(lx,islH(wx,wz)-cp.e+.06,lz)}}
+    const path=[],pi=[],L=Math.max(20,islCoastR(Math.atan2(cp.cz,cp.cx))-Math.hypot(cp.cx,cp.cz)-cp.hd+8);for(let k=0;k<=24;k++){const u=k/24*L;for(const sx of [-1.2,1.2]){const lx=sx+Math.sin(u*.08)*1.5,lz=cp.hd+.6+u,wx=cp.cx-cp.tx*lx+cp.nx*lz,wz=cp.cz-cp.tz*lx+cp.nz*lz;path.push(lx,islH(wx,wz)-cp.e+.06,lz)}}
     for(let k=0;k<24;k++){const a=k*2;pi.push(a,a+2,a+1,a+1,a+2,a+3)}const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(path,3));pg.setIndex(pi);pg.computeVertexNormals();
     const pm=new THREE.Mesh(pg,stStd('#e2cf9d',1,{side:THREE.DoubleSide}));pm.receiveShadow=true;G2.add(pm);cp.pathL=L;
     const bs=stSign(['BEACH ACCESS','Swim between the flags'],'#e8b923','#1b1b1b');bs.scale.setScalar(.5);bs.position.set(-1.9,0,cp.hd+1.2);bs.rotation.y=Math.PI;G2.add(bs);
@@ -4046,39 +4103,45 @@ function stCab(g,ud){const C=new THREE.Group();g.add(C);ud.cab=C;const DX=-.45;/
   C.traverse(o=>{if(o.isMesh){o.layers.set(2);o.castShadow=false;o.receiveShadow=false}})}
 
 /* ---------- detail: road markings, cat's eyes, W-beam rails on the cliffs, grass on the verges, farm fences, and the small stuff in the cab ---------- */
-function stCurv(i){const N=ISL.N,T=ISL.T,a=(i+N-6)%N,b=(i+6)%N,d=clamp(T[2*a]*T[2*b]+T[2*a+1]*T[2*b+1],-1,1);return Math.acos(d)/48}
-function stRoadDetail(SC){const pos=[],r={},len=ISL.len,lw=.1;
-  const quad=(s0,s1,o)=>{const a=stRoadAt(s0,{}),b=stRoadAt(s1,{});for(const [p,q] of [[a,b]]){const ax=p.tz,az=-p.tx,bx=q.tz,bz=-q.tx;const y0=p.e+.046,y1=q.e+.046;
-    pos.push(p.x+ax*(o-lw/2),y0,p.z+az*(o-lw/2), q.x+bx*(o-lw/2),y1,q.z+bz*(o-lw/2), p.x+ax*(o+lw/2),y0,p.z+az*(o+lw/2), p.x+ax*(o+lw/2),y0,p.z+az*(o+lw/2), q.x+bx*(o-lw/2),y1,q.z+bz*(o-lw/2), q.x+bx*(o+lw/2),y1,q.z+bz*(o+lw/2))}};
-  // dashed centre line on the straights, double unbroken lines through the bends (no overtaking)
-  const step=1;for(let s=0;s<len;s+=step){const i=Math.floor(s/len*ISL.N)%ISL.N,bend=stCurv(i)>1/380;if(bend){quad(s,s+step,-.11);quad(s,s+step,.11)}else if((s%12)<3)quad(s,s+step,0)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
-  const lm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#f2f0e6',roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));lm.receiveShadow=true;SC.add(lm);
-  // raised reflective markers every 24 m down the middle
-  const ce=new THREE.InstancedMesh(new THREE.BoxGeometry(.1,.025,.12),stStd('#fff4c8',.25,{emissive:'#5a5030',metalness:.3}),400),m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),one=new THREE.Vector3(1,1,1);let n=0;
-  for(let s=6;s<len&&n<400;s+=24){stRoadAt(s,r);q.setFromAxisAngle(up,Math.atan2(r.tx,r.tz));m.compose(new THREE.Vector3(r.x,r.e+.055,r.z),q,one);ce.setMatrixAt(n++,m)}ce.count=n;SC.add(ce);
-  // chevron signs on the outside of sharp bends
+function stCurv(i,R){R=R||ISL.R0;const N=R.N,T=R.T,a=R.closed?(i+N-6)%N:Math.max(0,i-6),b=R.closed?(i+6)%N:Math.min(N-1,i+6),d=clamp(T[2*a]*T[2*b]+T[2*a+1]*T[2*b+1],-1,1);return Math.acos(d)/Math.max(1,R.S[b]-R.S[a]||48)}
+const stSealed=()=>ISL.roads.filter(R=>R.kind==='rural'||R.kind==='mtn');
+function stRoadDetail(SC){const pos=[],r={},lw=.1;let R=null;
+  const quad=(s0,s1,o)=>{const p=stRoadAt(s0,{},R),q=stRoadAt(s1,{},R);const ax=p.tz,az=-p.tx,bx=q.tz,bz=-q.tx;const y0=p.e+.046,y1=q.e+.046;
+    pos.push(p.x+ax*(o-lw/2),y0,p.z+az*(o-lw/2), q.x+bx*(o-lw/2),y1,q.z+bz*(o-lw/2), p.x+ax*(o+lw/2),y0,p.z+az*(o+lw/2), p.x+ax*(o+lw/2),y0,p.z+az*(o+lw/2), q.x+bx*(o-lw/2),y1,q.z+bz*(o-lw/2), q.x+bx*(o+lw/2),y1,q.z+bz*(o+lw/2))};
+  const ce=new THREE.InstancedMesh(new THREE.BoxGeometry(.1,.025,.12),stStd('#fff4c8',.25,{emissive:'#5a5030',metalness:.3}),900),m=new THREE.Matrix4(),qq=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),one=new THREE.Vector3(1,1,1);let n=0;
   const chev=stTex(128,160,(c,w,h)=>{c.fillStyle='#ffd400';c.fillRect(0,0,w,h);c.fillStyle='#111';c.beginPath();c.moveTo(30,20);c.lineTo(70,20);c.lineTo(104,80);c.lineTo(70,140);c.lineTo(30,140);c.lineTo(64,80);c.closePath();c.fill()});
-  const cm=new THREE.MeshStandardMaterial({map:chev,roughness:.5});let last=-999;
-  for(let i=0;i<ISL.N;i+=4){const k=stCurv(i);if(k<1/170||ISL.S[i]-last<160)continue;last=ISL.S[i];const T=ISL.T,P=ISL.P,a=(i+ISL.N-6)%ISL.N,b=(i+6)%ISL.N,cross=T[2*a]*T[2*b+1]-T[2*a+1]*T[2*b],out=cross>0?-1:1;// outside of the bend
-    for(const dk of [-12,0,12]){const j=(i+dk+ISL.N)%ISL.N,nx=T[2*j+1]*out,nz=-T[2*j]*out;for(const dir of [1,-1]){const gx=new THREE.Group(),pl=new THREE.Mesh(new THREE.PlaneGeometry(.6,.75),cm),po=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.6,6),stStd('#9aa0a6',.4,{metalness:.6}));
-      pl.position.y=1.35;po.position.set(0,.8,-.03);if((out>0)!==(dir>0))pl.scale.x=-1;gx.add(pl,po);gx.position.set(P[2*j]+nx*7.8,ISL.E[j]-.15,P[2*j+1]+nz*7.8);gx.rotation.y=Math.atan2(-T[2*j]*dir,-T[2*j+1]*dir);SC.add(gx)}}}}
-function stRails(SC){const P=ISL.P,T=ISL.T,E=ISL.E,N=ISL.N,prof=[[0,.5],[.07,.55],[.02,.62],[.07,.69],[0,.76]],pos=[],idx=[];const posts=[];let run=[];
-  const flush=()=>{if(run.length>2){const b0=pos.length/3;for(const i of run){const nx=T[2*i+1],nz=-T[2*i];for(const [o,y] of prof)pos.push(P[2*i]+nx*(7.1+o),E[i]-.12+y,P[2*i+1]+nz*(7.1+o))}
-      for(let k=0;k<run.length-1;k++)for(let j=0;j<prof.length-1;j++){const a=b0+k*prof.length+j,b=a+prof.length;idx.push(a,b,a+1,a+1,b,b+1)}}run=[]};
-  for(let i=0;i<=N;i++){const j=i%N,nx=T[2*j+1],nz=-T[2*j],drop=E[j]-islN(P[2*j]+nx*16,P[2*j+1]+nz*16),near=islNearSpot(Math.atan2(P[2*j+1],P[2*j]));
-    if(drop>3.2&&near<.3&&i<N){run.push(j);if(i%1===0)posts.push(j)}else flush()}flush();
+  const cm=new THREE.MeshStandardMaterial({map:chev,roughness:.5});
+  for(R of stSealed()){const [i0,i1]=stRange(R),sA=R.S[i0]+2,sB=(R.closed&&i1===R.N?R.len:R.S[Math.min(i1,R.N-1)])-2;
+    // dashed centre line on the straights, double unbroken lines through the bends (no overtaking)
+    for(let s=sA;s<sB;s+=1){const i=islIdxAt(R,s),bend=stCurv(i,R)>1/380||R.kind==='mtn';if(bend){quad(s,s+1,-.11);quad(s,s+1,.11)}else if((s%12)<3)quad(s,s+1,0)}
+    // raised reflective markers every 24 m down the middle
+    for(let s=sA+4;s<sB&&n<900;s+=24){stRoadAt(s,r,R);qq.setFromAxisAngle(up,Math.atan2(r.tx,r.tz));m.compose(new THREE.Vector3(r.x,r.e+.055,r.z),qq,one);ce.setMatrixAt(n++,m)}
+    // chevron signs on the outside of sharp bends
+    const {T,P,E,N}=R;let last=-999;for(let i=i0+6;i<Math.min(i1,N)-6;i+=4){const k=stCurv(i,R);if(k<1/(R.kind==='mtn'?110:170)||R.S[i]-last<(R.kind==='mtn'?70:160))continue;last=R.S[i];const a=R.closed?(i+N-6)%N:i-6,b=R.closed?(i+6)%N:i+6,cross=T[2*a]*T[2*b+1]-T[2*a+1]*T[2*b],out=cross>0?-1:1;
+      for(const dk of [-12,0,12]){const j=R.closed?(i+dk+N)%N:clamp(i+dk,0,N-1),nx=T[2*j+1]*out,nz=-T[2*j]*out;for(const dir of [1,-1]){const gx=new THREE.Group(),pl=new THREE.Mesh(new THREE.PlaneGeometry(.6,.75),cm),po=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.6,6),stStd('#9aa0a6',.4,{metalness:.6}));
+        pl.position.y=1.35;po.position.set(0,.8,-.03);if((out>0)!==(dir>0))pl.scale.x=-1;gx.add(pl,po);gx.position.set(P[2*j]+nx*7.8,E[j]-.15,P[2*j+1]+nz*7.8);gx.rotation.y=Math.atan2(-T[2*j]*dir,-T[2*j+1]*dir);SC.add(gx)}}}}
+  ce.count=n;SC.add(ce);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const lm=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#f2f0e6',roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));lm.receiveShadow=true;SC.add(lm)}
+// W-beam guard rails wherever the land drops away beside the road: cliff edges on the coast, ledges on the mountain road
+function stRails(SC){const prof=[[0,.5],[.07,.55],[.02,.62],[.07,.69],[0,.76]],pos=[],idx=[];const posts=[];
+  for(const R of stSealed())for(const sd of [1,-1]){const {P,T,E,N}=R,[i0,i1]=stRange(R);let run=[];
+    const flush=()=>{if(run.length>2){const b0=pos.length/3;for(const i of run){const nx=T[2*i+1]*sd,nz=-T[2*i]*sd;for(const [o,y] of prof)pos.push(P[2*i]+nx*(7.1+o),E[i]-.12+y,P[2*i+1]+nz*(7.1+o))}
+        for(let k=0;k<run.length-1;k++)for(let j=0;j<prof.length-1;j++){const a=b0+k*prof.length+j,b=a+prof.length;if(sd>0)idx.push(a,b,a+1,a+1,b,b+1);else idx.push(a,a+1,b,a+1,b+1,b)}}run=[]};
+    const stepI=R===ISL.R0?1:2;for(let i=i0;i<=i1;i+=stepI){const j=R.closed?i%N:Math.min(i,N-1),nx=T[2*j+1]*sd,nz=-T[2*j]*sd,drop=E[j]-islH(P[2*j]+nx*14,P[2*j+1]+nz*14),near=R===ISL.R0?islNearSpot(Math.atan2(P[2*j+1],P[2*j])):0;
+      const jn=ISL.cps.some(cp=>islCPout(P[2*j],P[2*j+1],cp)<12)||ISL.roads.some(O=>O!==R&&O.kind!=='town'&&(()=>{const q=islNear(P[2*j]+nx*7,P[2*j+1]+nz*7,O);return q&&Math.abs(q.d)<O.hw+3})());
+      if(drop>2.6&&near<.3&&!jn&&i<(R.closed?N:N-1)){run.push(j);posts.push([R,j,sd])}else flush()}flush()}
   if(!pos.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
   const rail=new THREE.Mesh(g,stStd('#c4c9ce',.32,{metalness:.75,side:THREE.DoubleSide}));rail.castShadow=true;SC.add(rail);
   const pm=new THREE.InstancedMesh(new THREE.BoxGeometry(.08,.9,.14).translate(0,.33,0),stStd('#8d9399',.5,{metalness:.6}),posts.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),one=new THREE.Vector3(1,1,1);
   const rf=new THREE.InstancedMesh(new THREE.BoxGeometry(.03,.08,.1),stStd('#ff9a1a',.3,{emissive:'#402000'}),posts.length);let n=0;
-  for(const i of posts){const nx=T[2*i+1],nz=-T[2*i];q.setFromAxisAngle(up,Math.atan2(T[2*i],T[2*i+1]));m.compose(new THREE.Vector3(P[2*i]+nx*7.24,E[i]-.12,P[2*i+1]+nz*7.24),q,one);pm.setMatrixAt(n,m);
+  for(const [R,i,sd] of posts){const {P,T,E}=R,nx=T[2*i+1]*sd,nz=-T[2*i]*sd;q.setFromAxisAngle(up,Math.atan2(T[2*i],T[2*i+1]));m.compose(new THREE.Vector3(P[2*i]+nx*7.24,E[i]-.12,P[2*i+1]+nz*7.24),q,one);pm.setMatrixAt(n,m);
     m.compose(new THREE.Vector3(P[2*i]+nx*7.06,E[i]+.55,P[2*i+1]+nz*7.06),q,one);rf.setMatrixAt(n,m);n++}
   pm.count=rf.count=n;pm.castShadow=true;SC.add(pm,rf)}
 function stGrass(SC){const tex=stTex(128,128,(c,w,h)=>{c.clearRect(0,0,w,h);for(let k=0;k<140;k++){const x=8+Math.random()*(w-16),hh=h*(.35+Math.random()*.6),bend=(Math.random()-.5)*26;c.strokeStyle=`hsl(${70+Math.random()*22},${18+Math.random()*16}%,${30+Math.random()*22}%)`;c.lineWidth=2+Math.random()*2.5;c.beginPath();c.moveTo(x,h);c.quadraticCurveTo(x+bend*.3,h-hh*.6,x+bend,h-hh);c.stroke()}});
   tex.encoding=THREE.sRGBEncoding;const pg=new THREE.PlaneGeometry(1.2,.7).translate(0,.35,0),pg2=pg.clone().rotateY(Math.PI/2);const geo=mergeGeoms([pg,pg2]);{const uv=[];for(let k=0;k<2;k++)uv.push(...pg.attributes.uv.array);geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))}
   const GN=16000,mesh=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({map:tex,alphaTest:.45,side:THREE.DoubleSide,roughness:1}),GN),m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),s=new THREE.Vector3();let n=0,tries=0;
-  while(n<GN&&tries<40000){tries++;const i=Math.floor(Math.random()*ISL.N),sd=Math.random()<.5?-1:1,off=sd*(7.3+Math.pow(Math.random(),2)*18),nx=ISL.T[2*i+1],nz=-ISL.T[2*i],x=ISL.P[2*i]+nx*off+ISL.T[2*i]*rnd(-2,2),z=ISL.P[2*i+1]+nz*off+ISL.T[2*i+1]*rnd(-2,2);
+  const GR=ISL.roads.filter(R=>R.kind!=='town'),GL=GR.reduce((a,R)=>a+R.len,0);while(n<GN&&tries<40000){tries++;let pick=Math.random()*GL,R=GR[0];for(const O of GR){if(pick<O.len){R=O;break}pick-=O.len}const i=Math.floor(Math.random()*R.N),sd=Math.random()<.5?-1:1,off=sd*(R.hw+2.6+Math.pow(Math.random(),2)*18),nx=R.T[2*i+1],nz=-R.T[2*i],x=R.P[2*i]+nx*off+R.T[2*i]*rnd(-2,2),z=R.P[2*i+1]+nz*off+R.T[2*i+1]*rnd(-2,2);if(islTownW(x,z)>.2)continue;{const q=islNear(x,z);if(q&&Math.abs(q.d)<q.r.hw+1.5)continue}
     if(ISL.cps.some(cp=>islCPout(x,z,cp)<2))continue;const h=islH(x,z),d=islCoastR(Math.atan2(z,x))-Math.hypot(x,z);if(h<1.5||d<20)continue;
     const k=rnd(.45,1.05);s.set(k,k*rnd(.7,1.3),k);q.setFromAxisAngle(up,rnd(0,TAU));m.compose(new THREE.Vector3(x,h-.05,z),q,s);mesh.setMatrixAt(n++,m)}
   mesh.count=n;SC.add(mesh)}
@@ -4128,8 +4191,9 @@ function stPhone(ud){const c=ud.mc.getContext('2d'),W=ud.mc.width,H=ud.mc.height
   // road casing + road, then the route highlighted to the next spot
   const road=(w,col,from,to)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';c.beginPath();let first=true;for(let i=from;i<=to;i+=2){const j=((i%ISL.N)+ISL.N)%ISL.N;const x=ISL.P[2*j]*sc,z=ISL.P[2*j+1]*sc;first?c.moveTo(x,z):c.lineTo(x,z);first=false}c.stroke()};
   road(14,'#c9c3b4',0,ISL.N);road(10,'#ffffff',0,ISL.N);
+  for(const R of ISL.roads){if(R===ISL.R0||(R.kind==='dirt'&&!ISL.cps.some(cp=>cp.road===R&&stFound(cp.spot))))continue;for(const [w,col] of [[R.kind==='dirt'?9:12,R.kind==='dirt'?'#c9b08a':'#c9c3b4'],[R.kind==='dirt'?6:8,R.kind==='dirt'?'#e8dcc4':'#ffffff']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let k=0;k<R.N;k+=2){const x=R.P[2*k]*sc,z=R.P[2*k+1]*sc;k?c.lineTo(x,z):c.moveTo(x,z)}c.stroke()}}
   for(const cp of ISL.cps){if(!stFound(cp.spot))continue;c.fillStyle='#ffffff';c.strokeStyle='#c9c3b4';c.lineWidth=2;c.save();c.translate(cp.cx*sc,cp.cz*sc);c.rotate(Math.atan2(cp.tz,cp.tx));c.fillRect(-cp.hw*sc,-cp.hd*sc,cp.hw*2*sc,cp.hd*2*sc);c.strokeRect(-cp.hw*sc,-cp.hd*sc,cp.hw*2*sc,cp.hd*2*sc);c.restore()}
-  const q=islNear(V.x,V.z);if(q&&nx){const i0=q.i,dir=Math.sin(V.yaw)*q.tx+Math.cos(V.yaw)*q.tz>=0?1:-1,i1=nx.s.cp.i;let n=((i1-i0)*dir%ISL.N+ISL.N)%ISL.N;if(dir>0)road(8,'#2f7cf6',i0,i0+n);else road(8,'#2f7cf6',i0-n,i0)}
+  const q=islNear(V.x,V.z,ISL.R0);if(q&&nx){const i0=q.i,dir=Math.sin(V.yaw)*q.tx+Math.cos(V.yaw)*q.tz>=0?1:-1,i1=nx.s.cp.i0;let n=((i1-i0)*dir%ISL.N+ISL.N)%ISL.N;if(dir>0)road(8,'#2f7cf6',i0,i0+n);else road(8,'#2f7cf6',i0-n,i0)}
   for(const s of STORY_SPOTS){if(!stFound(s))continue;const x=s.cp.cx*sc,z=s.cp.cz*sc;c.save();c.translate(x,z);c.rotate(-V.yaw-Math.PI);c.fillStyle=s.secret?'#8a5cf6':'#ef5b3a';c.beginPath();c.arc(0,-14,11,Math.PI,0);c.lineTo(0,2);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,-14,4.5,0,TAU);c.fill();
     c.fillStyle='#1d2a33';c.font='700 15px system-ui';c.textAlign='center';c.fillText(s.name.replace('Driftwood ',''),0,20);c.restore()}
   c.restore();
@@ -4243,10 +4307,10 @@ function envVan(dt){const van=ST.van;if(!van)return;const ud=van.userData,on=ENV
   // the cluster and radio glow; the fairy lights come on in the back after dark
   if(ud.fairy)ud.fairy.visible=ENV.night>.4;
   // wipers: steady in heavy rain, intermittent in a shower, parked when dry
-  if(ud.wipers){const r=ENV.rain,active=r>.05;const per=r>.5?1.15:r>.2?1.5:3.5;if(active||(ENV.wip%1)>.02){ENV.wip+=dt/per}if(!active&&(ENV.wip%1)<.03)ENV.wip=Math.floor(ENV.wip);
+  if(ud.wipers){const r=Math.max(ENV.rain,ENV.splash||0),active=r>.05;const per=r>.5?1.15:r>.2?1.5:3.5;if(active||(ENV.wip%1)>.02){ENV.wip+=dt/per}if(!active&&(ENV.wip%1)<.03)ENV.wip=Math.floor(ENV.wip);
     const ph=ENV.wip%1,sw=r>.2||!active?ph:Math.min(1,ph*3.5);const a=1.75*Math.sin(Math.PI*Math.min(1,sw))**2;for(const w of ud.wipers)w.rotation.z=.04+a;ENV.wipA=a}
-  if(ud.rainP){const r=ENV.rain,vis=ST.view==='cab';ud.rainP.visible=vis&&(r>.02||ud.drops.length>0);if(ud.rainP.visible&&(ST.frame%2)===0)envDrops(ud,dt*2)}}
-function envDrops(ud,dt){const c=ud.rainC.getContext('2d'),W=ud.rainC.width,H=ud.rainC.height,D=ud.drops,r=ENV.rain,spd=Math.abs(ST.V.v);
+  if(ud.rainP){const r=Math.max(ENV.rain,ENV.splash||0),vis=ST.view==='cab';ud.rainP.visible=vis&&(r>.02||ud.drops.length>0);if(ud.rainP.visible&&(ST.frame%2)===0)envDrops(ud,dt*2)}}
+function envDrops(ud,dt){const c=ud.rainC.getContext('2d'),W=ud.rainC.width,H=ud.rainC.height,D=ud.drops,r=Math.max(ENV.rain,(ENV.splash||0)*1.5),spd=Math.abs(ST.V.v);
   ENV.dropT+=dt*r*(70+spd*6);while(ENV.dropT>1&&D.length<260){ENV.dropT-=1;D.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.6,v:0})}if(ENV.dropT>1)ENV.dropT=0;
   // wiper blades clear what they sweep (both pivots at the bottom of the screen); air pushes drops up the glass at speed
   const a=ENV.wipA||0,piv=[[W*.5+.86/1.72*W,H],[W*.5+.06/1.72*W,H]];
@@ -4272,7 +4336,7 @@ function envStoryTick(dt){if(!G.paused&&$('stIntro').hidden){const dh=dt/60;ENV.
   COL.sky.copy(ENV.sky);COL.horizon.copy(ENV.hor);COL.fog.copy(ENV.fog);SUN_DIR.copy(ENV.dir);envSky();
   const SC=ST.scene;SC.fog.color.copy(ENV.fog);const fn=lerp(260,70,ENV.rain)*lerp(1,.6,ENV.night),ff=lerp(2600,800,ENV.rain)*lerp(1,.55,ENV.night);SC.fog.near=fn;SC.fog.far=ff;ST.waterU.uFN.value=fn;ST.waterU.uFF.value=ff;if(ST.waveMat){ST.waveMat.uniforms.uFN.value=fn;ST.waveMat.uniforms.uFF.value=ff}
   ST.sun.color.copy(ENV.sun);ST.sun.intensity=ENV.sunI;ST.hemi.intensity=ENV.hemiI;ST.hemi.color.copy(ENV.sky).lerp(new THREE.Color('#ffffff'),.55);
-  if(ST.road){const m=ST.road.material,w=ENV.rain;m.roughness=lerp(.88,.32,w);m.color.setRGB(1-.3*w,1-.3*w,1-.28*w)}
+  if(ST.roadMats)for(const m of ST.roadMats){const w=ENV.rain;m.roughness=lerp(.88,.32,w);m.color.setRGB(1-.3*w,1-.3*w,1-.28*w)}
   // reflections follow the sky every few seconds
   ENV.envT+=dt;if(ENV.envT>6&&Math.abs(ENV.light-ENV.envLight)>.04||ENV.envT>40){ENV.envT=0;ENV.envLight=ENV.light;try{skyMat.uniforms.uEnv.value=1;const rt=pmrem.fromScene(envScene,0,.1,200);skyMat.uniforms.uEnv.value=0;if(ST.envRT)ST.envRT.dispose();ST.envRT=rt;SC.environment=rt.texture}catch(e){skyMat.uniforms.uEnv.value=0}}
   envRainTick(dt,SC,camera.position,ST.view==='cab'||!ST.cine?ST.V:null);envVan(dt);envTraffic();envAudio();
@@ -4287,6 +4351,148 @@ function envSurfApply(){if(!ENV.base)ENV.base={sunCol:sunLight.color.clone(),hem
 function envSurfRestore(){if(!ENV.base)return;SUN_DIR.copy(ENV.base.dir);sunLight.color.copy(ENV.base.sunCol);hemi.color.copy(ENV.base.hemiSky);COL.sun.copy(ENV.base.sun);COL.foam.set('#f4fbff');
   const U=skyMat.uniforms;if(U.uCl){U.uCl.value.setRGB(1,1,1);U.uGlow.value.setRGB(1,.9,.7);U.uDisc.value.setRGB(1,.95,.85);U.uStar.value=0}if(ENV.rainObj&&ENV.rainObj.parent)ENV.rainObj.parent.remove(ENV.rainObj);if(ENV.audio)ENV.audio.g.gain.value=0}
 function envSurfTick(dt){if(!G.story||G.mode!=='play')return;if(!G.paused)ENV.tod=(ENV.tod+dt/60)%24;envRainTick(dt,scene,camera.position,null);envAudio()}
+
+/* ---------- Driftwood town: shops along the streets, footpaths, street lamps, traffic lights and red-light cameras ---------- */
+const SHOP_NAMES=[['Salt & Wax Surf Co','#1f6f8b'],['Driftwood Bakery','#c9772f'],['The Fin Box','#2f8f6a'],['Reef Pharmacy','#2a6fd6'],["Gull's Fish & Chips",'#d94a3a'],['Tide Café','#8a5a3a'],['Board Room Repairs','#3a3f47'],['Island Grocer','#3f8a3c'],
+  ['Sunburnt Books','#b8662a'],['Kelp Bar','#245a4a'],['Wetsuit Wizard','#1d2f5c'],['Dune Hardware','#c9a227'],['Post Office','#c8202a'],['Pelican Pizza','#e0533a'],['Coral Laundromat','#5fb8a6'],['Bottle Shop','#6a3b1f'],['Ice Creamery','#f28fb0'],['Bait & Tackle','#4f6f8a'],['Op Shop','#8a6aa8'],['Newsagency','#2f4f7a']];
+function stShopSign(name,col){return stTex(512,96,(c,w,h)=>{c.fillStyle=col;c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=5;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#fff';c.font='800 44px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(name,w/2,h/2+2)})}
+function stBuildTown(SC){if(!ISL.town)return;const rr=seeded('town'),wall=['#efe6d2','#dfe9e6','#f2d9c4','#e6e0f0','#f4f1e8','#d9e4cf','#f0e0b8'],m4=new THREE.Matrix4();
+  ST.winMat=stStd('#2a3540',.15,{emissive:'#ffd59a',emissiveIntensity:0,metalness:.2});const glass=ST.winMat,frame=stStd('#f4f2ea',.6),roofM=stStd('#5b6770',.6,{metalness:.4}),post=stStd('#e9e6dc',.7);
+  const nearRoad=(x,z,self,pad)=>{for(const R of ISL.roads){if(R===self)continue;const q=islNear(x,z,R);if(q&&Math.abs(q.d)<R.hw+pad)return true}return false};
+  let si=0;for(const R of ISL.town)for(const sd of [-1,1]){let s=10;while(s<R.len-8){const r=stRoadAt(s,{},R),nx=r.tz*sd,nz=-r.tx*sd,w=rnd(9,15)*(.8+.4*rr());const mid=stRoadAt(s+w/2,{},R),bx=mid.x+mid.tz*sd*(7+7),bz=mid.z-mid.tx*sd*(7+7);
+      if(nearRoad(mid.x+mid.tz*sd*8,mid.z-mid.tx*sd*8,R,6)||nearRoad(bx,bz,R,9)||ISL.cps.some(cp=>islCPout(bx,bz,cp)<6)){s+=6;continue}
+      const g=new THREE.Group(),H=rr()<.35?7:4.2,D=12;g.position.set(bx,TOWN.e,bz);g.rotation.y=Math.atan2(-nx,-nz);SC.add(g);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(w-.4,H,D),stStd(wall[Math.floor(rr()*wall.length)],.9));body.position.y=H/2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+      const par=new THREE.Mesh(new THREE.BoxGeometry(w-.2,.6,.3),stStd('#ffffff',.8));par.position.set(0,H+.3,D/2-.15);g.add(par);
+      // shop front: big window, door, sign, a veranda over the footpath on posts
+      const [nm,col]=SHOP_NAMES[si++%SHOP_NAMES.length];const win=new THREE.Mesh(new THREE.PlaneGeometry(w*.55,2.1),glass);win.position.set(-w*.12,1.55,D/2+.02);g.add(win);
+      const door=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.3),glass);door.position.set(w*.3,1.15,D/2+.02);g.add(door);
+      for(const [x,y,ww,hh] of [[-w*.12,2.65,w*.55+.12,.08],[-w*.12,.45,w*.55+.12,.08],[w*.3,2.33,1.2,.08]]){const f=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,.06),frame);f.position.set(x,y,D/2+.03);g.add(f)}
+      const sign=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w-1,7),1.1),new THREE.MeshStandardMaterial({map:stShopSign(nm,col),roughness:.6,emissive:'#ffffff',emissiveIntensity:0}));sign.position.set(0,3.35,D/2+2.62);g.add(sign);(ST.signMats=ST.signMats||[]).push(sign.material);
+      const ver=new THREE.Mesh(new THREE.BoxGeometry(w-.2,.12,2.6),roofM);ver.position.set(0,3.0,D/2+1.3);ver.rotation.x=-.05;g.add(ver);
+      for(const x of [-w/2+.4,w/2-.4]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3,8),post);p.position.set(x,1.5,D/2+2.45);g.add(p)}
+      if(H>5){for(const x of [-w*.25,w*.25]){const uw=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.3),glass);uw.position.set(x,5.2,D/2+.02);g.add(uw)}}
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(w-.4,.15,D),roofM);roof.position.y=H+.05;g.add(roof);
+      // a bench or a bin out front now and then
+      if(rr()<.35){const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,.08,.45),stTimber());b.position.set(-w*.2,.48,D/2+1.6);const l=new THREE.Mesh(new THREE.BoxGeometry(1.5,.45,.06),stStd('#3a3f46',.6));l.position.set(-w*.2,.24,D/2+1.6);g.add(b,l)}
+      s+=w}}
+  // parked cars along the kerb, street lamps, and the intersections with crossings and lights
+  const pr=seeded('kerb');for(const R of ISL.town){for(let s=18;s<R.len-10;s+=rnd(14,26)){if(pr()<.45)continue;const r=stRoadAt(s,{},R),sd=pr()<.5?-1:1,x=r.x+r.tz*sd*3,z=r.z-r.tx*sd*3;if(nearRoad(x,z,R,7))continue;const car=stCar(['sedan','hatch','ute','wagon'][Math.floor(pr()*4)],stCarCol(pr()));car.position.set(x,TOWN.e+.02,z);car.rotation.y=Math.atan2(r.tx*sd,r.tz*sd);SC.add(car)}
+    const pole=stStd('#3a3f46',.5,{metalness:.5});for(let s=12;s<R.len;s+=34){const r=stRoadAt(s,{},R);for(const sd of [-1,1]){if(((s/34|0)+(sd>0?1:0))%2)continue;const x=r.x+r.tz*sd*6.3,z=r.z-r.tx*sd*6.3;if(nearRoad(x,z,R,3))continue;const g=new THREE.Group();g.position.set(x,TOWN.e+.15,z);g.rotation.y=Math.atan2(-r.tz*sd,r.tx*sd);SC.add(g);
+      const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,5.5,8),pole);p.position.y=2.75;const hd=new THREE.Mesh(new THREE.BoxGeometry(.25,.1,.5),ST.lampHead||stStd('#fff',.3));hd.position.set(0,5.5,.35);g.add(p,hd);
+      if(ST.lamps){const pm=ST.lamps[0]?ST.lamps[0].material.clone():new THREE.MeshBasicMaterial({transparent:true,opacity:0});const pool=new THREE.Mesh(new THREE.PlaneGeometry(10,10).rotateX(-Math.PI/2),pm);pool.position.set(0,-.1,1.2);pool.userData.op=.45;g.add(pool);ST.lamps.push(pool)}}}}
+  stBuildLights(SC)}
+// traffic lights: where two town streets cross, and where Main Street meets the coast road
+function stBuildLights(SC){ISL.lights=[];const add=(A,B,x,z,e)=>{const qa=islNear(x,z,A),qb=islNear(x,z,B);if(!qa||!qb)return;ISL.lights.push({A,B,sA:qa.s,sB:qb.s,x,z,e,ta:{x:qa.tx,z:qa.tz},tb:{x:qb.tx,z:qb.tz},off:ISL.lights.length*7.3,lastFine:-99})};
+  const up=ISL.townUp||[];if(up[1]){const R=up[1].R,i=up[1].i;add(ISL.R0,R,ISL.R0.P[2*i],ISL.R0.P[2*i+1],ISL.R0.E[i])}
+  const cross=ISL.town.filter(R=>!R.j0);for(const u of up)for(const C of cross){const R=u.R;// intersection of two straight streets
+    const ax=R.P[0],az=R.P[1],adx=R.P[2*(R.N-1)]-ax,adz=R.P[2*(R.N-1)+1]-az,bx=C.P[0],bz=C.P[1],bdx=C.P[2*(C.N-1)]-bx,bdz=C.P[2*(C.N-1)+1]-bz,den=adx*bdz-adz*bdx;if(Math.abs(den)<1e-6)continue;
+    const t=((bx-ax)*bdz-(bz-az)*bdx)/den,u2=((bx-ax)*adz-(bz-az)*adx)/den;if(t<0||t>1||u2<0||u2>1)continue;add(R,C,ax+adx*t,az+adz*t,TOWN.e)}
+  const pole=stStd('#2b2d30',.5,{metalness:.4}),box=stStd('#1c1d1f',.6),zebra=new THREE.MeshStandardMaterial({map:stTex(128,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='rgba(240,238,228,.95)';for(let x=6;x<w;x+=24)c.fillRect(x,0,12,h)}),transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  for(const L of ISL.lights){L.mats={};for(const k of ['A','B']){L.mats[k]={r:stStd('#3a0d0a',.3,{emissive:'#ff2a1a',emissiveIntensity:0}),y:stStd('#3a2a0a',.3,{emissive:'#ffb21a',emissiveIntensity:0}),g:stStd('#0a3a1a',.3,{emissive:'#2aff7a',emissiveIntensity:0})}}
+    // poles on two opposite corners, each with heads facing both streets
+    for(const [ca,cb] of [[1,1],[-1,-1]]){const nA={x:L.ta.z,z:-L.ta.x},nB={x:L.tb.z,z:-L.tb.x},px=L.x+nA.x*ca*6.2+nB.x*cb*6.2,pz=L.z+nA.z*ca*6.2+nB.z*cb*6.2;const g=new THREE.Group();g.position.set(px,L.e+.15,pz);SC.add(g);
+      const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,3.4,8),pole);p.position.y=1.7;g.add(p);
+      for(const [k,t,sg] of [['A',L.ta,1],['A',L.ta,-1],['B',L.tb,1],['B',L.tb,-1]]){const h=new THREE.Group();h.position.y=2.9;h.rotation.y=Math.atan2(-t.x*sg,-t.z*sg);g.add(h);const b=new THREE.Mesh(new THREE.BoxGeometry(.32,.9,.22),box);b.position.z=.2;h.add(b);
+        ['r','y','g'].forEach((c,j)=>{const l=new THREE.Mesh(new THREE.CircleGeometry(.1,14),L.mats[k][c]);l.position.set(0,.28-j*.28,.315);h.add(l);const vz=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.1,10,1,true,0,Math.PI),box);vz.rotation.set(Math.PI/2,0,Math.PI/2);vz.position.set(0,.33-j*.28,.36);h.add(vz)})}}
+    // zebra crossings across each street just before the intersection, and stop lines
+    for(const [t,k] of [[L.ta,'A'],[L.tb,'B']])for(const sg of [1,-1]){const R=k==='A'?L.A:L.B,hw=R.hw;const zc=new THREE.Mesh(new THREE.PlaneGeometry(hw*2,3).rotateX(-Math.PI/2),zebra);const d=(k==='A'?L.B:L.A).hw+3;zc.position.set(L.x+t.x*sg*d,L.e+.06,L.z+t.z*sg*d);zc.rotation.y=Math.atan2(t.x,t.z);SC.add(zc)}}}
+function stLightState(L,which){const T=ST.t+L.off,c=((T%34)+34)%34;// A: green 15, yellow 3, all red 1.5; B: green 11, yellow 3, all red .5
+  if(which==='A')return c<15?'g':c<18?'y':'r';return c<19.5?'r':c<30.5?'g':c<33.5?'y':'r'}
+function stLightsTick(){if(!ISL.lights)return;const V=ST.V;
+  for(const L of ISL.lights){for(const k of ['A','B']){const st=stLightState(L,k),M=L.mats[k];M.r.emissiveIntensity=st==='r'?2.4:0;M.y.emissiveIntensity=st==='y'?2.4:0;M.g.emissiveIntensity=st==='g'?2.4:0}
+    // red light camera: crossing the middle of the intersection on red
+    const dx=V.x-L.x,dz=V.z-L.z;if(dx*dx+dz*dz<9&&Math.abs(V.v)>4&&ST.t-L.lastFine>20&&!ST.cine){const q=islNear(V.x,V.z);const which=q&&q.r===L.B?'B':'A';
+      const al=Math.abs(Math.sin(V.yaw)*(which==='A'?L.ta.x:L.tb.x)+Math.cos(V.yaw)*(which==='A'?L.ta.z:L.tb.z));if(al>.7&&stLightState(L,which)==='r'){L.lastFine=ST.t;stFine(25,'📸','Red light camera','You ran a red light. 25 shell fine in the mail.')}}}
+  if(ST.winMat){const n=ENV.night;ST.winMat.emissiveIntensity=n>.3?1.1:0;if(ST.signMats)for(const m of ST.signMats)m.emissiveIntensity=n>.3?.35:0}}
+// AI traffic on the coast road waits at the Main Street lights
+function stLightGap(car){if(!ISL.lights)return 1e9;for(const L of ISL.lights){if(L.A!==ISL.R0)continue;if(stLightState(L,'A')==='g')continue;const stop=L.sA-car.dir*(L.B.hw+4.5);let gap=((stop-car.s)*car.dir%ISL.len+ISL.len)%ISL.len;if(gap<70&&!(stLightState(L,'A')==='y'&&gap<12))return gap}return 1e9}
+function stFine(n,ico,title,msg){const f=Math.min(n,save.shells||0);save.shells=(save.shells||0)-f;persist();if(typeof updateShellHud==='function')updateShellHud(true);toast(ico,title+(f?' · −'+f+' 🐚':''),msg);sfx('wipe')}
+/* ---------- the waterfall: a creek pours off a cliff above the Rainforest Road and arcs over it into the gully ---------- */
+function stBuildFall(SC){const R=ISL.cross;if(!R||!ISL.fall)return;const q=islNear(ISL.fall.x,ISL.fall.z,R);if(!q)return;const s0=q.s,r=stRoadAt(s0,{},R),tx=r.tx,tz=r.tz;let nx=tz,nz=-tx;
+  if(nx*ISL.fall.ix+nz*ISL.fall.iz<0){nx=-nx;nz=-nz}// n points toward the mountain (the cliff side)
+  const g=new THREE.Group();g.position.set(r.x,r.e,r.z);g.rotation.y=Math.atan2(tx,tz);SC.add(g);ST.fall={x:r.x,z:r.z,e:r.e,g};const side=(nx*tz-nz*tx)>0?1:-1;// local +x = cliff side
+  const rock=stStd('#5d5a52',.95,{flatShading:true}),moss=stStd('#3f5a32',.95,{flatShading:true});
+  const lump=(w,h,d,x,y,z,m)=>{const geo=new THREE.IcosahedronGeometry(1,2),P=geo.attributes.position;for(let i=0;i<P.count;i++){const k=.8+.4*vhash(P.getX(i)*3.3+x,P.getY(i)*2.1+P.getZ(i)*1.7+z);P.setXYZ(i,P.getX(i)*k*w,P.getY(i)*k*h,P.getZ(i)*k*d)}geo.computeVertexNormals();const o=new THREE.Mesh(geo,m);o.position.set(x*side,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+  // the cliff face above the road, a mossy lip that hangs out over it
+  for(let k=-3;k<=3;k++)lump(9,18+6*Math.cos(k),7,15+Math.abs(k)*1.5,10,k*7.5,k%2?moss:rock);
+  lump(8,2.2,10,10,19,0,moss);lump(6,2,6,7.5,18.6,-6,rock);lump(6,2,6,7.5,18.6,6,rock);
+  // an overhang reaching out over the road: the water pours off its lip past the outside edge, so you drive behind the curtain
+  for(let k=-2;k<=2;k++){lump(7,2.4,6.5,3,10.8+Math.abs(k)*.5,k*5.5,k%2?rock:moss);lump(5,1.8,5.5,-3.5,10.2+Math.abs(k)*.4,k*5.5+1,k%2?moss:rock)}
+  // the water: a wide curtain off the lip, falling past the road's outer edge into the gully
+  const wt=stTex(128,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='rgba(205,228,240,.55)';c.fillRect(0,0,w,h);for(let k=0;k<420;k++){const x=Math.random()*w,y=Math.random()*h,l=10+Math.random()*50;c.strokeStyle=`rgba(${225+Math.random()*30},${240},${255},${.25+Math.random()*.6})`;c.lineWidth=1+Math.random()*3;c.beginPath();c.moveTo(x,y);c.lineTo(x+(Math.random()-.5)*3,y+l);c.stroke()}},true);
+  const wm=new THREE.MeshStandardMaterial({map:wt,transparent:true,opacity:.92,depthWrite:false,side:THREE.DoubleSide,roughness:.2,emissive:'#b9d6e6',emissiveIntensity:.45});ST.fallMat=wm;
+  const pos=[],uv=[],idx=[],NS=24,NZ=12,W=24;for(let i=0;i<=NS;i++){const u=i/NS,y=10.4-u*22,x=-7.3-1.6*u*u;for(let j=0;j<=NZ;j++){const zz=(j/NZ-.5)*W,edge=Math.abs(j/NZ-.5)*2;pos.push((x-.6*Math.sin(zz*.7+u*4)*u)*side,y+edge*edge*1.4*(1-u),zz);uv.push(j/NZ*3,u*2.5)}}
+  for(let i=0;i<NS;i++)for(let j=0;j<NZ;j++){const a=i*(NZ+1)+j,b=a+NZ+1;idx.push(a,b,a+1,a+1,b,b+1)}const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));wg.setIndex(idx);wg.computeVertexNormals();
+  const sheet=new THREE.Mesh(wg,wm);sheet.renderOrder=3;g.add(sheet);const sheet2=sheet.clone();sheet2.scale.set(1.04,1,.86);sheet2.position.y=-.4;g.add(sheet2);
+  // mist and a plunge pool in the gully, wet bitumen under the spray
+  const mist=new THREE.SpriteMaterial({map:envFlare(),color:'#e6f2f8',transparent:true,opacity:.35,depthWrite:false});ST.fallMist=[];for(let k=0;k<14;k++){const sp=new THREE.Sprite(mist);sp.position.set((-9.5+rnd(-2,3))*side,k<9?-9+rnd(-1,4):rnd(-.5,1.5),rnd(-11,11));sp.scale.setScalar(rnd(4,8));g.add(sp);ST.fallMist.push(sp)}
+  const wet=new THREE.Mesh(new THREE.PlaneGeometry(9.4,12).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#1c2024',roughness:.12,metalness:.3,transparent:true,opacity:.55,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}));wet.position.set(-2.6*side,.06,0);wet.scale.set(.7,1,2.1);g.add(wet);
+  const fs=stSign(['RAINFOREST FALLS','Slow down · wet road'],'#2f5e3a','#f4f1e4');fs.scale.setScalar(.6);fs.position.set(-8.5*side,-.1,-40);fs.rotation.y=Math.PI;g.add(fs)}
+function stFallTick(dt){if(!ST.fall)return;if(ST.fallMat)ST.fallMat.map.offset.y-=dt*1.6;if(ST.fallMist)for(const [k,s] of ST.fallMist.entries()){s.material.rotation+=dt*.05;s.position.y+=Math.sin(ST.t*.8+k)*dt*.3}
+  // drive under it and the screen gets a soaking (the wipers kick in)
+  const V=ST.V,d=Math.hypot(V.x-ST.fall.x,V.z-ST.fall.z);ENV.splash=d<10?.55:Math.max(0,(ENV.splash||0)-dt*.3);
+  if(ST.audio&&AC){if(!ST.fallSnd){try{const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),dd=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.2*(Math.random()*2-1))/1.2;dd[i]=l*2}const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const gn=AC.createGain();gn.gain.value=0;s.connect(f).connect(gn).connect(ST.audio.out);s.start();ST.fallSnd=gn}catch(e){ST.fallSnd={gain:{value:0}}}}
+    ST.fallSnd.gain.value=clamp(1-d/160,0,1)**2*.5}}
+/* ---------- the summit lookout at the top of the mountain road ---------- */
+function stBuildLookout(SC){const cp=ISL.cps.find(c=>c.lookout);if(!cp)return;const G2=new THREE.Group();G2.position.set(cp.cx,cp.e,cp.cz);G2.rotation.y=Math.atan2(cp.nx,cp.nz);SC.add(G2);cp.grp=G2;
+  const pad=new THREE.Mesh(new THREE.PlaneGeometry(cp.hw*2,cp.hd*2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:stPadTex(cp.hw,cp.hd),roughness:.9}));pad.position.y=.02;pad.receiveShadow=true;G2.add(pad);
+  // a timber deck out over the drop with a railing, two coin telescopes, a bench, an information board and a sign
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(14,.25,6),stTimber());deck.position.set(0,.1,cp.hd+3);deck.castShadow=true;G2.add(deck);
+  for(let x=-7;x<=7;x+=1.75){const p=new THREE.Mesh(new THREE.BoxGeometry(.1,1.1,.1),stTimber());p.position.set(x,.75,cp.hd+5.9);G2.add(p)}for(const y of [1.25,.75]){const rl=new THREE.Mesh(new THREE.BoxGeometry(14,.08,.08),stTimber());rl.position.set(0,y,cp.hd+5.9);G2.add(rl)}
+  for(const sx of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.08,1.1,6),stTimber());p.position.set(sx*7,.75,cp.hd+3);G2.add(p)}
+  for(const x of [-3,3]){const t=new THREE.Group();t.position.set(x,.2,cp.hd+5);const st=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,1.1,8),stStd('#2f6b8a',.4,{metalness:.5}));st.position.y=.55;const sc=new THREE.Mesh(new THREE.CylinderGeometry(.11,.08,.5,12),stStd('#2f6b8a',.35,{metalness:.6}));sc.rotation.x=Math.PI/2-.15;sc.position.set(0,1.25,.05);t.add(st,sc);G2.add(t)}
+  const bench=new THREE.Mesh(new THREE.BoxGeometry(2,.08,.5),stTimber());bench.position.set(0,.65,cp.hd+1.2);G2.add(bench);
+  const sg=stSign(['SUMMIT LOOKOUT','Elevation '+Math.round(cp.e)+' m · Driftwood Island'],'#0f5d6b','#ffffff');sg.position.set(cp.hw-2,0,-cp.hd+1.5);sg.rotation.y=Math.PI;sg.scale.setScalar(.9);G2.add(sg);
+  const info=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.4),new THREE.MeshStandardMaterial({map:stTex(384,224,(c,w,h)=>{c.fillStyle='#f4efe2';c.fillRect(0,0,w,h);c.fillStyle='#0f5d6b';c.fillRect(0,0,w,40);c.fillStyle='#fff';c.font='700 24px system-ui';c.fillText('THE VIEW FROM HERE',14,28);c.fillStyle='#333';c.font='16px system-ui';['North: Gull Point and North Head','East: Driftwood town and the main beach','South: Pelican Cove','Out to sea: reefs nobody can reach'].forEach((t,k)=>c.fillText(t,14,70+k*34))}),roughness:.7}));
+  info.position.set(-cp.hw+3,1.2,cp.hd-1);info.rotation.y=Math.PI;G2.add(info)}
+/* ---------- island police: one patrol car. Speed near it and it pulls you over (about 12 seconds and a fine); drive off and it chases you ---------- */
+function stPoliceInit(){if(ST.police||!ST.traffic.length)return;const m=stCar('sedan','#f4f4f0');ST.scene.add(m);
+  const band=new THREE.Mesh(new THREE.BoxGeometry(1.86,.22,4.1),new THREE.MeshStandardMaterial({map:stTex(256,32,(c,w,h)=>{for(let x=0;x<w;x+=16){c.fillStyle=((x/16)%2)?'#1f3f8a':'#f2c230';c.fillRect(x,0,16,h/2);c.fillStyle=((x/16)%2)?'#f2c230':'#1f3f8a';c.fillRect(x,h/2,16,h/2)}}),roughness:.5}));band.position.y=.78;m.add(band);
+  const txt=stTex(256,64,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#1f3f8a';c.font='800 30px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('ISLAND PATROL',w/2,h/2)});for(const sx of [-1,1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.4),new THREE.MeshStandardMaterial({map:txt,roughness:.5}));t.position.set(sx*.95,1.0,0);t.rotation.y=sx*Math.PI/2;m.add(t)}
+  const bar=new THREE.Group();bar.position.y=1.5;const base=new THREE.Mesh(new THREE.BoxGeometry(1.1,.12,.3),stStd('#222',.5));bar.add(base);const red=stStd('#5a0a0a',.3,{emissive:'#ff1a1a',emissiveIntensity:0}),blue=stStd('#0a1a5a',.3,{emissive:'#1a4aff',emissiveIntensity:0});
+  for(const [x,mm] of [[-.32,red],[.32,blue]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.4,.14,.26),mm);l.position.set(x,.1,0);bar.add(l)}m.add(bar);
+  const flare=[new THREE.Sprite(new THREE.SpriteMaterial({map:envFlare(),color:'#ff2020',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0})),new THREE.Sprite(new THREE.SpriteMaterial({map:envFlare(),color:'#2050ff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}))];flare[0].position.set(-.32,1.62,0);flare[1].position.set(.32,1.62,0);for(const f of flare){f.scale.setScalar(2.4);m.add(f)}
+  ST.police={m,s:ISL.len*.55,dir:1,v:18,vt:19,state:'patrol',t:0,x:0,z:0,yaw:0,red,blue,flare,trail:[],lastT:0,stopT:0,why:''};ST.traffic.push(ST.police)}
+function stPoliceTick(dt){const P=ST.police;if(!P)return;const V=ST.V;P.t+=dt;
+  // breadcrumbs of where you've driven, for the patrol car to follow
+  if(ST.t-P.lastT>.2){P.lastT=ST.t;P.trail.push([V.x,V.z]);if(P.trail.length>600)P.trail.shift()}
+  const dx=V.x-P.m.position.x,dz=V.z-P.m.position.z,d=Math.hypot(dx,dz),q=islNear(V.x,V.z),lim=(q&&Math.abs(q.d)<q.r.hw+2)?q.r.limit||80:80,kmh=Math.abs(V.v)*3.6;
+  const flash=P.state==='alert'||P.state==='chase'||P.state==='stop';const ph=(ST.t*6)%2<1;P.red.emissiveIntensity=flash&&ph?4:0;P.blue.emissiveIntensity=flash&&!ph?4:0;P.flare[0].material.opacity=flash&&ph?.9:0;P.flare[1].material.opacity=flash&&!ph?.9:0;
+  if(P.state==='patrol'){if(d<85&&kmh>lim+12&&!ST.cine&&P.cool<=0){P.state='alert';P.t=0;P.why=Math.round(kmh)+' in a '+lim+' zone';P.trail=[[V.x,V.z]];stSiren(true);toast('🚨','Pull over!','Island Patrol clocked you at '+P.why+'. Stop on the side of the road.')}P.cool=(P.cool||0)-dt;return}
+  // off the lane: follow your breadcrumbs, faster in a chase
+  const want=P.state==='chase'?38:P.state==='alert'?Math.max(24,Math.abs(V.v)+6):0;
+  if(P.state==='alert'||P.state==='chase'){while(P.trail.length>1){const t=P.trail[0];if(Math.hypot(t[0]-P.m.position.x,t[1]-P.m.position.z)<5)P.trail.shift();else break}
+    const tgt=d<14?[V.x-Math.sin(V.yaw)*9,V.z-Math.cos(V.yaw)*9]:P.trail[0];const tx=tgt[0]-P.m.position.x,tz=tgt[1]-P.m.position.z,tl=Math.hypot(tx,tz)||1;
+    let sp=d<16?Math.max(0,Math.abs(V.v)*(d<10?.6:1.05)):want;P.v=lerp(P.v,sp,1-Math.exp(-dt*1.8));const step=Math.min(tl,P.v*dt);P.m.position.x+=tx/tl*step;P.m.position.z+=tz/tl*step;
+    if(tl>.3)P.yaw=lerp(P.yaw+wrapAng(Math.atan2(tx,tz)-P.yaw),Math.atan2(tx,tz),1-Math.exp(-dt*5));P.m.position.y=islSurf(P.m.position.x,P.m.position.z)+.02;P.m.rotation.set(0,P.yaw,0)}
+  if(P.state==='alert'){if(Math.abs(V.v)<1.2&&d<26){P.hold=(P.hold||0)+dt;if(P.hold>1.2){P.state='stop';P.t=0;P.stopLen=12;P.fine=30;stPullOver(true,'Speeding: '+P.why)}}else P.hold=0;
+    if(P.t>7&&d>70&&Math.abs(V.v)>6){P.state='chase';P.t=0;toast('🚨','They\'re chasing you!','Island Patrol is on your tail. Pull over or lose them.')}}
+  else if(P.state==='chase'){if(d<9&&Math.abs(V.v)<5||d<5){P.caught=(P.caught||0)+dt;if(P.caught>.6){P.state='stop';P.t=0;P.stopLen=15;P.fine=100;V.v=0;stPullOver(true,'Failing to stop for police')}}else P.caught=0;
+    if(d>420){P.lost=(P.lost||0)+dt;if(P.lost>6){stSiren(false);toast('😮‍💨','You lost them','Island Patrol gave up the chase. Maybe ease off for a while.');stPoliceReset()}}else P.lost=0}
+  else if(P.state==='stop'){ST.lock=true;V.v=0;const left=Math.max(0,Math.ceil(P.stopLen-P.t));const el=$('stCop');if(el){el.hidden=false;el.querySelector('b').textContent=left+'s'}
+    if(P.t>P.stopLen){ST.lock=false;stPullOver(false);stSiren(false);stFine(P.fine,'🧾','Island Patrol fine',P.fine>=100?'Running from the police costs you 100 shells.':'Speeding fine. Keep it under the limit near the patrol car.');stPoliceReset()}}}
+function stPoliceReset(){const P=ST.police;P.state='patrol';P.cool=25;P.hold=P.caught=P.lost=0;const q=islNear(P.m.position.x,P.m.position.z,ISL.R0);P.s=q?q.s:P.s;P.v=12}
+function stPullOver(on,why){const el=$('stCop');if(!el)return;el.hidden=!on;if(on){el.querySelector('span').textContent=why;sfx('wipe')}}
+function stSiren(on){if(!AC)return;if(on&&!ST.siren){try{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='square';o.frequency.value=700;l.frequency.value=.7;lg.gain.value=260;l.connect(lg).connect(o.frequency);g.gain.value=muted?0:.025;o.connect(g).connect(AC.destination);o.start();l.start();ST.siren={o,l,g}}catch(e){}}
+  else if(!on&&ST.siren){try{ST.siren.o.stop();ST.siren.l.stop()}catch(e){}ST.siren=null}}
+/* ---------- from the lineup you can look back at the car park: your van, the road behind the beach and the odd car going past ---------- */
+function stSurfProps(){if(!G.story||!G.vanAt)return;if(ST.props&&ST.props.userData.for===G.story.id+G.vanAt.x.toFixed(1)){ST.props.visible=true;return}
+  if(ST.props){scene.remove(ST.props)}const g=new THREE.Group();g.userData.for=G.story.id+G.vanAt.x.toFixed(1);ST.props=g;scene.add(g);
+  const vx=G.vanAt.x,vz=G.vanAt.z+11,rz=x=>vz+24+6*Math.sin(x/70)+3*Math.sin(x/23);
+  // the coast road behind the beach
+  const pos=[],idx=[],uv=[];let k=0;for(let x=vx-420;x<=vx+420;x+=6){const z=rz(x),dz=(rz(x+1)-rz(x-1))/2,l=Math.hypot(1,dz),nx=-dz/l,nz=1/l;for(const o of [-4.5,4.5]){const px=x+nx*o,pz=z+nz*o;pos.push(px,landY(px,pz)+.08,pz);uv.push(o<0?0:1,x/24)}if(k){const a=(k-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}k++}
+  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));rg.setIndex(idx);rg.computeVertexNormals();
+  const road=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({map:stRoadTex(),roughness:.85,side:THREE.DoubleSide}));road.receiveShadow=true;g.add(road);
+  // the car park with your van in a bay, nose to the beach, and a couple of other cars
+  const pad=new THREE.Mesh(new THREE.PlaneGeometry(36,22).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:stPadTex(18,11),roughness:.9}));pad.position.set(vx,landY(vx,vz)+.06,vz);pad.rotation.y=Math.PI;g.add(pad);
+  const van=stVan(false);van.position.set(vx,landY(vx,vz-2)+.06,vz-2);van.rotation.y=Math.PI;van.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(van);
+  for(const [ox,c] of [[-7.8,.2],[5.2,.7],[10.4,.45]]){const car=stCar(['sedan','ute','wagon'][Math.floor(c*3)],stCarCol(c));car.position.set(vx+ox,landY(vx+ox,vz-3)+.06,vz-3);car.rotation.y=c<.5?0:Math.PI;g.add(car)}
+  for(let x=vx-400;x<=vx+400;x+=44){const z=rz(x)+8,p=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,10,7),stStd('#6b5440',.9));p.position.set(x,landY(x,z)+5,z);g.add(p)}
+  g.userData.cars=[];for(let c=0;c<2;c++){const car=stCar(c?'ute':'hatch',stCarCol(c?.3:.85));g.add(car);g.userData.cars.push({m:car,x:vx+rnd(-300,300),dir:c?1:-1,v:rnd(15,20)})}
+  g.userData.rz=rz;g.userData.vx=vx}
+function stSurfPropsTick(dt){const g=ST.props;if(!g)return;g.visible=!!G.story&&G.mode==='play';if(!g.visible)return;const rz=g.userData.rz,vx=g.userData.vx;
+  for(const c of g.userData.cars){c.x+=c.dir*c.v*dt;if(c.x>vx+420)c.x=vx-420;if(c.x<vx-420)c.x=vx+420;const z=rz(c.x)+c.dir*-2.2,dz=(rz(c.x+1)-rz(c.x-1))/2;c.m.position.set(c.x,landY(c.x,z)+.06,z);c.m.rotation.y=Math.atan2(c.dir,c.dir*dz)}}
 
 /* ---------- driving, traffic, sound, the map, and moving between the road and the surf ---------- */
 const ST={on:false,built:false,scene:null,van:null,V:{x:0,z:0,yaw:0,v:0,steer:0,wa:0,gear:1,rpm:850,y:0,vy:0,pitch:0,roll:0,lat:0,acc:0,bump:0,lastHit:0},
@@ -4313,13 +4519,13 @@ function stBanner(a,b){const el=$('stBanner');el.querySelector('b').textContent=
 /* driving model: an old 2.4 litre camper with a 4-speed auto. Not quick, rolls a bit in the corners. Keep left. */
 const ST_GEARS=[3.4,2.0,1.35,1.0];
 function stDrive(dt){const V=ST.V,cine=!!ST.cine;
-  const thr=!cine&&(keys['w']||keys['arrowup'])?1:0,brk=!cine&&(keys['s']||keys['arrowdown'])?1:0,hb=!cine&&keys[' '],stl=cine?0:((keys['a']||keys['arrowleft'])?1:0)-((keys['d']||keys['arrowright'])?1:0);
+  const thr=!cine&&!ST.lock&&(keys['w']||keys['arrowup'])?1:0,brk=!cine&&(keys['s']||keys['arrowdown'])?1:0,hb=!cine&&keys[' '],stl=cine?0:((keys['a']||keys['arrowleft'])?1:0)-((keys['d']||keys['arrowright'])?1:0);
   const maxSt=.5/(1+Math.abs(V.v)*.13);V.steer+=clamp(stl*maxSt-V.steer,-(stl?.9:1.4)*dt,(stl?.9:1.4)*dt);
   let a=0;if(thr){if(V.v<-.3)a=7;else a=3.0*Math.pow(Math.max(0,1-V.v/34),.6)}
   if(brk){if(V.v>.25)a-=7.5;else if(V.v>-6.95&&(V.stopT>.15||V.v<-.2))a-=4.2*Math.pow(Math.max(0,1+V.v/7.2),.5);else if(V.v<=.25&&V.v>=-.25)V.v=0}
   V.stopT=Math.abs(V.v)<.3?(V.stopT||0)+dt:0;if(cine)a-=Math.sign(V.v)*6;
   if(hb)a-=Math.sign(V.v)*Math.min(6,Math.abs(V.v)/dt);
-  const q=islNear(V.x,V.z),inPad=ISL.cps.some(cp=>islCPout(V.x,V.z,cp)<.5),onRoad=q&&Math.abs(q.d)<5.2;
+  const q=islNear(V.x,V.z),inPad=ISL.cps.some(cp=>islCPout(V.x,V.z,cp)<.5),onRoad=q&&Math.abs(q.d)<q.r.hw+.5;ST.onRoad=q?q.r:null;
   ST.surface=onRoad?'road':inPad?'pad':'grass';
   if(Math.abs(V.v)>.05)a-=Math.sign(V.v)*(.16+.00085*V.v*V.v+(ST.surface==='grass'?1.6:0));
   const v0=V.v;V.v+=a*dt;if(v0>0&&V.v<0&&!thr)V.v=0;if(v0<0&&V.v>0&&!brk)V.v=0;if(!thr&&!brk&&Math.abs(V.v)<.08)V.v=0;
@@ -4327,7 +4533,7 @@ function stDrive(dt){const V=ST.V,cine=!!ST.cine;
   const yr=V.v/2.9*Math.tan(V.steer);V.yaw+=yr*dt;V.lat=lerp(V.lat,V.v*yr,1-Math.exp(-dt*5));
   const nx=V.x+Math.sin(V.yaw)*V.v*dt,nz=V.z+Math.cos(V.yaw)*V.v*dt;
   // stay on the island: fences, scrub and bollards stop you leaving the road verge or the car park
-  const q2=islNear(nx,nz),pad2=ISL.cps.some(cp=>islCPout(nx,nz,cp)<.4),off=!q2||Math.abs(q2.d)>15;
+  const q2=islNear(nx,nz),pad2=ISL.cps.some(cp=>islCPout(nx,nz,cp)<.4),off=!q2||Math.abs(q2.d)>q2.r.hw+(q2.r.kind==='town'?3.2:10);
   if(off&&!pad2){if(Math.abs(V.v)>3&&ST.t-V.lastHit>.6){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.bump=Math.min(1,Math.abs(V.v)*.05)}V.v*=-.15}else{V.x=nx;V.z=nz}
   // auto box
   const wr=Math.abs(V.v)/.37,rpmFor=g=>850+wr*ST_GEARS[g-1]*4.1*60/TAU*.6;
@@ -4344,13 +4550,13 @@ function stPoseVan(dt,snap){const V=ST.V,van=ST.van,ud=van.userData,s=Math.sin(V
   for(const w of ud.wheels){w.w.rotation.x+=V.v/.37*(dt||0);if(w.front)w.pv.rotation.y=V.steer}
   if(ud.wheel){V.wa=lerp(V.wa,V.steer/.6*Math.PI*1.25,1-Math.exp(-(dt||.016)*12));ud.wheel.rotation.z=-V.wa}}
 /* traffic: locals in utes and wagons doing laps of the island, keeping left and slowing behind you */
-function stRoadAt(s,out){const S=ISL.S,N=ISL.N;s=((s%ISL.len)+ISL.len)%ISL.len;let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]<=s)lo=m;else hi=m}
-  const b=(lo+1)%N,u=(s-S[lo])/Math.max(1e-6,S[lo+1]-S[lo]),P=ISL.P,T=ISL.T;out.x=lerp(P[2*lo],P[2*b],u);out.z=lerp(P[2*lo+1],P[2*b+1],u);out.e=lerp(ISL.E[lo],ISL.E[b],u);out.tx=lerp(T[2*lo],T[2*b],u);out.tz=lerp(T[2*lo+1],T[2*b+1],u);out.de=(ISL.E[b]-ISL.E[lo])/Math.max(.1,S[lo+1]-S[lo]);return out}
+function stRoadAt(s,out,R){R=R||ISL.R0;const S=R.S,N=R.N;if(R.closed)s=((s%R.len)+R.len)%R.len;else s=clamp(s,0,R.len-1e-3);let lo=0,hi=R.closed?N:N-1;while(hi-lo>1){const m=(lo+hi)>>1;if(S[m]<=s)lo=m;else hi=m}
+  const b=R.closed?(lo+1)%N:Math.min(N-1,lo+1),u=clamp((s-S[lo])/Math.max(1e-6,S[lo+1]-S[lo]),0,1),P=R.P,T=R.T,E=R.E;out.x=lerp(P[2*lo],P[2*b],u);out.z=lerp(P[2*lo+1],P[2*b+1],u);out.e=lerp(E[lo],E[b],u);out.tx=lerp(T[2*lo],T[2*b],u);out.tz=lerp(T[2*lo+1],T[2*b+1],u);out.de=(E[b]-E[lo])/Math.max(.1,S[lo+1]-S[lo]);return out}
 function stTrafficInit(){if(ST.traffic.length)return;const types=['sedan','ute','wagon','hatch','ute','sedan','wagon','hatch'];
-  for(let k=0;k<8;k++){const m=stCar(types[k],stCarCol(Math.random()));ST.scene.add(m);ST.traffic.push({m,s:ISL.len*(k/8+rnd(0,.05)),dir:k%2?1:-1,vt:rnd(16,22),v:18})}}
+  for(let k=0;k<8;k++){const m=stCar(types[k],stCarCol(Math.random()));ST.scene.add(m);ST.traffic.push({m,s:ISL.len*(k/8+rnd(0,.05)),dir:k%2?1:-1,vt:rnd(16,22),v:18})}stPoliceInit()}
 const stTmp={},stTmp2={};
 function stTraffic(dt){const V=ST.V,vq=islNear(V.x,V.z);
-  for(const car of ST.traffic){let vt=car.vt;
+  for(const car of ST.traffic){if(car.state&&car.state!=='patrol')continue;let vt=car.vt;{const lg=stLightGap(car);if(lg<1e8)vt=Math.min(vt,Math.max(0,(lg-1)*.45))}
     const lead=(ds)=>((ds%ISL.len)+ISL.len)%ISL.len;
     if(vq&&Math.abs(vq.d)<6.5&&Math.sign(vq.d||1)===car.dir){const gap=lead((vq.s-car.s)*car.dir);if(gap<45)vt=Math.min(vt,Math.max(0,(gap-9)*.6)+Math.max(0,V.v*Math.sign(Math.cos(V.yaw-Math.atan2(car.dir*vq.tx,car.dir*vq.tz)))))}
     for(const o of ST.traffic)if(o!==car&&o.dir===car.dir){const gap=lead((o.s-car.s)*car.dir);if(gap<35)vt=Math.min(vt,Math.max(0,(gap-8)*.7)+o.v*.9)}
@@ -4427,18 +4633,22 @@ function stGauges(ud){const c=ud.ic.getContext('2d'),W=512,H=256,V=ST.V;c.fillSt
 function stDrawMap(c,W,H,zoom){const V=ST.V;c.fillStyle='#0f3b52';c.fillRect(0,0,W,H);const sc=W/(ISL.half*2)*(zoom||1),cx=W/2,cy=H/2,ox=zoom>1?V.x:0,oz=zoom>1?V.z:0,X=x=>cx+(x-ox)*sc,Y=z=>cy+(z-oz)*sc;
   c.fillStyle='#2f6b45';c.beginPath();for(let i=0;i<=120;i++){const th=i/120*TAU,r=islCoastR(th);const x=X(Math.cos(th)*r),y=Y(Math.sin(th)*r);i?c.lineTo(x,y):c.moveTo(x,y)}c.fill();
   c.fillStyle='rgba(120,150,90,.6)';c.beginPath();c.arc(X(0),Y(0),300*sc,0,TAU);c.fill();c.fillStyle='rgba(200,200,190,.55)';c.beginPath();c.arc(X(0),Y(0),110*sc,0,TAU);c.fill();
-  c.strokeStyle='#f1e9d2';c.lineWidth=Math.max(2,W/90);c.beginPath();for(let i=0;i<=ISL.N;i+=6){const j=i%ISL.N;const x=X(ISL.P[2*j]),y=Y(ISL.P[2*j+1]);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  for(const R of ISL.roads){if(R.kind==='dirt'&&!ISL.cps.some(cp=>cp.road===R&&stFound(cp.spot)))continue;c.strokeStyle=R.kind==='dirt'?'#c9a87a':R.kind==='town'?'#ffffff':'#f1e9d2';c.lineWidth=Math.max(R.kind==='rural'||R.kind==='mtn'?2:1.2,W/(R===ISL.R0?90:140));c.beginPath();const st=R.kind==='town'?4:6,M=R.closed?R.N:R.N-1;for(let i=0;i<=M;i+=st){const j=R.closed?i%R.N:i;const x=X(R.P[2*j]),y=Y(R.P[2*j+1]);i?c.lineTo(x,y):c.moveTo(x,y)}if(!R.closed){const j=R.N-1;c.lineTo(X(R.P[2*j]),Y(R.P[2*j+1]))}c.stroke()}
+  {const lk=ISL.cps.find(cp=>cp.lookout);if(lk){c.fillStyle='#9fe3ff';c.beginPath();c.arc(X(lk.cx),Y(lk.cz),W/55,0,TAU);c.fill()}c.fillStyle='rgba(255,255,255,.75)';c.fillRect(X(TOWN.cx)-W/60,Y(TOWN.cz)-W/60,W/30,W/30)}
   c.font='700 '+Math.round(W/22)+'px system-ui';c.textAlign='center';for(const s of STORY_SPOTS){if(!stFound(s))continue;const x=X(s.cp.cx),y=Y(s.cp.cz);c.fillStyle=s===ST.here?'#ffd166':s.secret?'#c59bff':'#ff8a5a';c.beginPath();c.arc(x,y,W/45,0,TAU);c.fill();c.fillStyle='#fff';const r2=islCoastR(s.th)+90;c.fillText(s.name.replace('Driftwood ',''),X(Math.cos(s.th)*r2),Y(Math.sin(s.th)*r2)+4)}
   c.save();c.translate(X(V.x),Y(V.z));c.rotate(-V.yaw+Math.PI);c.fillStyle='#fff';c.strokeStyle='#0f3b52';c.lineWidth=2;c.beginPath();c.moveTo(0,-W/24);c.lineTo(W/40,W/40);c.lineTo(-W/40,W/40);c.closePath();c.fill();c.stroke();c.restore()}
 // the next spot along the road in the direction you're facing
-function stFound(s){return !s.secret||((save.story&&save.story.found)||[]).includes(s.id)}
-function stNext(){const V=ST.V,q=islNear(V.x,V.z);if(!q)return null;const dir=Math.sin(V.yaw)*q.tx+Math.cos(V.yaw)*q.tz>=0?1:-1;let best=null;
-  for(const s of STORY_SPOTS){if(!stFound(s))continue;const ss=ISL.S[s.cp.i];let d=((ss-q.s)*dir%ISL.len+ISL.len)%ISL.len;if(s===ST.here&&d>ISL.len-60)d=0;if(!best||d<best.d)best={s,d}}return best}
+function stFound(s){return !!s&&!s.secret||!!s&&((save.story&&save.story.found)||[]).includes(s.id)}
+function stNext(){const V=ST.V,q=islNear(V.x,V.z,ISL.R0);let best=null;
+  if(!q){for(const s of STORY_SPOTS){if(!stFound(s))continue;const d=Math.hypot(V.x-s.cp.cx,V.z-s.cp.cz);if(!best||d<best.d)best={s,d}}return best}
+  const dir=Math.sin(V.yaw)*q.tx+Math.cos(V.yaw)*q.tz>=0?1:-1;
+  for(const s of STORY_SPOTS){if(!stFound(s))continue;const ss=s.cp.s0;let d=((ss-q.s)*dir%ISL.len+ISL.len)%ISL.len;if(s.secret)d+=s.cp.road.len;if(s===ST.here)d=0;if(!best||d<best.d)best={s,d}}return best}
 function stHud(){const V=ST.V,nx=stNext();$('stSpd').textContent=Math.round(Math.abs(V.v)*3.6);$('stGear').textContent=V.v<-.2?'R':'D'+V.gear;
   if(nx){$('stNextN').textContent=nx.s.name;$('stNextD').textContent=nx.d<30?'Here':nx.d<1000?Math.round(nx.d/10)*10+' m':(nx.d/1000).toFixed(1)+' km';$('stArea').textContent=(ST.here||nx.s).area}
-  let here=null;for(const cp of ISL.cps){const [lx,lz]=islCP(V.x,V.z,cp);if(Math.abs(lx)<cp.hw+2&&lz>-cp.hd-3&&lz<cp.hd+1){here=cp.spot;break}}
+  let here=null;for(const cp of ISL.cps){if(cp.lookout)continue;const [lx,lz]=islCP(V.x,V.z,cp);if(Math.abs(lx)<cp.hw+2&&lz>-cp.hd-3&&lz<cp.hd+1){here=cp.spot;break}}
   if(here&&here.secret&&!stFound(here)){save.story=Object.assign(save.story||{},{found:((save.story||{}).found||[]).concat(here.id)});persist();addShells(25);toast('🤫','Secret spot found: '+here.name,'It\'s on your map now. Keep it to yourself! +25 shells');sfx('shell')}
-  if(here&&here!==ST.here){ST.here=here;stBanner(here.name,here.area);save.story=Object.assign(save.story||{},{spot:here.id});persist()}if(!here&&ST.here){const q=islNear(V.x,V.z);if(q&&Math.abs(ISL.S[ST.here.cp.i]-q.s)>120)ST.here=null}
+  if(here&&here!==ST.here){ST.here=here;stBanner(here.name,here.area);save.story=Object.assign(save.story||{},{spot:here.id});persist()}if(!here&&ST.here){const q=islNear(V.x,V.z);if(Math.hypot(V.x-ST.here.cp.cx,V.z-ST.here.cp.cz)>160)ST.here=null}
+  {const lk=ISL.cps.find(c=>c.lookout);if(lk){const inL=islCPout(V.x,V.z,lk)<3;if(inL&&!ST.atLook)stBanner('Summit Lookout','The whole island below you');ST.atLook=inL}}
   const pr=$('stPrompt');if(here&&!ST.cine){const rp=surfReport(here.sp);pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(V.v)<1.5?' Park up and go surfing at '+here.name:' Stop in the car park to surf '+here.name);const sm=document.createElement('small');sm.textContent='Today '+rp.lo+'–'+rp.hi+' ft · '+rp.wind+' · water '+here.temp+'°C';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(V.v)>=1.5)}else pr.hidden=true;
   if((ST.frame%6)===0){const c=$('stMap').getContext('2d');stDrawMap(c,220,220,1)}
   ST.helpT+=G.dt||.016;if(ST.helpT>16)$('stHelp').classList.add('fade')}
@@ -4467,7 +4677,7 @@ function stBackToVan(){const spot=G.story;$('summary').hidden=true;$('pause').hi
   setTimeout(()=>{G.story=null;G.walk=false;W.state='idle';stEnter(spot,false);$('stFade').classList.remove('on')},350)}
 function storyTick(dt){ST.t+=dt;if(!G.paused&&$('stIntro').hidden){stDrive(dt);stTraffic(dt);if(ST.cine)stCine(dt)}
   ST.waterU.uT.value+=dt;ST.waveMat.uniforms.uT.value=ST.waterU.uT.value;skyMat.uniforms.uTime.value+=dt;
-  stCamera(dt);envStoryTick(dt);stUpdateWaves(ST.t,camera.position.x,camera.position.z);if(ST.van.userData.cab.visible)stCabTick(dt);else ST.frame++;
+  stCamera(dt);envStoryTick(dt);stLightsTick();stFallTick(dt);if(!G.paused&&$('stIntro').hidden)stPoliceTick(dt);stUpdateWaves(ST.t,camera.position.x,camera.position.z);if(ST.van.userData.cab.visible)stCabTick(dt);else ST.frame++;
   ST.water.position.set(camera.position.x,0,camera.position.z);ST.sky.position.copy(camera.position);
   const P=ST.van.position;ST.sun.position.copy(P).addScaledVector(SUN_DIR,150);ST.sun.target.position.copy(P);ST.sun.target.updateMatrixWorld();
   stAudioTick();stHud()}
@@ -4513,7 +4723,7 @@ function storyRideIn(){$('summary').hidden=true;$('hint').hidden=false;const kee
 function stSumStory(){let b=$('sumRideIn');if(!b){b=document.createElement('button');b.id='sumRideIn';b.type='button';b.className=$('sumNext').className;b.textContent='Ride it in to the beach';b.addEventListener('click',storyRideIn);$('sumNext').after(b);$('sumNext').dataset.t=$('sumNext').textContent}
   b.hidden=!G.story;if(G.story)$('sumNext').textContent='Paddle back out';else if($('sumNext').dataset.t)$('sumNext').textContent=$('sumNext').dataset.t}
 // the gold marker over the car park, seen from out the back
-function stSurfTick(dt){envSurfTick(dt||0);if(!G.story){if(ST.beacon)ST.beacon.visible=false;return}
+function stSurfTick(dt){envSurfTick(dt||0);if(!G.story){if(ST.beacon)ST.beacon.visible=false;if(ST.props)ST.props.visible=false;return}if(G.mode==='play'){stSurfProps();stSurfPropsTick(dt||0)}
   if(!ST.beacon){const g=new THREE.Group(),gold=new THREE.MeshBasicMaterial({color:'#ffc94a',transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false});
     const beam=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,46,20,1,true),gold);beam.position.y=23;g.add(beam);
     const core=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,46,10,1,true),gold.clone());core.material.opacity=.6;core.position.y=23;g.add(core);g.userData.beam=[beam,core];
@@ -4526,7 +4736,7 @@ function stSurfTick(dt){envSurfTick(dt||0);if(!G.story){if(ST.beacon)ST.beacon.v
 
 $('hcStory').addEventListener('click',storyStart);
 $('stIntroGo').addEventListener('click',()=>{$('stIntro').hidden=true;save.story=Object.assign(save.story||{},{intro:1});persist();const s=ST.here||STORY_SPOTS[0];stBanner(s.name,s.area+' · park up here to surf')});
-window.__story={ST,ISL,STORY_SPOTS,storyStart,stTryPark,stBackToVan,islNear,islH,stSumStory,storyRideIn,ENV};
+window.__story={ST,ISL,STORY_SPOTS,storyStart,stTryPark,stBackToVan,islNear,islH,stSumStory,storyRideIn,ENV,TOWN,stRoadAt,stFine,stDrawMap,stPoseVan};
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
