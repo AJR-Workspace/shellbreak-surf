@@ -2097,14 +2097,14 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);re
   if(G.duckT>0)G.duckT-=dt;if(G.overT>0)G.overT-=dt;
   if(G.washT>0){G.washT-=dt;G.pz+=G.washV*dt;G.washV*=1-1.5*dt;G.pz=clamp(G.pz,-60,SHORE_Z-8);waveHits(dt);
     if(W.state==='done'&&!W.caught){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17)}}
-    if(W.state==='idle'&&!ROOM.on){W.timer-=dt;if(W.timer<=0)spawnWave()}return}
+    if(W.state==='idle'&&!roomWaves()){W.timer-=dt;if(W.timer<=0)spawnWave()}return}
   waveHits(dt);
   if(keys['a'])G.heading+=1.7*dt;if(keys['d'])G.heading-=1.7*dt;
   const zoneIn=Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r+3;G.inZone=zoneIn;
   const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6)*(G.padK||1):0;G.pspeed+=(target-G.pspeed)*Math.min(1,(keys['w']?1.1:.7)*dt);
   G.px+=Math.sin(G.heading)*G.pspeed*dt;G.pz+=Math.cos(G.heading)*G.pspeed*dt;
   G.pz=clamp(G.pz,-60,G.story?SHORE_Z+2:SHORE_Z-8);G.px=clamp(G.px,-50,330);if(storyPaddleIn())return;
-  if(W.state==='idle'){if(ROOM.on){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
+  if(W.state==='idle'){if(roomWaves()){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
   if(W.state==='approach'){
     const rel=G.pz-W.crestZ;
     if(rel>-2&&rel<9*WSF)G.pz+=W.speed*.35*smooth(9*WSF,0,rel)*dt;
@@ -3238,7 +3238,10 @@ function roomMembers(){if(!ROOM.ch)return[];const st=ROOM.ch.presenceState(),out
 ROOM.isHost=()=>{if(!ROOM.on)return false;const m=roomMembers();return !m.length||m[0].id===myId};
 function roomHost(){const m=roomMembers();return m[0]||null}
 // the wave clock is run by the first member we've heard from recently (a host in a background tab stops sending)
-function clockOwner(){const now=Date.now();return roomMembers().find(m=>m.id===myId||(ROOM.peers[m.id]&&now-ROOM.peers[m.id].last<4000))||{id:myId}}
+function clockOwner(){const now=Date.now(),ss=G.story?G.story.id:'';return roomMembers().find(m=>m.id===myId||((m.ss||'')===ss&&ROOM.peers[m.id]&&now-ROOM.peers[m.id].last<4000))||{id:myId}}
+// story mode: room waves only when a friend is surfing the same story spot as you; otherwise your beach makes its own sets
+function roomWaves(){if(!ROOM.on)return false;if(!G.story)return true;const ss=G.story.id;return roomMembers().some(m=>m.id!==myId&&m.ss===ss)}
+function roomSameStory(id){if(!G.story)return true;const m=roomMembers().find(m=>m.id===id);return !!m&&m.ss===G.story.id}
 // room settings: the host's choices (shared through presence) apply to everyone in the room
 const ROOM_OPT_DEF={party:true,paddleOut:false};
 function loadRoomOpt(){let o={};try{o=JSON.parse(localStorage.getItem('shellbreak.roomopt')||'{}')}catch(_){}return Object.assign({},ROOM_OPT_DEF,o)}
@@ -3252,7 +3255,7 @@ function roomOptBox(el,edit){const box=el('div','ropt');const o=ROOM.on?ROOM.opt
     const lb=el('label');const cb=el('input');cb.type='checkbox';cb.checked=!!o[k];cb.disabled=!edit;cb.onchange=()=>{setRoomOpt(k,cb.checked);renderRoom()};
     const sp=el('span',null,t);sp.appendChild(el('small',null,d+(edit?'':' (the host decides)')));lb.append(cb,sp);box.appendChild(lb)}return box}
 function myName(){return (NET.token&&NET.name)||save.name||'Surfer'}
-function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=withStickers(save.eq);ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.ch.track(ROOM.me).catch(()=>{})}
+function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=withStickers(save.eq);ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.me.st=G.mode==='story'||!!G.story;ROOM.me.ss=G.story?G.story.id:'';ROOM.ch.track(ROOM.me).catch(()=>{})}
 function roomSend(ev,payload){if(!ROOM.ch)return;payload.id=myId;ROOM.ch.send({type:'broadcast',event:ev,payload}).catch(()=>{})}
 let roomMsg='';
 async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(code.length!==4){roomMsg='Room codes are 4 letters.';renderRoom();return}
@@ -3271,6 +3274,7 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
   ch.on('broadcast',{event:'dv'},({payload})=>devGot(payload));
   ch.on('broadcast',{event:'pq'},({payload})=>{if(payload&&save.paint&&payload.p===save.paint.id)roomSend('pt',{p:save.paint.id,d:save.paint.d})});
   ch.on('broadcast',{event:'pt'},({payload})=>paintGot(payload));
+  ch.on('broadcast',{event:'sv'},({payload})=>{if(typeof stRoomVan==='function')stRoomVan(payload)});
   let settled=false;
   ch.subscribe(async status=>{
     if(status==='SUBSCRIBED'){await ch.track(ROOM.me).catch(()=>{});
@@ -3278,7 +3282,7 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
         if(make&&others.length){await roomLeave(true);return roomJoin(newCode(),true)}// that code was taken: pick another
         if(!make&&!others.length){await roomLeave(true);roomMsg='Nobody is in room '+code+'. Check the code with your friend.';renderRoom();return}
         if(others.length>=ROOM_MAX){await roomLeave(true);roomMsg='Room '+code+' is full (6 surfers max).';renderRoom();return}
-        settled=true;ROOM.on=true;roomMsg='';const h=roomHost();if(h&&h.id!==myId&&h.spot&&h.spot!==SP.id)chooseSpot(h.spot,true);
+        settled=true;ROOM.on=true;roomMsg='';const h=roomHost();if(h&&h.id!==myId&&h.spot&&h.spot!==SP.id&&!h.st&&G.mode!=='story'&&!G.story)chooseSpot(h.spot,true);
         if(!make&&h&&h.id!==myId)ROOM.clock.timer=8;
         lobbyTrack();toast('🏄',make?'Room '+code+' is open':'Joined room '+code,make?'Tell your friends the code':'Surfing with '+others.map(o=>o.name).join(', '));roomSync();renderRoom();refreshRoomTile()},1300)}
     else if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!settled&&ROOM.ch===ch){await roomLeave(true);roomMsg='Couldn’t connect to the room. Check your internet and try again.';renderRoom()}});}
@@ -3299,20 +3303,20 @@ function devSprite(name,col){const c=document.createElement('canvas');c.width=32
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));sp.scale.set(4.25,.85,1);sp.renderOrder=5;return sp}
 const PAINT_ASKED={};function paintAsk(id){if(PAINT_ASKED[id]&&Date.now()-PAINT_ASKED[id]<8000)return;PAINT_ASKED[id]=Date.now();setTimeout(()=>roomSend('pq',{p:id}),300)}
 function paintGot(m){if(!m||typeof m.p!=='string'||typeof m.d!=='string'||PAINTS[m.p])return;if(!/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(m.d)||m.d.length>80000)return;PAINTS[m.p]=m.d;paintImg(m.p)}
-function dropPeer(id){const P=ROOM.peers[id];if(!P)return;scene.remove(P.S.root);scene.remove(P.label);P.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});P.label.material.map.dispose();delete ROOM.peers[id]}
+function dropPeer(id){const P=ROOM.peers[id];if(!P)return;if(typeof stRoomDrop==='function')stRoomDrop(id);scene.remove(P.S.root);scene.remove(P.label);P.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});P.label.material.map.dispose();delete ROOM.peers[id]}
 function roomSync(){if(!ROOM.ch)return;const mem=roomMembers(),seen={};
   for(const m of mem){if(m.id===myId)continue;seen[m.id]=1;let P=ROOM.peers[m.id];const col=peerColor(m.id),ek=JSON.stringify(m.eq||{});
     if(P&&(P.ek!==ek||P.name!==m.name||P.col!==col)){dropPeer(m.id);P=null}
     if(!P){let eq=Object.assign({},defaultSave.eq);for(const k in m.eq||{})if(ITEM[m.eq[k]])eq[k]=m.eq[k];if(m.eq&&Array.isArray(m.eq.stk))eq.stk=m.eq.stk.map(x=>SPON_MAP[x]?x:null).slice(0,3);if(m.eq&&m.eq.rk>0)eq.rk=Math.min(9999,m.eq.rk|0);if(m.eq&&Array.isArray(m.eq.lay))eq.lay=m.eq.lay.slice(0,3).map(q=>q&&typeof q==='object'?{x:+q.x,y:+q.y,s:+q.s,sh:String(q.sh||'')}:null);if(m.eq&&typeof m.eq.pnt==='string'&&/^[a-z0-9]{4,16}$/.test(m.eq.pnt)){eq.pnt=m.eq.pnt;if(eq.art==='artPaint'&&!PAINTS[eq.pnt])paintAsk(eq.pnt)}const S=buildSurfer(eq);scene.add(S.root);const label=nameSprite(m.name||'Surfer',col);scene.add(label);
       P=ROOM.peers[m.id]={id:m.id,name:m.name||'Surfer',col,ek,S,label,cur:{x:ZONE.x,y:0,z:ZONE.z},d:{x:0,s:.5,th:0},k:null,mode:'',tgt:null,q:new THREE.Quaternion(),tq:new THREE.Quaternion(),pose:'sit',vis:false,t:0,last:0,c:0,sc:0,ph:'beach'};S.root.visible=false;label.visible=false}
-    P.spot=m.spot;P.play=m.play}
-  for(const id in ROOM.peers)if(!seen[id])dropPeer(id);
+    P.spot=m.spot;P.play=m.play;P.st=!!m.st;P.ss=m.ss||'';P.sv=m.sv||null}
+  for(const id in ROOM.peers)if(!seen[id])dropPeer(id);if(typeof stRoomSync==='function')stRoomSync();
   const h=mem[0];if(h&&h.id!==myId&&h.opt){const was=JSON.stringify(ROOM.opt);ROOM.opt=Object.assign({},ROOM_OPT_DEF,h.opt);if(ROOM.on&&was!==JSON.stringify(ROOM.opt))toast('⚙️','Room rules changed','Party waves '+(ROOM.opt.party?'on':'off')+' · paddle outs '+(ROOM.opt.paddleOut?'on':'off'))}else if(h&&h.id===myId){ROOM.opt=loadRoomOpt();if(ROOM.me)ROOM.me.opt=ROOM.opt}
-  if(ROOM.on&&h&&h.id!==myId&&h.spot&&h.spot!==SP.id){chooseSpot(h.spot,true);toast('🗺️','The host moved to '+SPOTS.find(z=>z.id===h.spot).name,'Paddling out there');if(G.mode==='play')startGame()}
+  if(ROOM.on&&h&&h.id!==myId&&h.spot&&h.spot!==SP.id&&!h.st&&G.mode!=='story'&&!G.story){chooseSpot(h.spot,true);toast('🗺️','The host moved to '+SPOTS.find(z=>z.id===h.spot).name,'Paddling out there');if(G.mode==='play')startGame()}
   refreshRoomTile();renderRoomHud();if(!$('room').hidden)renderRoom()}
 // ----- positions
 let sendT=0,stateT=0;
-function roomTick(dt){
+function roomTick(dt){if(ROOM.me&&((ROOM.me.ss||'')!==(G.story?G.story.id:'')||!!ROOM.me.st!==(G.mode==='story'||!!G.story)))roomTrack();
   // host: run the shared wave clock
   if(clockOwner().id===myId){const c=ROOM.clock;c.timer-=dt;
     if(c.timer<=0){if(!c.q.length){const n=3+Math.floor(Math.random()*3);c.q=[];c.setN=n;c.setI=0;for(let i=0;i<n;i++)c.q.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:Math.min(1.8,DEVW.mul*(i===n-1?rnd(1.16,1.28):lerp(.82,1.02,i/(n-1))+rnd(-.03,.03)))})}// same sets as solo: 3 to 5 waves building to the biggest
@@ -3326,7 +3330,7 @@ function roomTick(dt){
   // send my surfer
   sendT-=dt;const riding=G.mode==='play'&&G.phase==='ride';
   if(sendT<=0){sendT=riding?.1:G.mode==='play'?.25:1;const r=surfer.root,pq=r.quaternion,f2=v=>Math.round(v*100)/100,f3=v=>Math.round(v*1000)/1000;
-    const pose=G.mode!=='play'?'beach':G.phase==='paddle'?((keys['w']||G.pspeed>.6)?'paddle':'sit'):G.wipeT?'wipe':(G.air&&keys['q'])?'super':(G.air&&keys[' '])?'grab':'stand';
+    const pose=G.mode!=='play'?'beach':G.walk?'walk':G.phase==='paddle'?((keys['w']||G.pspeed>.6)?'paddle':'sit'):G.wipeT?'wipe':(G.air&&keys['q'])?'super':(G.air&&keys[' '])?'grab':'stand';
     const m={t:Math.round(performance.now()),ph:G.mode!=='play'?'beach':G.phase,s:SP.id,po:pose,x:f2(r.position.x),y:f2(r.position.y),z:f2(r.position.z)};
     if(riding){m.n=W.rid;m.k=[f2(wx(G.x)),f3(G.s),f3(G.theta),G.dir,f2(G.om||0)];if(G.air)m.air=[f2(G.air.y),f2(G.air.vy),f3(G.air.spin),f3(G.air.flip)];
       if(!G.air&&!G.wipeT)m.b=[f2(BD.c),f2(BD.t),f2(BD.w),f2(BD.a)];if(G.wipeT)m.q=[f3(pq.x),f3(pq.y),f3(pq.z),f3(pq.w)];m.sc=G.score;
@@ -3335,7 +3339,7 @@ function roomTick(dt){
     roomSend('p',m)}
   // draw friends: predict ahead from their last update, then ease the drawn surfer toward that
   const now=Date.now(),ke=1-Math.exp(-dt*12);
-  for(const P of Object.values(ROOM.peers)){const K=P.k;P.vis=G.mode==='play'&&!!K&&K.ph!=='beach'&&K.s===SP.id&&now-P.last<5000;P.S.root.visible=P.label.visible=P.vis;if(!P.vis)continue;
+  for(const P of Object.values(ROOM.peers)){const K=P.k;P.vis=G.mode==='play'&&!!K&&K.ph!=='beach'&&K.s===SP.id&&(G.story?P.ss===G.story.id:!P.ss)&&now-P.last<5000;P.S.root.visible=P.label.visible=P.vis;if(!P.vis)continue;
     const age=Math.min(.35,(now-P.last)/1000),r=P.S.root,V=P.kv;P.t+=dt;
     const onWave=K.ph==='ride'&&K.k&&K.n===W.rid&&W.state!=='idle'&&K.po!=='wipe';
     if(onWave){const tx=K.k[0]+V.x*age,ts=clamp(K.k[1]+V.s*age,0,1),tt=K.k[2]+V.th*age;
@@ -3345,12 +3349,13 @@ function roomTick(dt){
       const f=peerOrient(P,P.d.x,P.d.s,P.d.th,K.k[3],K.k[4],air);P.cur.x=P.d.x;P.cur.y=air?air.y:f.y;P.cur.z=W.crestZ+f.z;r.position.set(P.cur.x,P.cur.y+.03,P.cur.z)}
     else{const tx=K.x+V.x*age,tz=K.z+V.z*age;if(P.mode!=='abs'||Math.hypot(P.cur.x-tx,P.cur.z-tz)>25){P.mode='abs';P.cur.x=tx;P.cur.z=tz;P.cur.y=K.y}
       P.cur.x=lerp(P.cur.x,tx,ke);P.cur.z=lerp(P.cur.z,tz,ke);
-      if(K.ph==='paddle'){const h=K.k?K.k[0]:0;P.cur.y=heightAt(P.cur.x,P.cur.z)+.02;const ah=heightAt(P.cur.x+Math.sin(h),P.cur.z+Math.cos(h));P.yaw=P.yaw==null?h:P.yaw+wrapAng(h-P.yaw)*ke;r.quaternion.identity();r.rotation.order='YXZ';r.rotation.set(-Math.atan2(ah-P.cur.y,1)*.8,P.yaw,0)}
+      if(K.ph==='paddle'&&K.po==='walk'){const h=K.k?K.k[0]:0;P.cur.y=lerp(P.cur.y,K.y,ke);P.yaw=P.yaw==null?h:P.yaw+wrapAng(h-P.yaw)*ke;r.quaternion.identity();r.rotation.set(0,P.yaw,0)}
+      else if(K.ph==='paddle'){const h=K.k?K.k[0]:0;P.cur.y=heightAt(P.cur.x,P.cur.z)+.02;const ah=heightAt(P.cur.x+Math.sin(h),P.cur.z+Math.cos(h));P.yaw=P.yaw==null?h:P.yaw+wrapAng(h-P.yaw)*ke;r.quaternion.identity();r.rotation.order='YXZ';r.rotation.set(-Math.atan2(ah-P.cur.y,1)*.8,P.yaw,0)}
       else{P.cur.y=lerp(P.cur.y,K.y,ke);if(K.q){P.tq.set(K.q[0],K.q[1],K.q[2],K.q[3]);P.q.slerp(P.tq,ke);r.quaternion.copy(P.q)}}
       r.position.set(P.cur.x,P.cur.y,P.cur.z)}
     const b=K.b||[.3,0,0,0];
     if(K.po==='stand')poseSurfer(P.S,'stand',G.time,{crouch:b[0],tilt:b[1],twist:b[2],arm:b[3],sway:Math.sin(G.time*2.3+P.t)*.04,air:K.air?clamp(K.air[1]*.12,-1,1):0});
-    else if(K.po==='wipe')poseSurfer(P.S,'wipe',P.t);else if(K.po==='grab'||K.po==='super')poseSurfer(P.S,K.po,G.time,{crouch:.8});else poseSurfer(P.S,K.po,G.time+P.t*.3,{rate:1});
+    else if(K.po==='wipe')poseSurfer(P.S,'wipe',P.t);else if(K.po==='walk'){P.wph=(P.wph||0)+dt*Math.abs((K.k&&K.k[1])||0)*4.2;poseSurfer(P.S,'walk',G.time,{ph:P.wph,carry:1})}else if(K.po==='grab'||K.po==='super')poseSurfer(P.S,K.po,G.time,{crouch:.8});else poseSurfer(P.S,K.po,G.time+P.t*.3,{rate:1});
     P.label.position.set(P.cur.x,P.cur.y+(K.po==='paddle'||K.po==='sit'?1.7:2.5),P.cur.z)}
   hudT-=dt;if(hudT<=0){hudT=.5;renderRoomHud()}chatFade()}
 let hudT=0;
@@ -3380,7 +3385,7 @@ function roomSpawn(m,at){spawnWave(m);const late=(Date.now()-(at||Date.now()))/1
 // a friend is riding a room wave you don't have on screen: switch to it, lined up with them
 function roomJump(n,id,cz,px){const k=ROOM.wv&&ROOM.wv[n];if(!k||G.mode!=='play'||G.phase!=='paddle'||W.rid===n)return false;const P=ROOM.peers[id];
   spawnWave(k.m);W.state='breaking';W.speed=2.6;W.crestZ=cz;W.px=px!=null?px:k.m.peak;W.owner=id;W.remote={id,name:P?P.name:'A friend'};if(ROOM.pending&&ROOM.pending.m.n<=n)ROOM.pending=null;return true}
-function roomWave(m){ROOM.wv=ROOM.wv||{};ROOM.wv[m.n]={m,at:Date.now()};for(const k in ROOM.wv)if(+k<m.n-6)delete ROOM.wv[k];const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?10:24;
+function roomWave(m){if(G.story&&!roomSameStory(m.id))return;if(G.mode==='story')return;ROOM.wv=ROOM.wv||{};ROOM.wv[m.n]={m,at:Date.now()};for(const k in ROOM.wv)if(+k<m.n-6)delete ROOM.wv[k];const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?10:24;
   if(canTakeWave())spawnWave(m);else ROOM.pending={m,t:Date.now()}}
 function roomState(m){if(m.heat&&(!ROOM.heat||ROOM.heat.id!==m.heat.id))heatStart(m.heat,true);if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
 function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';if(!ROOM.taken[m.n])ROOM.taken[m.n]=m.id;
@@ -4786,16 +4791,16 @@ function stSpotAt(i){return STORY_SPOTS[(i+STORY_SPOTS.length)%STORY_SPOTS.lengt
 // place the van in a car park bay, nose toward the road, or on the road
 function stPlaceVan(spot){const V=ST.V,cp=spot.cp,b=(cp.bays||[]).filter(b=>!b.used),lx=b.length?b[Math.floor(b.length/2)].x:0,lz=-2.9;
   V.x=cp.cx-cp.tx*lx+cp.nx*lz;V.z=cp.cz-cp.tz*lx+cp.nz*lz;V.yaw=Math.atan2(-cp.nx,-cp.nz);V.v=0;V.steer=0;V.y=cp.e;V.vy=0;V.gear=1;ST.here=spot;stPoseVan(0,true)}
-function storyStart(){if(G.mode!=='menu')return;if(ROOM.on){toast('🚐','Story mode is solo for now','Leave the room first. Road trips with your mates are coming in the next update.');return}
+function storyStart(){if(G.mode!=='menu')return;
   initAudio();const ld=$('stLoad');ld.hidden=false;
-  setTimeout(()=>{try{if(!ST.built)stBuildWorld();const sv=save.story||{};const spot=STORY_SPOTS.find(s=>s.id===sv.spot)||STORY_SPOTS[0];stEnter(spot,!sv.intro)}catch(e){console.error(e);toast('🚐','Story mode could not load','Try reloading the page.')}ld.hidden=true},40)}
+  setTimeout(()=>{try{if(!ST.built)stBuildWorld();const sv=save.story||{};const spot=STORY_SPOTS.find(s=>s.id===sv.spot)||STORY_SPOTS[0];stEnter(spot,!sv.intro&&!ROOM.on);if(ROOM.on)stRoomMeet()}catch(e){console.error(e);toast('🚐','Story mode could not load','Try reloading the page.')}ld.hidden=true},40)}
 function stEnter(spot,intro){if(!ENV.loaded){ENV.loaded=true;envLoad()}ENV.envT=99;G.mode='story';ST.on=true;G.paused=false;G.walk=false;showOnly(null);$('pause').hidden=true;$('summary').hidden=true;$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=true;$('chat').hidden=true;$('storyHud').hidden=false;
   stPalette();if(ST.van){ST.scene.remove(ST.van)}ST.van=stVan(true);ST.scene.add(ST.van);stPlaceVan(spot);ST.view='cab';ST.look.yaw=0;ST.look.pitch=0;ST.cine=null;
   camera.layers.enable(2);viewShift=0;camera.clearViewOffset();ST.camPos.set(0,0,0);stTrafficInit();stAudioStart();ST.helpT=0;$('stHelp').classList.remove('fade');
   $('pHome').textContent='Leave story mode';save.story=Object.assign(save.story||{},{spot:spot.id});persist();
   $('stIntro').hidden=!intro;if(intro)$('stIntroGo').focus({preventScroll:true});else stBanner(spot.name,spot.area+' · park up here to surf');
   if(document.activeElement&&document.activeElement!==$('stIntroGo'))document.activeElement.blur()}
-function stLeave(){ST.on=false;stAudioStop();camera.layers.disable(2);$('storyHud').hidden=true;$('stIntro').hidden=true;$('pHome').textContent='Back to the beach';$('sumHome').textContent='Beach';
+function stLeave(){stRoomBye();ST.on=false;stAudioStop();camera.layers.disable(2);$('storyHud').hidden=true;$('stIntro').hidden=true;$('pHome').textContent='Back to the beach';$('sumHome').textContent='Beach';
   if(surfer&&surfer.root.parent!==scene){surfer.root.parent&&surfer.root.parent.remove(surfer.root);scene.add(surfer.root)}if(surfer)surfer.holder.visible=true;
   G.story=null;G.walk=false;envSave();envSurfRestore();const sp=SPOTS.find(z=>z.id===save.spot)||SPOTS[0];applySpot(sp);drawSpotCard()}
 function stBanner(a,b){const el=$('stBanner');el.querySelector('b').textContent=a;el.querySelector('span').textContent=b;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
@@ -4919,6 +4924,7 @@ function stDrawMap(c,W,H,zoom){const V=ST.V;c.fillStyle='#0f3b52';c.fillRect(0,0
   for(const R of ISL.roads){if(R.kind==='dirt'&&!ISL.cps.some(cp=>cp.road===R&&stFound(cp.spot)))continue;c.strokeStyle=R.kind==='dirt'?'#c9a87a':R.kind==='town'?'#ffffff':'#f1e9d2';c.lineWidth=Math.max(R.kind==='rural'||R.kind==='mtn'?2:1.2,W/(R===ISL.R0?90:140));c.beginPath();const st=R.kind==='town'?4:6,M=R.closed?R.N:R.N-1;for(let i=0;i<=M;i+=st){const j=R.closed?i%R.N:i;const x=X(R.P[2*j]),y=Y(R.P[2*j+1]);i?c.lineTo(x,y):c.moveTo(x,y)}if(!R.closed){const j=R.N-1;c.lineTo(X(R.P[2*j]),Y(R.P[2*j+1]))}c.stroke()}
   {for(const lk of ISL.cps.filter(cp=>cp.poi)){c.fillStyle=lk.poi.kind==='lake'?'#5fd0ff':'#9fe3ff';c.beginPath();c.arc(X(lk.cx),Y(lk.cz),W/55,0,TAU);c.fill()}c.fillStyle='rgba(255,255,255,.75)';c.fillRect(X(TOWN.cx)-W/60,Y(TOWN.cz)-W/60,W/30,W/30)}
   c.font='700 '+Math.round(W/22)+'px system-ui';c.textAlign='center';for(const s of STORY_SPOTS){if(!stFound(s))continue;const x=X(s.cp.cx),y=Y(s.cp.cz);c.fillStyle=s===ST.here?'#ffd166':s.secret?'#c59bff':'#ff8a5a';c.beginPath();c.arc(x,y,W/45,0,TAU);c.fill();c.fillStyle='#fff';const r2=islCoastR(s.th)+90;c.fillText(s.name.replace('Driftwood ',''),X(Math.cos(s.th)*r2),Y(Math.sin(s.th)*r2)+4)}
+  for(const M of Object.values(ST.mates||{})){if(!M.van.visible)continue;c.fillStyle=M.col;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(M.cur.x),Y(M.cur.z),W/38,0,TAU);c.fill();c.stroke();if(zoom>1||W>200){c.fillStyle='#fff';c.font='700 '+Math.round(W/26)+'px system-ui';c.fillText(M.name,X(M.cur.x),Y(M.cur.z)-W/24)}}
   c.save();c.translate(X(V.x),Y(V.z));c.rotate(-V.yaw+Math.PI);c.fillStyle='#fff';c.strokeStyle='#0f3b52';c.lineWidth=2;c.beginPath();c.moveTo(0,-W/24);c.lineTo(W/40,W/40);c.lineTo(-W/40,W/40);c.closePath();c.fill();c.stroke();c.restore()}
 // the next spot along the road in the direction you're facing
 function stFound(s){return !!s&&!s.secret||!!s&&((save.story&&save.story.found)||[]).includes(s.id)}
@@ -4958,7 +4964,7 @@ function stGoSurf(spot){const S=surfer;if(S){ST.scene.remove(S.root);scene.add(S
   applySpot(spot.sp);envSurfApply();envSave();startGame();setTimeout(()=>$('stFade').classList.remove('on'),250)}
 function stBackToVan(){const spot=G.story;$('summary').hidden=true;$('pause').hidden=true;G.paused=false;$('hint').hidden=true;$('duckBadge').hidden=true;$('stFade').classList.add('on');
   setTimeout(()=>{G.story=null;G.walk=false;W.state='idle';stEnter(spot,false);$('stFade').classList.remove('on')},350)}
-function storyTick(dt){ST.t+=dt;stTerrTick(TER.fine.size===0);stVegTick(dt);if(!G.paused&&$('stIntro').hidden){stDrive(dt);stTraffic(dt);if(ST.cine)stCine(dt)}
+function storyTick(dt){ST.t+=dt;if(ROOM.on)stRoomTick(dt);stTerrTick(TER.fine.size===0);stVegTick(dt);if(!G.paused&&$('stIntro').hidden){stDrive(dt);stTraffic(dt);if(ST.cine)stCine(dt)}
   ST.waterU.uT.value+=dt;ST.waveMat.uniforms.uT.value=ST.waterU.uT.value;skyMat.uniforms.uTime.value+=dt;
   stCamera(dt);envStoryTick(dt);stLightsTick();stFallTick(dt);if(!G.paused&&$('stIntro').hidden)stPoliceTick(dt);stUpdateWaves(ST.t,camera.position.x,camera.position.z);if(ST.van.userData.cab.visible)stCabTick(dt);else ST.frame++;
   ST.water.position.set(camera.position.x,0,camera.position.z);ST.sky.position.copy(camera.position);
@@ -4986,7 +4992,7 @@ function storyWalk(dt){const depth=Math.max(0,-sandY(G.pz));
   // back at the car park: the gold marker shows where you left the van
   {const near=storyNearVan();if(near&&!G.nearVan)popup('Press E to get back in your van',null,false);G.nearVan=near}
   // the sets keep rolling in while you walk down
-  if(W.state==='idle'){W.timer-=dt;if(W.timer<=0)spawnWave()}
+  if(W.state==='idle'){if(roomWaves()){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
   if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3.5;W.px=W.peak}
   if(W.state==='breaking'&&W.crestZ>END_Z-3)W.state='done';
   if(W.state==='done'&&!W.caught){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(10,15)}}}
@@ -5019,7 +5025,42 @@ function stSurfTick(dt){envSurfTick(dt||0);if(!G.story){if(ST.beacon)ST.beacon.v
 
 $('hcStory').addEventListener('click',storyStart);
 $('stIntroGo').addEventListener('click',()=>{$('stIntro').hidden=true;save.story=Object.assign(save.story||{},{intro:1});persist();const s=ST.here||STORY_SPOTS[0];stBanner(s.name,s.area+' · park up here to surf')});
-window.__story={ST,ISL,STORY_SPOTS,storyStart,stTryPark,stBackToVan,islNear,islH,stSumStory,storyRideIn,ENV,TOWN,stRoadAt,stFine,stDrawMap,stPoseVan,TER,stTerrTick,VEG};
+window.__story={ST,ISL,STORY_SPOTS,storyStart,stTryPark,stBackToVan,islNear,islH,stSumStory,storyRideIn,ENV,TOWN,stRoadAt,stFine,stDrawMap,stPoseVan,TER,stTerrTick,VEG,mp:{ROOM,roomSync,roomMembers,myId,stRoomVan,stRoomMeet,roomWaves,roomPos,SP:()=>SP}};
+
+/* ---------- road trips with your mates: everyone in the room drives their own van on the same island ----------
+   Each driver sends their van a few times a second ('sv'); presence carries where your van is (sv), that you're on
+   the island (st) and which story spot you're surfing (ss), so friends at the same beach share the same sets. */
+ST.mates={};let stMateSendT=0,stMateTrackT=0;
+function stRoomVan(m){if(!m||!m.id||m.id===myId||!ROOM.on)return;const P=ROOM.peers[m.id];if(!P)return;let M=ST.mates[m.id];const fin=v=>typeof v==='number'&&isFinite(v);if(!fin(m.x)||!fin(m.z)||!fin(m.y))return;
+  if(m.off){if(M)M.off=true;return}
+  if(!M){if(!ST.built||!ST.scene)return;const van=stVan(false),col=P.col||'#ff6b57';try{van.userData.body.material=stPaint(col,'#f1e9d2',1.12,9,null,.9)}catch(_){}ST.scene.add(van);const label=nameSprite(P.name||'Mate',col);label.scale.multiplyScalar(1.6);ST.scene.add(label);
+    M=ST.mates[m.id]={id:m.id,van,label,cur:{x:m.x,y:m.y,z:m.z,yaw:m.yaw||0,pitch:0,roll:0},k:m,last:0,name:P.name||'Mate',col};
+    if(G.mode==='story')toast('🚐',M.name+' is on the island',stMateWhere(m))}
+  const O=M.k;M.k=m;M.last=Date.now();M.off=false;M.v=fin(m.v)?m.v:0}
+function stMateWhere(m){const q=islNear(m.x,m.z);if(q&&q.r&&q.r.name)return 'Driving on '+q.r.name;let best=null,bd=1e9;for(const s of STORY_SPOTS){const d=Math.hypot(m.x-s.cp.cx,m.z-s.cp.cz);if(d<bd){bd=d;best=s}}return best?'Near '+best.name:'On the road'}
+function stRoomDrop(id){const M=ST.mates[id];if(!M)return;ST.scene.remove(M.van);ST.scene.remove(M.label);M.van.traverse(o=>{if(o.geometry)o.geometry.dispose()});M.label.material.map.dispose();delete ST.mates[id]}
+function stRoomSync(){for(const id in ST.mates)if(!ROOM.peers[id])stRoomDrop(id)}
+function stRoomTick(dt){const V=ST.V;
+  // send my van: often while moving, slowly while parked
+  stMateSendT-=dt;if(stMateSendT<=0){stMateSendT=Math.abs(V.v)>.5?.15:1;const f2=v=>Math.round(v*100)/100;roomSend('sv',{x:f2(V.x),y:f2(V.y),z:f2(V.z),yaw:f2(V.yaw),v:f2(V.v),st:f2(V.steer),p:f2(V.pitch||0),r:f2(V.roll||0),L:ENV.lights?1:0})}
+  stMateTrackT-=dt;if(stMateTrackT<=0&&ROOM.me&&ROOM.ch){stMateTrackT=4;ROOM.me.sv={x:Math.round(V.x),z:Math.round(V.z),yaw:+V.yaw.toFixed(2)};roomTrack()}
+  // draw my mates' vans: predict from their last update along their heading, then ease toward it
+  const now=Date.now(),ke=1-Math.exp(-dt*8);
+  for(const M of Object.values(ST.mates)){const K=M.k,age=Math.min(.6,(now-M.last)/1000),P=ROOM.peers[M.id],gone=M.off||(now-M.last>12000&&!(P&&P.st));M.van.visible=M.label.visible=!gone;if(gone)continue;
+    const tx=K.x+Math.sin(K.yaw)*K.v*age,tz=K.z+Math.cos(K.yaw)*K.v*age,c=M.cur;if(Math.hypot(c.x-tx,c.z-tz)>40){c.x=tx;c.z=tz;c.y=K.y;c.yaw=K.yaw}
+    c.x=lerp(c.x,tx,ke);c.z=lerp(c.z,tz,ke);c.y=lerp(c.y,islSurf(c.x,c.z)>-50?Math.max(K.y-1,Math.min(K.y+1,islSurf(c.x,c.z))):K.y,ke);c.yaw+=wrapAng(K.yaw-c.yaw)*ke;c.pitch=lerp(c.pitch,K.p||0,ke);c.roll=lerp(c.roll,K.r||0,ke);
+    M.van.position.set(c.x,c.y,c.z);M.van.rotation.set(-c.pitch,c.yaw,c.roll,'YXZ');const ud=M.van.userData;if(ud.wheels)for(const w of ud.wheels){w.w.rotation.x+=K.v/.37*dt;if(w.front)w.pv.rotation.y=K.st||0}
+    const d=Math.hypot(c.x-V.x,c.z-V.z);M.label.position.set(c.x,c.y+3.2+Math.min(6,d*.02),c.z);M.label.visible=d<900;
+    // bump into a mate and both of you feel it (only you are moved: they get the same on their screen)
+    if(d<4.2&&!ST.cine){const dx=V.x-c.x,dz=V.z-c.z,l=Math.hypot(dx,dz)||1,push=(4.2-d)*.5;V.x+=dx/l*push;V.z+=dz/l*push;if(Math.abs(V.v)>3&&ST.t-(V.lastHit||0)>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.v*=-.25}}}}
+// joining the island in a room: start beside a mate who is already driving, or at the town beach car park
+function stRoomMeet(){const mates=roomMembers().filter(m=>m.id!==myId&&m.st&&m.sv);if(!mates.length){if(Object.keys(ROOM.peers).length)toast('🚐','Road trip!','Your mates will see your van when they start story mode too. Press Tab for your phone map');return}
+  const m=mates[0],V=ST.V,q=islNear(m.sv.x,m.sv.z);let x=m.sv.x,z=m.sv.z,yaw=m.sv.yaw;
+  if(q&&q.r){const s=clamp(q.s-14*(Math.sin(yaw)*q.tx+Math.cos(yaw)*q.tz>=0?1:-1),2,q.r.len-2),r=stRoadAt(s,{},q.r),lane=q.r.hw*.45,dir=Math.sin(yaw)*r.tx+Math.cos(yaw)*r.tz>=0?1:-1;x=r.x+r.tz*lane*dir;z=r.z-r.tx*lane*dir;yaw=Math.atan2(r.tx*dir,r.tz*dir)}
+  else{x-=Math.sin(yaw)*12;z-=Math.cos(yaw)*12}
+  V.x=x;V.z=z;V.yaw=yaw;V.v=0;V.steer=0;ST.here=null;stPoseVan(0,true);stTerrTick(true,x,z);toast('🚐','Road trip with '+(m.name||'your mate'),'You start right behind their van. Keep left!')}
+// leaving story mode: tell everyone your van has gone
+function stRoomBye(){if(ROOM.on){roomSend('sv',{x:0,y:0,z:0,off:1});if(ROOM.me){ROOM.me.sv=null;setTimeout(roomTrack,60)}}for(const id in ST.mates)stRoomDrop(id)}
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
