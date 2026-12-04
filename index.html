@@ -1499,18 +1499,20 @@ function fan(r,t,u,n,y,count,speed,spread,size,alpha=.9,life=.9,grow=.5){
     emit(r.x+rnd(-.3,.3),r.y+.1,r.z+rnd(-.3,.3),fxV.x*sp+rnd(-spread,spread),fxV.y*sp+rnd(-spread*.5,spread),fxV.z*sp+rnd(-spread,spread),size*rnd(.6,1.5),alpha,life*rnd(.7,1.3),.35,grow)}}
 function shake(a){G.shake=Math.max(G.shake||0,a)}
 // snaps are a short physical move: weight drops onto the back foot, the tail pivots and slides through the lip, the spray builds and peaks, then you compress and recover
-function doSnap(){if(G.snapCD>0||G.snapT>0)return;if(G.s<.66){popup('Snap at the top of the wave',null,true);return}
+function doSnap(){if(G.snapCD>0||G.snapT>0)return;if(G.s<.62){popup('Snap at the top of the wave',null,true);return}if(G.theta<.05){popup('Turn up the face first (A or D), then snap',null,true);return}
   const pr=waveAt(wx(G.x)),vert=clamp(G.theta/1.0,0,1.2),lip=pr.d>-3&&pr.d<14&&G.s>.84&&pr.c>.2,spd=clamp((G.V-6)/12,0,1);
-  G.snapT=.32;G.snapK=.55+.35*vert+.25*spd+(lip?.25:0);G.snapLip=lip;G.snapCD=2;
+  // a snap is a hard, short pivot off the back foot: the steeper and faster you come up, the harder and further the tail swings round
+  const st=shapeStats();G.snapDur=(.24+.1*vert)/Math.sqrt(st.turn);G.snapT=G.snapDur;G.snapK=.55+.35*vert+.25*spd+(lip?.25:0);G.snapLip=lip;G.snapCD=2;G.snapEnd=-(.45+.45*vert);G.snapV=G.V;
   kick(6);BD.tv-=2.5;BD.av-=7*G.dir*G.snapK;BD.wv+=6*G.snapK;G.om=Math.min(G.om,0)-1.2;shake(.1+.12*G.snapK);
   const name=lip?(vert>.7?'Vertical lip snap':'Lip snap'):vert>.7?'Vertical snap':'Snap',pts=Math.round(250+220*vert+(lip?300:0)+G.V*8);
   trick(name,pts,2+(lip?2:0)+(vert>.7?1:0),(lip?'Smacked the lip':'Spray off the top')+(vert>.7?' · vertical approach':''));sfx('splash')}
-function snapTick(dt){if(!(G.snapT>0))return;G.snapT-=dt;const u=clamp(1-G.snapT/.32,0,1),pk=Math.sin(Math.PI*u),r=faceFrame();
+function snapTick(dt){if(!(G.snapT>0))return;G.snapT-=dt;const u=clamp(1-G.snapT/(G.snapDur||.32),0,1),pk=Math.sin(Math.PI*u),r=faceFrame();
+  if(G.snapLip&&u<.45)G.s=Math.min(1,G.s+dt*.35);// a lip snap drives the fins right up into the falling lip before it comes round
   G.slip=Math.max(G.slip||0,.35*pk);
   // the fan grows through the turn, peaking as the tail comes round
   fan(r,.7,.9,.6,.9,Math.round(dt*950*G.snapK*pk),(10+G.V*.42)*Math.sqrt(CAMS),1.6,.45*CAMS,.95,1.1,.6);
   if(G.snapLip&&u>.4&&!G.snapHit){G.snapHit=1;fan(r,.3,.7,.5,1.4,140,8*Math.sqrt(CAMS),2,.6*CAMS,.9,1.3,.8);fan(r,.2,.6,.4,1.2,50,5,2.5,1.4*CAMS,.35,1.6,1.8);shake(.18)}
-  if(G.snapT<=0){G.snapT=0;G.snapHit=0;G.V*=G.snapLip?.9:.94;G.theta=Math.min(G.theta,-.5);kick(7);BD.tv+=1.5;BD.wv-=3*G.snapK}}
+  if(G.snapT<=0){G.snapT=0;G.snapHit=0;const st=shapeStats();G.V=G.snapV*(1-(.035+.05*clamp(G.snapK-.55,0,1))*(G.snapLip?1.3:1)/(st.grip||1));G.theta=Math.min(G.theta,-.2);G.om=Math.min(G.om,-.8);kick(7);BD.tv+=1.5;BD.wv-=3*G.snapK}}
 function doCutback(){if(G.cutT>0||G.cutCD>0)return;if(G.V<8){popup('Need more speed to cut back',null,true);return}BD.wv-=6;BD.av+=5*G.dir;
   G.cutT=1.0;G.cutCD=2;G.V*=.93;trick('Cutback',350,3,'Back to the curl');sfx('splash');shake(.12)}
 
@@ -1619,7 +1621,7 @@ function updateRide(dt){
   if(G.air){updateAir(dt,st);return}
   const up=G.dir>0?keys['a']:keys['d'],down=G.dir>0?keys['d']:keys['a'],turn=2.6*st.turn*(.85+.15*clamp(G.V/12,0,1.4));
   // carving has momentum: the turn rate eases in and out so lines are smooth arcs instead of snaps
-  let wantOm=up&&!down?turn:down&&!up?-turn:-G.theta*1.8;if(G.snapT>0)wantOm=-5.6*G.snapK;G.om+=(wantOm-G.om)*Math.min(1,(G.snapT>0?16:7)*dt);G.theta+=G.om*dt;snapTick(dt);
+  let wantOm=up&&!down?turn:down&&!up?-turn:-G.theta*1.8;if(G.snapT>0)wantOm=clamp(((G.snapEnd??-.6)-G.theta)/Math.max(G.snapT,.06),-9,-2.5);G.om+=(wantOm-G.om)*Math.min(1,(G.snapT>0?16:7)*dt);G.theta+=G.om*dt;snapTick(dt);
   if(G.theta>1.25||G.theta<-1.25){G.theta=clamp(G.theta,-1.25,1.25);G.om*=.3}
   {const load=Math.abs(G.om)*G.V,grip=(17+G.V*1.15)*(keys[' ']?1.12:1)*(st.grip||1);
     if(load>grip)G.slip=Math.min(1,(G.slip||0)+dt*5*(load-grip)/grip);else G.slip=Math.max(0,(G.slip||0)-dt*2.5);
@@ -1807,7 +1809,7 @@ function placeSurfer(){
   const th=G.air?Math.max(G.theta,.6):G.theta;
   vA.set(Math.cos(th)*G.dir,0,0).addScaledVector(vB,Math.sin(th)).normalize();
   if(G.cutT>0){const sw=Math.sin(Math.PI*clamp(1-G.cutT,0,1));vA.applyAxisAngle(vC,sw*2.6*G.dir)}
-  if(G.snapT>0){const u=1-G.snapT/.32;vA.applyAxisAngle(vC,-Math.sin(Math.PI*u)*.5*G.snapK*G.dir)}// tail kicks round past the line of travel
+  if(G.snapT>0){const u=1-G.snapT/(G.snapDur||.32);vA.applyAxisAngle(vC,-Math.sin(Math.PI*u)*.5*G.snapK*G.dir)}// tail kicks round past the line of travel
   vR.crossVectors(vC,vA).normalize();
   if(!G.air&&!G.wipeT){// lean into the turn: tilt the body toward where the board is carving
     const sg=-vR.dot(vB)>=0?1:-1,bank=clamp(G.om*.2,-.55,.55)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
