@@ -3385,8 +3385,19 @@ const SEA=(()=>{const fs=new THREE.Shape();fs.moveTo(.32,0);fs.quadraticCurveTo(
   const fin=new THREE.Group();{const sh=new THREE.Shape();sh.moveTo(-.35,0);sh.quadraticCurveTo(-.1,.25,.05,.62);sh.quadraticCurveTo(.12,.3,.38,0);sh.lineTo(-.35,0);
     const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:1}),new THREE.MeshStandardMaterial({color:'#4a5560',roughness:.5}));m.geometry.translate(0,0,-.025);m.scale.setScalar(1.25);fin.add(m)}
   fin.visible=false;scene.add(fin);
-  return{school,fish,groups,jm,jump:null,jumpIn:rnd(8,20),fin,shark:null,sharkIn:rnd(40,80),mx:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),sv:new THREE.Vector3()}})();
-function updateSea(dt){const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=on;if(!on){S.fin.visible=false;S.jm.visible=false;return}
+  // the whole shark, for the times it leaps clear of the water: grey back, white belly, nose toward +x
+  const body=new THREE.Group();{const pr=[];for(let i=0;i<=16;i++){const u=i/16,y=-1.55+u*3.1;pr.push(new THREE.Vector2(Math.max(.02,.36*Math.pow(Math.sin(Math.PI*Math.pow(u,.8)),.85)*(u<.15?.55+3*u:1)),y))}
+    const g=new THREE.LatheGeometry(pr,14);g.rotateZ(-Math.PI/2);g.scale(1,1,.86);const pos=g.attributes.position,col=new Float32Array(pos.count*3),c1=new THREE.Color('#56636e'),c2=new THREE.Color('#e9ecec'),c=new THREE.Color();
+    for(let i=0;i<pos.count;i++){c.copy(c1).lerp(c2,smooth(.05,-.12,pos.getY(i)));col.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));
+    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45}),fm=new THREE.MeshStandardMaterial({color:'#56636e',roughness:.5,side:THREE.DoubleSide});body.add(new THREE.Mesh(g,mat));
+    const df=fin.children[0].clone();df.material=fm;df.position.set(-.05,.24,0);df.scale.setScalar(1.05);body.add(df);
+    const ts=new THREE.Shape();ts.moveTo(0,0);ts.quadraticCurveTo(-.25,.35,-.62,.78);ts.quadraticCurveTo(-.38,.2,-.3,0);ts.quadraticCurveTo(-.38,-.18,-.5,-.46);ts.quadraticCurveTo(-.2,-.25,0,0);
+    const tail=new THREE.Mesh(new THREE.ShapeGeometry(ts),fm);tail.position.set(-1.45,0,0);body.add(tail);
+    const ps=new THREE.Shape();ps.moveTo(.18,0);ps.quadraticCurveTo(0,-.05,-.3,-.5);ps.quadraticCurveTo(-.12,-.1,-.2,0);ps.lineTo(.18,0);
+    for(const sd of[-1,1]){const pf=new THREE.Mesh(new THREE.ShapeGeometry(ps),fm);pf.rotation.x=sd*1.1;pf.position.set(.45,-.12,sd*.22);body.add(pf)}}
+  body.visible=false;scene.add(body);
+  return{body,school,fish,groups,jm,jump:null,jumpIn:rnd(8,20),fin,shark:null,sharkIn:rnd(40,80),mx:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),sv:new THREE.Vector3()}})();
+function updateSea(dt){const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=on;if(!on){S.fin.visible=false;S.jm.visible=false;S.body.visible=false;return}
   const cx=G.phase==='ride'?wx(G.x):G.px,cz=G.phase==='ride'?riderWorld().z:G.pz;
   for(const g of S.groups){g.t-=dt;const far=Math.hypot(g.x-cx,g.z-cz)>45;if(far||g.t<0&&Math.random()<.01){if(far){const a=rnd(0,TAU),r=rnd(8,28);g.x=cx+Math.cos(a)*r;g.z=cz+Math.sin(a)*r}g.h+=rnd(-1.2,1.2);g.t=rnd(3,8)}
     g.h+=Math.sin(G.time*.3+g.x)*.2*dt;g.x+=Math.sin(g.h)*1.3*dt;g.z+=Math.cos(g.h)*1.3*dt}
@@ -3398,9 +3409,13 @@ function updateSea(dt){const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=o
   if(S.jump){const J=S.jump;J.t+=dt;const u=J.t/.9,y0=heightAt(J.x,J.z);S.jm.visible=u<1;S.jm.position.set(J.x+Math.sin(J.h)*u*2.2,y0+Math.sin(Math.PI*u)*1.1,J.z+Math.cos(J.h)*u*2.2);S.jm.rotation.set(0,J.h-Math.PI/2,(.5-u)*2.2);
     if(J.t<dt*1.5||(u>=1&&!J.sp)){if(u>=1)J.sp=1;burst(S.jm.position.x,y0,S.jm.position.z,0,1.5,0,14,1.5,.5)}if(u>1.1)S.jump=null}
   // a shark fin cruises past in the distance at random moments: easy to miss
-  S.sharkIn-=dt;if(!S.shark&&S.sharkIn<0){S.sharkIn=rnd(100,150);const side=Math.random()<.5?-1:1,z=clamp(cz+rnd(-22,-10),-90,SHORE_Z-25);S.shark={x:cx-side*45,z,dir:side,t:0};if(G.phase==='paddle')setTimeout(()=>{if(S.shark&&G.mode==='play')popup('🦈 Shark fin out the back!',null,true)},5000)}// every couple of minutes, cruising past just outside the lineup
-  if(S.shark){const K=S.shark;K.t+=dt;K.x+=K.dir*2.4*dt;K.z+=Math.sin(K.t*.35)*.6*dt;const y=heightAt(K.x,K.z);S.fin.visible=true;S.fin.position.set(K.x,y-.05+Math.sin(K.t*1.7)*.04,K.z);S.fin.rotation.set(0,K.dir>0?0:Math.PI,Math.sin(K.t*1.3)*.06);
-    if(Math.random()<dt*8)emit(K.x-K.dir*.3,y+.02,K.z,-K.dir*rnd(.2,.6),rnd(.1,.3),rnd(-.2,.2),rnd(.25,.45),.55,rnd(1,1.6),3,.8);if(K.t>42){S.shark=null;S.fin.visible=false}}}
+  S.sharkIn-=dt;if(!S.shark&&S.sharkIn<0){S.sharkIn=rnd(100,150);const side=Math.random()<.5?-1:1,z=clamp(cz+rnd(-22,-10),-90,SHORE_Z-25);S.shark={x:cx-side*45,z,dir:side,t:0,jumpAt:Math.random()<.3?rnd(12,24):-1};if(G.phase==='paddle')setTimeout(()=>{if(S.shark&&G.mode==='play')popup('🦈 Shark fin out the back!',null,true)},5000)}// every couple of minutes, cruising past just outside the lineup
+  if(S.shark){const K=S.shark;K.t+=dt;K.x+=K.dir*(K.jump!=null?7:2.4)*dt;K.z+=Math.sin(K.t*.35)*.6*dt;const y=heightAt(K.x,K.z);S.fin.visible=K.jump==null;
+    // about 3 times in 10 the shark bursts clear of the water once on its way past
+    if(K.jumpAt>0&&K.t>K.jumpAt&&K.jump==null){K.jump=0;K.jumpAt=-1;burst(K.x,y,K.z,0,3,0,26,2.4,.7);if(G.phase==='paddle')popup('🦈 Shark jump!',null,true)}
+    if(K.jump!=null){K.jump+=dt;const u=K.jump/1.5;S.body.visible=true;S.body.position.set(K.x,y-1.2+Math.sin(Math.PI*Math.min(u,1))*4.4,K.z);S.body.rotation.set(Math.sin(u*TAU)*.25,K.dir>0?0:Math.PI,(.5-u)*2.1);
+      if(u>=1&&!K.sp){K.sp=1;burst(K.x,y,K.z,0,3.5,0,34,2.8,.9);sfx('splash')}if(u>1.25){K.jump=null;S.body.visible=false}}S.fin.position.set(K.x,y-.05+Math.sin(K.t*1.7)*.04,K.z);S.fin.rotation.set(0,K.dir>0?0:Math.PI,Math.sin(K.t*1.3)*.06);
+    if(Math.random()<dt*8)emit(K.x-K.dir*.3,y+.02,K.z,-K.dir*rnd(.2,.6),rnd(.1,.3),rnd(-.2,.2),rnd(.25,.45),.55,rnd(1,1.6),3,.8);if(K.t>42){S.shark=null;S.fin.visible=false;S.body.visible=false}}}
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
 let last=performance.now();
