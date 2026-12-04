@@ -271,6 +271,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #replayBar{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:16px;background:rgba(4,32,43,.72);backdrop-filter:blur(8px);color:#e9fbff;font-weight:900;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}
 #replayBar[hidden]{display:none}
+#rpCams{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#rpCams button{border:0;border-radius:9px;padding:5px 9px;background:rgba(255,255,255,.1);color:#e9fbff;font:800 12px/1.1 inherit;font-family:inherit;cursor:pointer}
+#rpCams button kbd{opacity:.55;margin-right:4px;font-size:10px}
+#rpCams button.on{background:#ffd166;color:#04202b}
+#rpCamHint{flex-basis:100%;text-align:center;font-size:11px;opacity:.7;font-weight:700}#rpCamHint:empty{display:none}
 #replayBar .rpTag{color:#ff6b57;letter-spacing:.08em;font-size:13px;animation:rpBlink 1.2s steps(2) infinite}
 @keyframes rpBlink{50%{opacity:.35}}
 #replayBar #rpInfo{font-size:14px;min-width:120px}
@@ -740,7 +745,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
   </div>
 </section>
 
-<div id="replayBar" hidden><span class="rpTag">● REPLAY</span><span id="rpInfo"></span><div class="rpProg"><i id="rpProg"></i></div><button class="btn ghost" id="rpSlow" type="button">Slow-mo</button><button class="btn gold" id="rpClose" type="button">Close <kbd>Esc</kbd></button></div>
+<div id="replayBar" hidden><span class="rpTag">● REPLAY</span><span id="rpInfo"></span><div class="rpProg"><i id="rpProg"></i></div><button class="btn ghost" id="rpSlow" type="button">Slow-mo</button><button class="btn gold" id="rpClose" type="button">Close <kbd>Esc</kbd></button><div id="rpCams" role="group" aria-label="Replay camera"></div><small id="rpCamHint"></small></div>
 <section class="screen modal" id="summary" hidden>
   <div class="card">
     <div class="sumTools"><button class="btn ghost" id="sumReplay" type="button" title="Watch this ride again">▶ Replay</button><button class="btn ghost" id="sumFav" type="button" title="Keep this wave on the home screen">☆ Favourite</button></div>
@@ -1809,7 +1814,7 @@ function replayStart(rec,fromHome){if(!rec||!rec.f||rec.f.length<2)return;const 
   if(JSON.stringify(m.eq)!==JSON.stringify(save.eq))rebuildSurfer(m.eq);
   Object.assign(RP,{on:true,rec,t:0,speed:1,fromHome,end:rec.f[rec.f.length-1][0]});
   G.phase='ride';G.endT=1;$('summary').hidden=true;document.body.classList.add('replaying');$('replayBar').hidden=false;$('rpSlow').classList.remove('on');
-  replayApply(0);updateCamera(9)}
+  RP.cam=RP.cam||0;setRpCam(RP.cam);replayApply(0);updateCamera(9)}
 function replayApply(t){const F=RP.rec.f;let i=RP.i||0;if(i>=F.length-1||F[i][0]>t)i=0;while(i<F.length-2&&F[i+1][0]<=t)i++;RP.i=i;
   const a=F[i],b=F[i+1],u=clamp((t-a[0])/Math.max(1e-3,b[0]-a[0]),0,1),L=j=>a[j]+(b[j]-a[j])*u,N=u<.5?a:b;
   W.crestZ=L(1);W.px=L(2);W.cx=a[3]&&b[3]?L(3):N[3];W.t=L(4);W.state=N[5]===2?'done':'breaking';W.caught=true;
@@ -1822,7 +1827,32 @@ function replayStep(dt){RP.t+=dt*RP.speed;if(RP.t>RP.end+1.2){RP.t=0;RP.i=0}// l
   replayApply(Math.min(RP.t,RP.end));
   if(G.V>6&&!G.air&&!G.wipeT){const p=riderWorld();emit(p.x-.6*G.dir,p.y+.05,p.z+.25,rnd(-3,-1)*G.dir,rnd(1.5,3.5)+G.V*.12,rnd(.5,3),rnd(.15,.4),.9,rnd(.35,.7),.5,.2);
     const r=faceFrame(),carve=Math.abs(G.om)*G.V;if(carve>14){const kk=Math.min(1,(carve-14)/26);fan(r,-.35,G.om>0?-.7:.7,.9,.7,Math.round(dt*RP.speed*240*kk),5+G.V*.45,1,.32*CAMS,.85,.7,.4)}}}
-function replayStop(){if(!RP.on)return;RP.on=false;for(const k of ['a','d',' ','q'])keys[k]=false;document.body.classList.remove('replaying');$('replayBar').hidden=true;
+/* replay cameras: pick with 1-8 or the buttons under the replay bar */
+const RP_CAMS=[['Chase','🎬'],['GoPro','🤳'],['Free cam','🕹️'],['Drone','🚁'],['Beach photographer','📷'],['Side-on','↔️'],['Barrel cam','🌀'],['Orbit','🔄']];
+function rpCamUI(){const box=$('rpCams');if(!box.children.length)RP_CAMS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<kbd>'+(i+1)+'</kbd>';b.append(c[1]+' '+c[0]);b.addEventListener('click',()=>setRpCam(i));box.appendChild(b)});
+  [...box.children].forEach((b,i)=>b.classList.toggle('on',i===(RP.cam||0)));$('rpCamHint').textContent=RP.cam===2?'Free cam: W A S D to fly, Q / E down and up, drag to look around':''}
+function setRpCam(i){RP.cam=i;if(i===2){const d=new THREE.Vector3();camera.getWorldDirection(d);RP.free={p:camera.position.clone(),yaw:Math.atan2(d.x,d.z),pitch:Math.asin(clamp(d.y,-1,1))}}
+  if(i===4){const r=riderWorld();RP.photo=new THREE.Vector3(r.x+G.dir*55,sandY(SHORE_Z+6)+1.7,SHORE_Z+6)}// photographer on the sand, a bit down the line
+  if(surfer&&surfer.headG)surfer.headG.visible=true;rpCamUI()}
+const RPK={};let rpDrag=null;
+canvas.addEventListener('pointerdown',e=>{if(RP.on&&RP.cam===2&&RP.free){rpDrag={x:e.clientX,y:e.clientY,yaw:RP.free.yaw,pitch:RP.free.pitch}}});
+window.addEventListener('pointermove',e=>{if(rpDrag&&RP.free){RP.free.yaw=rpDrag.yaw-(e.clientX-rpDrag.x)*.005;RP.free.pitch=clamp(rpDrag.pitch-(e.clientY-rpDrag.y)*.005,-1.4,1.4)}});
+window.addEventListener('pointerup',()=>{rpDrag=null});
+function replayCam(dt){const r=riderWorld(),tgt=new THREE.Vector3(r.x,r.y+.9*CAMS,r.z),dir=G.dir||1,c=RP.cam;let fov=G.baseFov||66,alpha=1;lipUniforms.uAlpha.value=1;
+  if(c===1){surfer.headG.visible=false;fpCamera(dt);return}
+  const cp=new THREE.Vector3(),lk=tgt.clone();
+  if(c===2){const F=RP.free;const fw=new THREE.Vector3(Math.sin(F.yaw)*Math.cos(F.pitch),Math.sin(F.pitch),Math.cos(F.yaw)*Math.cos(F.pitch)),rt=new THREE.Vector3(fw.z,0,-fw.x).normalize(),sp=14*dt;
+    if(RPK.w)F.p.addScaledVector(fw,sp);if(RPK.s)F.p.addScaledVector(fw,-sp);if(RPK.a)F.p.addScaledVector(rt,sp);if(RPK.d)F.p.addScaledVector(rt,-sp);if(RPK.e)F.p.y+=sp;if(RPK.q)F.p.y-=sp;F.p.y=Math.max(F.p.y,heightAt(F.p.x,F.p.z)+.4);
+    camera.position.copy(F.p);camera.lookAt(F.p.clone().add(fw));if(Math.abs(camera.fov-fov)>.02){camera.fov=fov;camera.updateProjectionMatrix()}G.camPos.copy(camera.position);G.camLook.copy(F.p).add(fw);return}
+  if(c===3){cp.set(tgt.x-dir*4*CAMS,tgt.y+12*CAMS,tgt.z+8*CAMS);lk.set(tgt.x+dir*3*CAMS,tgt.y-.5,tgt.z-1);fov=55}// drone hovering high, angled down the line
+  else if(c===4){if(!RP.photo)setRpCam(4);cp.copy(RP.photo);fov=clamp(2*Math.atan(7*CAMS/cp.distanceTo(tgt))*180/Math.PI,6,30)}// long lens from the beach
+  else if(c===5){cp.set(tgt.x,tgt.y+1.2*CAMS,tgt.z+11*CAMS);lk.set(tgt.x,tgt.y,tgt.z)}// flat on in front of the wave, tracking along with you
+  else if(c===6){const f=facePos(wx(G.x+dir*7*CAMS),.45);const pr=waveAt(wx(G.x+dir*7*CAMS));cp.set(r.x+dir*7*CAMS,f.y+.8*CAMS,W.crestZ+f.z+.6*CAMS);lk.set(r.x,r.y+.8*CAMS,r.z);alpha=pr.c>.3?.45:1;fov=(G.baseFov||66)+8}// in the tube ahead of you, looking back
+  else if(c===7){RP.orb=(RP.orb||0)+dt*.35;const a=RP.orb,R=10*CAMS;cp.set(tgt.x+Math.sin(a)*R,tgt.y+3.5*CAMS,tgt.z+Math.cos(a)*R)}// slow cinematic orbit
+  cp.y=Math.max(cp.y,heightAt(cp.x,cp.z)+.5);lipUniforms.uAlpha.value=alpha;
+  const snap=c===4||c===3?6:4;G.camPos.lerp(cp,1-Math.exp(-dt*snap));G.camLook.lerp(lk,1-Math.exp(-dt*8));camera.position.copy(G.camPos);camera.lookAt(G.camLook);
+  if(Math.abs(camera.fov-fov)>.02){camera.fov=lerp(camera.fov,fov,1-Math.exp(-dt*4));camera.updateProjectionMatrix()}}
+function replayStop(){if(!RP.on)return;RP.on=false;if(surfer&&surfer.headG)surfer.headG.visible=true;lipUniforms.uAlpha.value=1;for(const k of ['a','d',' ','q'])keys[k]=false;document.body.classList.remove('replaying');$('replayBar').hidden=true;
   if(RP.saved.spot!==SP.id){const sp=SPOTS.find(z=>z.id===RP.saved.spot);if(sp){applySpot(sp);drawSpotCard()}}else applySpot(SP);
   if(RP.fromHome){showMenus();return}
   rebuildSurfer(save.eq);$('summary').hidden=false;$('sumReplay').focus({preventScroll:true})}
@@ -1830,8 +1860,8 @@ $('sumReplay').addEventListener('click',()=>{if(G.lastRide&&G.lastRide.rec)repla
 $('sumFav').addEventListener('click',favAddLast);
 $('rpClose').addEventListener('click',replayStop);
 $('rpSlow').addEventListener('click',()=>{RP.speed=RP.speed<1?1:.35;$('rpSlow').classList.toggle('on',RP.speed<1)});
-window.addEventListener('keydown',e=>{if(!RP.on)return;if(e.key==='Escape'||e.key==='Enter')replayStop();else if(e.key==='s'||e.key==='S')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
-window.addEventListener('keyup',e=>{if(RP.on){e.stopImmediatePropagation()}},true);
+window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase();if(e.key==='Escape'||e.key==='Enter')replayStop();else if(k>='1'&&k<='8')setRpCam(+k-1);else if(RP.cam===2&&'wasdqe'.includes(k)&&k.length===1)RPK[k]=true;else if(k==='s')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
+window.addEventListener('keyup',e=>{if(RP.on){const k=e.key.toLowerCase();if(k.length===1)RPK[k]=false;e.stopImmediatePropagation()}},true);
 function updateRide(dt){
   const st=shapeStats();
   if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.wipeT>1.3)endRide(!!G.closed);return}
@@ -2070,6 +2100,7 @@ function fpCamera(dt){const S=surfer;S.root.updateMatrixWorld(true);S.headG.getW
 function updateCamera(dt){
   if(window.__surf&&__surf.freeze)return;
   {const fp=!!(G.fp&&G.mode==='play'&&!(RP.on)&&surfer&&surfer.headG&&!G.wipeT);if(surfer&&surfer.headG)surfer.headG.visible=!fp;if(fp){fpCamera(dt);return}}
+  if(RP.on&&RP.cam){replayCam(dt);return}
   const tgt=surfer.root.position;
   if(G.mode!=='play'||G.phase!=='ride')lipUniforms.uAlpha.value=1;
   if(G.mode!=='play'){
