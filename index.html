@@ -632,6 +632,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
       </div>
       <button id="btnSurf" type="button">SURF <span class="kk"><span class="k">ENTER</span><span class="arw">↗</span></span></button>
       <label class="poToggle"><input type="checkbox" id="poSolo"> <span>Paddle out from the beach <small>(paddle over waves or press <kbd>E</kbd> to duck-dive)</small></span></label>
+      <label class="poToggle"><input type="checkbox" id="sharkPod"> <span>🦈 Shark pod <small>(sharks still show up, but turn around and leave before they get close)</small></span></label>
     </div>
   </div>
   <div class="hstats"><b id="stBest">0</b><b id="stWaves">0</b><b id="stGear">0</b></div>
@@ -2375,6 +2376,7 @@ function startGame(){initAudio();let tls=false;try{tls=localStorage.getItem('she
    else toast(c.cold>.8?'🥶':'🥵','Water '+c.temp+'°C today','Wear '+suitFor(c.temp)+' (Locker) for a small shell bonus. No worries if not.')}
   rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
 $('btnSurf').addEventListener('click',startGame);
+$('sharkPod').checked=!!save.sharkPod;$('sharkPod').addEventListener('change',e=>{save.sharkPod=e.target.checked;persist()});
 $('poSolo').checked=!!save.paddleOut;$('poSolo').addEventListener('change',e=>{save.paddleOut=e.target.checked;persist()});
 $('ctlBack').addEventListener('click',()=>{if(controlsFrom==='pause'){showOnly(null);$('pause').hidden=false}else go('home')});
 $('pResume').addEventListener('click',()=>setPaused(false));
@@ -3492,12 +3494,15 @@ function updateSea(dt){if(PIECES.length&&(!G.wipeT||G.mode!=='play'))updatePiece
   if(S.jump){const J=S.jump;J.t+=dt;const u=J.t/.9,y0=heightAt(J.x,J.z);S.jm.visible=u<1;S.jm.position.set(J.x+Math.sin(J.h)*u*2.2,y0+Math.sin(Math.PI*u)*1.1,J.z+Math.cos(J.h)*u*2.2);S.jm.rotation.set(0,J.h-Math.PI/2,(.5-u)*2.2);
     if(J.t<dt*1.5||(u>=1&&!J.sp)){if(u>=1)J.sp=1;burst(S.jm.position.x,y0,S.jm.position.z,0,1.5,0,14,1.5,.5)}if(u>1.1)S.jump=null}
   // a shark fin cruises past in the distance at random moments: easy to miss
-  S.sharkIn-=dt;if(!S.shark&&S.sharkIn<0){S.sharkIn=rnd(100,150);const side=Math.random()<.5?-1:1,z=clamp(cz+rnd(-22,-10),-90,SHORE_Z-25);S.shark={x:cx-side*45,z,dir:side,t:0,jumpAt:Math.random()<.3?rnd(12,24):-1};if(G.phase==='paddle')setTimeout(()=>{if(S.shark&&G.mode==='play')popup('🦈 Shark fin out the back!',null,true)},5000)}// every couple of minutes, cruising past just outside the lineup
-  if(S.shark){const K=S.shark;K.t+=dt;K.x+=K.dir*(K.jump!=null?7:2.4)*dt;K.z+=Math.sin(K.t*.35)*.6*dt;const y=heightAt(K.x,K.z);S.fin.visible=K.jump==null;
+  S.sharkIn-=dt;if(!S.shark&&S.sharkIn<0){S.sharkIn=rnd(100,150);const side=Math.random()<.5?-1:1,z=clamp(cz+rnd(-22,-10),-90,SHORE_Z-25);S.shark={x:cx-side*45,z,dir:side,yaw:side>0?0:Math.PI,t:0,jumpAt:Math.random()<.3?rnd(12,24):-1};if(G.phase==='paddle')setTimeout(()=>{if(S.shark&&G.mode==='play')popup('🦈 Shark fin out the back!',null,true)},5000)}// every couple of minutes, cruising past just outside the lineup
+  if(S.shark){const K=S.shark;K.t+=dt;
+    // shark pod: once it gets within about 28 m it turns away and swims back out to sea
+    if(save.sharkPod&&!K.turned&&Math.hypot(K.x-cx,K.z-cz)<28){K.turned=1;K.dir*=-1;K.jumpAt=-1;K.t=Math.min(K.t,30);if(G.phase==='paddle')popup('🦈 Your shark pod sent it away',null,true)}
+    K.x+=K.dir*(K.jump!=null?7:K.turned?3.6:2.4)*dt;K.z+=(K.turned?-2.2:Math.sin(K.t*.35)*.6)*dt;{const ty=K.dir>0?0:Math.PI;K.yaw+=(ty-K.yaw)*Math.min(1,dt*2.5)}const y=heightAt(K.x,K.z);S.fin.visible=K.jump==null;
     // about 3 times in 10 the shark bursts clear of the water once on its way past
     if(K.jumpAt>0&&K.t>K.jumpAt&&K.jump==null){K.jump=0;K.jumpAt=-1;burst(K.x,y,K.z,0,3,0,26,2.4,.7);if(G.phase==='paddle')popup('🦈 Shark jump!',null,true)}
     if(K.jump!=null){K.jump+=dt;const u=K.jump/1.5;S.body.visible=true;S.body.position.set(K.x,y-1.2+Math.sin(Math.PI*Math.min(u,1))*4.4,K.z);S.body.rotation.set(Math.sin(u*TAU)*.25,K.dir>0?0:Math.PI,(.5-u)*2.1);
-      if(u>=1&&!K.sp){K.sp=1;burst(K.x,y,K.z,0,3.5,0,34,2.8,.9);sfx('splash')}if(u>1.25){K.jump=null;S.body.visible=false}}S.fin.position.set(K.x,y-.05+Math.sin(K.t*1.7)*.04,K.z);S.fin.rotation.set(0,K.dir>0?0:Math.PI,Math.sin(K.t*1.3)*.06);
+      if(u>=1&&!K.sp){K.sp=1;burst(K.x,y,K.z,0,3.5,0,34,2.8,.9);sfx('splash')}if(u>1.25){K.jump=null;S.body.visible=false}}S.fin.position.set(K.x,y-.05+Math.sin(K.t*1.7)*.04,K.z);S.fin.rotation.set(0,K.yaw+(K.turned?K.dir*.5:0),Math.sin(K.t*1.3)*.06);
     if(Math.random()<dt*8)emit(K.x-K.dir*.3,y+.02,K.z,-K.dir*rnd(.2,.6),rnd(.1,.3),rnd(-.2,.2),rnd(.25,.45),.55,rnd(1,1.6),3,.8);if(K.t>42){S.shark=null;S.fin.visible=false;S.body.visible=false}}}
 /* ================= Story mode: van life on Driftwood Island =================
    An original island with a coastal ring road. Surf spots sit close together around the coast, each with a car park.
