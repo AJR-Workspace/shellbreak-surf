@@ -1667,6 +1667,7 @@ function buildSurfer(eq){
   return{root,holder,board,body,hips,spine,neck,arms,legs,dim,wet:[skinM,topM],wetK:0,leash,headG:S_head};
 }
 const HOLD_LEAN=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),.07);
+const BOARD_FLOAT=.13;
 function poseSurfer(S,mode,t,o={}){
   const {body,hips,spine,neck,arms,legs,holder}=S;
   body.rotation.set(0,0,0);body.position.set(0,0,0);spine.rotation.set(0,0,0);neck.rotation.set(0,0,0);holder.position.set(0,0,0);holder.rotation.set(0,0,0);
@@ -1684,14 +1685,14 @@ function poseSurfer(S,mode,t,o={}){
     arms[0].sh.rotation.set(sw*.45*(1-k),0,-.14-k*.65);arms[0].el.rotation.x=-.25-k*.5;
     if(o.carry){arms[1].sh.rotation.set(-.12,0,.3);arms[1].el.rotation.x=-1.05;holder.rotation.set(0,0,Math.PI/2);holder.position.set(.37,1.0,.1)}else{arms[1].sh.rotation.set(-sw*.45,0,.14);arms[1].el.rotation.x=-.25}
   }else if(mode==='sit'){
-    hips.position.y=.2;body.position.z=-.25;
+    hips.position.y=.2;body.position.z=-.25;body.position.y=BOARD_FLOAT;holder.position.y=BOARD_FLOAT;
     for(const [i,l] of legs.entries()){l.hp.rotation.x=-1.25;l.hp.rotation.z=(i?-1:1)*.55;l.kn.rotation.x=1.45+Math.sin(t*2.1+i*2.4)*.18}
     for(const [i,a] of arms.entries()){a.sh.rotation.z=(i?1:-1)*.25;a.sh.rotation.x=-.3;a.el.rotation.x=-.5}
     spine.rotation.x=.05+Math.sin(t*1.5)*.03;neck.rotation.y=o.look!=null?o.look:Math.sin(t*.7)*.5;
   }else if(mode==='paddle'){
     // prone paddling is a crawl stroke: reach forward, pull a long straight-ish arm down through the water to the hip,
     // then a quicker bent-elbow recovery out to the side; the body rolls toward the pulling arm and the head stays up
-    const ph=o.ph!=null?o.ph:t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;body.position.set(0,.1,-.5);hips.position.y=0;// callers pass an accumulated phase so a changing stroke rate never makes the arms whirl
+    const ph=o.ph!=null?o.ph:t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;body.position.set(0,.1+BOARD_FLOAT,-.5);holder.position.y=BOARD_FLOAT;hips.position.y=0;// callers pass an accumulated phase so a changing stroke rate never makes the arms whirl
     body.rotation.y=Math.sin(ph)*.16;neck.rotation.x=-1.05+Math.sin(ph*2)*.04;neck.rotation.z=-Math.sin(ph)*.1;neck.rotation.y=Math.sin(ph)*.06;spine.rotation.x=-.12;
     for(const [i,a] of arms.entries()){const sd=i?1:-1,u=(((ph+(i?Math.PI:0))/TAU)%1+1)%1;let th,el,ab;
       if(u<.58){const k=u/.58,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;th=Math.PI+Math.PI*e;el=-.18-.55*Math.sin(Math.PI*k);ab=.1+.06*Math.sin(Math.PI*k)}
