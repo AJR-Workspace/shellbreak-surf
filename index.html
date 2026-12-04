@@ -3286,14 +3286,14 @@ function roomOptBox(el,edit){const box=el('div','ropt');const o=ROOM.on?ROOM.opt
     const lb=el('label');const cb=el('input');cb.type='checkbox';cb.checked=!!o[k];cb.disabled=!edit;cb.onchange=()=>{setRoomOpt(k,cb.checked);renderRoom()};
     const sp=el('span',null,t);sp.appendChild(el('small',null,d+(edit?'':' (the host decides)')));lb.append(cb,sp);box.appendChild(lb)}return box}
 function myName(){return (NET.token&&NET.name)||save.name||'Surfer'}
-function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=withStickers(save.eq);ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.me.st=G.mode==='story'||!!G.story;ROOM.me.ss=G.story?G.story.id:'';ROOM.ch.track(ROOM.me).catch(()=>{})}
+function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=withStickers(save.eq);ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.me.st=G.mode==='story'||!!G.story;ROOM.me.ss=G.story?G.story.id:'';ROOM.me.hv=typeof STORY_VER!=='undefined'?STORY_VER:0;ROOM.ch.track(ROOM.me).catch(()=>{})}
 function roomSend(ev,payload){if(!ROOM.ch)return;payload.id=myId;ROOM.ch.send({type:'broadcast',event:ev,payload}).catch(()=>{})}
 let roomMsg='';
 async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(code.length!==4){roomMsg='Room codes are 4 letters.';renderRoom();return}
   if(ROOM.on)await roomLeave(true);roomMsg=make?'Making room…':'Joining '+code+'…';renderRoom();
   let sb;try{sb=await loadSupabase()}catch(e){roomMsg='Can’t reach the game server from here. Friend rooms work on the public game link: '+PUBLIC_URL;renderRoom();return}
   const ch=sb.channel('surf-room-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:myId}}});
-  ROOM.ch=ch;ROOM.code=code;ROOM.opt=loadRoomOpt();ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:withStickers(save.eq),spot:SP.id,acct:NET.token?NET.name:'',play:false,opt:ROOM.opt};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;ROOM.heat=null;ROOM.chat=[];
+  ROOM.ch=ch;ROOM.code=code;ROOM.opt=loadRoomOpt();ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:withStickers(save.eq),spot:SP.id,acct:NET.token?NET.name:'',play:false,opt:ROOM.opt,hv:typeof STORY_VER!=='undefined'?STORY_VER:0};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;ROOM.heat=null;ROOM.chat=[];
   ch.on('presence',{event:'sync'},()=>roomSync());
   ch.on('broadcast',{event:'p'},({payload})=>roomPos(payload));
   ch.on('broadcast',{event:'w'},({payload})=>roomWave(payload));
@@ -4864,7 +4864,7 @@ function stBanner(a,b){const el=$('stBanner');el.querySelector('b').textContent=
 /* driving model: an old 2.4 litre camper with a 4-speed auto. Not quick, rolls a bit in the corners. Keep left. */
 const ST_GEARS=[3.4,2.0,1.35,1.0];
 function stDrive(dt){const V=ST.V,cine=!!ST.cine;
-  const thr=!cine&&!ST.lock&&(keys['w']||keys['arrowup'])?1:0,brk=!cine&&(keys['s']||keys['arrowdown'])?1:0,hb=!cine&&keys[' '],stl=cine?0:((keys['a']||keys['arrowleft'])?1:0)-((keys['d']||keys['arrowright'])?1:0);
+  const noIn=cine||G.paused,thr=!noIn&&!ST.lock&&(keys['w']||keys['arrowup'])?1:0,brk=!noIn&&(keys['s']||keys['arrowdown'])?1:0,hb=!noIn&&keys[' '],stl=noIn?0:((keys['a']||keys['arrowleft'])?1:0)-((keys['d']||keys['arrowright'])?1:0);if(G.paused&&!cine&&Math.abs(V.v)>.1)V.v-=Math.sign(V.v)*Math.min(Math.abs(V.v),2.5*dt);
   const maxSt=.5/(1+Math.abs(V.v)*.13);V.steer+=clamp(stl*maxSt-V.steer,-(stl?.9:1.4)*dt,(stl?.9:1.4)*dt);
   let a=0;if(thr){if(V.v<-.3)a=7;else a=3.4*Math.pow(Math.max(0,1-V.v/42),.5)}// tops out around 130 km/h on a long straight
   if(brk){if(V.v>.25)a-=7.5;else if(V.v>-6.95&&(V.stopT>.15||V.v<-.2))a-=4.2*Math.pow(Math.max(0,1+V.v/7.2),.5);else if(V.v<=.25&&V.v>=-.25)V.v=0}
@@ -4910,7 +4910,12 @@ function stTraffic(dt){const V=ST.V,vq=islNear(V.x,V.z);
     car.m.position.set(x,r.e+.02,z);car.m.rotation.set(Math.atan(r.de*car.dir)*-1,Math.atan2(r.tx*car.dir,r.tz*car.dir),0,'YXZ');
     for(const w of car.m.children)if(w.isGroup&&w.children.length>3)w.rotation.x+=car.v/.32*dt;
     const dx=x-V.x,dz=z-V.z,fx=r.tx*car.dir,fz=r.tz*car.dir,al=dx*fx+dz*fz,sd=dx*fz-dz*fx,d=Math.hypot(dx,dz)||1;// boxes the size of the bodies: half widths .95 + 1.0, half lengths about 2.3 + 2.45
-    if(Math.abs(sd)<1.82&&Math.abs(al)<4.5&&!ST.cine){const ps=1.82-Math.abs(sd),pa=4.5-Math.abs(al);if(ps<pa){V.x-=Math.sign(sd)*fz*ps;V.z+=Math.sign(sd)*fx*ps}else{V.x-=Math.sign(al)*fx*pa;V.z-=Math.sign(al)*fz*pa}if(ST.t-V.lastHit>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v-car.v)/12+.3));toast('🚗','Bump!','Keep left and watch the traffic.')}V.v*=.4;car.v*=.3}}}
+    const ob=!ST.cine&&d<8&&stObb(V.x,V.z,V.yaw,VAN_HX,VAN_HZ,x,z,Math.atan2(fx,fz),.88,2.15);if(ob){V.x+=ob.x;V.z+=ob.z;if(ST.t-V.lastHit>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v-car.v)/12+.3));toast('🚗','Bump!','Keep left and watch the traffic.')}V.v*=.4;car.v*=.3}}}
+// separating-axis test between the van's body and another box; returns the shortest push for the van, or null
+function stObb(ax,az,ay,ahx,ahz,bx,bz,by,bhx,bhz){const A=[[Math.sin(ay),Math.cos(ay)],[Math.cos(ay),-Math.sin(ay)]],B=[[Math.sin(by),Math.cos(by)],[Math.cos(by),-Math.sin(by)]],dx=ax-bx,dz=az-bz;let best=1e9,bxx=0,bzz=0;
+  for(const u of [A[0],A[1],B[0],B[1]]){const ra=ahz*Math.abs(A[0][0]*u[0]+A[0][1]*u[1])+ahx*Math.abs(A[1][0]*u[0]+A[1][1]*u[1]),rb=bhz*Math.abs(B[0][0]*u[0]+B[0][1]*u[1])+bhx*Math.abs(B[1][0]*u[0]+B[1][1]*u[1]),d=dx*u[0]+dz*u[1],ov=ra+rb-Math.abs(d);if(ov<=0)return null;if(ov<best){best=ov;const s=d<0?-1:1;bxx=u[0]*s;bzz=u[1]*s}}
+  return{x:bxx*best,z:bzz*best,ov:best}}
+const VAN_HX=.9,VAN_HZ=2.2;
 /* sound: engine note from the revs, tyre roar from the speed, a horn */
 function stAudioStart(){if(!AC||ST.audio)return;try{const t=AC.currentTime,out=AC.createGain();out.gain.value=muted?0:1;out.connect(AC.destination);
   const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),eg=AC.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=400;eg.gain.value=0;o1.connect(f);o2.connect(f);f.connect(eg).connect(out);o1.start(t);o2.start(t);
@@ -5024,7 +5029,7 @@ function stGoSurf(spot){const S=surfer;if(S){ST.scene.remove(S.root);scene.add(S
   applySpot(spot.sp);envSurfApply();envSave();startGame();setTimeout(()=>$('stFade').classList.remove('on'),250)}
 function stBackToVan(){const spot=G.story;$('summary').hidden=true;$('pause').hidden=true;G.paused=false;$('hint').hidden=true;$('duckBadge').hidden=true;$('stFade').classList.add('on');
   setTimeout(()=>{G.story=null;G.walk=false;W.state='idle';stEnter(spot,false);if(spot&&spot.reef)stBoatResume();$('stFade').classList.remove('on')},350)}
-function storyTick(dt){ST.t+=dt;if(ROOM.on)stRoomTick(dt);if(!G.paused)lifeTick(dt);stTerrTick(TER.fine.size===0);stVegTick(dt);if(ISL.harbour&&!ISL.harbour.grp)stHarbourBuild();const boat=ST.boat&&ST.boat.on;if(!G.paused&&$('stIntro').hidden){if(boat)stBoatTick(dt);else stDrive(dt);stTraffic(dt);if(ST.cine)stCine(dt)}stWakeTick(dt);
+function storyTick(dt){ST.t+=dt;if(ROOM.on)stRoomTick(dt);if(!G.paused)lifeTick(dt);stTerrTick(TER.fine.size===0);stVegTick(dt);if(ISL.harbour&&!ISL.harbour.grp)stHarbourBuild();const boat=ST.boat&&ST.boat.on,live=!G.paused||ROOM.on;if(live&&$('stIntro').hidden){if(boat){if(!G.paused)stBoatTick(dt)}else stDrive(dt);stTraffic(dt);if(ST.cine)stCine(dt)}stWakeTick(dt);
   ST.waterU.uT.value+=dt;ST.waveMat.uniforms.uT.value=ST.waterU.uT.value;skyMat.uniforms.uTime.value+=dt;
   if(boat)stBoatCam(dt);else stCamera(dt);envStoryTick(dt);stLightsTick();stFallTick(dt);if(!G.paused&&$('stIntro').hidden)stPoliceTick(dt);stUpdateWaves(ST.t,camera.position.x,camera.position.z);if(ST.van.userData.cab.visible)stCabTick(dt);else ST.frame++;
   ST.water.position.set(camera.position.x,0,camera.position.z);ST.sky.position.copy(camera.position);
@@ -5094,6 +5099,10 @@ $('stBoatNo').addEventListener('click',()=>stBoatMenu(false));
    Each driver sends their van a few times a second ('sv'); presence carries where your van is (sv), that you're on
    the island (st) and which story spot you're surfing (ss), so friends at the same beach share the same sets. */
 ST.mates={};let stMateSendT=0,stMateTrackT=0;
+// bump this whenever story mode changes in a way mates need to match; anyone in the room on an older copy gets told to refresh
+var STORY_VER=6;const stVerWarned={};
+function stVerCheck(){for(const m of roomMembers()){if(m.id===myId||stVerWarned[m.id])continue;const v=m.hv|0;if(v===STORY_VER)continue;stVerWarned[m.id]=1;
+  if(v<STORY_VER)toast('🔄',(m.name||'Your mate')+' has an older version','Ask them to refresh the page (Cmd+Shift+R) so you can see each other on the island');else toast('🔄','A newer version is out','Refresh the page (Cmd+Shift+R) to drive with '+(m.name||'your mate'))}}
 function stRoomVan(m){if(!m||!m.id||m.id===myId||!ROOM.on)return;const P=ROOM.peers[m.id];if(!P)return;let M=ST.mates[m.id];const fin=v=>typeof v==='number'&&isFinite(v);if(!fin(m.x)||!fin(m.z)||!fin(m.y))return;
   if(m.off){if(M)M.off=true;return}
   if(!M){if(!ST.built||!ST.scene)return;const van=stVan(false),col=P.col||'#ff6b57';try{van.userData.body.material=stPaint(col,'#f1e9d2',1.12,9,null,.9)}catch(_){}ST.scene.add(van);const label=nameSprite(P.name||'Mate',col);label.scale.multiplyScalar(1.6);ST.scene.add(label);
@@ -5105,17 +5114,17 @@ function stRoomDrop(id){const M=ST.mates[id];if(!M)return;ST.scene.remove(M.van)
 function stRoomSync(){for(const id in ST.mates)if(!ROOM.peers[id])stRoomDrop(id)}
 function stRoomTick(dt){const V=ST.V;
   // send my van: often while moving, slowly while parked
-  stMateSendT-=dt;if(stMateSendT<=0){stMateSendT=Math.abs(V.v)>.5?.15:1;const f2=v=>Math.round(v*100)/100;roomSend('sv',{x:f2(V.x),y:f2(V.y),z:f2(V.z),yaw:f2(V.yaw),v:f2(V.v),st:f2(V.steer),p:f2(V.pitch||0),r:f2(V.roll||0),L:ENV.lights?1:0})}
-  stMateTrackT-=dt;if(stMateTrackT<=0&&ROOM.me&&ROOM.ch){stMateTrackT=4;ROOM.me.sv={x:Math.round(V.x),z:Math.round(V.z),yaw:+V.yaw.toFixed(2)};roomTrack()}
+  stMateSendT-=dt;if(stMateSendT<=0){stMateSendT=Math.abs(V.v)>.5?.1:.8;const f2=v=>Math.round(v*100)/100;roomSend('sv',{x:f2(V.x),y:f2(V.y),z:f2(V.z),yaw:f2(V.yaw),v:f2(V.v),st:f2(V.steer),p:f2(V.pitch||0),r:f2(V.roll||0),L:ENV.lights?1:0})}
+  stMateTrackT-=dt;if(stMateTrackT<=0&&ROOM.me&&ROOM.ch){stMateTrackT=4;stVerCheck();ROOM.me.sv={x:Math.round(V.x),z:Math.round(V.z),yaw:+V.yaw.toFixed(2)};roomTrack()}
   // draw my mates' vans: predict from their last update along their heading, then ease toward it
   const now=Date.now(),ke=1-Math.exp(-dt*8);
   for(const M of Object.values(ST.mates)){const K=M.k,age=Math.min(.6,(now-M.last)/1000),P=ROOM.peers[M.id],gone=M.off||(now-M.last>12000&&!(P&&P.st));M.van.visible=M.label.visible=!gone;if(gone)continue;
-    const tx=K.x+Math.sin(K.yaw)*K.v*age,tz=K.z+Math.cos(K.yaw)*K.v*age,c=M.cur;if(Math.hypot(c.x-tx,c.z-tz)>40){c.x=tx;c.z=tz;c.y=K.y;c.yaw=K.yaw}
-    c.x=lerp(c.x,tx,ke);c.z=lerp(c.z,tz,ke);c.y=lerp(c.y,islSurf(c.x,c.z)>-50?Math.max(K.y-1,Math.min(K.y+1,islSurf(c.x,c.z))):K.y,ke);c.yaw+=wrapAng(K.yaw-c.yaw)*ke;c.pitch=lerp(c.pitch,K.p||0,ke);c.roll=lerp(c.roll,K.r||0,ke);
+    const yawP=K.yaw+(K.st||0)*K.v/2.9*age*.5,tx=K.x+Math.sin(yawP)*K.v*age,tz=K.z+Math.cos(yawP)*K.v*age,c=M.cur;if(Math.hypot(c.x-tx,c.z-tz)>25){c.x=tx;c.z=tz;c.y=K.y;c.yaw=K.yaw}
+    c.x+=Math.sin(c.yaw)*K.v*dt;c.z+=Math.cos(c.yaw)*K.v*dt;const kf=1-Math.exp(-dt*5);c.x=lerp(c.x,tx,kf);c.z=lerp(c.z,tz,kf);c.y=lerp(c.y,islSurf(c.x,c.z)>-50?Math.max(K.y-1,Math.min(K.y+1,islSurf(c.x,c.z))):K.y,ke);c.yaw+=wrapAng(K.yaw-c.yaw)*ke;c.pitch=lerp(c.pitch,K.p||0,ke);c.roll=lerp(c.roll,K.r||0,ke);
     M.van.position.set(c.x,c.y,c.z);M.van.rotation.set(-c.pitch,c.yaw,c.roll,'YXZ');const ud=M.van.userData;if(ud.wheels)for(const w of ud.wheels){w.w.rotation.x+=K.v/.37*dt;if(w.front)w.pv.rotation.y=K.st||0}
     const d=Math.hypot(c.x-V.x,c.z-V.z);M.label.position.set(c.x,c.y+3.2+Math.min(6,d*.02),c.z);M.label.visible=d<900;
     // bump into a mate and both of you feel it (only you are moved: they get the same on their screen)
-    if(d<4.2&&!ST.cine){const dx=V.x-c.x,dz=V.z-c.z,l=Math.hypot(dx,dz)||1,push=(4.2-d)*.5;V.x+=dx/l*push;V.z+=dz/l*push;if(Math.abs(V.v)>3&&ST.t-(V.lastHit||0)>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.v*=-.25}}}}
+    const ob=d<8&&!ST.cine&&stObb(V.x,V.z,V.yaw,VAN_HX,VAN_HZ,c.x,c.z,c.yaw,VAN_HX,VAN_HZ);if(ob){V.x+=ob.x*.5;V.z+=ob.z*.5;if(Math.abs(V.v)>3&&ST.t-(V.lastHit||0)>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.v*=-.25}}}}
 // joining the island in a room: start beside a mate who is already driving, or at the town beach car park
 function stRoomMeet(){const mates=roomMembers().filter(m=>m.id!==myId&&m.st&&m.sv);if(!mates.length){if(Object.keys(ROOM.peers).length)toast('🚐','Road trip!','Your mates will see your van when they start story mode too. Press Tab for your phone map');return}
   const m=mates[0],V=ST.V,q=islNear(m.sv.x,m.sv.z);let x=m.sv.x,z=m.sv.z,yaw=m.sv.yaw;
@@ -5229,7 +5238,7 @@ function lifeTick(dt){if(!LIFE.built){if(ST.t>.05)lifeBuild();return}const V=ST.
     C.v=lerp(C.v,vt,1-Math.exp(-dt*2));C.s+=C.v*C.dir*dt;if(C.s<8||C.s>C.R.len-8){const others=ISL.town.filter(R=>R!==C.R&&R.townOf===C.R.townOf);if(Math.random()<.6&&others.length&&!lifeNear(pos.x,pos.z,60)){C.R=others[Math.floor(Math.random()*others.length)];C.s=Math.random()<.5?10:C.R.len-10;C.dir=C.s<20?1:-1}else{C.dir*=-1;C.s=clamp(C.s,8,C.R.len-8)}}
     const a=lifeAt(C.R,C.s,-2.1*C.dir,C.dir);C.m.position.set(a.x,a.e+.02,a.z);C.m.rotation.set(0,a.yaw,0);for(const w of C.m.children)if(w.isGroup&&w.children.length>3)w.rotation.x+=C.v/.32*dt;
     // a gentle bump if you drive into one
-    const ex=V.x-a.x,ez=V.z-a.z,ea=ex*fx+ez*fz,es=ex*fz-ez*fx;if(Math.abs(es)<1.8&&Math.abs(ea)<4.4&&!ST.cine){const ps=1.8-Math.abs(es);V.x+=Math.sign(es)*fz*ps;V.z-=Math.sign(es)*fx*ps;if(ST.t-V.lastHit>.8){V.lastHit=ST.t;stThud(.4)}V.v*=.5}}}
+    const ex=V.x-a.x,ez=V.z-a.z,ob=!ST.cine&&ex*ex+ez*ez<64&&stObb(V.x,V.z,V.yaw,VAN_HX,VAN_HZ,a.x,a.z,a.yaw,.88,2.15);if(ob){V.x+=ob.x;V.z+=ob.z;if(ST.t-V.lastHit>.8){V.lastHit=ST.t;stThud(.4)}V.v*=.5}}}
 window.__story.LIFE=LIFE;
 
 /* ---------- Driftwood Harbour and the reef run: hire a tinny (100) or a centre console (300), or buy the Reef Runner (20,000).
