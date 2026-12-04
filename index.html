@@ -1748,7 +1748,7 @@ function updateZone(){const show=G.mode==='play'&&G.phase==='paddle';zoneGrp.vis
   for(const g of buoys){const u=g.userData,h=heightAt(u.x,u.z);g.position.set(u.x,h,u.z);g.rotation.set(Math.sin(G.time*1.3+u.ph)*.12,u.ph,Math.cos(G.time*1.1+u.ph)*.12)}}
 function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)||!!G.story}
 function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
-  if(G.story&&G.storyArrive){G.storyArrive=false;G.walk=true;G.paddlingOut=false;const sc=SCENE[SP.scene]||{};G.px=ZONE.x+rnd(-6,6);G.pz=SHORE_Z+Math.max(5,Math.min(14,(sc.beach||20)-3));G.heading=Math.PI;setTimeout(()=>{if(G.walk)popup('Walk down to the water (W). Wade in to jump on your board',null,false)},700)}else if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
+  if(G.story&&G.storyArrive){G.storyArrive=false;G.walk=true;G.paddlingOut=false;const sc=SCENE[SP.scene]||{};G.px=ZONE.x+rnd(-6,6);G.pz=SHORE_Z+Math.max(5,Math.min(14,(sc.beach||20)-3));G.heading=Math.PI;G.vanAt={x:G.px,z:G.pz};setTimeout(()=>{if(G.walk)popup('Walk down to the water (W). Wade in to jump on your board',null,false)},700)}else if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;G.lastHit=-1;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(240,300);// a rogue wave turns up about every 5 minutes, slotted into a set
 function newSet(){const n=3+Math.floor(Math.random()*3);W.queue=[];W.setN=n;W.setI=0;// a set of 3 to 5 waves close together, each a little bigger, and the last one is the biggest
@@ -1789,7 +1789,7 @@ window.addEventListener('keydown',e=>{
   if(k==='m'){if(typeof amDev==='function'&&amDev()){if(e.repeat)return;const P=$('adminPanel');if(P)P.remove();else adminOpen();return}toggleMute();return}// M: admin panel for the developers, mute for everyone else
   if(G.mode==='play'){
     if(k==='escape'){if($('summary').hidden)setPaused(!G.paused);return}
-    if(k==='e'&&G.phase==='paddle'&&!G.paused){if(G.story&&!G.walk&&duckWindow()===3){G.duckQ=G.time+3.2;popup('Ready… you\'ll duck under when it arrives',null,false);return}tryDuck();return}
+    if(k==='e'&&G.phase==='paddle'&&!G.paused){if(G.walk){if(storyNearVan())stBackToVan();return}if(G.story&&!G.walk&&duckWindow()===3){G.duckQ=G.time+3.2;popup('Ready… you\'ll duck under when it arrives',null,false);return}tryDuck();return}
     if(k==='v'&&!G.paused){G.fp=!G.fp;popup(G.fp?'First person (V to switch back)':'Chase camera',null,false);return}
     if(k==='enter'&&(ROOM.on||amDev())&&$('summary').hidden&&!G.paused){e.preventDefault();openChat();return}
     if(k==='enter'&&!$('summary').hidden){nextWave();return}
@@ -1889,7 +1889,7 @@ function endRide(complete){
     $('sumScore').textContent=G.score.toLocaleString();
     $('sumBest').textContent=nb&&G.score>0?'New best ride at '+SP.name:'Best ride here '+(save.best[SP.id]||0).toLocaleString();
     const ul=$('sumList');ul.innerHTML='';for(const [n,p] of G.tricks.slice(-12)){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=n;b.textContent='+'+p;li.append(a,b);ul.appendChild(li)}
-    $('sumShells').textContent='+'+G.earned+' shells'+(G.tubeTotal>=.3?' · tube time '+G.tubeTotal.toFixed(1)+'s':'')+(G.bestBarrel>=.6?' · longest '+G.bestBarrel.toFixed(1)+'s':'');$('summary').hidden=false;$('hint').hidden=true;$('sumNext').focus({preventScroll:true});
+    $('sumShells').textContent='+'+G.earned+' shells'+(G.tubeTotal>=.3?' · tube time '+G.tubeTotal.toFixed(1)+'s':'')+(G.bestBarrel>=.6?' · longest '+G.bestBarrel.toFixed(1)+'s':'');$('summary').hidden=false;$('hint').hidden=true;stSumStory();$('sumNext').focus({preventScroll:true});
     if(!G.story)worldSubmit(SP.id,G.score,G.bestBarrel||0);
     {const q=lbQualifies(G.score)&&!NET.token,lb=$('sumLb');lb.hidden=!q;if(q){$('lbName').value=save.name&&save.name!=='Surfer'?save.name:'';$('lbSave').disabled=false;$('lbMsg').textContent='Top 10 at '+SP.name.replace(/ \(.*\)/,'')+'! Put your name on the board:'}}
   },complete?700:1500);
@@ -2092,7 +2092,7 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);re
   const zoneIn=Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r+3;G.inZone=zoneIn;
   const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6)*(G.padK||1):0;G.pspeed+=(target-G.pspeed)*Math.min(1,(keys['w']?1.1:.7)*dt);
   G.px+=Math.sin(G.heading)*G.pspeed*dt;G.pz+=Math.cos(G.heading)*G.pspeed*dt;
-  G.pz=clamp(G.pz,-60,SHORE_Z-8);G.px=clamp(G.px,-50,330);
+  G.pz=clamp(G.pz,-60,G.story?SHORE_Z+2:SHORE_Z-8);G.px=clamp(G.px,-50,330);if(storyPaddleIn())return;
   if(W.state==='idle'){if(ROOM.on){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
   if(W.state==='approach'){
     const rel=G.pz-W.crestZ;
@@ -3056,7 +3056,7 @@ const dailyShells=d=>15+5*Math.min(d-1,9)+(d%7===0?25:0);
 function dailyGear(d){const m=DAILY_GEAR.find(x=>x[0]===d)||(d>100&&d%25===0?[d,['shorts','wetsuit','art','top'][(d/25)%4],'gear']:null);return m}
 function grantGear(slot){if(slot==='legend'){if(save.owned.includes('artLegend'))return null;save.owned.push('artLegend');return ITEM.artLegend}const sl=SLOT[slot];if(!sl)return null;const c=sl.items.filter(it=>it.price&&!it.excl&&!save.owned.includes(it.id)).sort((a,b)=>b.price-a.price);if(!c.length)return null;const it=c[Math.min(c.length-1,Math.floor(Math.random()*Math.min(3,c.length)))];save.owned.push(it.id);return it}
 const GEAR_ICON={shorts:'🩳',wetsuit:'🤿',art:'🎨',top:'👕',legend:'🏅',shape:'🏄',deck:'🖌️',finSet:'🦈'},GEAR_NAME={shorts:'Boardies',wetsuit:'Wetsuit',art:'Board art',top:'Top',legend:'Legend board',shape:'New board',deck:'Deck colour',finSet:'Fins'};
-function dailyCheck(){const L=CR.login;if(L.last===dayKey()||!$('heatCard')||G.mode==='play')return;dailyShow()}
+function dailyCheck(){const L=CR.login;if(L.last===dayKey()||!$('heatCard')||G.mode!=='menu')return;dailyShow()}
 // the reward card: today's reward plus a strip you can scroll through to see every day ahead
 function dailyShow(){const L=CR.login,t=dayKey(),claimed=L.last===t,alive=claimed||L.last===dayKey(-1),day=claimed?L.streak:alive?L.streak+1:1;
   const box=$('heatBody');box.innerHTML='';const el=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -3981,10 +3981,10 @@ function stCab(g,ud){const C=new THREE.Group();g.add(C);ud.cab=C;const DX=-.45;/
   const plas=stStd('#2b2d30',.75),plas2=stStd('#3a3c40',.7),fab=stStd('#cdbfa6',.95,{emissive:'#4a4032'}),trim=stStd('#e4dccb',.8);
   const dashT=stTex(256,256,(c,w,h)=>noiseFill(c,w,h,'#3a3b3e',18,0),true);dashT.repeat.set(3,1);const dashM=new THREE.MeshStandardMaterial({color:'#ffffff',map:dashT,roughness:.85});
   const dash=new THREE.Mesh(stBodyGeo([[1.86,.92,.04],[2.38,1.0,.04],[2.4,1.15,.05],[2.12,1.24,.08],[1.94,1.2,.06],[1.86,1.08,.04]],1.86,.02),dashM);C.add(dash);
-  const hood=new THREE.Mesh(new THREE.BoxGeometry(.52,.03,.2),plas);hood.position.set(DX,1.32,2.04);hood.rotation.x=-.1;hood.scale.set(1,1,.7);C.add(hood);
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(.52,.03,.2),plas);hood.position.set(DX,1.445,2.05);hood.rotation.x=-.1;hood.scale.set(1,1,.9);C.add(hood);{const bk=new THREE.Mesh(new THREE.BoxGeometry(.54,.26,.03),plas);bk.position.set(DX,1.315,2.075);bk.rotation.x=-.32;C.add(bk);for(const sx of [-1,1]){const sd=new THREE.Mesh(new THREE.BoxGeometry(.025,.25,.2),plas);sd.position.set(DX+sx*.265,1.33,2.0);sd.rotation.x=-.32;C.add(sd)}}
   // instrument cluster drawn on a canvas: speedo, tacho, fuel, temp and warning lights
   const ic=document.createElement('canvas');ic.width=512;ic.height=256;const ict=new THREE.CanvasTexture(ic);ict.encoding=THREE.sRGBEncoding;ud.ic=ic;ud.ict=ict;
-  const clus=new THREE.Mesh(new THREE.PlaneGeometry(.44,.22),new THREE.MeshBasicMaterial({map:ict,toneMapped:false}));clus.position.set(DX,1.19,2.0);clus.rotation.set(-.32,Math.PI,0,'YXZ');C.add(clus);
+  const clus=new THREE.Mesh(new THREE.PlaneGeometry(.44,.22),new THREE.MeshBasicMaterial({map:ict,toneMapped:false}));clus.position.set(DX,1.315,2.055);clus.rotation.set(-.32,Math.PI,0,'YXZ');C.add(clus);
   // steering wheel on a raked column
   const col=new THREE.Group();col.position.set(DX,1.12,1.8);col.rotation.x=.6;C.add(col);
   const colm=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.5,10),plas);colm.rotation.x=Math.PI/2;colm.position.z=.26;col.add(colm);
@@ -3999,7 +3999,8 @@ function stCab(g,ud){const C=new THREE.Group();g.add(C);ud.cab=C;const DX=-.45;/
   const rt=new THREE.WebGLRenderTarget(512,170);ud.mirRT=rt;const mirCam=new THREE.PerspectiveCamera(48,3,.5,1200);ud.mirCam=mirCam;
   const cm=new THREE.Mesh(new THREE.PlaneGeometry(.3,.09),new THREE.MeshBasicMaterial({map:rt.texture,toneMapped:false}));rt.texture.repeat.set(-1,1);rt.texture.offset.set(1,0);
   const ch=new THREE.Mesh(new THREE.BoxGeometry(.33,.11,.04),plas);ch.position.set(0,1.82,2.16);cm.position.set(0,1.82,2.138);cm.rotation.set(-.12,Math.PI,0,'YXZ');const stem=new THREE.Mesh(new THREE.BoxGeometry(.02,.1,.02),plas);stem.position.set(0,1.9,2.18);C.add(ch,cm,stem);
-  for(const sx of [-1,1]){const mp=new THREE.Mesh(new THREE.PlaneGeometry(.15,.23),new THREE.MeshBasicMaterial({map:rt.texture,toneMapped:false}));mp.position.set(sx*(W2c()+.25),1.45,2.028);mp.rotation.y=Math.PI;C.add(mp)}
+  ud.dmRT={};ud.dmCam=new THREE.PerspectiveCamera(30,.65,.3,900);
+  for(const sx of [-1,1]){const drt=new THREE.WebGLRenderTarget(200,300);ud.dmRT[sx]=drt;drt.texture.repeat.set(-1,1);drt.texture.offset.set(1,0);const mp=new THREE.Mesh(new THREE.PlaneGeometry(.15,.23),new THREE.MeshBasicMaterial({map:drt.texture,toneMapped:false}));mp.position.set(sx*(W2c()+.25),1.45,2.028);mp.rotation.y=Math.PI;C.add(mp)}
   function W2c(){return 1.96/2+.005}
   // freshener hanging off the mirror
   const fr=new THREE.Group();fr.position.set(0,1.76,2.15);const fs=new THREE.Mesh(new THREE.CylinderGeometry(.002,.002,.12,4),plas);fs.position.y=-.06;const ft=new THREE.Mesh(new THREE.CircleGeometry(.04,5),stStd('#4fae6a',.8,{side:THREE.DoubleSide}));ft.position.y=-.15;fr.add(fs,ft);C.add(fr);ud.fresh=fr;
@@ -4033,7 +4034,7 @@ function stCab(g,ud){const C=new THREE.Group();g.add(C);ud.cab=C;const DX=-.45;/
   const pil=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.4,4,8),stStd('#f4efe4',1));pil.rotation.z=Math.PI/2;pil.position.set(.4,1.04,-2.2);C.add(bed,mat,pil);
   const cup=new THREE.Mesh(new THREE.BoxGeometry(.5,.9,1.2),wood);cup.position.set(.68,.95,.1);const sink=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.02,18),stStd('#c9ced3',.3,{metalness:.8}));sink.position.set(.68,1.41,.25);C.add(cup,sink);
   const ib=stBoardMesh(2.3,'#f6f2e6');ib.position.set(0,1.86,-.7);ib.rotation.z=Math.PI;C.add(ib);
-  stCabExtras(C,DX,ud);
+  stCabExtras(C,DX,ud);stCabRear(C,ud);
   C.traverse(o=>{if(o.isMesh){o.layers.set(2);o.castShadow=false;o.receiveShadow=false}})}
 
 /* ---------- detail: road markings, cat's eyes, W-beam rails on the cliffs, grass on the verges, farm fences, and the small stuff in the cab ---------- */
@@ -4142,6 +4143,35 @@ function stPhone(ud){const c=ud.mc.getContext('2d'),W=ud.mc.width,H=ud.mc.height
   ud.mct.needsUpdate=true;
   if(ud.hc){const h=ud.hc.getContext('2d');h.fillStyle='#061016';h.fillRect(0,0,256,96);h.fillStyle='#7fe0ff';h.font='700 30px monospace';h.textAlign='left';h.fillText('FM 97.3',14,42);h.font='600 18px monospace';h.fillText('SALT FM',14,76);h.textAlign='right';h.font='700 30px monospace';h.fillText(clock,242,42);ud.ht.needsUpdate=true}}
 
+/* the back of the camper: a bench seat with belts for a mate, a cooler, towels, a wetsuit drying, fairy lights, curtains on the rear window, a roof vent */
+function stCabRear(C,ud){const plas=stStd('#2b2d30',.75),wood=stStd('#b98a5a',.7),chrome=stStd('#c9ced3',.25,{metalness:.9});
+  const seatT=stTex(128,128,(c,w,h)=>{c.fillStyle='#3d3a36';c.fillRect(0,0,w,h);const cs=['#d9733f','#f2d38a','#5fb8a6'];for(let y=0;y<h;y+=24){c.fillStyle=cs[(y/24)%3];c.fillRect(0,y+6,w,10)}});const sm=new THREE.MeshStandardMaterial({map:seatT,roughness:.95});
+  const BX=-.28,BW=1.26;const box=new THREE.Mesh(new THREE.BoxGeometry(BW,.34,.5),wood);box.position.set(BX,.67,-.5);
+  const cush=new THREE.Mesh(new THREE.BoxGeometry(BW-.04,.12,.48),sm);cush.position.set(BX,.9,-.49);const back=new THREE.Mesh(new THREE.BoxGeometry(BW-.04,.5,.11),sm);back.position.set(BX,1.2,-.74);back.rotation.x=.1;C.add(box,cush,back);
+  for(const k of [-1,1]){const hr=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.08),sm);hr.position.set(BX+k*.34,1.55,-.79);C.add(hr);for(const p of [-.08,.08]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.12,6),chrome);post.position.set(BX+k*.34+p,1.44,-.79);C.add(post)}
+    const belt=new THREE.Mesh(new THREE.BoxGeometry(.045,.62,.008),stStd('#202124',.9));belt.position.set(BX+k*.34+.1,1.13,-.68);belt.rotation.set(.1,0,.55*k);C.add(belt);
+    const buck=new THREE.Mesh(new THREE.BoxGeometry(.05,.03,.07),chrome);buck.position.set(BX+k*.34-.18*k,.97,-.55);C.add(buck)}
+  // cooler with a towel over it, thongs on the floor
+  const cool=new THREE.Mesh(new THREE.BoxGeometry(.42,.32,.3),stStd('#e9ecef',.5));cool.position.set(-.55,.66,.1);const lid=new THREE.Mesh(new THREE.BoxGeometry(.44,.05,.32),stStd('#2f8fc0',.5));lid.position.set(-.55,.845,.1);C.add(cool,lid);
+  const towT=stTex(64,64,(c,w,h)=>{c.fillStyle='#f2c14e';c.fillRect(0,0,w,h);c.fillStyle='#e0533a';for(let y=0;y<h;y+=16)c.fillRect(0,y,w,7)});const tow=new THREE.Mesh(new THREE.BoxGeometry(.3,.02,.46),new THREE.MeshStandardMaterial({map:towT,roughness:1}));tow.position.set(-.6,.88,.1);tow.rotation.y=.3;C.add(tow);
+  for(const k of [0,1]){const th=new THREE.Mesh(new THREE.BoxGeometry(.1,.015,.26),stStd(k?'#2a6fd6':'#2a6fd6',.8));th.position.set(-.2+k*.13,.51,.35+k*.03);th.rotation.y=.2*k;C.add(th)}
+  // a wetsuit drying on a hanger off the roof rail by the side door, dripping into a tub
+  const ws=new THREE.Group();ws.position.set(.55,1.78,-.35);const hang=new THREE.Mesh(new THREE.TorusGeometry(.18,.008,4,16,Math.PI),chrome);hang.rotation.y=Math.PI/2;hang.rotation.z=Math.PI;hang.position.y=-.06;ws.add(hang);
+  const neo=stStd('#15171a',.55);const tor=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.42,4,10),neo);tor.scale.set(1,1,.35);tor.position.y=-.38;ws.add(tor);for(const k of [-1,1]){const sl=new THREE.Mesh(new THREE.CapsuleGeometry(.04,.5,4,8),neo);sl.position.set(0,-.4,k*.17);ws.add(sl);const lg=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.5,4,8),neo);lg.position.set(0,-.95,k*.07);ws.add(lg)}
+  const zip=new THREE.Mesh(new THREE.BoxGeometry(.01,.5,.01),stStd('#2f8fc0',.5));zip.position.set(-.05,-.4,0);ws.add(zip);ws.rotation.y=Math.PI/2;C.add(ws);ud.wetsuit=ws;
+  const tub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.17,.18,18,1,true),stStd('#3a3f46',.7,{side:THREE.DoubleSide}));tub.position.set(.55,.6,-.35);C.add(tub);
+  // fairy lights along both roof rails, curtains drawn back at the rear window, a roof vent, a spare fin box and wax on the bench
+  const bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.012,6,5),new THREE.MeshBasicMaterial({color:'#ffd58a',toneMapped:false}),48);let bi=0;const m4=new THREE.Matrix4();
+  for(const sx of [-1,1])for(let k=0;k<24;k++){const z=1.0-k*.14;m4.makeTranslation(sx*.88,1.86-Math.abs(Math.sin(k*1.3))*.035,z);bulbs.setMatrixAt(bi++,m4)}C.add(bulbs);ud.fairy=bulbs;
+  const curT=stTex(64,64,(c,w,h)=>{c.fillStyle='#d9733f';c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.25)';for(let x=0;x<w;x+=8)c.fillRect(x,0,3,h)});const cur=new THREE.MeshStandardMaterial({map:curT,roughness:1,side:THREE.DoubleSide});
+  for(const sx of [-1,1]){const cu=new THREE.Mesh(new THREE.BoxGeometry(.16,.6,.04),cur);cu.position.set(sx*.82,1.55,-2.4);C.add(cu)}
+  const vent=new THREE.Mesh(new THREE.BoxGeometry(.4,.03,.4),stStd('#e9ecef',.5));vent.position.set(0,1.935,-.9);const vg=new THREE.Mesh(new THREE.BoxGeometry(.34,.01,.34),stStd('#555a60',.6));vg.position.set(0,1.917,-.9);C.add(vent,vg);
+  const wax=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.03,14),stStd('#f6b3c8',.9));wax.position.set(-.1,.975,-.45);C.add(wax);
+  // a framed photo of the island stuck to the cupboard, and a hook with keys and a cap
+  const ph=new THREE.Mesh(new THREE.PlaneGeometry(.18,.13),new THREE.MeshBasicMaterial({map:stTex(128,96,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#7fc4ea');g.addColorStop(.55,'#f6d8a8');g.addColorStop(.56,'#1f8aa0');g.addColorStop(1,'#0f5d74');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.fillRect(20,52,40,4);c.strokeStyle='#fff';c.lineWidth=6;c.strokeRect(0,0,w,h)}),toneMapped:false}));
+  ph.position.set(.425,1.15,.3);ph.rotation.y=-Math.PI/2;C.add(ph);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.09,14,8,0,TAU,0,Math.PI/2),stStd('#2a4f8a',.8));cap.position.set(.425,1.55,.5);cap.rotation.z=Math.PI/2;C.add(cap)}
+
 /* ---------- driving, traffic, sound, the map, and moving between the road and the surf ---------- */
 const ST={on:false,built:false,scene:null,van:null,V:{x:0,z:0,yaw:0,v:0,steer:0,wa:0,gear:1,rpm:850,y:0,vy:0,pitch:0,roll:0,lat:0,acc:0,bump:0,lastHit:0},
   look:{yaw:0,pitch:0,drag:null},view:'cab',traffic:[],cine:null,t:0,frame:0,camPos:new THREE.Vector3(),camLook:new THREE.Vector3(),eyeLag:new THREE.Vector3(),audio:null,here:null,helpT:0};
@@ -4168,16 +4198,16 @@ function stBanner(a,b){const el=$('stBanner');el.querySelector('b').textContent=
 const ST_GEARS=[3.4,2.0,1.35,1.0];
 function stDrive(dt){const V=ST.V,cine=!!ST.cine;
   const thr=!cine&&(keys['w']||keys['arrowup'])?1:0,brk=!cine&&(keys['s']||keys['arrowdown'])?1:0,hb=!cine&&keys[' '],stl=cine?0:((keys['a']||keys['arrowleft'])?1:0)-((keys['d']||keys['arrowright'])?1:0);
-  const maxSt=.6/(1+Math.abs(V.v)*.075);V.steer+=clamp(stl*maxSt-V.steer,-1.8*dt,1.8*dt);
-  let a=0;if(thr){if(V.v<-.3)a=7;else a=3.0*Math.pow(Math.max(0,1-V.v/31),.65)}
-  if(brk){if(V.v>.25)a-=7.5;else if(V.v>-4.2&&V.stopT>.25)a-=2.4;else if(V.v<=.25&&V.v>=-.25)V.v=0}
+  const maxSt=.5/(1+Math.abs(V.v)*.13);V.steer+=clamp(stl*maxSt-V.steer,-(stl?.9:1.4)*dt,(stl?.9:1.4)*dt);
+  let a=0;if(thr){if(V.v<-.3)a=7;else a=3.0*Math.pow(Math.max(0,1-V.v/34),.6)}
+  if(brk){if(V.v>.25)a-=7.5;else if(V.v>-6.95&&(V.stopT>.15||V.v<-.2))a-=4.2*Math.pow(Math.max(0,1+V.v/7.2),.5);else if(V.v<=.25&&V.v>=-.25)V.v=0}
   V.stopT=Math.abs(V.v)<.3?(V.stopT||0)+dt:0;if(cine)a-=Math.sign(V.v)*6;
   if(hb)a-=Math.sign(V.v)*Math.min(6,Math.abs(V.v)/dt);
   const q=islNear(V.x,V.z),inPad=ISL.cps.some(cp=>islCPout(V.x,V.z,cp)<.5),onRoad=q&&Math.abs(q.d)<5.2;
   ST.surface=onRoad?'road':inPad?'pad':'grass';
   if(Math.abs(V.v)>.05)a-=Math.sign(V.v)*(.16+.00085*V.v*V.v+(ST.surface==='grass'?1.6:0));
   const v0=V.v;V.v+=a*dt;if(v0>0&&V.v<0&&!thr)V.v=0;if(v0<0&&V.v>0&&!brk)V.v=0;if(!thr&&!brk&&Math.abs(V.v)<.08)V.v=0;
-  V.acc=lerp(V.acc,(V.v-v0)/Math.max(dt,1e-3),1-Math.exp(-dt*6));
+  if(V.v>27.78)V.v=27.78;V.acc=lerp(V.acc,(V.v-v0)/Math.max(dt,1e-3),1-Math.exp(-dt*6));
   const yr=V.v/2.9*Math.tan(V.steer);V.yaw+=yr*dt;V.lat=lerp(V.lat,V.v*yr,1-Math.exp(-dt*5));
   const nx=V.x+Math.sin(V.yaw)*V.v*dt,nz=V.z+Math.cos(V.yaw)*V.v*dt;
   // stay on the island: fences, scrub and bollards stop you leaving the road verge or the car park
@@ -4212,7 +4242,8 @@ function stTraffic(dt){const V=ST.V,vq=islNear(V.x,V.z);
     const r=stRoadAt(car.s,stTmp),nx=r.tz,nz=-r.tx,lane=car.dir*2.15;const x=r.x+nx*lane,z=r.z+nz*lane;
     car.m.position.set(x,r.e+.02,z);car.m.rotation.set(Math.atan(r.de*car.dir)*-1,Math.atan2(r.tx*car.dir,r.tz*car.dir),0,'YXZ');
     for(const w of car.m.children)if(w.isGroup&&w.children.length>3)w.rotation.x+=car.v/.32*dt;
-    const dx=x-V.x,dz=z-V.z,d=Math.hypot(dx,dz);if(d<4.1&&!ST.cine){const push=(4.1-d);V.x-=dx/d*push;V.z-=dz/d*push;if(ST.t-V.lastHit>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v-car.v)/12+.3));toast('🚗','Bump!','Keep left and watch the traffic.')}V.v*=.4;car.v*=.3}}}
+    const dx=x-V.x,dz=z-V.z,fx=r.tx*car.dir,fz=r.tz*car.dir,al=dx*fx+dz*fz,sd=dx*fz-dz*fx,d=Math.hypot(dx,dz)||1;// boxes the size of the bodies: half widths .95 + 1.0, half lengths about 2.3 + 2.45
+    if(Math.abs(sd)<1.82&&Math.abs(al)<4.5&&!ST.cine){const ps=1.82-Math.abs(sd),pa=4.5-Math.abs(al);if(ps<pa){V.x-=Math.sign(sd)*fz*ps;V.z+=Math.sign(sd)*fx*ps}else{V.x-=Math.sign(al)*fx*pa;V.z-=Math.sign(al)*fz*pa}if(ST.t-V.lastHit>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v-car.v)/12+.3));toast('🚗','Bump!','Keep left and watch the traffic.')}V.v*=.4;car.v*=.3}}}
 /* sound: engine note from the revs, tyre roar from the speed, a horn */
 function stAudioStart(){if(!AC||ST.audio)return;try{const t=AC.currentTime,out=AC.createGain();out.gain.value=muted?0:1;out.connect(AC.destination);
   const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),eg=AC.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=400;eg.gain.value=0;o1.connect(f);o2.connect(f);f.connect(eg).connect(out);o1.start(t);o2.start(t);
@@ -4249,8 +4280,14 @@ function stCamera(dt){const V=ST.V,van=ST.van;van.updateMatrixWorld(true);
   van.userData.cab.visible=ST.view==='cab'}
 // mirrors: a camera at the back of the van looking back, drawn into the texture the three mirrors share
 function stMirror(){const ud=ST.van&&ST.van.userData;if(!ud||!ud.mirRT||ST.view!=='cab'||ST.cine)return;if((ST.frame++&1)&&!GFX.fast)return;
-  const mc=ud.mirCam;mc.position.set(0,1.95,-2.75);ST.van.localToWorld(mc.position);stQ.setFromRotationMatrix(ST.van.matrixWorld);mc.quaternion.copy(stQ);mc.rotateY(Math.PI);mc.rotateX(-.04);mc.updateMatrixWorld();
-  const vis=ud.cab.visible;renderer.setRenderTarget(ud.mirRT);renderer.render(ST.scene,mc);renderer.setRenderTarget(null)}
+  stQ.setFromRotationMatrix(ST.van.matrixWorld);
+  // centre mirror: from just behind the windscreen, back through the camper and out the rear window (the fit-out is in it)
+  const mc=ud.mirCam;mc.layers.enable(2);mc.fov=40;mc.near=.05;mc.updateProjectionMatrix();mc.position.set(0,1.78,2.0);ST.van.localToWorld(mc.position);mc.quaternion.copy(stQ);mc.rotateX(-.07);mc.updateMatrixWorld();
+  renderer.setRenderTarget(ud.mirRT);renderer.render(ST.scene,mc);
+  // door mirrors: from the mirror heads, looking back along the van's side (one side per frame, a shared texture shows the side you look at)
+  if(ud.dmRT){const dc=ud.dmCam,sx=(ST.frame>>1)&1?1:-1;dc.position.set(sx*1.23,1.47,2.0);ST.van.localToWorld(dc.position);dc.quaternion.copy(stQ);dc.rotateY(-sx*.07);dc.rotateX(-.05);dc.updateMatrixWorld();
+    renderer.setRenderTarget(ud.dmRT[sx]);renderer.render(ST.scene,dc)}
+  renderer.setRenderTarget(null)}
 // cab details: hands follow the wheel, gauges, the phone map, swinging air freshener
 const stW=new THREE.Vector3(),stW2=new THREE.Vector3();
 function stCabTick(dt){const ud=ST.van.userData,V=ST.V;if(!ud.cab||!ud.cab.visible)return;const C=ud.cab;
@@ -4308,7 +4345,7 @@ function stCineCam(dt){const C=ST.cine,van=ST.van,t=C.t;const a=new THREE.Vector
   if(Math.abs(camera.fov-55)>.05){camera.fov=55;camera.updateProjectionMatrix()}ST.van.userData.cab.visible=false}
 function stGoSurf(spot){const S=surfer;if(S){ST.scene.remove(S.root);scene.add(S.root);S.root.visible=true;S.holder.visible=true;if(S.leash)S.leash.visible=true}
   const ud=ST.van.userData;ud.door.rotation.y=0;ud.gate.rotation.x=0;ud.doorPanel.visible=ud.gatePanel.visible=false;ST.cine=null;
-  ST.on=false;stAudioStop();camera.layers.disable(2);$('storyHud').hidden=true;G.story=spot;G.storyArrive=true;$('pHome').textContent='Back to the van';$('sumHome').textContent='Back to van';
+  ST.on=false;stAudioStop();camera.layers.disable(2);$('storyHud').hidden=true;G.story=spot;G.storyArrive=true;$('pHome').textContent='Back to the van';$('sumHome').textContent='Skip to the van';
   applySpot(spot.sp);startGame();setTimeout(()=>$('stFade').classList.remove('on'),250)}
 function stBackToVan(){const spot=G.story;$('summary').hidden=true;$('pause').hidden=true;G.paused=false;$('hint').hidden=true;$('duckBadge').hidden=true;$('stFade').classList.add('on');
   setTimeout(()=>{G.story=null;G.walk=false;W.state='idle';stEnter(spot,false);$('stFade').classList.remove('on')},350)}
@@ -4336,7 +4373,9 @@ function storyWalk(dt){const depth=Math.max(0,-sandY(G.pz));
   const rel=G.pz-W.crestZ,prev=G.prevRel;G.prevRel=rel;if(W.state!=='idle'&&prev>0&&rel<=0&&G.lastHit!==W.num&&depth>.08){G.lastHit=W.num;G.surge=.9+depth*1.6;burst(G.px,.4,G.pz-.5,0,3,2,40+depth*80,3,.8);if(depth>.25){popup(keys['w']?'Push through it!':'Whitewash! Hold W to push through',null,depth>.4);shake(.08+depth*.1)}sfx('splash')}
   if(G.surge>0){G.pz+=G.surge*(keys['w']?1.2:2.4)*dt;G.surge=Math.max(0,G.surge-dt*1.1)}
   const sc=SCENE[SP.scene]||{};G.px=clamp(G.px,-50,330);G.pz=clamp(G.pz,SHORE_Z-16,SHORE_Z+Math.max(6,Math.min(18,(sc.beach||20)-2)));
-  if(depth>.45&&G.pspeed>-.1){G.walk=false;G.paddlingOut=true;G.pspeed=1.4;G.prevRel=99;G.lastHit=W.num;popup('On your board! W to paddle, E to duck-dive the whitewash',null,false);burst(G.px,.2,G.pz,0,2,0,30,2,.6);sfx('splash')}
+  if(depth>.22&&G.pspeed>.2&&Math.cos(G.heading)<-.2){G.walk=false;G.paddlingOut=true;G.pspeed=1.4;G.prevRel=99;G.lastHit=W.num;popup('On your board! W to paddle, E to duck-dive the whitewash',null,false);burst(G.px,.2,G.pz,0,2,0,30,2,.6);sfx('splash')}
+  // back at the car park: the gold marker shows where you left the van
+  {const near=storyNearVan();if(near&&!G.nearVan)popup('Press E to get back in your van',null,false);G.nearVan=near}
   // the sets keep rolling in while you walk down
   if(W.state==='idle'){W.timer-=dt;if(W.timer<=0)spawnWave()}
   if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3.5;W.px=W.peak}
@@ -4349,9 +4388,29 @@ function storyWalkCam(tgt,want,look){const sx=Math.sin(G.heading),sz=Math.cos(G.
 // story duck dives: press E a little early and it still goes at the right moment; the camera dips under with you
 function storyDuckBuffer(){if(!G.story||!G.duckQ)return;if(G.duckQ<G.time){G.duckQ=0;return}const w=duckWindow();if(w===1){G.duckQ=0;tryDuck()}}
 
+/* coming back in: paddle into the shallows (or pick "Ride it in" after a wave), hop off, walk up the beach to the gold marker and get back in the van */
+function storyNearVan(){return !!(G.story&&G.walk&&G.vanAt&&Math.hypot(G.px-G.vanAt.x,G.pz-G.vanAt.z)<3.2)}
+function storyPaddleIn(){if(!G.story||G.walk||G.washT>0)return false;const depth=Math.max(0,-sandY(G.pz));
+  if(depth<.2&&Math.cos(G.heading)>.2){G.walk=true;G.paddlingOut=false;G.pspeed=.8;G.prevRel=99;G.nearVan=false;sfx('splash');popup('Back on the sand. Walk up to the gold marker to get back in your van',null,false);return true}return false}
+function storyRideIn(){$('summary').hidden=true;$('hint').hidden=false;const keep=G.vanAt;resetSession();G.vanAt=keep;let z=SHORE_Z-12;while(z<SHORE_Z+4&&-sandY(z)>.16)z+=.25;
+  G.px=clamp((surfer?surfer.root.position.x:ZONE.x),ZONE.x-40,ZONE.x+40);G.pz=z;G.heading=0;G.walk=true;G.paddlingOut=false;G.pspeed=0;G.nearVan=false;popup('You rode it in. Walk up to the gold marker to get back in your van',null,false)}
+function stSumStory(){let b=$('sumRideIn');if(!b){b=document.createElement('button');b.id='sumRideIn';b.type='button';b.className=$('sumNext').className;b.textContent='Ride it in to the beach';b.addEventListener('click',storyRideIn);$('sumNext').after(b);$('sumNext').dataset.t=$('sumNext').textContent}
+  b.hidden=!G.story;if(G.story)$('sumNext').textContent='Paddle back out';else if($('sumNext').dataset.t)$('sumNext').textContent=$('sumNext').dataset.t}
+// the gold marker over the car park, seen from out the back
+function stSurfTick(){if(!G.story){if(ST.beacon)ST.beacon.visible=false;return}
+  if(!ST.beacon){const g=new THREE.Group(),gold=new THREE.MeshBasicMaterial({color:'#ffc94a',transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false});
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,46,20,1,true),gold);beam.position.y=23;g.add(beam);
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,46,10,1,true),gold.clone());core.material.opacity=.6;core.position.y=23;g.add(core);g.userData.beam=[beam,core];
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.6,.08,8,40),new THREE.MeshBasicMaterial({color:'#ffd35a',fog:false,toneMapped:false}));ring.rotation.x=Math.PI/2;ring.position.y=.08;g.add(ring);g.userData.ring=ring;
+    const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:stTex(256,96,(c,w,h)=>{c.fillStyle='rgba(20,22,44,.85)';c.beginPath();c.roundRect?c.roundRect(4,4,w-8,h-8,20):c.rect(4,4,w-8,h-8);c.fill();c.strokeStyle='#ffc94a';c.lineWidth=5;c.stroke();c.fillStyle='#ffd35a';c.font='800 40px system-ui';c.textAlign='center';c.fillText('🚐 Your van',w/2,62)}),depthTest:false,fog:false,toneMapped:false}));
+    tag.scale.set(4.2,1.6,1);tag.position.y=5;tag.renderOrder=9;g.add(tag);g.userData.tag=tag;ST.beacon=g;scene.add(g)}
+  const b=ST.beacon;b.visible=G.mode==='play'&&!!G.vanAt;if(!b.visible)return;if(b.parent!==scene)scene.add(b);
+  b.position.set(G.vanAt.x,landY(G.vanAt.x,G.vanAt.z),G.vanAt.z);const d=Math.hypot(camera.position.x-G.vanAt.x,camera.position.z-G.vanAt.z),k=clamp(d/40,1,4);b.userData.tag.scale.set(4.2*k,1.6*k,1);b.userData.tag.position.y=4+k*1.5;
+  {const f=smooth(5,28,d);b.userData.beam[0].material.opacity=.32*f;b.userData.beam[1].material.opacity=.6*f;b.userData.tag.visible=d>4}b.userData.ring.scale.setScalar(1+.08*Math.sin(G.time*3))}
+
 $('hcStory').addEventListener('click',storyStart);
 $('stIntroGo').addEventListener('click',()=>{$('stIntro').hidden=true;save.story=Object.assign(save.story||{},{intro:1});persist();const s=ST.here||STORY_SPOTS[0];stBanner(s.name,s.area+' · park up here to surf')});
-window.__story={ST,ISL,STORY_SPOTS,storyStart,stTryPark,stBackToVan,islNear,islH};
+window.__story={ST,ISL,STORY_SPOTS,storyStart,stTryPark,stBackToVan,islNear,islH,stSumStory,storyRideIn};
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
@@ -4361,7 +4420,7 @@ function frame(now){
   if(surfer){const P=surfer.root.position;sunLight.position.copy(P).addScaledVector(SUN_DIR,100);sunLight.target.position.copy(P);sunLight.target.updateMatrixWorld()}
   if(!window.__simOnly){gfxWatch(dt);renderFrame(now)}requestAnimationFrame(frame);
 }
-function tick(dt){G.dt=dt;if(G.mode==='story'){storyTick(dt);return}
+function tick(dt){G.dt=dt;stSurfTick();if(G.mode==='story'){storyTick(dt);return}
   if(!(G.mode==='play'&&G.paused)){
     G.time+=dt;updateWaveTime(dt);
     if(G.mode==='play'){if(RP.on)replayStep(dt);else if(G.phase==='paddle')updatePaddle(dt);else{if(REC.rideAt!==G.rideAt)recStart();updateRide(dt);recTick(dt)}}else updateMenuWaves();
