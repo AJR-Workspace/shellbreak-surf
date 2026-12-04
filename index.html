@@ -1694,6 +1694,12 @@ function poseSurfer(S,mode,t,o={}){
       else{const k=(u-.58)/.42;th=TAU+Math.PI*k;el=-.2-1.35*Math.sin(Math.PI*k);ab=.2+.75*Math.sin(Math.PI*k)}
       a.sh.rotation.set(th,0,sd*ab);a.el.rotation.x=el}
     for(const [i,l] of legs.entries()){l.hp.rotation.z=(i?-1:1)*.05;l.hp.rotation.x=-.1;l.kn.rotation.x=.1+Math.sin(ph*2+i*Math.PI)*.05}// legs rest together along the deck, feet just off the tail
+    if(o.duck!=null){const u=o.duck,push=smooth(0,.22,u)*(1-smooth(.78,.98,u)),kick=smooth(.18,.4,u)*(1-smooth(.75,.95,u));
+      // duck dive: arms straighten to drive the nose down, then a knee pushes the tail under while the other leg floats up behind, then you glide out the back
+      body.position.y+=.22*push;spine.rotation.x=-.25*push;neck.rotation.x=-1.05-.35*push;body.rotation.y=0;
+      for(const [i,a] of arms.entries()){const sd=i?1:-1;a.sh.rotation.set(lerp(a.sh.rotation.x,-1.55,push),0,sd*lerp(a.sh.rotation.z,.28,push));a.el.rotation.x=lerp(a.el.rotation.x,-.08,push)}
+      const kl=legs[0],fl=legs[1];kl.hp.rotation.x=lerp(kl.hp.rotation.x,-1.15,kick);kl.kn.rotation.x=lerp(kl.kn.rotation.x,1.75,kick);
+      fl.hp.rotation.x=lerp(fl.hp.rotation.x,.75,kick);fl.kn.rotation.x=lerp(fl.kn.rotation.x,.12,kick);fl.hp.rotation.z=lerp(fl.hp.rotation.z,-.12,kick)}
   }else{
     const k=clamp(o.crouch||0,0,1.15),lean=o.lean||0,tilt=o.tilt||0,tw=o.twist||0,fw=o.fwd||0,sw=o.sway||0,ar=o.arm||0;
     body.rotation.order='ZYX';body.rotation.set(0,Math.PI/2,tilt);
@@ -2193,7 +2199,7 @@ function placeSurfer(){
     if(G.washT>0){poseSurfer(S,'wipe',1.6-G.washT);S.root.position.y=y-.2}
     else{{const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0||G.duckT>0;// steady even strokes; dig in a bit faster as a wave reaches you
       G.padRate=lerp(G.padRate||1,keys['w']?(wave?1.45:1):.75,1-Math.exp(-(G.dt||.016)*2));G.padPh=(G.padPh||0)+(G.dt||.016)*3*G.padRate}
-      poseSurfer(S,paddling?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null});
+      poseSurfer(S,paddling||G.duckT>0?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null,duck:G.duckT>0?1-G.duckT/(G.duckLen||1.25):null});
       if(G.duckT>0){const u=1-G.duckT/(G.duckLen||1.25),dv=Math.sin(Math.PI*Math.min(1,u*1.15));S.root.position.y=y+.02-1.1*dv;S.root.rotation.x+=(u<.45?.55:-.45)*Math.sin(Math.PI*u)}
       else if(G.overT>0){const u=1-G.overT/.9;S.root.position.y+=.6*Math.sin(Math.PI*u);S.root.rotation.x-=.5*Math.sin(Math.PI*u*1.2)}}
     if(G.pspeed>1.5&&Math.random()<.4)emit(G.px+rnd(-.3,.3),y,G.pz+rnd(-.3,.3),0,rnd(.5,1.5),0,rnd(.15,.3),.8,.5,.5,.2);
