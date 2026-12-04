@@ -452,7 +452,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 .crRank small{display:block;font:900 10px Nunito,sans-serif;letter-spacing:.08em}.crHead h2{margin:0}.crHead .tip{margin:2px 0 0}
 .crStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.crStats div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 8px;text-align:center}.crStats b{display:block;font:400 20px var(--display);color:var(--sun)}.crStats span{font-size:11px;font-weight:800;opacity:.8}
 .spons{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.spon{border-radius:12px;padding:8px;background:rgba(255,255,255,.06);display:grid;gap:5px;font-size:12px;font-weight:700}
-.devTag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ffc04d;color:#3a2300;font:900 11px Nunito,sans-serif;letter-spacing:.06em;vertical-align:middle;text-shadow:none}.rename{display:grid;gap:6px;margin-top:10px;text-align:left}.rnRow{display:grid;grid-template-columns:1fr auto;gap:8px}.rnRow input{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 15px Nunito,sans-serif;padding:9px 10px}.spon.lock{opacity:.6}.spon canvas.stk{width:100%;height:58px;object-fit:contain;display:block;padding:0;box-shadow:none;background:none;border-radius:0}.spon .stk{height:46px;border-radius:9px;display:grid;place-items:center;font:400 17px var(--display);letter-spacing:.03em;text-align:center;line-height:1;padding:2px 6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+#acBox{position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:rgba(4,32,43,.95);border-radius:12px;padding:4px;display:grid;gap:2px;font:800 14px Nunito,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}#acBox[hidden]{display:none}#acBox div{padding:7px 10px;border-radius:8px;cursor:pointer;color:#fff}#acBox div.on,#acBox div:hover{background:rgba(255,192,77,.25)}#acBox b{color:#ffc04d}#acBox small{opacity:.7;margin-left:8px;font-weight:700}#chatBox{position:relative}#adminBtn{position:fixed;left:14px;bottom:14px;z-index:60;border:0;border-radius:14px;padding:9px 14px;background:#ffc04d;color:#3a2300;font:900 15px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}#adminBtn[hidden]{display:none}#adminPanel{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(2,16,24,.55)}#adminPanel[hidden]{display:none}#adminPanel .card{width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(160deg,#0c3a4c,#06222e);color:#fff;border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);font-family:Nunito,sans-serif}#adminPanel h3{margin:0 0 2px;font:900 22px Nunito,sans-serif}#adminPanel .sec{background:rgba(255,255,255,.07);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:8px}#adminPanel .sec b{font-size:15px}#adminPanel .sec small{opacity:.75}#adminPanel input{font:800 15px Nunito,sans-serif;padding:8px 10px;border-radius:10px;border:0;min-width:0}#adminPanel .row{display:flex;gap:8px;align-items:center}#adminPanel .row input[type=text]{flex:1}#adminPanel .row input[type=number]{width:110px}#adminPanel input[type=range]{flex:1;padding:0}#adminPanel .msg{min-height:18px;font-weight:800;color:#ffd666}#adminPanel .x{float:right;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}.devTag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ffc04d;color:#3a2300;font:900 11px Nunito,sans-serif;letter-spacing:.06em;vertical-align:middle;text-shadow:none}.rename{display:grid;gap:6px;margin-top:10px;text-align:left}.rnRow{display:grid;grid-template-columns:1fr auto;gap:8px}.rnRow input{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 15px Nunito,sans-serif;padding:9px 10px}.spon.lock{opacity:.6}.spon canvas.stk{width:100%;height:58px;object-fit:contain;display:block;padding:0;box-shadow:none;background:none;border-radius:0}.spon .stk{height:46px;border-radius:9px;display:grid;place-items:center;font:400 17px var(--display);letter-spacing:.03em;text-align:center;line-height:1;padding:2px 6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
 .spon.lock .stk{filter:grayscale(1) brightness(.6)}.spon .cb{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.spon .cb i{display:block;height:100%;background:var(--sun)}
 .stkRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stkRow label{display:grid;gap:4px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
 .stkRow select,.crSel{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 13px Nunito,sans-serif;padding:7px}
@@ -837,7 +837,7 @@ const LOCKER={
     {id:'fsQuad',name:'Quad',price:15,desc:'Four fins: speed and hold in the pocket',mod:{speed:1.05,grip:1.06,turn:.97}},
     {id:'fsSingle',name:'Single fin',price:10,desc:'One big fin: smooth, slow turns',mod:{turn:.85,grip:1.08,pump:.9}}]},
    {key:'deck',label:'Colour',items:[{id:'dkWhite',name:'Fresh white',col:'#f4f1ea'},{id:'dkHolly',name:'🎄 Holly red',col:'#c8202a',price:30},{id:'dkFrost',name:'🎄 Frost',col:'#dff6ff',price:30},{id:'dkSky',name:'Sky',col:'#8fd3ff'},{id:'dkSunset',name:'Sunset',col:'#ff9f5a',price:15},{id:'dkLime',name:'Lime',col:'#b7f05a',price:20},{id:'dkRose',name:'Rose',col:'#ff8fb8',price:20},{id:'dkMidnight',name:'Midnight',col:'#1c2440',price:40},{id:'dkGold',name:'★ Gold leaf',col:'#e3b341',price:400},{id:'dkHolo',name:'★ Holo violet',col:'#b9a7ff',price:750}]},
-   {key:'art',label:'Artwork',items:[{id:'artNone',name:'Clean'},{id:'artCandy',name:'🎄 Candy cane',price:60},{id:'artSnow',name:'🎄 Snowflakes',price:80},{id:'artEgg',name:'🥚 Golden egg',price:4000},{id:'artRocket',name:'🚀 Rooster Rocket',price:7500},{id:'artLegend',name:'🏅 50 Day Legend',price:1e9,excl:'Day 50 daily reward only'},{id:'artStripe',name:'Centre stripe',price:15},{id:'artRails',name:'Painted rails',price:25},{id:'artFlame',name:'Flames',price:60},{id:'artCheck',name:'Checkerboard',price:70},{id:'artWave',name:'Wave crest',price:90}]},
+   {key:'art',label:'Artwork',items:[{id:'artNone',name:'Clean'},{id:'artCandy',name:'🎄 Candy cane',price:60},{id:'artSnow',name:'🎄 Snowflakes',price:80},{id:'artEgg',name:'🥚 Golden egg',price:4000},{id:'artRocket',name:'🚀 Rooster Rocket',price:7500},{id:'artLegend',name:'🏅 50 Day Legend',price:1e9,excl:'Day 50 daily reward only',lock:'🔒 Day 50',hint:'Keep a 50 day login streak to earn it.'},{id:'artB50',name:'🌅 Before 50 Players',price:1e9,excl:'the first 50 players only',lock:'🔒 First 50',hint:'Only the first 50 players to make an account got this board.'},{id:'artStripe',name:'Centre stripe',price:15},{id:'artRails',name:'Painted rails',price:25},{id:'artFlame',name:'Flames',price:60},{id:'artCheck',name:'Checkerboard',price:70},{id:'artWave',name:'Wave crest',price:90}]},
    {key:'fin',label:'Fins',items:[{id:'finBlack',name:'Black',col:'#1d2228'},{id:'finClear',name:'Clear',col:'#cfeaf0'},{id:'finGold',name:'Gold',col:'#e3b341',price:30}]}]}
  ]}
 };
@@ -1398,6 +1398,16 @@ function boardTexture(col,art){
     for(const sd of [-1,1])for(let i=0;i<7;i++){g.save();g.translate(64+sd*30,290-i*13);g.rotate(sd*(.5+i*.12));g.fillStyle='#e3b341';g.beginPath();g.ellipse(0,0,4,9,0,0,TAU);g.fill();g.restore()}
     g.save();g.translate(64,256);g.scale(1,-1);g.fillStyle='#fff3c4';g.strokeStyle='#8a5a12';g.lineWidth=3;g.font='900 46px "Arial Black",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText('50',0,-4);g.fillText('50',0,-4);
     g.font='900 11px "Arial Black",Nunito,sans-serif';g.fillStyle='#e3b341';g.fillText('DAY LEGEND',0,26);g.restore()}
+  if(art==='artB50'){// sunset to lagoon, a pearly sheen, gold pinlines, a sun badge and the name up the stringer
+    const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#14b8c8');gr.addColorStop(.38,'#7b5cff');gr.addColorStop(.7,'#ff5e8a');gr.addColorStop(1,'#ff9a5c');g.fillStyle=gr;g.fillRect(0,0,128,512);
+    for(let i=0;i<9;i++){const y=-60+i*70;const sh=g.createLinearGradient(0,y,128,y+90);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,'+(i%2?.10:.18)+')');sh.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sh;g.beginPath();g.moveTo(0,y);g.lineTo(128,y+50);g.lineTo(128,y+80);g.lineTo(0,y+30);g.fill()}
+    g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++){const x=(i*47)%124+2,y=(i*89)%512,r=i%5===0?1.6:.8;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+    g.fillStyle='#f3c55b';g.fillRect(5,0,3,512);g.fillRect(120,0,3,512);g.fillStyle='#fff0c2';g.fillRect(11,0,1.2,512);g.fillRect(115.8,0,1.2,512);
+    g.save();g.translate(64,170);for(let i=0;i<16;i++){g.rotate(TAU/16);g.fillStyle='rgba(255,226,140,'+(i%2?.55:.3)+')';g.beginPath();g.moveTo(-3,30);g.lineTo(0,46);g.lineTo(3,30);g.fill()}
+    const sg=g.createRadialGradient(0,-6,4,0,0,28);sg.addColorStop(0,'#fff6cf');sg.addColorStop(.6,'#ffc24d');sg.addColorStop(1,'#e8862e');g.fillStyle=sg;g.beginPath();g.arc(0,0,27,0,TAU);g.fill();g.strokeStyle='#fff0c2';g.lineWidth=2.5;g.stroke();
+    g.scale(1,-1);g.fillStyle='#7a2e14';g.font='900 26px "Arial Black",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('50',0,1);g.restore();
+    g.save();g.translate(64,330);g.rotate(-Math.PI/2);g.scale(1,-1);g.textAlign='center';g.textBaseline='middle';g.font='900 15px "Arial Black",Nunito,sans-serif';g.lineWidth=3;g.strokeStyle='rgba(40,10,60,.55)';g.strokeText('BEFORE 50 PLAYERS',0,0);g.fillStyle='#fff6dc';g.fillText('BEFORE 50 PLAYERS',0,0);g.restore();
+    g.strokeStyle='rgba(255,246,220,.8)';g.lineWidth=2;for(const y of [60,452]){g.beginPath();g.moveTo(30,y);g.quadraticCurveTo(64,y-14,98,y);g.stroke()}}
   if(art==='artEgg'){const gr=g.createLinearGradient(0,0,128,512);gr.addColorStop(0,'#fff0a8');gr.addColorStop(.5,'#e3b341');gr.addColorStop(1,'#b8861b');g.fillStyle=gr;g.fillRect(0,0,128,512);g.fillStyle='rgba(140,90,20,.5)';for(let i=0;i<70;i++){g.beginPath();g.arc((i*37)%128,(i*71)%512,2+(i%3),0,TAU);g.fill()}g.fillStyle='#fff8dc';g.beginPath();g.ellipse(64,256,26,36,0,0,TAU);g.fill();g.strokeStyle='#b8861b';g.lineWidth=4;g.stroke()}
   g.fillStyle='rgba(120,90,60,.45)';g.fillRect(63,0,2,512);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
@@ -1655,9 +1665,9 @@ function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZO
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;G.lastHit=-1;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(240,300);// a rogue wave turns up about every 5 minutes, slotted into a set
 function newSet(){const n=3+Math.floor(Math.random()*3);W.queue=[];W.setN=n;W.setI=0;// a set of 3 to 5 waves close together, each a little bigger, and the last one is the biggest
-  for(let i=0;i<n;i++)W.queue.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:i===n-1?rnd(1.16,1.28):lerp(.82,1.02,i/(n-1))+rnd(-.03,.03)});
+  for(let i=0;i<n;i++)W.queue.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:Math.min(1.8,DEVW.mul*(i===n-1?rnd(1.16,1.28):lerp(.82,1.02,i/(n-1))+rnd(-.03,.03)))});
   if(performance.now()/1000>rogueAt){rogueAt=performance.now()/1000+rnd(270,330);W.queue.push({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1});W.setN++}}
-function spawnWave(rq){W.seed=rnd(0,TAU*4);W.hs=1;W.peak=-25;W.remote=null;W.remoteDir=0;W.rid=0;W.owner=null;
+function spawnWave(rq){G.partyHint=0;W.seed=rnd(0,TAU*4);W.hs=1;W.peak=-25;W.remote=null;W.remoteDir=0;W.rid=0;W.owner=null;
   if(rq){W.seed=rq.seed;W.peak=rq.peak;W.hs=rq.hs;W.queue=rq.q.slice();W.setN=rq.setN;W.setI=rq.setI;W.rid=rq.n;W.num=rq.n-1}
   else if(G.mode==='play'){if(!W.queue.length)newSet();const q=W.queue.shift();W.peak=q.peak;W.hs=q.hs;W.setI++;W.rogue=!!q.rogue}if(rq&&rq.q){W.rogue=W.hs>1.4}if(W.rogue&&G.mode==='play'){trickCard('barrel','ROGUE WAVE!',0,0,'A huge one is coming. Paddle hard or get out of the way');shake(.2);sfx('wipe')}W.state='approach';W.crestZ=G.mode==='play'?(!rq&&ridges[0]&&ridges[0].a>.5&&ridges[0].z<-40?Math.max(-72,ridges[0].z):-72):-44;W.speed=7.2;// on the home screen the next wave is already lining up, so there's always one breaking behind you
   W.caught=false;W.px=-999;W.cx=0;W.doneT=0;G.missFlag=false;
@@ -1693,7 +1703,7 @@ window.addEventListener('keydown',e=>{
     if(k==='escape'){if($('summary').hidden)setPaused(!G.paused);return}
     if(k==='e'&&G.phase==='paddle'&&!G.paused){tryDuck();return}
     if(k==='v'&&!G.paused){G.fp=!G.fp;popup(G.fp?'First person (V to switch back)':'Chase camera',null,false);return}
-    if(k==='enter'&&ROOM.on&&$('summary').hidden&&!G.paused){e.preventDefault();openChat();return}
+    if(k==='enter'&&(ROOM.on||amDev())&&$('summary').hidden&&!G.paused){e.preventDefault();openChat();return}
     if(k==='enter'&&!$('summary').hidden){nextWave();return}
     if(e.repeat)return;keys[k]=true;if(G.paused)return;
     if(k==='t'){const show=$('trickList').classList.contains('off');setTricks(show);try{localStorage.setItem('shellbreak.tl',show?'1':'0')}catch(_){}}
@@ -1986,7 +1996,7 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;
     const rel=G.pz-W.crestZ;
     if(rel>-2&&rel<9*WSF)G.pz+=W.speed*.35*smooth(9*WSF,0,rel)*dt;
     const facing=Math.cos(G.heading)>Math.cos(1.2),inZone=zoneIn||Math.abs(G.px-W.peak)<40;
-    if(rel>.2&&rel<8*WSF&&W.crestZ>-36&&G.pspeed>(zoneIn?1.5:2.2)&&facing&&inZone){startRide();return}
+    if(rel>.2&&rel<8*WSF&&W.crestZ>-36&&G.pspeed>(ROOM.on&&ROOM.opt.party&&(W.remote||peerNear())?1:zoneIn?1.5:2.2)&&facing&&(inZone||(ROOM.on&&ROOM.opt.party&&W.remote))){startRide();return}
     if(rel<.2&&rel>-1&&!G.missFlag){G.missFlag=true;popup(G.pspeed<1.5?'Paddle harder!':!facing?'Face the beach to catch it':'Too far from the peak',null,true)}
     if(W.crestZ>=0){W.state='breaking';W.speed=3.5;W.px=W.peak}
   }
@@ -1994,7 +2004,10 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;
     const rel=G.pz-W.crestZ;
     // party wave: anyone paddling in the takeoff spot when a friend catches it (even right beside them at the peak) can drop in too
     if(((ROOM.on&&ROOM.opt.party)||CT.on)&&W.remote&&!G.caughtInside){const r=Math.abs(G.px-W.peak),ahead=W.peak+r-W.px,side=G.px>=W.peak?1:-1,facing=Math.cos(G.heading)>Math.cos(1.3);
-      if(rel>-2&&rel<9*WSF&&ahead>-10&&ahead<60&&(!SP.dir||side===SP.dir||r<10)&&G.pspeed>1&&facing){joinRide();return}}
+      const easy=ROOM.on&&ROOM.opt.party;// friends in a room: easy to get on together
+      if(easy&&rel>-4&&rel<16*WSF&&ahead>-30&&ahead<90)G.pz+=W.speed*.5*smooth(16*WSF,0,Math.max(0,rel))*dt;// the wave pulls you in toward your friend
+      if(easy?(rel>-4&&rel<14*WSF&&ahead>-30&&ahead<90&&(!SP.dir||side===SP.dir||r<22)&&G.pspeed>.35&&Math.cos(G.heading)>Math.cos(1.7)):(rel>-2&&rel<9*WSF&&ahead>-10&&ahead<60&&(!SP.dir||side===SP.dir||r<10)&&G.pspeed>1&&facing)){joinRide();return}
+      if(easy&&rel>-4&&rel<22*WSF&&ahead>-40&&ahead<110&&!G.partyHint){G.partyHint=1;popup('Party wave! Paddle (W) toward the beach to join '+((W.remote&&W.remote.name)||'your friend'),null,false)}}
     if(!G.paddlingOut&&rel>-1&&rel<5*WSF&&(Math.abs(G.px-W.peak)<W.px-W.peak||(SP.dir&&(G.px-W.peak)*SP.dir<-4&&Math.abs(G.px-W.peak)<24))&&!G.caughtInside){G.caughtInside=true;popup('Caught inside!',null,true);sfx('wipe');G.pspeed=0;burst(G.px,1,G.pz,0,5,3,90,5,.8)}
     if(W.crestZ>END_Z-3)W.state='done';// a missed wave keeps rolling through as whitewater all the way in
   }
@@ -2315,7 +2328,7 @@ function swatch(it){
     const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='7' r='4.5' fill='${it.hood?c:sk}'/>${it.hood?`<circle cx='20' cy='7.6' r='2.6' fill='${sk}'/>`:''}<rect x='14' y='12' width='12' height='13' rx='3' fill='${tor}'/><rect x='9' y='13' width='4' height='11' rx='2' fill='${arm}'/><rect x='27' y='13' width='4' height='11' rx='2' fill='${arm}'/>${cv==='spring'?`<rect x='9' y='13' width='4' height='5' rx='2' fill='${c}'/><rect x='27' y='13' width='4' height='5' rx='2' fill='${c}'/>`:''}<rect x='14.5' y='24' width='4.5' height='13' rx='2' fill='${leg}'/><rect x='21' y='24' width='4.5' height='13' rx='2' fill='${leg}'/>${cv?`<rect x='14.5' y='24' width='11' height='${cv==='spring'?5:3}' rx='1.5' fill='${c}'/>`:`<rect x='14' y='23' width='12' height='6' rx='2' fill='${ITEM[save.eq.shorts].col}'/>`}${it.boots?`<rect x='14' y='35' width='5' height='3' rx='1' fill='${c}'/><rect x='21' y='35' width='5' height='3' rx='1' fill='${c}'/>`:''}</svg>`;
     return `background:rgba(255,255,255,.06) url('data:image/svg+xml,${encodeURIComponent(svg).replace(/\'/g,"%27")}') center/contain no-repeat`}
   if(it.cat==='wsCol')return `background:linear-gradient(135deg,${it.col} 0 62%,${it.panel} 62% 72%,${it.col} 72%)`;
-  if(it.cat==='art'){const arts={artNone:deck,artLegend:'radial-gradient(circle,#ffd666 0 18%,#1b2f6b 19% 60%,#0a1638 61%)',artStripe:`linear-gradient(90deg,${deck} 44%,#0b4a57 44% 56%,${deck} 56%)`,artRails:`linear-gradient(90deg,#ff6b57 12%,${deck} 12% 88%,#ff6b57 88%)`,artFlame:`linear-gradient(0deg,#ff6b57,#ffc04d 50%,${deck} 51%)`,artCheck:'repeating-conic-gradient(#16181c 0 25%,#f4f1ea 0 50%) 0 0/16px 16px',artWave:`radial-gradient(circle,#13a7a0 0 22%,${deck} 23%)`,artCandy:'repeating-linear-gradient(45deg,#d4202c 0 6px,#fff 6px 12px)',artSnow:`radial-gradient(circle 3px,#fff 0 90%,transparent) 0 0/12px 12px,${deck}`,artEgg:'radial-gradient(circle 2px,#a8741a 0 90%,transparent) 0 0/9px 9px,linear-gradient(135deg,#ffe48a,#d9a521)',artRocket:'linear-gradient(115deg,transparent 45%,#ffd23a 45% 55%,transparent 55%),linear-gradient(180deg,#7a1020,#e0262f 45%,#ff9a2a)'};return 'background:'+arts[it.id]}
+  if(it.cat==='art'){const arts={artNone:deck,artB50:'linear-gradient(160deg,#ff8a5c 0%,#ff5e8a 30%,#7b5cff 62%,#14b8c8 100%)',artLegend:'radial-gradient(circle,#ffd666 0 18%,#1b2f6b 19% 60%,#0a1638 61%)',artStripe:`linear-gradient(90deg,${deck} 44%,#0b4a57 44% 56%,${deck} 56%)`,artRails:`linear-gradient(90deg,#ff6b57 12%,${deck} 12% 88%,#ff6b57 88%)`,artFlame:`linear-gradient(0deg,#ff6b57,#ffc04d 50%,${deck} 51%)`,artCheck:'repeating-conic-gradient(#16181c 0 25%,#f4f1ea 0 50%) 0 0/16px 16px',artWave:`radial-gradient(circle,#13a7a0 0 22%,${deck} 23%)`,artCandy:'repeating-linear-gradient(45deg,#d4202c 0 6px,#fff 6px 12px)',artSnow:`radial-gradient(circle 3px,#fff 0 90%,transparent) 0 0/12px 12px,${deck}`,artEgg:'radial-gradient(circle 2px,#a8741a 0 90%,transparent) 0 0/9px 9px,linear-gradient(135deg,#ffe48a,#d9a521)',artRocket:'linear-gradient(115deg,transparent 45%,#ffd23a 45% 55%,transparent 55%),linear-gradient(180deg,#7a1020,#e0262f 45%,#ff9a2a)'};return 'background:'+arts[it.id]}
   if(it.col)return `background:${it.col}`;
   return 'background:rgba(255,255,255,.1)';
 }
@@ -2339,12 +2352,12 @@ function renderLocker(){
   const grid=document.createElement('div');grid.className='opts';
   for(const it of sl.items){const b=document.createElement('button');b.type='button';const eq=save.eq[sl.key]===it.id,own=owns(it.id);
     b.className='opt'+(eq?' eq':'')+(preview===it.id?' sel':'');
-    b.innerHTML=`<span class="sw" style="${swatch(it)}"></span><b></b><span class="price${eq?' eqt':''}">${eq?(lockerKind==='board'?'Riding':'Wearing'):own?'Owned':it.excl?'🔒 Day 50':shellSvg+it.price}</span>`;
+    b.innerHTML=`<span class="sw" style="${swatch(it)}"></span><b></b><span class="price${eq?' eqt':''}">${eq?(lockerKind==='board'?'Riding':'Wearing'):own?'Owned':it.excl?(it.lock||'🔒'):shellSvg+it.price}</span>`;
     b.querySelector('b').textContent=it.name;b.addEventListener('click',()=>clickItem(it));grid.appendChild(b)}
   body.appendChild(grid);
   if(openSlot==='shape')body.appendChild(statsBlock(preview&&ITEM[preview].cat==='shape'?preview:save.eq.shape));
   const row=$('buyRow'),buy=$('buyBtn'),msg=$('buyMsg');
-  if(preview&&!owns(preview)&&ITEM[preview].excl){const it=ITEM[preview];row.hidden=false;buy.hidden=true;msg.textContent='Trying on '+it.name+'. Exclusive: '+it.excl+'. Keep a 50 day login streak to earn it.'}
+  if(preview&&!owns(preview)&&ITEM[preview].excl){const it=ITEM[preview];row.hidden=false;buy.hidden=true;msg.textContent='Trying on '+it.name+'. Exclusive: '+it.excl+'. '+(it.hint||'')}
   else if(preview&&!owns(preview)){const it=ITEM[preview],short=it.price-save.shells;row.hidden=false;buy.hidden=false;buy.innerHTML='Buy '+shellSvg+' '+it.price;buy.disabled=short>0;
     msg.textContent=short>0?`Trying on ${it.name}. Surf to earn ${short} more shells.`:`Trying on ${it.name}${it.desc?'. '+it.desc:''}.`}
   else row.hidden=true;
@@ -2597,7 +2610,10 @@ function devBadge(n){const sp=document.createElement('span');sp.className='devTa
 async function devsFetch(){try{const r=await rpc('surf_devs',{});DEVS=new Set((r||[]).map(x=>String(x).toLowerCase()));refreshHome()}catch(e){}}
 // shells granted on the server (the developers' 50,000), collected once
 async function claimGrant(){if(!NET.token)return;try{const r=await rpc('surf_claim',{p_token:NET.token});if(r&&r.dev)DEVS.add(String(NET.name).toLowerCase());
-    if(r&&r.grant>0){save.shells+=r.grant;persist();updateShellHud(true);await cloudPush();sfx('shell');toast('🛠️','Developer bonus!','+'+r.grant.toLocaleString()+' shells')}refreshHome()}catch(e){}}
+    let ch=false;if(r&&r.grant>0){save.shells+=r.grant;ch=true;sfx('shell');toast(r.from?'🎁':'🛠️',r.from?'Gift from '+r.from+'!':'Developer bonus!','+'+r.grant.toLocaleString()+' shells')}
+    if(r&&r.b50&&!save.owned.includes('artB50')){save.owned.push('artB50');ch=true;setTimeout(()=>toast('🌅','Before 50 Players!','You were one of the first 50 players. Your exclusive board is in the locker'),r.grant>0?3500:0)}
+    if(ch){persist();updateShellHud(true);await cloudPush()}refreshHome()}catch(e){}}
+setInterval(()=>{if(NET.token&&!document.hidden)claimGrant()},60000);// gifts arrive within a minute
 async function cloudCheck(){if(!NET.token)return;try{const me=await rpc('surf_me',{p_token:NET.token});if(me.name&&me.name!==NET.name)setAcct(NET.token,me.name);
     if(me.save&&me.save_updated&&(!cloudT||new Date(me.save_updated)>new Date(cloudT))){adoptCloud(me.save,me.save_updated);return}
     if(!me.save)cloudPush()}catch(e){}finally{setTimeout(claimGrant,1500)}}
@@ -3036,6 +3052,7 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
   ch.on('broadcast',{event:'r'},({payload})=>roomRide(payload));
   ch.on('broadcast',{event:'h'},({payload})=>heatStart(payload));
   ch.on('broadcast',{event:'m'},({payload})=>chatGot(payload));
+  ch.on('broadcast',{event:'dv'},({payload})=>devGot(payload));
   let settled=false;
   ch.subscribe(async status=>{
     if(status==='SUBSCRIBED'){await ch.track(ROOM.me).catch(()=>{});
@@ -3078,14 +3095,14 @@ let sendT=0,stateT=0;
 function roomTick(dt){
   // host: run the shared wave clock
   if(clockOwner().id===myId){const c=ROOM.clock;c.timer-=dt;
-    if(c.timer<=0){if(!c.q.length){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.random()*(n-1));c.q=[];c.setN=n;c.setI=0;for(let i=0;i<n;i++)c.q.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:i===big?rnd(1.08,1.2):rnd(.8,1.02)})}
-      const q=c.q.shift();c.n++;c.setI++;const m={n:c.n,peak:q.peak,hs:q.hs,seed:rnd(0,TAU*4),setN:c.setN,setI:c.setI,q:c.q.slice()};c.timer=c.q.length?10:rnd(22,28);roomSend('w',m);roomWave(m,true)}
+    if(c.timer<=0){if(!c.q.length){const n=3+Math.floor(Math.random()*3);c.q=[];c.setN=n;c.setI=0;for(let i=0;i<n;i++)c.q.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:Math.min(1.8,DEVW.mul*(i===n-1?rnd(1.16,1.28):lerp(.82,1.02,i/(n-1))+rnd(-.03,.03)))})}// same sets as solo: 3 to 5 waves building to the biggest
+      if(DEVW.rogue>0){DEVW.rogue=0;c.q.unshift({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1})}const q=c.q.shift();c.n++;c.setI++;const m={n:c.n,peak:q.peak,hs:q.hs,seed:rnd(0,TAU*4),setN:c.setN,setI:c.setI,q:c.q.slice()};c.timer=c.q.length?10:rnd(22,28);roomSend('w',m);roomWave(m,true)}
     stateT-=dt;if(stateT<=0){stateT=2;const H=ROOM.heat,hh=H&&!H.done?{id:H.id,toStart:H.start-Date.now(),left:H.end-Date.now(),dur:H.dur}:null;roomSend('st',{t:c.timer,n:c.n,setN:c.setN,setI:c.setI,q:c.q,heat:hh})}}
   else ROOM.clock.timer=Math.max(0,ROOM.clock.timer-dt);
   heatTick();
   // apply a wave that arrived while we were busy
-  if(ROOM.pending&&Date.now()-ROOM.pending.t>8000)ROOM.pending=null;
-  if(ROOM.pending&&canTakeWave()){spawnWave(ROOM.pending.m);ROOM.pending=null}
+  if(ROOM.pending&&Date.now()-ROOM.pending.t>25000)ROOM.pending=null;
+  if(ROOM.pending&&canTakeWave()){roomSpawn(ROOM.pending.m,ROOM.pending.t);ROOM.pending=null}
   // send my surfer
   sendT-=dt;const riding=G.mode==='play'&&G.phase==='ride';
   if(sendT<=0){sendT=riding?.1:G.mode==='play'?.25:1;const r=surfer.root,pq=r.quaternion,f2=v=>Math.round(v*100)/100,f3=v=>Math.round(v*1000)/1000;
@@ -3093,7 +3110,7 @@ function roomTick(dt){
     const m={t:Math.round(performance.now()),ph:G.mode!=='play'?'beach':G.phase,s:SP.id,po:pose,x:f2(r.position.x),y:f2(r.position.y),z:f2(r.position.z)};
     if(riding){m.n=W.rid;m.k=[f2(wx(G.x)),f3(G.s),f3(G.theta),G.dir,f2(G.om||0)];if(G.air)m.air=[f2(G.air.y),f2(G.air.vy),f3(G.air.spin),f3(G.air.flip)];
       if(!G.air&&!G.wipeT)m.b=[f2(BD.c),f2(BD.t),f2(BD.w),f2(BD.a)];if(G.wipeT)m.q=[f3(pq.x),f3(pq.y),f3(pq.z),f3(pq.w)];m.sc=G.score;
-      if(W.owner===myId)m.wz=[f2(W.crestZ),f2(W.px)]}
+      m.wz=[f2(W.crestZ),f2(W.px)]}
     else if(G.mode==='play'){m.k=[f2(G.heading),f2(G.pspeed)];if(W.owner===myId&&W.state!=='idle'&&W.rid)m.wz=[f2(W.crestZ),f2(W.px)],m.n=W.rid}
     roomSend('p',m)}
   // draw friends: predict ahead from their last update, then ease the drawn surfer toward that
@@ -3130,13 +3147,24 @@ function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;const O=P.k,V=P.kv||(P
   if(same){V.x=m.ph==='ride'&&m.k?V.x:cl((m.x-O.x)/sdt,30);V.z=cl((m.z-O.z)/sdt,30)}else{V.x=V.z=0}
   P.k=m;P.last=Date.now();P.ph=m.ph;P.spot=m.s;P.sc=m.sc||0;
   // the first rider on a wave keeps everyone's copy of it lined up
+  if(m.wz&&m.ph==='ride'&&m.n&&m.n!==W.rid&&!(W.remote&&peerOnWave()))roomJump(m.n,m.id,m.wz[0],m.wz[1]);
   if(m.wz&&m.n===W.rid&&W.owner===m.id&&W.state!=='idle'){const dz=m.wz[0]+W.speed*.08-W.crestZ,dp=m.wz[1]+(W.peelSpeed||0)*.08-W.px;if(Math.abs(dz)<10)W.crestZ+=dz*.35;if(Math.abs(dp)<20)W.px+=dp*.35}}
 // ----- shared waves
-function canTakeWave(){return G.mode==='play'&&G.phase==='paddle'&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&!W.caught&&W.crestZ>12))}
-function roomWave(m){const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?10:24;
+function peerOnWave(){if(!W.rid)return false;const now=Date.now();for(const id in ROOM.peers){const P=ROOM.peers[id];if(P.ph==='ride'&&P.k&&P.k.n===W.rid&&now-P.last<2500)return true}return false}
+function peerNear(){for(const id in ROOM.peers){const P=ROOM.peers[id];if(P.vis&&Math.hypot(P.S.root.position.x-G.px,P.S.root.position.z-G.pz)<25)return true}return false}
+function canTakeWave(){return G.mode==='play'&&G.phase==='paddle'&&!peerOnWave()&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&!W.caught&&W.crestZ>12))}
+// a room wave that turns up late on this screen is moved on by the time that has passed, so everyone's copy is in the same place
+function waveFF(sec){sec=Math.min(sec,30);for(let t=0;t<sec;t+=.05){const dt=Math.min(.05,sec-t);updateWaveTime(dt);if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3.5;W.px=W.peak}
+  if(W.state==='breaking'&&(W.crestZ>END_Z-3||W.px-W.peak>360)){W.state='done'}}}
+function roomSpawn(m,at){spawnWave(m);const late=(Date.now()-(at||Date.now()))/1000;if(late>.3)waveFF(late)}
+// a friend is riding a room wave you don't have on screen: switch to it, lined up with them
+function roomJump(n,id,cz,px){const k=ROOM.wv&&ROOM.wv[n];if(!k||G.mode!=='play'||G.phase!=='paddle'||W.rid===n)return false;const P=ROOM.peers[id];
+  spawnWave(k.m);W.state='breaking';W.speed=2.6;W.crestZ=cz;W.px=px!=null?px:k.m.peak;W.owner=id;W.remote={id,name:P?P.name:'A friend'};if(ROOM.pending&&ROOM.pending.m.n<=n)ROOM.pending=null;return true}
+function roomWave(m){ROOM.wv=ROOM.wv||{};ROOM.wv[m.n]={m,at:Date.now()};for(const k in ROOM.wv)if(+k<m.n-6)delete ROOM.wv[k];const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?10:24;
   if(canTakeWave())spawnWave(m);else ROOM.pending={m,t:Date.now()}}
 function roomState(m){if(m.heat&&(!ROOM.heat||ROOM.heat.id!==m.heat.id))heatStart(m.heat,true);if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
 function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';if(!ROOM.taken[m.n])ROOM.taken[m.n]=m.id;
+  if(G.mode==='play'&&W.rid!==m.n&&G.phase==='paddle'&&ROOM.wv&&ROOM.wv[m.n]&&!(W.caught)){spawnWave(ROOM.wv[m.n].m);if(ROOM.pending&&ROOM.pending.m.n<=m.n)ROOM.pending=null}
   if(G.mode!=='play'||W.rid!==m.n)return;
   if(G.phase==='paddle'&&(W.state==='approach'||!W.remote)){W.remote={id:m.id,name};W.remoteDir=m.dir;W.owner=m.id;W.state='breaking';W.speed=2.6;W.peak=m.peak;W.px=m.px!=null?m.px:m.peak;W.crestZ=m.cz;popup(ROOM.opt.party?name+' caught it! Paddle onto the shoulder to join':name+' caught it!',null,!ROOM.opt.party)}
   else if(G.phase==='paddle'){if(!W.remote)W.remote={id:m.id,name};popup(name+' joined the party wave!',null,false)}
@@ -3208,14 +3236,68 @@ function heatReward(){const H=ROOM.heat;if(!H||H.paid)return;H.paid=true;const r
 /* ---------- Room chat ---------- */
 const BAD=/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick\w*|piss\w*|bastard\w*|slut\w*|whore\w*|fag\w*|nigg\w*|retard\w*|wank\w*|twat\w*|asshole\w*|arsehole\w*)\b/gi;
 const clean=t=>String(t||'').slice(0,80).replace(BAD,m=>m[0]+'*'.repeat(m.length-1));
+// ---- dev commands: only Gman and Chicken Joe. The server checks the account every time, so typing them on any other account does nothing.
+const DEVW={mul:1,rogue:0};const amDev=()=>!!NET.token&&isDev(NET.name);
+function devNote(t){ROOM.chat=(ROOM.chat||[]).concat({id:'sys',n:'🛠️',t,at:Date.now(),col:'#ffc04d'}).slice(-30);renderChat();const lf=document.querySelector('.lobbyChat .feed');if(lf&&!$('room').hidden)renderRoom()}
+function devApply(c){const by=c.by||'A dev';
+  if(c.cmd==='rogue'){DEVW.rogue++;if(ROOM.on&&clockOwner().id===myId){ROOM.clock.q.unshift({peak:ZONE.x-SP.dir*4,hs:Math.min(1.8,1.55*Math.max(1,DEVW.mul)),rogue:1});ROOM.clock.timer=Math.min(ROOM.clock.timer,3);DEVW.rogue--}
+    else if(!ROOM.on){W.queue.unshift({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1});DEVW.rogue--}toast('🌊',by+' sent a ROGUE WAVE!','Paddle hard or get out of the way');shake(.15)}
+  if(c.cmd==='height'){DEVW.mul=Math.max(.5,Math.min(1.5,+c.arg||1));toast('📏',by+' changed the waves',DEVW.mul===1?'Back to normal size':DEVW.mul>1?'Bigger waves: '+Math.round(DEVW.mul*100)+'%':'Smaller waves: '+Math.round(DEVW.mul*100)+'%')}
+  if(c.cmd==='gift'&&NET.token&&String(c.to||'').toLowerCase()===String(NET.name).toLowerCase())claimGrant()}
+async function devCmd(t){const a=t.slice(1).trim().split(/\s+/),cmd=(a[0]||'').toLowerCase();
+  if(!amDev()){devNote('Commands are for developers only.');return}
+  if(cmd==='help'||!cmd){devNote('/give name amount · /rogue · /height 0.5 to 1.5 · /height normal');return}
+  try{if(cmd==='give'){const amt=Math.round(+String(a[a.length-1]).replace(/[, ]/g,'')),name=a.slice(1,-1).join(' ');if(!name||!(amt>0)){devNote('Use: /give name amount');return}
+      const r=await rpc('surf_dev_give',{p_token:NET.token,p_name:name,p_amount:amt});devNote('Gave '+r.amount.toLocaleString()+' shells to '+r.name);
+      if(ROOM.on){const id=await rpc('surf_dev_cmd',{p_token:NET.token,p_room:ROOM.code,p_cmd:'gift',p_arg:r.amount});roomSend('dv',{c:id,to:r.name})}
+      if(r.name.toLowerCase()===String(NET.name).toLowerCase())claimGrant();return}
+    if(cmd==='rogue'||cmd==='height'){let v=null;if(cmd==='height'){const w=(a[1]||'').toLowerCase();v=w==='normal'||w==='reset'?1:w==='big'?1.4:w==='small'?.6:+w;if(!(v>=.5&&v<=1.5)){devNote('Use: /height 0.5 to 1.5 (1 is normal)');return}}
+      if(ROOM.on){const id=await rpc('surf_dev_cmd',{p_token:NET.token,p_room:ROOM.code,p_cmd:cmd,p_arg:v});roomSend('dv',{c:id})}
+      devApply({cmd,arg:v,by:'You'});return}
+    devNote('Unknown command. Type /help')}catch(e){devNote(e.code==='no_player'?'No player with that name.':e.code==='bad_amount'?'Give between 1 and 100,000 shells.':e.code==='not_dev'?'Commands are for developers only.':errText(e))}}
+// someone in the room sent a dev command: ask the server if it's real before doing anything
+async function devGot(m){if(!m||!m.c)return;try{const c=await rpc('surf_cmd_get',{p_id:+m.c});if(!c||c.room!==ROOM.code)return;c.to=m.to;
+  if(c.cmd==='gift'){devApply(c);if(m.to)devNote(c.by+' gave '+(+c.arg).toLocaleString()+' shells to '+m.to);return}devApply(c)}catch(e){}}
+// ---- autocomplete for / commands (developers only)
+const DEV_CMDS=[['/give','name amount','Give shells to a player'],['/rogue','','Send a rogue wave'],['/height','0.5 to 1.5','Make the waves smaller or bigger (1 = normal)'],['/help','','Show the commands']];
+let acSel=0;function acList(){const i=$('chatIn'),v=i.value;if(!amDev()||!/^\/\S*$/.test(v))return[];return DEV_CMDS.filter(c=>c[0].startsWith(v.toLowerCase()))}
+function acRender(){let b=$('acBox');if(!b){b=document.createElement('div');b.id='acBox';$('chatBox').prepend(b)}const L=acList();b.hidden=!L.length;b.innerHTML='';acSel=Math.min(acSel,Math.max(0,L.length-1));
+  L.forEach((c,k)=>{const d=document.createElement('div');if(k===acSel)d.className='on';const bb=document.createElement('b');bb.textContent=c[0];d.append(bb,' '+c[1]);const sm=document.createElement('small');sm.textContent=c[2];d.appendChild(sm);
+    d.addEventListener('mousedown',e=>{e.preventDefault();acPick(c)});b.appendChild(d)})}
+function acPick(c){const i=$('chatIn');i.value=c[0]+(c[1]?' ':'');i.focus();acRender()}
+$('chatIn').addEventListener('input',()=>{acSel=0;acRender()});
+$('chatIn').addEventListener('keydown',e=>{const L=acList();if(!L.length)return;
+  if(e.key==='Tab'||(e.key==='Enter'&&($('chatIn').value!==L[acSel][0]||L[acSel][1]!==''))){e.preventDefault();e.stopImmediatePropagation();acPick(L[acSel])}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();acSel=(acSel+(e.key==='ArrowDown'?1:L.length-1))%L.length;acRender()}},true);
+// ---- the admin panel: a button that only the two developer accounts see
+function adminSync(){let b=$('adminBtn');if(!b){b=document.createElement('button');b.id='adminBtn';b.type='button';b.textContent='🛠️ Admin';b.onclick=adminOpen;document.body.appendChild(b)}b.hidden=!amDev();const pl=G.mode==='play';b.style.top=pl?'72px':'';b.style.right=pl?'14px':'';b.style.left=pl?'auto':'';b.style.bottom=pl?'auto':''}
+setInterval(adminSync,1000);
+function adminOpen(){if(!amDev())return;for(const k in keys)keys[k]=false;let P=$('adminPanel');if(P)P.remove();P=document.createElement('div');P.id='adminPanel';
+  const h=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};const card=h('div','card');const x=h('button','x','✕');x.type='button';x.onclick=()=>P.remove();
+  card.append(x,h('h3',null,'🛠️ Admin panel'),h('small',null,'Only Gman and Chicken Joe can see this. You can also type the commands in chat: press Enter, then type /'));
+  const msg=h('div','msg');const say=t=>{msg.textContent=t};
+  const run=async t=>{say('…');const before=(ROOM.chat||[]).length;await devCmd(t);const L=ROOM.chat||[];say(L.length>before?L[L.length-1].t:'Done ✓')};
+  // give
+  const s1=h('div','sec');s1.append(h('b',null,'🐚 Give shells'),h('small',null,'Type a player’s username. They get the shells within a minute, or straight away if they’re in your room.'));
+  const r1=h('div','row'),nm=h('input'),am=h('input');nm.type='text';nm.placeholder='Username';nm.maxLength=16;am.type='number';am.min=1;am.max=100000;am.value=1000;const gb=h('button','btn gold','Give');gb.type='button';
+  gb.onclick=()=>{const n=nm.value.trim(),a=Math.round(+am.value);if(!n||!(a>0)){say('Type a username and an amount.');return}run('/give '+n+' '+a)};r1.append(nm,am,gb);s1.appendChild(r1);
+  // rogue
+  const s2=h('div','sec');s2.append(h('b',null,'🌊 Rogue wave'),h('small',null,ROOM.on?'Everyone in room '+ROOM.code+' gets a huge wave in a few seconds.':'Sends a huge wave in your solo session. In a room, everyone gets it.'));
+  const rb=h('button','btn','Send a rogue wave');rb.type='button';rb.onclick=()=>run('/rogue');s2.appendChild(rb);
+  // height
+  const s3=h('div','sec');s3.append(h('b',null,'📏 Wave height'),h('small',null,'1 is normal. Applies from the next set.'));const r3=h('div','row'),sl=h('input'),lb=h('b',null,'');sl.type='range';sl.min=.5;sl.max=1.5;sl.step=.1;sl.value=DEVW.mul;
+  const upd=()=>{lb.textContent=Math.round(sl.value*100)+'%'};sl.oninput=upd;upd();const hb=h('button','btn','Set');hb.type='button';hb.onclick=()=>run('/height '+sl.value);const nb=h('button','btn ghost','Normal');nb.type='button';nb.onclick=()=>{sl.value=1;upd();run('/height 1')};
+  r3.append(sl,lb,hb,nb);s3.appendChild(r3);
+  card.append(s1,s2,s3,msg);P.appendChild(card);P.addEventListener('click',e=>{if(e.target===P)P.remove()});P.addEventListener('keydown',e=>{if(e.key==='Escape')P.remove();e.stopPropagation()});P.addEventListener('keyup',e=>e.stopPropagation());
+  document.body.appendChild(P);nm.focus()}
 const QUICK=['🤙','Nice one!','Party wave!','Your wave','Mine!','GG'];
-function chatSend(t){t=clean(t).trim();if(!t||!ROOM.on)return;const m={t,n:myName()};roomSend('m',m);m.id=myId;chatGot(m,true)}
+function chatSend(t){if(/^\s*\//.test(t||'')){devCmd(String(t).trim());return}t=clean(t).trim();if(!t||!ROOM.on)return;const m={t,n:myName()};roomSend('m',m);m.id=myId;chatGot(m,true)}
 function chatGot(m,mine){const P=ROOM.peers[m.id];const msg={id:m.id,n:mine?myName():(P?P.name:clean(m.n)||'Surfer'),t:clean(m.t),at:Date.now(),col:mine?peerColor(myId):(P?P.col:'#fff')};
   ROOM.chat=(ROOM.chat||[]).concat(msg).slice(-30);renderChat();if(!mine)sfx('pump');const lf=document.querySelector('.lobbyChat .feed');if(lf&&!$('room').hidden)renderRoom()}
-function renderChat(){const c=$('chat');c.hidden=!(ROOM.on&&G.mode==='play');if(c.hidden)return;const f=$('chatFeed');f.innerHTML='';
+function renderChat(){const c=$('chat');c.hidden=!((ROOM.on||amDev())&&G.mode==='play');if(c.hidden)return;const f=$('chatFeed');f.innerHTML='';
   for(const m of (ROOM.chat||[]).slice(-6)){const d=document.createElement('div');d.dataset.at=m.at;const b=document.createElement('b');b.style.color=m.col;b.textContent=m.n;d.append(b,m.t);f.appendChild(d)}chatFade()}
 function chatFade(){const now=Date.now();for(const d of $('chatFeed').children)d.classList.toggle('old',now-(+d.dataset.at)>12000)}
-function openChat(){renderChat();$('chat').classList.add('open');$('chatBox').hidden=false;$('chatTip').hidden=true;for(const k in keys)keys[k]=false;const i=$('chatIn');i.value='';i.focus()}
+function openChat(){renderChat();setTimeout(()=>{if(typeof acRender==='function')acRender()},0);$('chat').classList.add('open');$('chatBox').hidden=false;$('chatTip').hidden=true;for(const k in keys)keys[k]=false;const i=$('chatIn');i.value='';i.focus()}
 function closeChat(){$('chat').classList.remove('open');$('chatBox').hidden=true;$('chatTip').hidden=false;$('chatIn').blur()}
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){chatSend($('chatIn').value);closeChat();e.preventDefault()}else if(e.key==='Escape'){closeChat();e.preventDefault()}e.stopPropagation()});
 $('chatIn').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('chatIn')&&!$('chatBox').contains(document.activeElement))closeChat()},150));
