@@ -586,7 +586,7 @@ THREE.ColorManagement.legacyMode=false;
 
 /* ================= Save ================= */
 const SAVE_KEY='shellbreak.v1';
-const defaultSave={name:'Surfer',shells:25,owned:[],eq:{char:'chHuman',skin:'skin2',hair:'hairShort',hairCol:'hcBrown',head:'headNone',eyes:'eyNone',top:'topRed',shorts:'shBlue',shape:'shortboard',deck:'dkWhite',art:'artNone',fin:'finBlack'},best:{pipeline:0},waves:0,spot:'pipeline'};
+const defaultSave={name:'Surfer',shells:25,owned:[],eq:{char:'chHuman',skin:'skin2',hair:'hairShort',hairCol:'hcBrown',head:'headNone',eyes:'eyNone',top:'topRed',shorts:'shBlue',shape:'shortboard',tail:'tlStock',finSet:'fsStock',deck:'dkWhite',art:'artNone',fin:'finBlack',wetsuit:'wsNone',wsCol:'wcBlack'},best:{pipeline:0},waves:0,spot:'pipeline'};
 let save=JSON.parse(JSON.stringify(defaultSave));
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){Object.assign(save,s);save.eq=Object.assign({},defaultSave.eq,s.eq||{});save.best=Object.assign({},defaultSave.best,s.best||{})}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}if(typeof cloudDirty==='function')cloudDirty()}
@@ -604,16 +604,48 @@ const LOCKER={
    {key:'head',label:'Headwear',items:[{id:'headNone',name:'Nothing'},{id:'headBand',name:'Headband',col:'#ff6b57',price:12},{id:'headCap',name:'Surf cap',col:'#ffc04d',price:25},{id:'headHelmet',name:'Big-wave helmet',col:'#f3fbff',price:70},{id:'headSanta',name:'🎄 Santa hat',col:'#d4202c'},{id:'headElf',name:'🎄 Elf hat',col:'#1f8a4c',price:40},{id:'headAntlers',name:'🎄 Antlers',col:'#7a5230',price:60}]},
    {key:'eyes',label:'Eyewear',items:[{id:'eyNone',name:'Nothing'},{id:'eySun',name:'Sunnies',col:'#141414',price:20},{id:'eyMirror',name:'Mirror shades',col:'#5fd0ff',price:45}]},
    {key:'top',label:'Top',items:[{id:'topRed',name:'Lifeguard red',col:'#d8323a'},{id:'topSanta',name:'🎄 Santa suit',col:'#c8202a',price:150,suit:true,trim:'#ffffff'},{id:'topElf',name:'🎄 Elf vest',col:'#1f8a4c',price:60,trim:'#d4202c'},{id:'topNavy',name:'Navy rash vest',col:'#1d2f5c'},{id:'topTeal',name:'Teal rash vest',col:'#13a7a0',price:10},{id:'topYellow',name:'Sunshine',col:'#ffd23f',price:20},{id:'topSuit',name:'Full wetsuit',col:'#17191d',price:40,suit:true},{id:'topLava',name:'Lava wetsuit',col:'#ff7a1a',price:60,suit:true},{id:'topGold',name:'★ Champion gold suit',col:'#d9a521',price:600,suit:true},{id:'topChrome',name:'★ Chrome legend suit',col:'#aeb8c4',price:900,suit:true}]},
-   {key:'shorts',label:'Shorts',items:[{id:'shBlue',name:'Ocean blue',col:'#2a62c9'},{id:'shPine',name:'🎄 Pine green',col:'#1e6b46',price:25},{id:'shBlack',name:'Black',col:'#202226'},{id:'shOrange',name:'Orange',col:'#ff8c2b',price:15},{id:'shStripe',name:'Retro stripe',col:'#f3fbff',price:25,pattern:'stripe'},{id:'shFloral',name:'Hibiscus',col:'#e04f86',price:35,pattern:'floral'}]}]}
+   {key:'shorts',label:'Shorts',items:[{id:'shBlue',name:'Ocean blue',col:'#2a62c9'},{id:'shPine',name:'🎄 Pine green',col:'#1e6b46',price:25},{id:'shBlack',name:'Black',col:'#202226'},{id:'shOrange',name:'Orange',col:'#ff8c2b',price:15},{id:'shStripe',name:'Retro stripe',col:'#f3fbff',price:25,pattern:'stripe'},{id:'shFloral',name:'Hibiscus',col:'#e04f86',price:35,pattern:'floral'}]},
+   {key:'wetsuit',label:'Wetsuit',items:[
+    {id:'wsNone',name:'Boardies and top',desc:'Warm water only (24°C and up)',warm:0},
+    {id:'wsSpring',name:'2mm springsuit',price:25,desc:'Short arms and legs. About 20–24°C',warm:1.5,cover:'spring'},
+    {id:'ws32',name:'3/2 full suit',price:40,desc:'The everyday suit. About 16–20°C',warm:3,cover:'full'},
+    {id:'ws43',name:'4/3 full suit',price:70,desc:'Cold water, a bit stiffer. About 12–16°C',warm:4,cover:'full'},
+    {id:'ws54',name:'5/4 hooded + booties',price:110,desc:'Freezing water. Warmest, stiffest',warm:5,cover:'full',hood:1,boots:1}]},
+   {key:'wsCol',label:'Wetsuit colour',items:[
+    {id:'wcBlack',name:'Classic black',col:'#17191d',panel:'#454b55'},{id:'wcCharcoal',name:'Charcoal',col:'#3a3f47',panel:'#17191d'},
+    {id:'wcNavy',name:'Navy',col:'#1b2a4e',panel:'#4f6fa8',price:10},{id:'wcTeal',name:'Teal',col:'#0f7f7c',panel:'#17191d',price:15},
+    {id:'wcOcean',name:'Ocean blue',col:'#1f6fd0',panel:'#f3fbff',price:15},{id:'wcRed',name:'Racing red',col:'#c8202a',panel:'#17191d',price:20},
+    {id:'wcLava',name:'Lava orange',col:'#ff7a1a',panel:'#17191d',price:20},{id:'wcLime',name:'Lime',col:'#8fd14f',panel:'#17191d',price:20},
+    {id:'wcPink',name:'Hot pink',col:'#ff5fa2',panel:'#17191d',price:25},{id:'wcPurple',name:'Purple',col:'#6b3fb5',panel:'#ffd23f',price:25},
+    {id:'wcYellow',name:'Hi-vis yellow',col:'#ffd23f',panel:'#17191d',price:25},{id:'wcWhite',name:'Arctic white',col:'#e9eef2',panel:'#2a62c9',price:35},
+    {id:'wcCamo',name:'Kelp camo',col:'#3f5a34',panel:'#7a6a3a',price:40},{id:'wcGold',name:'★ Gold',col:'#d9a521',panel:'#17191d',price:300}]}]}
  ]},
  board:{title:'Board',sections:[
   {title:'Board',slots:[
    {key:'shape',label:'Shape',items:[
-    {id:'shortboard',name:'Shortboard',desc:'Good at everything',stats:{speed:1,turn:1,air:1,pump:1}},
-    {id:'fish',name:'Twin fish',price:40,desc:'Fast and easy to pump',stats:{speed:1.1,turn:.95,air:.85,pump:1.25}},
-    {id:'longboard',name:'Longboard',price:60,desc:'Smooth and steady',stats:{speed:1.05,turn:.72,air:.55,pump:.85}},
-    {id:'skypin',name:'Sky pin',price:90,desc:'Built for big airs',stats:{speed:1,turn:1.15,air:1.4,pump:1.05}},
-    {id:'gun',name:'Pipe gun',price:120,desc:'Top speed in big barrels',stats:{speed:1.25,turn:.82,air:.75,pump:.9}}]},
+    {id:'shortboard',name:'Shortboard',desc:'5\'10" thruster. Good at everything',stats:{speed:1,turn:1,air:1,pump:1,grip:1}},
+    {id:'groveler',name:'Groveler',price:30,desc:'5\'4" wide and flat. Flies in small waves',stats:{speed:1.06,turn:1.08,air:.95,pump:1.3,grip:.9}},
+    {id:'fish',name:'Twin fish',price:40,desc:'5\'6" swallow tail. Fast and easy to pump',stats:{speed:1.1,turn:.95,air:.85,pump:1.25,grip:.88}},
+    {id:'quad',name:'Quad',price:55,desc:'5\'9" four fins. Drives hard down the line',stats:{speed:1.12,turn:.98,air:.9,pump:1.1,grip:1.08}},
+    {id:'skypin',name:'Sky pin',price:90,desc:'5\'9" light and snappy. Built for big airs',stats:{speed:1,turn:1.15,air:1.4,pump:1.05,grip:.95}},
+    {id:'stepup',name:'Step-up',price:80,desc:'6\'6" round pin. Holds in bigger, hollow waves',stats:{speed:1.14,turn:.92,air:.85,pump:.95,grip:1.18}},
+    {id:'egg',name:'Mid-length egg',price:50,desc:'7\'2" rounded egg. Glides and trims',stats:{speed:1.08,turn:.8,air:.6,pump:.95,grip:1.05}},
+    {id:'gun',name:'Pipe gun',price:120,desc:'7\'6" pintail. Top speed in big barrels',stats:{speed:1.25,turn:.82,air:.75,pump:.9,grip:1.25}},
+    {id:'biggun',name:'Big-wave gun',price:200,desc:'9\'6" for Jaws and Mavericks. Huge paddle speed',stats:{speed:1.35,turn:.68,air:.4,pump:.75,grip:1.35,paddle:1.18}},
+    {id:'longboard',name:'Longboard',price:60,desc:'9\'2" single fin log. Smooth and steady',stats:{speed:1.05,turn:.72,air:.55,pump:.85,grip:1.1,paddle:1.15}}]},
+   {key:'tail',label:'Tail',items:[
+    {id:'tlStock',name:"Shaper's pick",desc:'The tail this shape usually comes with'},
+    {id:'tlSquash',name:'Squash',price:10,desc:'All-round: pivots and drives',mod:{turn:1.02}},
+    {id:'tlRound',name:'Round',price:10,desc:'Smooth, drawn-out turns, more hold',mod:{grip:1.06,turn:.97}},
+    {id:'tlPin',name:'Pin',price:15,desc:'Most hold in hollow waves, slower turns',mod:{grip:1.12,turn:.92,speed:1.02}},
+    {id:'tlSwallow',name:'Swallow',price:15,desc:'Loose and quick, likes small waves',mod:{pump:1.08,turn:1.04,grip:.94}},
+    {id:'tlDiamond',name:'Diamond',price:12,desc:'Between a squash and a pin',mod:{grip:1.03,turn:1.01}}]},
+   {key:'finSet',label:'Fin setup',items:[
+    {id:'fsStock',name:"Shaper's pick",desc:'The fins this shape usually comes with'},
+    {id:'fsThruster',name:'Thruster',price:10,desc:'Three fins: control and drive',mod:{grip:1.04}},
+    {id:'fsTwin',name:'Twin',price:10,desc:'Two fins: loose and fast, slides out sooner',mod:{speed:1.04,turn:1.05,grip:.88}},
+    {id:'fsQuad',name:'Quad',price:15,desc:'Four fins: speed and hold in the pocket',mod:{speed:1.05,grip:1.06,turn:.97}},
+    {id:'fsSingle',name:'Single fin',price:10,desc:'One big fin: smooth, slow turns',mod:{turn:.85,grip:1.08,pump:.9}}]},
    {key:'deck',label:'Colour',items:[{id:'dkWhite',name:'Fresh white',col:'#f4f1ea'},{id:'dkHolly',name:'🎄 Holly red',col:'#c8202a',price:30},{id:'dkFrost',name:'🎄 Frost',col:'#dff6ff',price:30},{id:'dkSky',name:'Sky',col:'#8fd3ff'},{id:'dkSunset',name:'Sunset',col:'#ff9f5a',price:15},{id:'dkLime',name:'Lime',col:'#b7f05a',price:20},{id:'dkRose',name:'Rose',col:'#ff8fb8',price:20},{id:'dkMidnight',name:'Midnight',col:'#1c2440',price:40},{id:'dkGold',name:'★ Gold leaf',col:'#e3b341',price:400},{id:'dkHolo',name:'★ Holo violet',col:'#b9a7ff',price:750}]},
    {key:'art',label:'Artwork',items:[{id:'artNone',name:'Clean'},{id:'artCandy',name:'🎄 Candy cane',price:60},{id:'artSnow',name:'🎄 Snowflakes',price:80},{id:'artEgg',name:'🥚 Golden egg',price:4000},{id:'artRocket',name:'🚀 Rooster Rocket',price:7500},{id:'artStripe',name:'Centre stripe',price:15},{id:'artRails',name:'Painted rails',price:25},{id:'artFlame',name:'Flames',price:60},{id:'artCheck',name:'Checkerboard',price:70},{id:'artWave',name:'Wave crest',price:90}]},
    {key:'fin',label:'Fins',items:[{id:'finBlack',name:'Black',col:'#1d2228'},{id:'finClear',name:'Clear',col:'#cfeaf0'},{id:'finGold',name:'Gold',col:'#e3b341',price:30}]}]}
@@ -621,9 +653,18 @@ const LOCKER={
 };
 const ITEM={},SLOT={};
 for(const k in LOCKER)for(const s of LOCKER[k].sections)for(const sl of s.slots){SLOT[sl.key]=sl;for(const it of sl.items){it.cat=sl.key;ITEM[it.id]=it}}
-for(const k in save.eq)if(!ITEM[save.eq[k]])save.eq[k]=defaultSave.eq[k];
+for(const k in defaultSave.eq)if(!save.eq[k]||!ITEM[save.eq[k]])save.eq[k]=defaultSave.eq[k];
 const owns=id=>!ITEM[id].price||save.owned.includes(id);
-const shapeStats=()=>ITEM[save.eq.shape].stats;
+// water temperature: how warm your suit is against how warm it needs to be today
+function suitWarmth(eq){const ws=ITEM[eq.wetsuit];if(ws&&ws.warm)return ws.warm;const t=ITEM[eq.top];return t&&t.suit?3:0}
+function needWarmth(temp){return clamp((24-temp)/2.1,0,5.5)}
+function suitFor(temp){return temp>=24?'boardies':temp>=20?'a springsuit':temp>=16?'a 3/2 full suit':temp>=12?'a 4/3 full suit':'a 5/4 hooded suit'}
+function coldness(){const temp=SP&&SP.report?SP.report.temp:24,n=needWarmth(temp),w=suitWarmth(save.eq);return{cold:Math.max(0,n-w),hot:Math.max(0,w-n-1.5),temp}}
+// board stats: the shape, nudged by the tail and fin setup you chose, and by your wetsuit (thicker = warmer but stiffer)
+function shapeStats(){const eq=save.eq,b=ITEM[eq.shape]||ITEM.shortboard,d=boardDim(eq),o=Object.assign({speed:1,turn:1,air:1,pump:1,grip:1,paddle:1},b.stats);
+  const tl=(eq.tail&&eq.tail!=='tlStock')?ITEM[eq.tail]:null,fs=(eq.finSet&&eq.finSet!=='fsStock')?ITEM[eq.finSet]:null;
+  for(const m of [tl&&tl.mod,fs&&fs.mod])if(m)for(const k in m)o[k]*=m[k];
+  const w=suitWarmth(eq),c=coldness();o.turn*=1-.025*w;o.pump*=1-.06*c.cold;o.paddle*=Math.max(.7,1-.07*c.cold-.04*c.hot);return o}
 
 /* ================= Renderer ================= */
 const canvas=$('game');
@@ -967,7 +1008,7 @@ function surfReport(sp,off=0){const d=new Date();d.setDate(d.getDate()+off);cons
   const wind=['Glassy','Light offshore','Offshore','Light cross-shore'][Math.floor(r()*4)];
   const tide=['Low','Mid','High'][Math.floor(r()*3)]+(r()<.5?', rising':', falling');
   const stars=3+Math.floor(r()*2.99),label=['','','','Good','Very good','Epic'][stars];
-  return{lo,hi,mid:(lo+hi)/2,period,wind,tide,stars,label,temp:sp.temp}}
+  const temp=sp.temp+Math.round((r()-.5)*4);return{lo,hi,mid:(lo+hi)/2,period,wind,tide,stars,label,temp}}
 /* ================= Wave model =================
    x runs along the wave (riding +x is a left), z points at the beach, y is up.
    Each column is a cross-section from key points (z offset from crest, height/H), blended from an
@@ -1122,7 +1163,12 @@ function waveSpray(dt,cx){
 }
 
 /* ================= Surfer & board ================= */
-const BOARD_DIM={shortboard:{len:1.85,wid:.5,nose:1.6,tail:.32,swallow:0},fish:{len:1.65,wid:.56,nose:1.1,tail:.42,swallow:1},skypin:{len:1.75,wid:.48,nose:1.7,tail:.2,swallow:0},gun:{len:2.35,wid:.5,nose:2.1,tail:.14,swallow:0},longboard:{len:2.8,wid:.6,nose:.6,tail:.4,swallow:0}};
+const BOARD_DIM={shortboard:{len:1.85,wid:.5,nose:1.25,tail:.32,swallow:0,tl:'tlSquash',fins:'fsThruster'},groveler:{len:1.63,wid:.55,nose:1.8,tail:.38,swallow:0,tl:'tlSquash',fins:'fsThruster'},fish:{len:1.68,wid:.56,nose:1.5,tail:.42,swallow:1,tl:'tlSwallow',fins:'fsTwin'},quad:{len:1.76,wid:.52,nose:1.35,tail:.34,swallow:0,tl:'tlSquash',fins:'fsQuad'},
+ skypin:{len:1.75,wid:.48,nose:1.15,tail:.2,swallow:0,tl:'tlRound',fins:'fsThruster'},stepup:{len:1.98,wid:.49,nose:1.0,tail:.18,swallow:0,tl:'tlRound',fins:'fsThruster'},egg:{len:2.18,wid:.55,nose:2.2,tail:.26,swallow:0,tl:'tlRound',fins:'fsSingle'},gun:{len:2.29,wid:.5,nose:0.85,tail:.14,swallow:0,tl:'tlPin',fins:'fsThruster'},biggun:{len:2.9,wid:.53,nose:0.75,tail:.1,swallow:0,tl:'tlPin',fins:'fsThruster'},longboard:{len:2.8,wid:.6,nose:2.8,tail:.4,swallow:0,tl:'tlSquash',fins:'fsSingle'}};
+const TAIL_DIM={tlSquash:{tail:.32,swallow:0},tlRound:{tail:.2,swallow:0,round:1},tlPin:{tail:.09,swallow:0},tlSwallow:{tail:.42,swallow:1},tlDiamond:{tail:.24,swallow:0,diamond:1}};
+// a board's real outline: its shape, with the tail you picked (or the one it comes with)
+function boardDim(eq){const d=Object.assign({},BOARD_DIM[eq.shape]||BOARD_DIM.shortboard),tl=(eq.tail&&eq.tail!=='tlStock'&&TAIL_DIM[eq.tail])?eq.tail:d.tl;
+  const t=TAIL_DIM[tl];d.swallow=t.swallow;d.round=t.round||0;d.diamond=t.diamond||0;if(tl!==d.tl)d.tail=t.tail*(d.wid/.5);d.finSet=(eq.finSet&&eq.finSet!=='fsStock'&&ITEM[eq.finSet])?eq.finSet:d.fins;return d}
 function boardTexture(col,art){
   const c=document.createElement('canvas');c.width=128;c.height=512;const g=c.getContext('2d');
   g.fillStyle=col;g.fillRect(0,0,128,512);g.fillStyle='rgba(120,80,40,.35)';g.fillRect(63,0,2,512);const accent=col.toLowerCase()==='#1c2440'?'#ffc04d':'#0b4a57';
@@ -1142,7 +1188,7 @@ function boardTexture(col,art){
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 function boardGeom(dim){
   const s=new THREE.Shape(),N=32,L=dim.len,Wd=dim.wid;
-  const hw=t=>{const a=Math.sin(Math.PI*clamp(t,0,1));const tailMix=1-smooth(0,.35,t);return Wd/2*Math.max(Math.pow(a,t>0.5?1/dim.nose:0.55),dim.tail*tailMix+0.02)};
+  const hw=t=>{const a=Math.sin(Math.PI*clamp(t,0,1));const tailMix=1-smooth(0,dim.round?.22:.35,t);let w=Wd/2*Math.max(Math.pow(a,t>0.5?1/dim.nose:0.55),dim.tail*tailMix+0.02);if(dim.round&&t<.06)w*=Math.sqrt(Math.max(0,1-Math.pow(1-t/.06,2)))*.8+.2;if(dim.diamond&&t<.05)w*=.55+.45*t/.05;return w};
   const pts=[];for(let i=0;i<=N;i++){const t=i/N;pts.push([hw(t),-L/2+t*L])}
   const sw=dim.swallow?0.12:0;s.moveTo(0,-L/2+sw);if(dim.swallow)s.lineTo(pts[0][0]*.9,-L/2);
   for(const p of pts)s.lineTo(p[0],p[1]);for(let i=N;i>=0;i--)s.lineTo(-pts[i][0],pts[i][1]);
@@ -1183,17 +1229,19 @@ function animalHead(H,CH,ball,skinM){const eyeM=std('#141414',.25),hi=new THREE.
 let S_head=null;
 function buildSurfer(eq){
   const root=new THREE.Group();
-  const skin=std(ITEM[eq.skin].col,.55),topI=ITEM[eq.top],top=std(topI.col,.5),suit=!!topI.suit;
+  const WS=ITEM[eq.wetsuit]||ITEM.wsNone,WC=ITEM[eq.wsCol]||ITEM.wcBlack,wearWS=!!(WS.cover&&!CHARS[eq.char]);
+  const topI=wearWS?{id:'ws',col:WC.col,suit:true,panel:WC.panel}:(ITEM[eq.top]||ITEM.topRed),skin=std(ITEM[eq.skin].col,.55),top=std(topI.col,.5),suit=!!topI.suit,spring=wearWS&&WS.cover==='spring',boots=wearWS&&!!WS.boots;
   const shI=ITEM[eq.shorts];const shorts=shI.pattern?new THREE.MeshStandardMaterial({map:patternTex(shI.col,shI.pattern),roughness:.7}):std(shI.col,.7);
   const hairM=std(ITEM[eq.hairCol].col,.8);
   const legTop=suit?top:shorts,legLow=suit?top:skin,armLow=suit?top:skin;
-  const dim=BOARD_DIM[eq.shape];
+  const dim=boardDim(eq);
   const tex=boardTexture(ITEM[eq.deck].col,eq.art);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1/dim.wid,1/dim.len);tex.offset.set(.5,.5);
   const board=new THREE.Mesh(boardGeom(dim),[new THREE.MeshPhysicalMaterial({map:tex,roughness:.4,clearcoat:1,clearcoatRoughness:.06}),new THREE.MeshPhysicalMaterial({color:ITEM[eq.deck].col,roughness:.4,clearcoat:1,clearcoatRoughness:.06})]);
   const finM=new THREE.MeshStandardMaterial({color:ITEM[eq.fin].col,roughness:.3,transparent:eq.fin==='finClear',opacity:eq.fin==='finClear'?.6:1});
   const fs=new THREE.Shape();fs.moveTo(-.06,0);fs.quadraticCurveTo(-.045,-.09,.035,-.13);fs.quadraticCurveTo(.03,-.06,.055,0);fs.lineTo(-.06,0);
   const finGeo=new THREE.ExtrudeGeometry(fs,{depth:.008,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2});finGeo.translate(0,.06,-.004);finGeo.rotateY(Math.PI/2);
-  for(const [fx,fz,sc] of [[0,-dim.len/2+.14,1],[.13,-dim.len/2+.3,.85],[-.13,-dim.len/2+.3,.85]]){if(dim.swallow&&fx===0)continue;const fin=new THREE.Mesh(finGeo,finM);fin.scale.setScalar(sc);fin.position.set(fx,-.08,fz);board.add(fin)}
+  const tz0=-dim.len/2,FS={fsThruster:[[0,.14,1],[.13,.3,.85],[-.13,.3,.85]],fsTwin:[[.15,.24,1.05],[-.15,.24,1.05]],fsQuad:[[.15,.32,.85],[-.15,.32,.85],[.12,.16,.78],[-.12,.16,.78]],fsSingle:[[0,.2,dim.len>2.4?1.7:1.4]]}[dim.finSet]||[[0,.14,1],[.13,.3,.85],[-.13,.3,.85]];
+  for(const [fx0,fzo,sc] of FS){const fx=fx0*(dim.wid/.5),fz=tz0+fzo;if(dim.swallow&&fx===0&&fzo<.17)continue;const fin=new THREE.Mesh(finGeo,finM);fin.scale.setScalar(sc);fin.position.set(fx,-.08,fz);board.add(fin)}
   {const pm=new THREE.MeshStandardMaterial({color:'#24272c',roughness:.95}),tz=-dim.len/2;
     const pad=new THREE.Mesh(new THREE.BoxGeometry(dim.wid*.62,.01,.36),pm);pad.position.set(0,.072,tz+.25);pad.rotation.x=-.08;board.add(pad);
     for(let g=0;g<4;g++){const gr=new THREE.Mesh(new THREE.BoxGeometry(dim.wid*.6,.006,.012),std('#3a3f46',.9));gr.position.set(0,.08,tz+.14+g*.06);gr.rotation.x=-.08;board.add(gr)}
@@ -1206,7 +1254,7 @@ function buildSurfer(eq){
   const skinC=new THREE.Color(CH?CH.body:ITEM[eq.skin].col);
   const skinM=new THREE.MeshPhysicalMaterial({color:skinC,roughness:CH?.7:.55,sheen:CH?.25:.5,sheenRoughness:.55,sheenColor:new THREE.Color(CH?'#ffffff':'#ffb9a0'),clearcoat:0,clearcoatRoughness:.35});
   const topM=suit?new THREE.MeshPhysicalMaterial({color:topI.col,roughness:.42,clearcoat:.35,clearcoatRoughness:.45,sheen:.3,sheenRoughness:.5,sheenColor:new THREE.Color('#9fb3c8')}):new THREE.MeshPhysicalMaterial({color:topI.col,roughness:.8,sheen:.6,sheenRoughness:.8,sheenColor:new THREE.Color(topI.col).lerp(new THREE.Color('#ffffff'),.4)});
-  const accent=std(suit?(topI.id==='topLava'?'#17191d':'#454b55'):new THREE.Color(topI.col).lerp(new THREE.Color('#ffffff'),.55),.55);
+  const accent=std(suit?(topI.panel||(topI.id==='topLava'?'#17191d':'#454b55')):new THREE.Color(topI.col).lerp(new THREE.Color('#ffffff'),.55),.55);
   const shortsM=shorts;shortsM.roughness=.8;
   const shortsAcc=std(shI.pattern?'#f3fbff':new THREE.Color(shI.col).lerp(new THREE.Color('#ffffff'),.6),.7);
   const PL=!!(CH&&CH.plume);
@@ -1273,6 +1321,7 @@ function buildSurfer(eq){
     const pom=new THREE.Mesh(new THREE.SphereGeometry(.04,12,10),red?wm:std('#ffd166',.3));pom.position.set(.07,.3,-.16);hg.add(pom)}
   if(eq.head==='headAntlers')addAntlers(hg,0);
   if(eq.head==='headBand'){const bd=new THREE.Mesh(new THREE.TorusGeometry(.138,.022,6,18),std(ITEM.headBand.col));bd.rotation.x=Math.PI/2+.25;bd.position.y=.04;hg.add(bd)}
+  if(wearWS&&WS.hood){hg.clear();const hood=new THREE.Mesh(new THREE.SphereGeometry(.152,24,16,Math.PI*.78,Math.PI*1.44,0,Math.PI*.82),topM);hood.rotation.x=.05;hood.position.set(0,-.01,-.005);hg.add(hood);hg.add(ring(.1,.012,accent,-.1,1.05,1))}// a 5/4 has a hood: it covers the hair and leaves the face open
   if(eq.eyes!=='eyNone'){const gm=new THREE.MeshStandardMaterial({color:ITEM[eq.eyes].col,roughness:.1,metalness:eq.eyes==='eyMirror'?.9:.2});
     for(const sx of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.032,.03,.012,20),gm);l.rotation.x=Math.PI/2;l.scale.set(1.2,1,.9);l.position.set(sx*.045,.014,.124);headG.add(l)}
     const br=new THREE.Mesh(new THREE.BoxGeometry(.19,.012,.012),std('#111'));br.position.set(0,.03,.125);headG.add(br)}
@@ -1280,22 +1329,22 @@ function buildSurfer(eq){
     sh.add(rlimb(.064,.047,.27,limbTop));
     if(PL){for(let k=0;k<4;k++){const w=new THREE.Mesh(new THREE.CapsuleGeometry(.02,.17,4,6),std(k<2?'#fff8ea':'#e3a52a',.7));w.position.set(side*.03,-.12-k*.08,-.05);w.rotation.x=.35;sh.add(w)}}
     else if(!suit){const sl=rlimb(.074,.066,.12,topM);sh.add(sl);sh.add(ring(.066,.009,accent,-.12))}
-    const el=new THREE.Group();el.position.y=-.27;sh.add(el);el.add(rlimb(.047,.035,.24,suit&&!PL?topM:skinM));
+    const el=new THREE.Group();el.position.y=-.27;sh.add(el);el.add(rlimb(.047,.035,.24,suit&&!PL&&!spring?topM:skinM));if(spring)sh.add(ring(.05,.008,accent,-.15));
     const hand=new THREE.Group();hand.position.y=-.25;el.add(hand);
     hand.add(ball(.038,skinM,0,-.03,.004,.9,1.05,.55));
     for(let f=0;f<4;f++){const fg=new THREE.Mesh(new THREE.CapsuleGeometry(.0085,.036-Math.abs(f-1.3)*.006,3,6),skinM);fg.position.set((f-1.5)*.0165*side,-.075,.002);fg.rotation.x=.25;hand.add(fg)}
-    if(suit&&!CH){const cuff=ring(.036,.007,accent,0);cuff.position.y=.0;hand.add(cuff)}
+    if(suit&&!CH&&!spring){const cuff=ring(.036,.007,accent,0);cuff.position.y=.0;hand.add(cuff)}
     const th=new THREE.Mesh(new THREE.CapsuleGeometry(.014,.03,4,8),skinM);th.position.set(0,-.025,.028);th.rotation.x=.6;hand.add(th);
     arms.push({sh,el})}
   const legs=[];for(const side of [-1,1]){const hp=new THREE.Group();hp.position.set(side*.09,-.02,0);hips.add(hp);
     hp.add(rlimb(.098,.068,.42,limbTop));
     if(PL){hp.add(rlimb(.11,.09,.3,std('#fff8ea',.9)))}
     else if(!suit){hp.add(rlimb(.106,.104,.28,shortsM));if(shI.pattern!=='stripe'){const st=new THREE.Mesh(new THREE.BoxGeometry(.012,.26,.012),shortsAcc);st.position.set(side*.1,-.14,0);hp.add(st)}}
-    const kn=new THREE.Group();kn.position.y=-.42;hp.add(kn);kn.add(rlimb(PL?.04:.068,PL?.032:.043,.41,PL?std(CH.feet,.6):suit?topM:skinM,PL?0:.012));
+    const kn=new THREE.Group();kn.position.y=-.42;hp.add(kn);kn.add(rlimb(PL?.04:.068,PL?.032:.043,.41,PL?std(CH.feet,.6):suit&&!spring?topM:skinM,PL?0:.012));if(spring)hp.add(ring(.075,.009,accent,-.26));
     const ft=new THREE.Group();ft.position.set(0,-.43,0);kn.add(ft);
-    const fo=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.13,4,12),CH&&CH.feet?std(CH.feet,.6):suit&&topI.id==='topSuit'?topM:skinM);fo.rotation.x=Math.PI/2;fo.position.set(0,-.02,.05);fo.scale.set(1.05,1,.7);if(PL){fo.visible=false;const fm=std(CH.feet,.6);for(const r of [-.45,0,.45]){const toe=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.12,4,6),fm);toe.rotation.set(Math.PI/2,0,0);toe.rotation.y=r;toe.position.set(Math.sin(r)*.06,-.04,Math.cos(r)*.06+.02);ft.add(toe)}const bt=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.06,4,6),fm);bt.rotation.x=Math.PI/2;bt.position.set(0,-.04,-.05);ft.add(bt)}
+    const fo=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.13,4,12),CH&&CH.feet?std(CH.feet,.6):(suit&&topI.id==='topSuit')||boots?topM:skinM);fo.rotation.x=Math.PI/2;fo.position.set(0,-.02,.05);fo.scale.set(1.05,1,.7);if(PL){fo.visible=false;const fm=std(CH.feet,.6);for(const r of [-.45,0,.45]){const toe=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.12,4,6),fm);toe.rotation.set(Math.PI/2,0,0);toe.rotation.y=r;toe.position.set(Math.sin(r)*.06,-.04,Math.cos(r)*.06+.02);ft.add(toe)}const bt=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.06,4,6),fm);bt.rotation.x=Math.PI/2;bt.position.set(0,-.04,-.05);ft.add(bt)}
     ft.add(fo);
-    if(suit&&!CH){const ac=ring(.044,.008,accent,-.4);kn.add(ac);const kp=ball(.055,accent,0,-.02,.06,1,1.2,.45);kn.add(kp)}
+    if(suit&&!CH&&!spring){const ac=ring(.044,.008,accent,-.4);kn.add(ac);const kp=ball(.055,accent,0,-.02,.06,1,1.2,.45);kn.add(kp)}
     legs.push({hp,kn,ft})}
   // leash: a coiled cord from the back ankle to the tail plug (updated every frame for the player)
   const leash=new THREE.Mesh(new THREE.BufferGeometry(),std('#1b1d22',.6));leash.frustumCulled=false;root.add(leash);
@@ -1572,7 +1621,7 @@ function updateRide(dt){
   // carving has momentum: the turn rate eases in and out so lines are smooth arcs instead of snaps
   let wantOm=up&&!down?turn:down&&!up?-turn:-G.theta*1.8;if(G.snapT>0)wantOm=-5.6*G.snapK;G.om+=(wantOm-G.om)*Math.min(1,(G.snapT>0?16:7)*dt);G.theta+=G.om*dt;snapTick(dt);
   if(G.theta>1.25||G.theta<-1.25){G.theta=clamp(G.theta,-1.25,1.25);G.om*=.3}
-  {const load=Math.abs(G.om)*G.V,grip=(17+G.V*1.15)*(keys[' ']?1.12:1);
+  {const load=Math.abs(G.om)*G.V,grip=(17+G.V*1.15)*(keys[' ']?1.12:1)*(st.grip||1);
     if(load>grip)G.slip=Math.min(1,(G.slip||0)+dt*5*(load-grip)/grip);else G.slip=Math.max(0,(G.slip||0)-dt*2.5);
     if(G.slip>.05){G.om*=1-Math.min(.9,G.slip*4*dt);G.V-=G.slip*3.2*dt;BD.sv+=(Math.random()-.5)*G.slip*8*dt*60*.05;
       const r=faceFrame();fan(r,-.55,G.om>0?-.9:.9,.7,.6,Math.round(dt*200*G.slip),4+G.V*.35,1,.3*CAMS,.85,.6,.4);
@@ -1662,7 +1711,7 @@ function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.pr
   if(G.duckT>0){popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);return}
   if(white){G.washT=1.6;G.washV=6+4*WSF;G.pspeed=0;popup('Washed in! Press E to duck-dive',null,true);burst(G.px,y+.6,G.pz,0,5,3,120,5,1);shake(.3);sfx('wipe')}
   else if(p.H>1.2){G.overT=.9;if(!keys['w']){G.washT=.6;G.washV=3}else popup('Paddled over it',null,false)}}
-function updatePaddle(dt){
+function updatePaddle(dt){G.padK=shapeStats().paddle;
   if(G.paddlingOut&&Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r){G.paddlingOut=false;popup("You're out the back. Catch one!",null,false)}
   {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.innerHTML=w===2?'Too late to duck':'<kbd>E</kbd> Duck-dive'}
   if(G.duckT>0)G.duckT-=dt;if(G.overT>0)G.overT-=dt;
@@ -1672,7 +1721,7 @@ function updatePaddle(dt){
   waveHits(dt);
   if(keys['a'])G.heading+=1.7*dt;if(keys['d'])G.heading-=1.7*dt;
   const zoneIn=Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r+3;G.inZone=zoneIn;
-  const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6):0;G.pspeed+=(target-G.pspeed)*Math.min(1,(keys['w']?1.1:.7)*dt);
+  const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6)*(G.padK||1):0;G.pspeed+=(target-G.pspeed)*Math.min(1,(keys['w']?1.1:.7)*dt);
   G.px+=Math.sin(G.heading)*G.pspeed*dt;G.pz+=Math.cos(G.heading)*G.pspeed*dt;
   G.pz=clamp(G.pz,-60,SHORE_Z-8);G.px=clamp(G.px,-50,330);
   if(W.state==='idle'){if(ROOM.on){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
@@ -1925,6 +1974,7 @@ function showMenus(){if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
 function startGame(){initAudio();let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
+  {const c=coldness();if(c.cold>.8)toast('🥶','Water '+c.temp+'°C today','Your suit is too thin: you’ll paddle and pump slower. Try '+suitFor(c.temp)+' (Locker).');else if(c.hot>1)toast('🥵','Water '+c.temp+'°C today','That suit is very thick for warm water, so paddling is a bit slower. Boardies or a springsuit will do.')}
   rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
 $('btnSurf').addEventListener('click',startGame);
 $('poSolo').checked=!!save.paddleOut;$('poSolo').addEventListener('change',e=>{save.paddleOut=e.target.checked;persist()});
@@ -1951,7 +2001,19 @@ function swatch(it){
   if(it.cat==='eyes')return `background:radial-gradient(circle 9px at 36% 50%,${it.col} 0 95%,transparent 100%),radial-gradient(circle 9px at 64% 50%,${it.col} 0 95%,transparent 100%),rgba(255,255,255,.06)`;
   if(it.cat==='top'&&it.suit)return `background:linear-gradient(90deg,transparent 30%,${it.col} 30% 70%,transparent 70%),rgba(255,255,255,.06)`;
   const deck=ITEM[save.eq.deck].col;
-  if(it.cat==='shape'){const d=BOARD_DIM[it.id];const rx=+(d.len*16).toFixed(1),ry=+(d.wid*26).toFixed(1);const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'><ellipse cx='50' cy='20' rx='${rx}' ry='${ry}' fill='${deck}'/>${d.swallow?`<path d='M${50-rx-1} 15 L${50-rx+7} 20 L${50-rx-1} 25Z' fill='#0b4a57'/>`:''}<line x1='${50-rx}' y1='20' x2='${50+rx}' y2='20' stroke='rgba(120,90,60,.5)'/></svg>`;return `background:rgba(255,255,255,.06) url("data:image/svg+xml,${encodeURIComponent(svg)}") center/contain no-repeat`}
+  if(it.cat==='shape'||it.cat==='tail'||it.cat==='finSet'){const eq=Object.assign({},save.eq,{[it.cat]:it.id}),d=boardDim(eq),dk=ITEM[save.eq.deck].col;
+    // top-down outline of the real board shape (nose right), with its tail and fins
+    const L=d.len,Wd=d.wid,sx=88/2.9,sy=sx*1.6,N=40,hw=t=>{const a=Math.sin(Math.PI*Math.min(1,Math.max(0,t)));const tm=1-smooth(0,d.round?.22:.35,t);let w=Wd/2*Math.max(Math.pow(a,t>.5?1/d.nose:.55),d.tail*tm+.02);if(d.round&&t<.06)w*=Math.sqrt(Math.max(0,1-Math.pow(1-t/.06,2)))*.8+.2;if(d.diamond&&t<.05)w*=.55+.45*t/.05;return w};
+    const x0=50-L*sx/2;let top='',bot='';for(let k=0;k<=N;k++){const t=k/N,x=(x0+t*L*sx).toFixed(1),w=hw(t)*sy;top+=` L${x} ${(20-w).toFixed(1)}`;bot=` L${x} ${(20+w).toFixed(1)}`+bot}
+    const notch=d.swallow?` L${(x0+.12*sx).toFixed(1)} 20`:'';const path=`M${x0.toFixed(1)} 20${top.replace(/^ L[^L]*/,'')}${bot}${notch}Z`;
+    const fin={fsThruster:[[.14,0],[.3,.13],[.3,-.13]],fsTwin:[[.24,.15],[.24,-.15]],fsQuad:[[.32,.15],[.32,-.15],[.16,.12],[.16,-.12]],fsSingle:[[.2,0]]}[d.finSet]||[];
+    const fins=fin.map(([z,x])=>`<rect x='${(x0+z*sx-2).toFixed(1)}' y='${(20+x*sy*(Wd/.5)-.8).toFixed(1)}' width='4' height='1.6' rx='.8' fill='#1d2228'/>`).join('');
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'><path d='${path}' fill='${dk}' stroke='rgba(0,0,0,.35)' stroke-width='.6'/><line x1='${x0+2}' y1='20' x2='${x0+L*sx-2}' y2='20' stroke='rgba(120,90,60,.45)' stroke-width='.5'/>${fins}</svg>`;
+    return `background:rgba(255,255,255,.06) url('data:image/svg+xml,${encodeURIComponent(svg).replace(/\'/g,"%27")}') center/contain no-repeat`}
+  if(it.cat==='wetsuit'){const c=ITEM[save.eq.wsCol].col,sk=ITEM[save.eq.skin].col,cv=it.cover;const leg=cv==='full'?c:sk,arm=cv==='full'?c:sk,tor=cv?c:ITEM[save.eq.top].col;
+    const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='7' r='4.5' fill='${it.hood?c:sk}'/>${it.hood?`<circle cx='20' cy='7.6' r='2.6' fill='${sk}'/>`:''}<rect x='14' y='12' width='12' height='13' rx='3' fill='${tor}'/><rect x='9' y='13' width='4' height='11' rx='2' fill='${arm}'/><rect x='27' y='13' width='4' height='11' rx='2' fill='${arm}'/>${cv==='spring'?`<rect x='9' y='13' width='4' height='5' rx='2' fill='${c}'/><rect x='27' y='13' width='4' height='5' rx='2' fill='${c}'/>`:''}<rect x='14.5' y='24' width='4.5' height='13' rx='2' fill='${leg}'/><rect x='21' y='24' width='4.5' height='13' rx='2' fill='${leg}'/>${cv?`<rect x='14.5' y='24' width='11' height='${cv==='spring'?5:3}' rx='1.5' fill='${c}'/>`:`<rect x='14' y='23' width='12' height='6' rx='2' fill='${ITEM[save.eq.shorts].col}'/>`}${it.boots?`<rect x='14' y='35' width='5' height='3' rx='1' fill='${c}'/><rect x='21' y='35' width='5' height='3' rx='1' fill='${c}'/>`:''}</svg>`;
+    return `background:rgba(255,255,255,.06) url('data:image/svg+xml,${encodeURIComponent(svg).replace(/\'/g,"%27")}') center/contain no-repeat`}
+  if(it.cat==='wsCol')return `background:linear-gradient(135deg,${it.col} 0 62%,${it.panel} 62% 72%,${it.col} 72%)`;
   if(it.cat==='art'){const arts={artNone:deck,artStripe:`linear-gradient(90deg,${deck} 44%,#0b4a57 44% 56%,${deck} 56%)`,artRails:`linear-gradient(90deg,#ff6b57 12%,${deck} 12% 88%,#ff6b57 88%)`,artFlame:`linear-gradient(0deg,#ff6b57,#ffc04d 50%,${deck} 51%)`,artCheck:'repeating-conic-gradient(#16181c 0 25%,#f4f1ea 0 50%) 0 0/16px 16px',artWave:`radial-gradient(circle,#13a7a0 0 22%,${deck} 23%)`,artCandy:'repeating-linear-gradient(45deg,#d4202c 0 6px,#fff 6px 12px)',artSnow:`radial-gradient(circle 3px,#fff 0 90%,transparent) 0 0/12px 12px,${deck}`,artEgg:'radial-gradient(circle 2px,#a8741a 0 90%,transparent) 0 0/9px 9px,linear-gradient(135deg,#ffe48a,#d9a521)',artRocket:'linear-gradient(115deg,transparent 45%,#ffd23a 45% 55%,transparent 55%),linear-gradient(180deg,#7a1020,#e0262f 45%,#ff9a2a)'};return 'background:'+arts[it.id]}
   if(it.col)return `background:${it.col}`;
   return 'background:rgba(255,255,255,.1)';
@@ -2057,7 +2119,7 @@ function renderSpotPanel(){const s=SPOTS.find(z=>z.id===selSpot);const p=$('spot
   p.querySelector('.lbl').textContent=s.where;p.querySelector('h3').textContent=s.name;p.querySelector('p').textContent=s.desc;
   p.querySelector('.rpBig').innerHTML='';const big=p.querySelector('.rpBig');big.append(r.lo+'–'+r.hi);const u=document.createElement('small');u.textContent=' ft today';big.appendChild(u);
   p.querySelector('.rpStars').textContent='★'.repeat(r.stars)+'☆'.repeat(5-r.stars)+'  '+r.label;
-  const grid=p.querySelector('.rpGrid');for(const [k,v] of [['Wind',r.wind],['Swell period',r.period+' s'],['Tide',r.tide],['Water',r.temp+'°C · '+Math.round(r.temp*9/5+32)+'°F']]){const d=document.createElement('div');const a=document.createElement('span');a.className='lbl';a.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(a,b);grid.appendChild(d)}
+  const grid=p.querySelector('.rpGrid');for(const [k,v] of [['Wind',r.wind],['Swell period',r.period+' s'],['Tide',r.tide],['Water',r.temp+'°C · '+Math.round(r.temp*9/5+32)+'°F · wear '+suitFor(r.temp)]]){const d=document.createElement('div');const a=document.createElement('span');a.className='lbl';a.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(a,b);grid.appendChild(d)}
   const f=p.querySelector('.facts');for(const t of s.facts){const sp=document.createElement('span');sp.textContent=t;f.appendChild(sp)}
   const bst=save.best[s.id]||0;if(bst){const q=document.createElement('span');q.className='lbl';q.textContent='Your best here: '+bst.toLocaleString();p.appendChild(q)}
   {const fc=document.createElement('div');fc.className='fcast';const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];for(let o=0;o<5;o++){const rr=surfReport(s,o),d=new Date();d.setDate(d.getDate()+o);const c=document.createElement('div');const a=document.createElement('span');a.className='lbl';a.textContent=o?days[d.getDay()]:'Today';const v=document.createElement('b');v.textContent=rr.hi+'ft';v.style.height=(10+Math.min(26,rr.hi/s.ft[1]*26))+'px';c.append(v,a);fc.appendChild(c)}p.insertBefore(fc,p.querySelector('.rpGrid'))}
