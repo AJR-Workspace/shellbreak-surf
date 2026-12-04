@@ -1370,6 +1370,7 @@ function waveSpray(dt,cx){
   for(const sd of [1,-1]){if(SP.dir&&sd!==SP.dir)continue;const px=W.peak+sd*(W.px-W.peak),mx=x=>W.peak+sd*(x-W.peak);if(Math.abs(px-cx)>260)continue;
   for(let k=0;k<rate*1.2;k++){const x=mx(W.px+rnd(-2,3));emit(x,rnd(.2,1.6)*CAMS,W.crestZ+rnd(3.5,5.5)*WS*SP.thick,rnd(-2,2),rnd(4,11),rnd(-1,3),rnd(.9,2.4),.85,rnd(.6,1.3),.6,1.2)}
   for(let k=0;k<rate*.5;k++){const x=mx(W.px+rnd(-12,0));emit(x,rnd(.5,2.8),W.crestZ+rnd(0,6)*WS,rnd(-1,1),rnd(1,3),rnd(-1,1),rnd(2,4),.35,rnd(1.2,2.2),1.5,1.5)}
+  if((SP.heavy||.7)>=.9&&!(G.mode==='play'&&G.phase==='ride')){W.spitT=(W.spitT==null?rnd(2,4):W.spitT)-dt;if(W.spitT<=0){W.spitT=rnd(3,6);spitAt(mx(W.px+rnd(6,11)),sd,.9)}}// heavy barrels spit now and then even when nobody is in them
   const spr=SP.spray!=null?SP.spray:.6;
   for(let k=0;k<rate*(.4+.8*spr);k++){const lx=W.px+rnd(0,45),x=mx(lx),p=waveAt(x);if(p.H<1.5)continue;emit(x,p.H*rnd(1,1.12),W.crestZ+rnd(-.5,.8),rnd(-.5,.5),rnd(.8,2.2),rnd(-4,-2),rnd(1.5,3.5),.22*smooth(1.5,3.5,p.H),rnd(1.8,3.2),2.2,1.6)}
   // offshore wind feathering: streaks of spray torn up and back off the throwing lip all along the barrel
@@ -1784,7 +1785,11 @@ function joinRide(){G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0
   G.x=Math.max(W.peak+(G.dir===side?r:0),W.px+3.5);G.s=.8;G.theta=-.7;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;G.deepT=0;
   roomSend('c',{n:W.rid,peak:W.peak,px:W.px,dir:G.dir,cz:W.crestZ,join:1});
   trickCard('turn','Party wave!',250,4,'Riding with '+(W.remote?W.remote.name:'a friend'));G.score=250;G.tricks.push(['Party wave',250]);addShells(4);$('rideScore').textContent='250';sfx('splash')}
-function spit(){const p=riderWorld(),f=p.f;for(let i=0;i<110;i++){const v=rnd(10,20);emit(p.x+G.dir*rnd(-1,2),p.y+rnd(.3,2)*CAMS,p.z+rnd(-.5,.5),G.dir*v,rnd(-.5,2.5),rnd(0,2.5),rnd(.4,1.1)*CAMS,.8,rnd(.6,1.2),1.2,1.4)}sfx('splash')}
+function spit(){const p=riderWorld();spitAt(p.x-G.dir*5,G.dir,1,G.V);sfx('splash')}// the blast comes from deep in the tube behind you and rushes past, out of the mouth
+// the barrel spits: the closing tube blasts a cone of spray and mist out of its mouth, down the line. Heavier spots spit harder
+function spitAt(x,dir,k,base=0){const p=waveAt(x);if(p.c<.15)return;section(p);const lz=secLip[(NLIP-1)*2],cz=W.crestZ+lz*.45,cy=p.H*.42,hv=clamp(SP.heavy||.7,.4,1.4)*k,n=Math.round(220*hv);
+  for(let i=0;i<n;i++){const v=base+rnd(16,32)*(.7+.3*hv)*CAMS;emit(x+dir*rnd(-1,1.5),cy+rnd(-.35,.35)*p.H,cz+rnd(-.4,.4)*lz,dir*v,rnd(-1,3)*CAMS,rnd(0,4)*CAMS,rnd(.4,1.1)*CAMS,.85,rnd(.5,1.1),1.3,1.6)}
+  for(let i=0;i<n*.45;i++){const v=base*.8+rnd(8,20)*CAMS;emit(x+dir*rnd(0,3),cy+rnd(-.2,.5)*p.H,cz+rnd(-.3,.5)*lz,dir*v,rnd(0,2.5)*CAMS,rnd(1,5)*CAMS,rnd(2.5,5)*CAMS,.55,rnd(1.8,3),1.4,3.5)}}
 function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
   if(G.endT)return;if(G.barrelT>=.3&&!G.closed&&!G.wipeT)bankBarrel('still inside at the end');G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
@@ -1936,7 +1941,7 @@ function updateRide(dt){
     if(Math.floor(G.barrelT)!==Math.floor(G.barrelT-dt)){G.score+=crouch?250:150;$('rideScore').textContent=G.score.toLocaleString();flashTrick('barrel')}
     G.deepT=(G.deepT||0)+(crouch?dt:0);
     if(G.lipT>2.4&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
-    G.spitT-=dt;if(G.spitT<=0&&G.barrelT>1){G.spitT=1.6;spit()}
+    G.spitT-=dt;if(G.spitT<=0&&G.barrelT>.7){G.spitT=rnd(1.4,2.2)/clamp(SP.heavy||.7,.6,1.3);spit()}
   }else{bankBarrel();G.spitT=1;G.lipT=Math.max(0,G.lipT-dt)}
   if(d<-8)wipeout('The whitewater caught you. Pump with A and D to stay ahead of the curl.');
   // the end of every wave is a closeout: the wall ahead throws all at once and closes back toward you
