@@ -771,8 +771,17 @@ const PALMS=520;const palms=new THREE.InstancedMesh(palmGeometry(),palmMat,PALMS
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),e=new THREE.Euler();
  for(let i=0;i<PALMS;i++){let x=rnd(-400,1000),z=SHORE_Z+rnd(10,70);if(Math.abs(x-40)<30&&z<SHORE_Z+45)z+=40;const sc=rnd(.75,1.45);e.set(rnd(-.08,.08),rnd(0,TAU),rnd(-.1,.1));q.setFromEuler(e);s.set(sc,sc*rnd(.9,1.3),sc);p.set(x,sandY(z)-.2,z);m.compose(p,q,s);palms.setMatrixAt(i,m)}}
 scene.add(palms);
-const JUNGLE=1400;const canopyGeo=new THREE.IcosahedronGeometry(1,2);{const P=canopyGeo.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=1+.22*Math.sin(x*5.1+y*3.3)*Math.cos(z*4.7-y*2.1);P.setXYZ(i,x*k,Math.max(y,-.35)*k,z*k)}canopyGeo.computeVertexNormals();const N=canopyGeo.attributes.normal;for(let i=0;i<P.count;i++){const v=new THREE.Vector3(P.getX(i),P.getY(i)*.7,P.getZ(i)).normalize();N.setXYZ(i,v.x,v.y,v.z)}}
-const jungle=new THREE.InstancedMesh(canopyGeo,new THREE.MeshStandardMaterial({roughness:.95}),JUNGLE);
+const JUNGLE=2800;const canopyGeo=(()=>{// a tree: short trunk under a cluster of lumpy leaf lobes, shaded darker underneath
+  const parts=[],lobe=(r,x,y,z,sd)=>{const g=new THREE.IcosahedronGeometry(r,2),P=g.attributes.position;
+    for(let i=0;i<P.count;i++){const px=P.getX(i),py=P.getY(i),pz=P.getZ(i),k=1+.2*Math.sin(px*7.1+py*4.3+sd)*Math.cos(pz*6.7-py*3.1+sd)+.08*Math.sin(px*17+pz*13);P.setXYZ(i,px*k+x,Math.max(py,-r*.45)*k+y,pz*k+z)}
+    g.computeVertexNormals();const n=g.toNonIndexed(),Q=n.attributes.position,col=new Float32Array(Q.count*3);
+    for(let i=0;i<Q.count;i++){const h=clamp((Q.getY(i)+.6)/1.6,0,1),v=.5+.6*h;col[i*3]=v*.95;col[i*3+1]=v;col[i*3+2]=v*.9}n.setAttribute('color',new THREE.BufferAttribute(col,3));return n};
+  parts.push(lobe(1,0,.15,0,1),lobe(.72,.6,-.1,.25,2),lobe(.74,-.5,-.05,-.3,3),lobe(.62,.12,.62,-.12,4),lobe(.55,-.2,-.2,.55,5));
+  const tr=new THREE.CylinderGeometry(.08,.14,1.7,6).toNonIndexed();tr.translate(0,-1.05,0);const tc=new Float32Array(tr.attributes.position.count*3);for(let i=0;i<tc.length;i+=3){tc[i]=.55;tc[i+1]=.38;tc[i+2]=.3}tr.setAttribute('color',new THREE.BufferAttribute(tc,3));parts.push(tr);
+  let n=0;for(const g of parts)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);let o=0;
+  for(const g of parts){pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);col.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(pos,3));out.setAttribute('normal',new THREE.BufferAttribute(nor,3));out.setAttribute('color',new THREE.BufferAttribute(col,3));return out})();
+const jungle=new THREE.InstancedMesh(canopyGeo,new THREE.MeshStandardMaterial({roughness:.92,vertexColors:true}),JUNGLE);
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),c=new THREE.Color(),up=new THREE.Vector3(0,1,0);
  for(let i=0;i<JUNGLE;i++){const x=rnd(-420,1020),z=SHORE_Z+rnd(40,140);const sc=rnd(4,9);s.set(sc*rnd(1,1.6),sc*rnd(.7,1.1),sc);p.set(x,sandY(z)+sc*.35,z);q.setFromAxisAngle(up,rnd(0,TAU));m.compose(p,q,s);jungle.setMatrixAt(i,m);c.setHSL(.29+rnd(-.04,.04),.45,.16+rnd(0,.1));jungle.setColorAt(i,c)}}
 scene.add(jungle);
@@ -795,15 +804,26 @@ function landY(x,z){const sc=LSC,d=z-SHORE_Z;if(!sc||d<sc.beach)return sandY(z);
   const tc=t-16*(vfbm(x*.014,7.7,3)-.25),cliff=sc.cliff*(.4+.9*vfbm(x*.007,3.3,4))*smooth(0,sc.cliffW,tc)*side;
   const dune=sc.dune?9*Math.pow(vfbm(x*.03,z*.03,3),1.5)*smooth(0,25,t):0;
   const hills=12*vfbm(x*.018,z*.018,4)*smooth(0,50,t);
-  const r=1-Math.abs(2*vfbm(x*.0035*sc.rug+5,z*.0035*sc.rug,5)-1);const mtn=sc.mtn*Math.pow(r,1.6)*smooth(60,320,t);
-  return base+cliff+dune+hills+mtn}
-const LNX=230,LNZ=170,LX0=-720,LX1=1120,LZ0=-25,LZ1=760;
+  const r=1-Math.abs(2*vfbm(x*.0035*sc.rug+5,z*.0035*sc.rug,5)-1);const mk=smooth(60,320,t);let mtn=sc.mtn*Math.pow(r,1.6)*mk;
+  // finer ridges and gullies on the mountain sides, plus small bumps everywhere, so slopes read as real terrain
+  if(mk>0){const r2=1-Math.abs(2*vfbm(x*.013+11,z*.013,4)-1);mtn+=sc.mtn*.16*r2*r2*mk*(.4+.6*r)}
+  const bump=1.6*(vfbm(x*.07+3,z*.07,3)-.5)*smooth(8,50,t);
+  return base+cliff+dune+hills+mtn+bump}
+const LNX=320,LNZ=230,LX0=-720,LX1=1120,LZ0=-25,LZ1=760;
 const landGeo=new THREE.PlaneGeometry(1,1,LNX-1,LNZ-1);landGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(LNX*LNZ*3),3));
-const landMesh=new THREE.Mesh(landGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96}));landMesh.receiveShadow=true;scene.add(landMesh);
+const landDetail=(()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),img=g.createImageData(N,N),h=new Float32Array(N*N);
+  const hn=(x,y,p)=>{x=((x%p)+p)%p;y=((y%p)+p)%p;return vhash(x,y)};const tn=(x,y,p)=>{const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return lerp(lerp(hn(ix,iy,p),hn(ix+1,iy,p),u),lerp(hn(ix,iy+1,p),hn(ix+1,iy+1,p),u),v)};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0,a=.5,f=8;for(let o=0;o<5;o++){v+=a*tn(x/N*f,y/N*f,f);f*=2;a*=.5}h[y*N+x]=v}
+  for(let i=0;i<N*N;i++){const v=Math.round(255*(.74+.3*h[i]));img.data[i*4]=v;img.data[i*4+1]=v;img.data[i*4+2]=v;img.data[i*4+3]=255}g.putImageData(img,0,0);
+  const cn=document.createElement('canvas');cn.width=cn.height=N;const gn=cn.getContext('2d'),im2=gn.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N],dy=h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x],k=(y*N+x)*4;
+    const nx=-dx*6,ny=-dy*6,l=Math.hypot(nx,ny,1);im2.data[k]=Math.round((nx/l*.5+.5)*255);im2.data[k+1]=Math.round((ny/l*.5+.5)*255);im2.data[k+2]=Math.round((1/l*.5+.5)*255);im2.data[k+3]=255}gn.putImageData(im2,0,0);
+  const mk=(cv)=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};return{map:mk(c),normal:mk(cn)}})();
+const landMesh=new THREE.Mesh(landGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96,map:landDetail.map,normalMap:landDetail.normal,normalScale:new THREE.Vector2(.9,.9)}));landMesh.receiveShadow=true;scene.add(landMesh);
 function buildLand(sc){LSC=sc;const P=landGeo.attributes.position,C=landGeo.attributes.color;
   for(let j=0;j<LNZ;j++){const v=j/(LNZ-1),z=SHORE_Z+LZ0+(LZ1-LZ0)*Math.pow(v,2.1);
     for(let i=0;i<LNX;i++){const x=LX0+(LX1-LX0)*i/(LNX-1),k=j*LNX+i;P.setXYZ(k,x,landY(x,z),z)}}
-  P.needsUpdate=true;landGeo.computeVertexNormals();
+  P.needsUpdate=true;{const U=landGeo.attributes.uv;for(let k=0;k<LNX*LNZ;k++)U.setXY(k,P.getX(k)*.11,P.getZ(k)*.11);U.needsUpdate=true}landGeo.computeVertexNormals();
   // make sure the triangles face up (remapping the plane can leave them facing down)
   if(landGeo.attributes.normal.getY(5*LNX+5)<0){const ix=landGeo.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}landGeo.index.needsUpdate=true;landGeo.computeVertexNormals()}
   landGeo.computeBoundingSphere();
@@ -815,8 +835,15 @@ function buildLand(sc){LSC=sc;const P=landGeo.attributes.position,C=landGeo.attr
       if(sc.dune&&y<sandY(SHORE_Z+sc.beach)+10)c.lerp(sandC,.75*(1-smooth(0,14,d-sc.beach)));
       const rs=sc.rockSlope||.5,rk=smooth(rs,rs+.3,slope);c.lerp(rock.clone().multiplyScalar(.8+.2*Math.sin(y*.9+vnoise(x*.05,y*.2)*3)),rk);if(rise<4)c.multiplyScalar(1-.35*rk);if(sc.mtn>100)c.lerp(hi,smooth(sc.mtn*.45,sc.mtn*.9,y)*.7);
       c.lerp(sandC,smooth(sc.beach+4,sc.beach-1,d)*(1-smooth(.5,2,rise)))}
-    c.multiplyScalar(.93+.14*n);C.setXYZ(k,c.r,c.g,c.b)}
+    {const i=k%LNX,j=(k/LNX)|0;let ao=0;if(i>0&&i<LNX-1&&j>0&&j<LNZ-1){const avg=(P.getY(k-1)+P.getY(k+1)+P.getY(k-LNX)+P.getY(k+LNX))*.25;ao=clamp((avg-y)*.06,-.25,.25)}
+     c.multiplyScalar((.93+.14*n)*(1.14-ao));if(rise>6)c.lerp(rock,.12*smooth(.2,.7,slope)*(.5+.5*Math.sin(y*.35+vnoise(x*.02,z*.02)*4)))}
+    C.setXYZ(k,c.r,c.g,c.b)}
   C.needsUpdate=true}
+const farRidges=[];{for(let L=0;L<3;L++){const g=new THREE.PlaneGeometry(4200,1,220,1),P=g.attributes.position;
+    for(let i=0;i<P.count;i++){const x=P.getX(i),top=P.getY(i)>0;const sd=L*37.1+1,rr=1-Math.abs(2*vfbm(x*.0022+sd,sd,5)-1);P.setY(i,top?(40+170*Math.pow(rr,1.5)+60*vfbm(x*.01+sd,3,3))*(1-L*.18):-40)}
+    g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#7d9a8c',fog:false}));m.position.set(200,0,SHORE_Z+820+L*260);m.renderOrder=-.5;m.userData.L=L;scene.add(m);farRidges.push(m)}}
+function tintRidges(sc,pl){const veg=new THREE.Color(sc.veg),rock=new THREE.Color(sc.rock),fog=new THREE.Color(pl.fog);
+  for(const m of farRidges){const L=m.userData.L,h=1-Math.min(1,sc.mtn/320)*.0;m.material.color.copy(veg).lerp(rock,.35).lerp(fog,.42+L*.17);m.scale.y=.45+.55*Math.min(1.4,(sc.mtn+60)/220)}}
 function landSlope(x,z){const e=2,a=landY(x-e,z),b=landY(x+e,z),c=landY(x,z-e),d=landY(x,z+e);return Math.hypot(b-a,d-c)/(2*e)}
 // rolling foam where the water meets the sand
 const foamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:waterUniforms.uTime},
@@ -842,9 +869,9 @@ const HCOL=['#f4efe4','#f6d9a8','#9fd3d8','#f2b8a6','#d9e4f0','#fff6d6'],RCOL=['
 function placeScenery(sc){
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3(),e=new THREE.Euler(),c=new THREE.Color(),up=new THREE.Vector3(0,1,0);
   // rainforest / scrub canopy on gentle ground behind the beach
-  let n=0;for(let tries=0;tries<6000&&n<JUNGLE;tries++){const x=rnd(-650,1050),z=SHORE_Z+sc.beach+rnd(2,420);
-    if(Math.random()>sc.trees)continue;const y=landY(x,z);if(landSlope(x,z)>.75||y>sc.mtn*.75+30)continue;
-    const big=z<SHORE_Z+sc.beach+60?1:1.5,scl=rnd(2.2,5)*big*(sc.scene==='scrub'?.6:1);sv.set(scl*rnd(1,1.5),scl*rnd(.8,1.3),scl);pv.set(x,y+scl*.3,z);q.setFromAxisAngle(up,rnd(0,TAU));m.compose(pv,q,sv);jungle.setMatrixAt(n,m);
+  let n=0;for(let tries=0;tries<12000&&n<JUNGLE;tries++){const x=rnd(-650,1050),z=SHORE_Z+sc.beach+rnd(2,520);
+    if(Math.random()>sc.trees)continue;const y=landY(x,z);if(landSlope(x,z)>.95||y>sc.mtn*.85+35)continue;
+    const big=z<SHORE_Z+sc.beach+60?1:1.5,scl=rnd(2.2,5)*big*(sc.scene==='scrub'?.6:1);sv.set(scl*rnd(.9,1.3),scl*rnd(.85,1.3),scl*rnd(.9,1.3));pv.set(x,y+scl*.9,z);q.setFromAxisAngle(up,rnd(0,TAU));m.compose(pv,q,sv);jungle.setMatrixAt(n,m);
     c.setHSL(sc.jh+rnd(-.035,.035),sc.js,sc.jl+rnd(0,.1));jungle.setColorAt(n,c);n++}
   jungle.count=n;jungle.instanceMatrix.needsUpdate=true;if(jungle.instanceColor)jungle.instanceColor.needsUpdate=true;
   // palms line the back of the beach
@@ -878,7 +905,7 @@ function applySpot(sp){
   const pl=PAL[sp.pal],sc=SCENE[sp.scene];
   COL.deep.set(pl.deep);COL.body.set(pl.body);COL.glass.set(pl.glass);COL.sky.set(pl.sky);COL.horizon.set(pl.hor);COL.fog.set(pl.fog);scene.fog.color.set(pl.fog);
   skyMat.uniforms.uCloud.value=pl.cloud;sunLight.intensity=pl.sun;hemi.intensity=.5+pl.cloud*.2;buildEnv();
-  sand.visible=false;sc.scene=sp.scene;buildLand(sc);placeScenery(sc);palms.visible=!!sc.palms;
+  sand.visible=false;sc.scene=sp.scene;buildLand(sc);placeScenery(sc);tintRidges(sc,pl);palms.visible=!!sc.palms;
   tower.visible=!!sc.tower;waterUniforms.uFogNear.value=90*CAMS;waterUniforms.uFogFar.value=900*CAMS;scene.fog.near=90*CAMS;scene.fog.far=900*CAMS;lighthouse.visible=!!sc.light;
 
   const lt=document.querySelector('#levelTag b');if(lt)lt.textContent=sp.name;const ml=$('mapLbl');if(ml)ml.textContent='Surf map · '+sp.name.replace(/ \(.*\)/,'');
@@ -1086,7 +1113,7 @@ function waveSpray(dt,cx){
 const BOARD_DIM={shortboard:{len:1.85,wid:.5,nose:1.6,tail:.32,swallow:0},fish:{len:1.65,wid:.56,nose:1.1,tail:.42,swallow:1},skypin:{len:1.75,wid:.48,nose:1.7,tail:.2,swallow:0},gun:{len:2.35,wid:.5,nose:2.1,tail:.14,swallow:0},longboard:{len:2.8,wid:.6,nose:.6,tail:.4,swallow:0}};
 function boardTexture(col,art){
   const c=document.createElement('canvas');c.width=128;c.height=512;const g=c.getContext('2d');
-  g.fillStyle=col;g.fillRect(0,0,128,512);const accent=col.toLowerCase()==='#1c2440'?'#ffc04d':'#0b4a57';
+  g.fillStyle=col;g.fillRect(0,0,128,512);g.fillStyle='rgba(120,80,40,.35)';g.fillRect(63,0,2,512);const accent=col.toLowerCase()==='#1c2440'?'#ffc04d':'#0b4a57';
   if(art==='artStripe'){g.fillStyle=accent;g.fillRect(56,0,16,512);g.fillStyle='#ff6b57';g.fillRect(50,0,4,512);g.fillRect(74,0,4,512)}
   if(art==='artRails'){g.fillStyle='#ff6b57';g.fillRect(0,0,22,512);g.fillRect(106,0,22,512);g.fillStyle='#ffc04d';g.fillRect(22,0,6,512);g.fillRect(100,0,6,512)}
   if(art==='artFlame'){for(let i=0;i<9;i++){const x=8+i*14;g.fillStyle=i%2?'#ff6b57':'#ffc04d';g.beginPath();g.moveTo(x-10,512);g.quadraticCurveTo(x-14,330,x+4,200+((i*37)%60));g.quadraticCurveTo(x+2,330,x+12,512);g.fill()}}
@@ -1154,6 +1181,11 @@ function buildSurfer(eq){
   const fs=new THREE.Shape();fs.moveTo(-.06,0);fs.quadraticCurveTo(-.045,-.09,.035,-.13);fs.quadraticCurveTo(.03,-.06,.055,0);fs.lineTo(-.06,0);
   const finGeo=new THREE.ExtrudeGeometry(fs,{depth:.008,bevelEnabled:true,bevelThickness:.003,bevelSize:.003,bevelSegments:2});finGeo.translate(0,.06,-.004);finGeo.rotateY(Math.PI/2);
   for(const [fx,fz,sc] of [[0,-dim.len/2+.14,1],[.13,-dim.len/2+.3,.85],[-.13,-dim.len/2+.3,.85]]){if(dim.swallow&&fx===0)continue;const fin=new THREE.Mesh(finGeo,finM);fin.scale.setScalar(sc);fin.position.set(fx,-.08,fz);board.add(fin)}
+  {const pm=new THREE.MeshStandardMaterial({color:'#24272c',roughness:.95}),tz=-dim.len/2;
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(dim.wid*.62,.01,.36),pm);pad.position.set(0,.072,tz+.25);pad.rotation.x=-.08;board.add(pad);
+    for(let g=0;g<4;g++){const gr=new THREE.Mesh(new THREE.BoxGeometry(dim.wid*.6,.006,.012),std('#3a3f46',.9));gr.position.set(0,.08,tz+.14+g*.06);gr.rotation.x=-.08;board.add(gr)}
+    const kick=new THREE.Mesh(new THREE.CapsuleGeometry(.018,dim.wid*.5,3,8),pm);kick.rotation.z=Math.PI/2;kick.position.set(0,.095,tz+.1);board.add(kick);
+    const plug=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.012,10),std('#111',.4));plug.position.set(0,.075,tz+.05);board.add(plug)}
   const holder=new THREE.Group();holder.add(board);root.add(holder);
   const body=new THREE.Group();root.add(body);
   // clean stylised look: smooth matte shapes, seamless rounded limbs, simple friendly face
@@ -1237,7 +1269,9 @@ function buildSurfer(eq){
     else if(!suit){const sl=rlimb(.074,.066,.12,topM);sh.add(sl);sh.add(ring(.066,.009,accent,-.12))}
     const el=new THREE.Group();el.position.y=-.27;sh.add(el);el.add(rlimb(.047,.035,.24,suit&&!PL?topM:skinM));
     const hand=new THREE.Group();hand.position.y=-.25;el.add(hand);
-    hand.add(ball(.042,skinM,0,-.035,.004,.85,1.25,.6));
+    hand.add(ball(.038,skinM,0,-.03,.004,.9,1.05,.55));
+    for(let f=0;f<4;f++){const fg=new THREE.Mesh(new THREE.CapsuleGeometry(.0085,.036-Math.abs(f-1.3)*.006,3,6),skinM);fg.position.set((f-1.5)*.0165*side,-.075,.002);fg.rotation.x=.25;hand.add(fg)}
+    if(suit&&!CH){const cuff=ring(.036,.007,accent,0);cuff.position.y=.0;hand.add(cuff)}
     const th=new THREE.Mesh(new THREE.CapsuleGeometry(.014,.03,4,8),skinM);th.position.set(0,-.025,.028);th.rotation.x=.6;hand.add(th);
     arms.push({sh,el})}
   const legs=[];for(const side of [-1,1]){const hp=new THREE.Group();hp.position.set(side*.09,-.02,0);hips.add(hp);
@@ -1248,8 +1282,11 @@ function buildSurfer(eq){
     const ft=new THREE.Group();ft.position.set(0,-.43,0);kn.add(ft);
     const fo=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.13,4,12),CH&&CH.feet?std(CH.feet,.6):suit&&topI.id==='topSuit'?topM:skinM);fo.rotation.x=Math.PI/2;fo.position.set(0,-.02,.05);fo.scale.set(1.05,1,.7);if(PL){fo.visible=false;const fm=std(CH.feet,.6);for(const r of [-.45,0,.45]){const toe=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.12,4,6),fm);toe.rotation.set(Math.PI/2,0,0);toe.rotation.y=r;toe.position.set(Math.sin(r)*.06,-.04,Math.cos(r)*.06+.02);ft.add(toe)}const bt=new THREE.Mesh(new THREE.CapsuleGeometry(.016,.06,4,6),fm);bt.rotation.x=Math.PI/2;bt.position.set(0,-.04,-.05);ft.add(bt)}
     ft.add(fo);
-    legs.push({hp,kn})}
-  return{root,holder,board,body,hips,spine,neck,arms,legs,dim,wet:[skinM,topM],wetK:0};
+    if(suit&&!CH){const ac=ring(.044,.008,accent,-.4);kn.add(ac);const kp=ball(.055,accent,0,-.02,.06,1,1.2,.45);kn.add(kp)}
+    legs.push({hp,kn,ft})}
+  // leash: a coiled cord from the back ankle to the tail plug (updated every frame for the player)
+  const leash=new THREE.Mesh(new THREE.BufferGeometry(),std('#1b1d22',.6));leash.frustumCulled=false;root.add(leash);
+  return{root,holder,board,body,hips,spine,neck,arms,legs,dim,wet:[skinM,topM],wetK:0,leash};
 }
 function poseSurfer(S,mode,t,o={}){
   const {body,hips,spine,neck,arms,legs,holder}=S;
@@ -1361,7 +1398,7 @@ window.addEventListener('keydown',e=>{
     if(k==='shift'&&G.air&&!G.air.auto){G.air.auto=TAU;flashTrick('360')}
     if(G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT){
       if(k==='a'||k==='d'){const dir=k==='a'?1:-1,dt=G.time-G.lastSwitch;
-        if(G.lastDir&&dir!==G.lastDir&&dt>0.12&&dt<0.95){G.V=Math.min(G.V+1.1*shapeStats().pump*(dt<.6?1:.6),maxSpeed());G.pumpMeter=Math.min(1,G.pumpMeter+.34);kick(5);BD.sv+=dir*2.5;sfx('pump');flashTrick('pump');{const r=faceFrame();fan(r,-.3,0,.7,1,35,4,1.2,.3*CAMS,.8,.5,.3)}}
+        if(G.lastDir&&dir!==G.lastDir&&dt>0.12&&dt<0.95){const band=Math.exp(-Math.pow((G.s-.6)/.3,2)),rhythm=dt<.22?.55:dt<.6?1:.6,room=Math.sqrt(Math.max(0,1-G.V/maxSpeed()));G.V=Math.min(G.V+1.65*shapeStats().pump*rhythm*(.5+.5*band)*(.55+.45*room),maxSpeed());G.om+=(G.dir>0?dir:-dir)*.6;G.pumpMeter=Math.min(1,G.pumpMeter+.34);kick(5);BD.sv+=dir*2.5;sfx('pump');flashTrick('pump');{const r=faceFrame();fan(r,-.3,0,.7,1,35,4,1.2,.3*CAMS,.8,.5,.3)}}
         G.lastDir=dir;G.lastSwitch=G.time}
       if(k==='q')doSnap();if(k==='e')doCutback();
 
@@ -1387,10 +1424,19 @@ function fan(r,t,u,n,y,count,speed,spread,size,alpha=.9,life=.9,grow=.5){
     fxV.set(t*G.dir,y,0).addScaledVector(fxB,u).addScaledVector(fxC,n).normalize();
     emit(r.x+rnd(-.3,.3),r.y+.1,r.z+rnd(-.3,.3),fxV.x*sp+rnd(-spread,spread),fxV.y*sp+rnd(-spread*.5,spread),fxV.z*sp+rnd(-spread,spread),size*rnd(.6,1.5),alpha,life*rnd(.7,1.3),.35,grow)}}
 function shake(a){G.shake=Math.max(G.shake||0,a)}
-function doSnap(){if(G.snapCD>0)return;if(G.s<.66){popup('Snap at the top of the wave',null,true);return}kick(4);BD.av-=6*G.dir;BD.wv+=5;
-  G.theta=-1.0;G.om=-2;G.snapCD=.9;G.V*=.96;const r=faceFrame();
-  // a big fan thrown off the tail, up and over the lip
-  fan(r,.7,.9,.6,.9,240,12*Math.sqrt(CAMS),1.6,.45*CAMS,.95,1.1,.6);fan(r,.2,.6,.4,1.2,60,6,2.5,1.4*CAMS,.35,1.6,1.8);shake(.22);trick('Snap',250,2,'Spray off the top');sfx('splash')}
+// snaps are a short physical move: weight drops onto the back foot, the tail pivots and slides through the lip, the spray builds and peaks, then you compress and recover
+function doSnap(){if(G.snapCD>0||G.snapT>0)return;if(G.s<.66){popup('Snap at the top of the wave',null,true);return}
+  const pr=waveAt(wx(G.x)),vert=clamp(G.theta/1.0,0,1.2),lip=pr.d>-3&&pr.d<14&&G.s>.84&&pr.c>.2,spd=clamp((G.V-6)/12,0,1);
+  G.snapT=.32;G.snapK=.55+.35*vert+.25*spd+(lip?.25:0);G.snapLip=lip;G.snapCD=.9;
+  kick(6);BD.tv-=2.5;BD.av-=7*G.dir*G.snapK;BD.wv+=6*G.snapK;G.om=Math.min(G.om,0)-1.2;shake(.1+.12*G.snapK);
+  const name=lip?(vert>.7?'Vertical lip snap':'Lip snap'):vert>.7?'Vertical snap':'Snap',pts=Math.round(250+220*vert+(lip?300:0)+G.V*8);
+  trick(name,pts,2+(lip?2:0)+(vert>.7?1:0),(lip?'Smacked the lip':'Spray off the top')+(vert>.7?' · vertical approach':''));sfx('splash')}
+function snapTick(dt){if(!(G.snapT>0))return;G.snapT-=dt;const u=clamp(1-G.snapT/.32,0,1),pk=Math.sin(Math.PI*u),r=faceFrame();
+  G.slip=Math.max(G.slip||0,.35*pk);
+  // the fan grows through the turn, peaking as the tail comes round
+  fan(r,.7,.9,.6,.9,Math.round(dt*950*G.snapK*pk),(10+G.V*.42)*Math.sqrt(CAMS),1.6,.45*CAMS,.95,1.1,.6);
+  if(G.snapLip&&u>.4&&!G.snapHit){G.snapHit=1;fan(r,.3,.7,.5,1.4,140,8*Math.sqrt(CAMS),2,.6*CAMS,.9,1.3,.8);fan(r,.2,.6,.4,1.2,50,5,2.5,1.4*CAMS,.35,1.6,1.8);shake(.18)}
+  if(G.snapT<=0){G.snapT=0;G.snapHit=0;G.V*=G.snapLip?.9:.94;G.theta=Math.min(G.theta,-.5);kick(7);BD.tv+=1.5;BD.wv-=3*G.snapK}}
 function doCutback(){if(G.cutT>0)return;if(G.V<8){popup('Need more speed to cut back',null,true);return}BD.wv-=6;BD.av+=5*G.dir;
   G.cutT=1.0;G.V*=.93;trick('Cutback',350,3,'Back to the curl');sfx('splash');shake(.12)}
 
@@ -1402,7 +1448,7 @@ function startRide(){
   G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
   G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6;W.peak=G.px-G.dir*9;W.px=W.peak;
-  G.x=W.peak+9;G.s=.82;G.theta=-.75;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;
+  G.x=W.peak+9;G.s=.82;G.theta=-.75;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;
   G.bestBarrel=0;G.deepT=0;if(ROOM.on)roomSend('c',{n:W.rid,peak:W.peak,dir:G.dir,cz:W.crestZ});trickCard('turn',G.dir>0?'Going left!':'Going right!',150,3,'Takeoff at '+SP.name.replace(/ \(.*\)/,''));G.score=150;G.tricks.push(['Takeoff',150]);addShells(3);$('rideScore').textContent='150';sfx('splash');
 }
 function spit(){const p=riderWorld(),f=p.f;for(let i=0;i<110;i++){const v=rnd(10,20);emit(p.x+G.dir*rnd(-1,2),p.y+rnd(.3,2)*CAMS,p.z+rnd(-.5,.5),G.dir*v,rnd(-.5,2.5),rnd(0,2.5),rnd(.4,1.1)*CAMS,.8,rnd(.6,1.2),1.2,1.4)}sfx('splash')}
@@ -1491,13 +1537,13 @@ function updateRide(dt){
   if(G.air){updateAir(dt,st);return}
   const up=G.dir>0?keys['a']:keys['d'],down=G.dir>0?keys['d']:keys['a'],turn=2.6*st.turn*(.85+.15*clamp(G.V/12,0,1.4));
   // carving has momentum: the turn rate eases in and out so lines are smooth arcs instead of snaps
-  const wantOm=up&&!down?turn:down&&!up?-turn:-G.theta*1.8;G.om+=(wantOm-G.om)*Math.min(1,7*dt);G.theta+=G.om*dt;
+  let wantOm=up&&!down?turn:down&&!up?-turn:-G.theta*1.8;if(G.snapT>0)wantOm=-5.6*G.snapK;G.om+=(wantOm-G.om)*Math.min(1,(G.snapT>0?16:7)*dt);G.theta+=G.om*dt;snapTick(dt);
   if(G.theta>1.25||G.theta<-1.25){G.theta=clamp(G.theta,-1.25,1.25);G.om*=.3}
   {const load=Math.abs(G.om)*G.V,grip=(17+G.V*1.15)*(keys[' ']?1.12:1);
     if(load>grip)G.slip=Math.min(1,(G.slip||0)+dt*5*(load-grip)/grip);else G.slip=Math.max(0,(G.slip||0)-dt*2.5);
     if(G.slip>.05){G.om*=1-Math.min(.9,G.slip*4*dt);G.V-=G.slip*3.2*dt;BD.sv+=(Math.random()-.5)*G.slip*8*dt*60*.05;
       const r=faceFrame();fan(r,-.55,G.om>0?-.9:.9,.7,.6,Math.round(dt*200*G.slip),4+G.V*.35,1,.3*CAMS,.85,.6,.4);
-      G.slideT=(G.slideT||0)+dt;if(G.slideT>.45&&!G.slideDone&&G.slip>.4){G.slideDone=1;trick('Tail slide',120,0,'pushed the rail past its grip')}}
+      G.slideT=(G.slideT||0)+dt;if(G.slideT>.45&&!G.slideDone&&G.slip>.4&&!(G.snapT>0)&&G.snapCD<.3){G.slideDone=1;trick('Tail slide',120,0,'pushed the rail past its grip')}}
     else{G.slideT=0;if(G.slip<.01)G.slideDone=0}}
   const crouch=keys[' ']?1:0,stall=keys['s']?1:0;
   if(up&&G.s<.3&&G.V>6&&G.theta>.2)G.V+=1.4*dt*st.pump;// bottom turn drives speed back up the face
@@ -1505,6 +1551,8 @@ function updateRide(dt){
   if(G.V>=airSpeed())G.airReady=3.5;else G.airReady=Math.max(0,G.airReady-dt);const airNow=G.airReady>0&&airSpot();G.airNow=airNow;
   const climb=G.theta>0&&airNow?.45:1;
   G.V+=(-9.8*.62*Math.sin(G.theta)*climb-.015*G.om*G.om*G.V-.2*G.V*(crouch?.85:1)-stall*2.2*G.V*.2+push)*dt;if(stall&&Math.random()<.5){const q=riderWorld();emit(q.x-.4*G.dir,q.y,q.z+.3,0,rnd(1,3),rnd(.5,2),rnd(.2,.4),.8,.5,.5,.2)}G.V=clamp(G.V,2.5,maxSpeed());
+  {const band=Math.exp(-Math.pow((G.s-.6)/.28,2)),pocket=Math.exp(-Math.pow((d-6)/12,2)),flat=smooth(.25,.05,G.s);
+    G.V+=(1.3*band*pocket*(1-Math.abs(G.theta)*.5)-1.1*flat*(G.V>5?1:0))*dt*(.6+.4*CAMS)}
   G.pumpMeter=Math.max(0,G.pumpMeter-dt*.45);
   let dirX=1;if(G.cutT>0){G.cutT-=dt;const u=clamp(1-G.cutT,0,1);dirX=u>.25&&u<.75?-.6:1}
   if(G.snapCD>0)G.snapCD-=dt;
@@ -1523,7 +1571,7 @@ function updateRide(dt){
     if(up&&G.s<.3&&G.V>7&&G.theta>.2)fan(r,-.2,-.6,.8,.5,Math.round(dt*120),6+G.V*.3,1,.35*CAMS,.85,.6,.4);
     // a foamy wake that lingers on the face behind the board
     if(G.V>5&&Math.random()<dt*40)emit(r.x-.8*G.dir,r.y+.02,r.z+.1,0,rnd(.1,.4),0,rnd(.35,.6)*CAMS,.4,rnd(1.3,2),4,.9)}
-  const inCurl=d>-4.5&&d<4&&G.s>.22&&G.s<.9&&pre.c>.35;G.inCurl=inCurl;
+  const inCurl=d>-4.5&&d<(crouch?10.5:6.5)&&G.s>.22&&G.s<.92&&pre.c>(crouch?.3:.35);// the takeoff barrel counts too: tuck (Space) under the pitching lip as soon as you're upG.inCurl=inCurl;
   if(inCurl){
     // you tuck automatically; holding Space is a deep tuck that scores double and keeps you safe
     G.barrelT+=dt;G.barrelPts+=dt*(crouch?2:1);if(crouch)G.lipT=Math.max(0,G.lipT-dt);else if(d<-1.5)G.lipT+=dt;
@@ -1563,8 +1611,8 @@ function updateAir(dt,st){
       let name;if(flips&&half)name=half%2?'Rodeo flip':'Flip rotor';else if(flips)name=a.flip>0?'Front flip':'Backflip';else name=half===0?'Air':half===1?'Air reverse':half===2?'360':(half*180)+'';
       if(a.supT>.3)name='Superman '+name.toLowerCase();else if(a.grabT>.25)name='Grab '+name.toLowerCase();if(flips>1)name='Double '+name.toLowerCase();
       const pts=Math.round(300+half*250+flips*900+Math.min(a.grabT,1.5)*300+Math.min(a.supT,1.5)*450+a.t*100),sh=4+half+flips*4+(a.grabT>.25?1:0)+(a.supT>.3?2:0);
-      G.air=null;G.s=.88;G.theta=-.6;G.om=0;G.V*=.95;metaAir(half,flips);trick(name,pts,sh,a.t.toFixed(1)+'s in the air'+(half?' · '+half*180+'° spin':'')+(flips?' · '+flips+' flip'+(flips>1?'s':''):''));landSplash(1);sfx('land');
-    }else if(yE<2.1&&flipErr<2){G.air=null;G.s=.88;G.theta=-.5;G.V*=.75;popup('Sketchy landing!',null,true);landSplash(.7);sfx('land')}
+      const clean=1-clamp(yE/1.5,0,1)*.6-clamp(flipErr/1.4,0,1)*.4;G.air=null;G.s=.88;G.theta=-.6;G.om=0;G.V=Math.max(G.V*(.84+.13*clean),Math.min(maxSpeed(),Math.abs(a.vy)*.55));kick(4+Math.abs(a.vy)*.5);BD.tv+=1.2;metaAir(half,flips);trick(name,pts,sh,a.t.toFixed(1)+'s in the air'+(half?' · '+half*180+'° spin':'')+(flips?' · '+flips+' flip'+(flips>1?'s':''):''));landSplash(1);sfx('land');
+    }else if(yE<2.1&&flipErr<2){G.air=null;G.s=.88;G.theta=-.5;G.V*=.75;kick(9);BD.sv+=(Math.random()-.5)*6;popup('Sketchy landing!',null,true);landSplash(.7);sfx('land')}
     else{G.air=null;G.s=.85;wipeout('Landed sideways. Line your feet up with the board before you touch down.')}
   }
 }
@@ -1632,6 +1680,11 @@ const BD={c:0,cv:0,t:0,tv:0,w:0,wv:0,f:0,fv:0,s:0,sv:0,a:0,av:0};
 function spr(k,tgt,K,C,dt){const v=k+'v';BD[v]+=(K*(tgt-BD[k])-C*BD[v])*dt;BD[k]+=BD[v]*dt}
 function kick(c){BD.cv+=c}
 /* ================= Placement & camera ================= */
+const lsA=new THREE.Vector3(),lsB=new THREE.Vector3(),lsM=new THREE.Vector3();
+function updateLeash(S){if(!S.leash)return;const show=G.mode!=='play'||G.phase==='ride';S.leash.visible=show;if(!show)return;
+  S.root.updateMatrixWorld(true);S.legs[G.dir>0?0:1].ft.getWorldPosition(lsA);lsB.set(0,.075,-S.dim.len/2+.05);S.board.localToWorld(lsB);
+  S.root.worldToLocal(lsA);S.root.worldToLocal(lsB);const d=lsA.distanceTo(lsB);lsM.copy(lsA).add(lsB).multiplyScalar(.5);lsM.y-=Math.max(.05,.5-d*.3);
+  const crv=new THREE.QuadraticBezierCurve3(lsA.clone(),lsM.clone(),lsB.clone());S.leash.geometry.dispose();S.leash.geometry=new THREE.TubeGeometry(crv,14,.006,4,false)}
 function placeSurfer(){
   const S=surfer;{const wk=G.mode==='play'?1:0;if(S.wetK!==wk){S.wetK=wk;for(const m of S.wet){m.clearcoat=wk?.6:(m===S.wet[1]&&m.clearcoat>.3?.35:0);m.roughness=Math.max(.25,m.roughness+(wk?-.15:.15))}}}
   if(G.mode!=='play'){S.root.quaternion.identity();S.root.rotation.set(0,G.menuYaw,0);S.root.position.copy(MENU_POS);poseSurfer(S,'hold',G.time);return}
@@ -1647,6 +1700,7 @@ function placeSurfer(){
   const th=G.air?Math.max(G.theta,.6):G.theta;
   vA.set(Math.cos(th)*G.dir,0,0).addScaledVector(vB,Math.sin(th)).normalize();
   if(G.cutT>0){const sw=Math.sin(Math.PI*clamp(1-G.cutT,0,1));vA.applyAxisAngle(vC,sw*2.6*G.dir)}
+  if(G.snapT>0){const u=1-G.snapT/.32;vA.applyAxisAngle(vC,-Math.sin(Math.PI*u)*.5*G.snapK*G.dir)}// tail kicks round past the line of travel
   vR.crossVectors(vC,vA).normalize();
   if(!G.air&&!G.wipeT){// lean into the turn: tilt the body toward where the board is carving
     const sg=-vR.dot(vB)>=0?1:-1,bank=clamp(G.om*.2,-.55,.55)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
@@ -2404,7 +2458,7 @@ function frame(now){
   if(!(G.mode==='play'&&G.paused)){
     G.time+=dt;updateWaveTime(dt);
     if(G.mode==='play'){if(RP.on)replayStep(dt);else if(G.phase==='paddle')updatePaddle(dt);else{if(REC.rideAt!==G.rideAt)recStart();updateRide(dt);recTick(dt)}}else updateMenuWaves();
-    placeSurfer();if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
+    placeSurfer();if(surfer)updateLeash(surfer);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
     waterUniforms.uTime.value=W.t;skyMat.uniforms.uTime.value=W.t;
