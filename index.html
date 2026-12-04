@@ -1758,11 +1758,11 @@ function updateZone(){const show=G.mode==='play'&&G.phase==='paddle';zoneGrp.vis
   const y=idleSwell(ZONE.x,ZONE.z);zoneRing.position.y=y+.08;zoneFill.position.y=y+.07;
   for(const g of buoys){const u=g.userData,h=heightAt(u.x,u.z);g.position.set(u.x,h,u.z);g.rotation.set(Math.sin(G.time*1.3+u.ph)*.12,u.ph,Math.cos(G.time*1.1+u.ph)*.12)}}
 function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)||!!G.story}
-function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
+function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.duckDv=0;G.duckRoll=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
   if(G.story&&G.storyArrive){G.storyArrive=false;G.walk=true;G.paddlingOut=false;const sc=SCENE[SP.scene]||{};G.px=ZONE.x+rnd(-6,6);G.pz=SHORE_Z+Math.max(5,Math.min(14,(sc.beach||20)-3));G.heading=Math.PI;G.vanAt={x:G.px,z:G.pz};setTimeout(()=>{if(G.walk)popup('Walk down to the water (W). Wade in to jump on your board',null,false)},700)}else if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;G.lastHit=-1;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(240,300);// a rogue wave turns up about every 5 minutes, slotted into a set
-function newSet(){const n=3+Math.floor(Math.random()*3);W.queue=[];W.setN=n;W.setI=0;// a set of 3 to 5 waves close together, each a little bigger, and the last one is the biggest
+function newSet(){const n=3+Math.floor(Math.random()*3);W.queue=[];W.setN=n;W.setI=0;W.setNo=(W.setNo||0)+1;// a set of 3 to 5 waves close together, each a little bigger, and the last one is the biggest
   for(let i=0;i<n;i++)W.queue.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:Math.min(1.8,DEVW.mul*(i===n-1?rnd(1.16,1.28):lerp(.82,1.02,i/(n-1))+rnd(-.03,.03)))});
   if(performance.now()/1000>rogueAt){rogueAt=performance.now()/1000+rnd(270,330);W.queue.push({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1});W.setN++}}
 function spawnWave(rq){G.partyHint=0;W.seed=rnd(0,TAU*4);W.hs=1;W.peak=-25;W.remote=null;W.remoteDir=0;W.rid=0;W.owner=null;
@@ -1857,7 +1857,7 @@ function doCutback(){if(G.cutT>0||G.cutCD>0)return;if(G.V<8){popup('Need more sp
 const vA=new THREE.Vector3(),vB=new THREE.Vector3(),vC=new THREE.Vector3(),vR=new THREE.Vector3(),mtx=new THREE.Matrix4(),qAir=new THREE.Quaternion(),eAir=new THREE.Euler();
 const wx=x=>W.peak+G.dir*(x-W.peak);// rider physics run in a right-going frame; this maps them onto the chosen side of the peak
 function riderWorld(){const f=facePos(wx(G.x),G.s);return{x:wx(G.x),y:f.y,z:W.crestZ+f.z,f}}
-function startRide(){$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.washT=0;
+function startRide(){$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.duckDv=0;G.duckRoll=0;G.washT=0;
   G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
   G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6*(SP.run||1);W.peak=G.px-G.dir*9;W.px=W.peak;W.owner=myId;
@@ -2085,16 +2085,17 @@ function duckWindow(){if(!G.paddlingOut||G.duckT>0||G.washT>0||W.state==='idle')
   const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3;if(!white&&p.H<1.2)return 0;
   // the window is about time, not distance: from ~1.8 s before the wave reaches you until the last moment
   const tti=rel/Math.max(2,W.speed+Math.max(0,-Math.cos(G.heading))*G.pspeed);return tti>.12&&tti<1.8?1:tti<=.12?2:tti<4.5?3:0}
-function tryDuck(){const w=duckWindow();if(w===3){popup('Wait for it… press E just before it hits',null,true);return}if(w===1){const tti=(G.pz-W.crestZ)/Math.max(1.5,W.speed+G.pspeed);G.duckT=clamp(tti+.7,1.1,2.2);G.duckLen=G.duckT;G.pspeed*=.5;sfx('splash');const y=heightAt(G.px,G.pz);burst(G.px,y,G.pz,0,2,0,30,2,.8)}else if(w===2)popup('Too late to duck-dive!',null,true);else if(G.paddlingOut)popup('Duck-dive just before a wave reaches you',null,true)}
+function duckFx(y,dv){if(dv<.3)return;const dz=W.crestZ-G.pz,d=y-2.7*CAMS*dv,near=Math.abs(dz)<6*CAMS||G.duckRoll>.4;if(Math.random()<.6)emit(G.px+rnd(-.6,.6),d+rnd(-.2,.5),G.pz+rnd(-.6,.6),rnd(-.3,.3),rnd(1,2.2),rnd(-.3,.3),rnd(.08,.18),.8,rnd(.6,1.2),.4,.2);if(near){const n=G.duckRoll>.4?7:4;for(let k=0;k<n;k++){const z=Math.abs(dz)<6*CAMS?W.crestZ+rnd(-1.5,2.5):G.pz+rnd(-3,3);emit(G.px+rnd(-5,5)*CAMS,y-rnd(0,1.9)*CAMS,z,rnd(-1.5,1.5),rnd(-1.2,1),-W.speed*rnd(.6,1.1),rnd(.8,2.2)*CAMS,.8,rnd(.5,1.1),.6,1.2)}}}
+function tryDuck(){const w=duckWindow();if(w===3){popup('Wait for it… press E just before it hits',null,true);return}if(w===1){const tti=(G.pz-W.crestZ)/Math.max(1.5,W.speed+G.pspeed);G.duckT=clamp(tti+1.3,1.7,3);G.duckLen=G.duckT;G.pspeed*=.5;sfx('splash');const y=heightAt(G.px,G.pz);burst(G.px,y,G.pz,0,2,0,30,2,.8)}else if(w===2)popup('Too late to duck-dive!',null,true);else if(G.paddlingOut)popup('Duck-dive just before a wave reaches you',null,true)}
 function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.prevRel;G.prevRel=rel;if(W.state==='idle'||!(prev>0&&rel<=0)||G.lastHit===W.num)return;G.lastHit=W.num;// each wave meets you once: it rolls over you and carries on to the beach
   const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3,y=heightAt(G.px,G.pz);
-  if(G.duckT>0){popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);G.duckT=Math.min(G.duckT,.4);G.pspeed=Math.max(G.pspeed,2.8);return}// pop up out the back with the wave already behind you
+  if(G.duckT>0){popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);G.duckRoll=1;shake(.18);{const u0=Math.min(.9,1-G.duckT/(G.duckLen||1.25));G.duckT=Math.max(G.duckT,1.15);G.duckLen=G.duckT/(1-u0)}G.pspeed=Math.max(G.pspeed,2.8);return}// pop up out the back with the wave already behind you
   if(white){G.washT=1.1;G.washV=W.speed*.75+1;G.pspeed=0;popup('Washed in! Press E to duck-dive',null,true);burst(G.px,y+.6,G.pz,0,5,3,120,5,1);shake(.3);sfx('wipe')}
   else if(p.H>1.2){G.overT=.9;if(!keys['w']){G.washT=.6;G.washV=3}else popup('Paddled over it',null,false)}}
 function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);return}storyDuckBuffer();
   if(G.paddlingOut&&Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r){G.paddlingOut=false;popup("You're out the back. Catch one!",null,false)}
   {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.classList.toggle('soon',w===3);b.innerHTML=w===2?'Too late to duck':w===3?'Wave coming! Get ready to press <kbd>E</kbd>':'Press <kbd>E</kbd> to duck-dive now!'}
-  if(G.duckT>0)G.duckT-=dt;if(G.overT>0)G.overT-=dt;
+  if(G.duckT>0)G.duckT-=dt;{const tg=G.duckT>0?1:0,was=G.duckDv||0;G.duckDv=tg>was?Math.min(1,was+dt*2.4):Math.max(0,was-dt*1.5);G.duckVel=G.duckDv-was;if(!G.duckDv)G.duckRoll=0}if(G.overT>0)G.overT-=dt;
   if(G.washT>0){G.washT-=dt;G.pz+=G.washV*dt;G.washV*=1-1.5*dt;G.pz=clamp(G.pz,-60,SHORE_Z-8);waveHits(dt);
     if(W.state==='done'&&!W.caught){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17)}}
     if(W.state==='idle'&&!ROOM.on){W.timer-=dt;if(W.timer<=0)spawnWave()}return}
@@ -2154,7 +2155,7 @@ const FREE={decided:-1,rider:null};const LOCAL_NAMES=['Kai','Mele','Noa','Tama',
 function freeNpc(dt){if(CT.on||ROOM.on||G.mode!=='play'||RP.on){if(FREE.rider)freeEnd();return}
   if(W.state==='approach'&&!W.caught&&!W.remote&&W.crestZ>-14&&FREE.decided!==W.num&&!FREE.rider){FREE.decided=W.num;
     const going=G.phase==='paddle'&&Math.abs(G.px-W.peak)<30&&G.pspeed>1&&G.pz>W.crestZ-2,pool=LINEUP.filter(L=>L.st!=='duck');
-    if(!going&&pool.length&&Math.random()<.6){const L=pool[Math.floor(Math.random()*pool.length)],dir=SP.dir||(Math.random()<.5?1:-1);
+    if(!going&&pool.length&&W.localSet!==W.setNo&&W.queue.length>0&&Math.random()<.35){W.localSet=W.setNo;const L=pool[Math.floor(Math.random()*pool.length)],dir=SP.dir||(Math.random()<.5?1:-1);
       L.name=L.name||LOCAL_NAMES[Math.floor(Math.random()*LOCAL_NAMES.length)];W.remote={id:'local',name:L.name};W.remoteDir=dir;W.owner='local';W.state='breaking';W.speed=2.6;W.px=W.peak;
       L.ride={t:0,dir,d:7,ph:rnd(0,TAU),air:null,airs:0,s:.7,th:0,skill:rnd(.3,.85)};FREE.rider=L;if(G.phase==='paddle')popup(L.name+' caught it! Watch the ride',null,false)}}
   const L=FREE.rider;if(!L)return;const r=L.ride,sk=r.skill;r.t+=dt;
@@ -2204,8 +2205,8 @@ function placeSurfer(){
     if(G.washT>0){poseSurfer(S,'wipe',1.6-G.washT);S.root.position.y=y-.2}
     else{{const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0||G.duckT>0;// steady even strokes; dig in a bit faster as a wave reaches you
       G.padRate=lerp(G.padRate||1,keys['w']?(wave?1.45:1):.75,1-Math.exp(-(G.dt||.016)*2));G.padPh=(G.padPh||0)+(G.dt||.016)*3*G.padRate}
-      poseSurfer(S,paddling||G.duckT>0?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null,duck:G.duckT>0?1-G.duckT/(G.duckLen||1.25):null});
-      if(G.duckT>0){const u=1-G.duckT/(G.duckLen||1.25),dv=Math.sin(Math.PI*Math.min(1,u*1.15));S.root.position.y=y+.02-1.1*dv;S.root.rotation.x+=(u<.45?.55:-.45)*Math.sin(Math.PI*u)}
+      poseSurfer(S,paddling||G.duckT>0||G.duckDv>0?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null,duck:G.duckT>0?1-G.duckT/(G.duckLen||1.25):G.duckDv>0?.97:null});
+      if(G.duckDv>0){const dv=smooth(0,1,G.duckDv);S.root.position.y=y+.02-2.7*CAMS*dv;S.root.rotation.x+=(G.duckVel>0?.6:G.duckVel<0?-.5:0)*Math.sin(Math.PI*G.duckDv);duckFx(y,dv)}
       else if(G.overT>0){const u=1-G.overT/.9;S.root.position.y+=.6*Math.sin(Math.PI*u);S.root.rotation.x-=.5*Math.sin(Math.PI*u*1.2)}}
     if(G.pspeed>1.5&&Math.random()<.4)emit(G.px+rnd(-.3,.3),y,G.pz+rnd(-.3,.3),0,rnd(.5,1.5),0,rnd(.15,.3),.8,.5,.5,.2);
     return}
@@ -2262,8 +2263,8 @@ function updateCamera(dt){
     G.lookBack=lerp(G.lookBack,keys['c']?1:0,1-Math.exp(-dt*5));
     const sx=Math.sin(G.heading),sz=Math.cos(G.heading),b=G.lookBack,sg=1-2*b;
     want.set(tgt.x-sx*6.2*sg,tgt.y+2.7+b*2.6,tgt.z-sz*6.2*sg);look.set(tgt.x+sx*9*sg,tgt.y+.6+b*4.5,tgt.z+sz*9*sg);if(G.walk)storyWalkCam(tgt,want,look);
-    {let uw=0;if(G.story&&G.duckT>0){const u=1-G.duckT/(G.duckLen||1.25),dv=Math.sin(Math.PI*Math.min(1,u*1.15));want.y-=dv*2.4;want.lerp(tgt,dv*.3);uw=smooth(.35,.8,dv)}if(uw!==G.uwWas){G.uwWas=uw;$('uwTint').style.opacity=uw.toFixed(2)}}
-    if(W.state==='approach'&&!keys['c']){const rel=G.pz-W.crestZ,k=smooth(22*WSF,2,rel);want.y+=k*4*CAMS}
+    {let uw=0;if(G.duckDv>0){const dv=smooth(0,1,G.duckDv);want.y-=dv*3.2*CAMS;want.lerp(tgt,dv*.35);look.y-=dv*.6*CAMS;if(dv>.25)want.y=Math.min(want.y,heightAt(want.x,want.z)-1.3*CAMS*dv);if(G.duckRoll>0){const r=G.duckRoll*.25;want.x+=rnd(-r,r);want.y+=rnd(-r,r)}uw=.85*smooth(.25,.7,dv)}if(G.duckRoll>0)G.duckRoll=Math.max(0,G.duckRoll-dt*.7);if(uw!==G.uwWas){G.uwWas=uw;$('uwTint').style.opacity=uw.toFixed(2)}}
+    if(W.state==='approach'&&!keys['c']){const rel=G.pz-W.crestZ,k=smooth(22*WSF,2,rel)*(1-(G.duckDv||0));want.y+=k*4*CAMS}
     if(CT.watch)watchCam(want,look);
   }else{
     // chase cam: behind the surfer and out in front of the curtain; slides inside the tube when the surfer is barrelled
@@ -2278,7 +2279,7 @@ function updateCamera(dt){
     if(G.wipeT){want.y+=1.2;want.x-=G.dir}
   }
   if(CT.watch&&G.endT)watchCam(want,look);// watching a rival from the ride summary
-  G.camPos.lerp(want,1-Math.exp(-dt*5));G.camLook.lerp(look,1-Math.exp(-dt*7));camera.position.copy(G.camPos);
+  G.camPos.lerp(want,1-Math.exp(-dt*5));G.camLook.lerp(look,1-Math.exp(-dt*7));camera.position.copy(G.camPos);if(G.phase==='paddle'&&G.duckDv>.25){const hy=heightAt(camera.position.x,camera.position.z)-.5*CAMS;if(camera.position.y>hy){camera.position.y=hy;G.camPos.y=hy}}
   if(G.shake>0){const k=G.shake;camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k);G.shake=Math.max(0,G.shake-dt*1.2)}camera.lookAt(G.camLook);
   {const ride=G.phase==='ride'&&!G.wipeT,fovT=(G.baseFov||66)+(ride?clamp((G.V-8)*.55,0,9):0),rollT=ride&&!G.air?clamp(-(G.om||0)*.035*G.dir,-.07,.07):0;
     G.camRoll=lerp(G.camRoll||0,rollT,1-Math.exp(-dt*3));camera.rotateZ(G.camRoll);
@@ -2695,7 +2696,7 @@ const ridges=[];{const geo=new THREE.PlaneGeometry(380,40,96,14);geo.rotateX(-Ma
   for(let i=0;i<n;i++){const x=base[i*3],z=base[i*3+2];pos.array[i*3+1]=Math.exp(-Math.pow(z/(z<0?9:6),2))*Math.exp(-Math.pow(x/135,2))-.07}// long lines of swell stacked out to seageo.computeVertexNormals();
   for(let i=0;i<6;i++){const m=new THREE.Mesh(geo,waterMat);m.visible=false;m.frustumCulled=false;scene.add(m);ridges.push({m,a:0})}}
 // a missed set wave rolls on to the beach quickly once it's behind you, so the next one in the set is right there
-function setRush(){return G.mode==='play'&&!W.caught&&!ROOM.on&&W.queue.length>0&&W.crestZ>G.pz+(W.remote?22:12)&&G.phase!=='ride'}
+function setRush(){return G.mode==='play'&&!W.caught&&!ROOM.on&&W.crestZ>G.pz+12&&G.phase!=='ride'}
 function updateRidges(dt){const play=G.mode==='play';
   for(let i=0;i<ridges.length;i++){const R=ridges[i],q=play?W.queue[i]:null;let want=0,z=0;
     if(q){if(W.state==='approach'){want=1;z=W.crestZ-34*(i+1)}else if(W.state==='idle'){want=1;z=R.a>.5&&R.z!==undefined?R.z:-72-W.timer*5-34*i}else if(!W.caught&&!ROOM.on){want=1;z=Math.min(W.crestZ-34*(i+1),-44-34*i)}else want=0;
