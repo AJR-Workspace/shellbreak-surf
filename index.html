@@ -916,7 +916,7 @@ const POST=(()=>{if(!GFX.post)return null;
       for(const k of [1,2.2]){blur.uniforms.tD.value=a.texture;blur.uniforms.uDir.value.set(k/this.q,0);pass(blur,b);blur.uniforms.tD.value=b.texture;blur.uniforms.uDir.value.set(0,k/this.r);pass(blur,a)}
       comp.uniforms.tS.value=main.texture;comp.uniforms.tB.value=a.texture;comp.uniforms.uT.value=t%10;pass(comp,null)}}})();
 // on the home and locker screens the painted beach sits behind the page and only your surfer (layer 1) is drawn on top
-function homeArtOn(){return G.mode!=='play'&&(!$('home').hidden||!$('locker').hidden)}
+function homeArtOn(){return false}// the home screen shows the live 3D beach and breaking waves (Andrew prefers it to a painted backdrop)
 let artWas=null;
 function renderFrame(now){const art=homeArtOn();if(art!==artWas){artWas=art;document.body.classList.toggle('artOn',art)}
   if(art){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);camera.layers.set(1);renderer.render(scene,camera);camera.layers.set(0);return}
@@ -993,7 +993,14 @@ const SHORE_Z=78;
 const sandY=z=>clamp((z-SHORE_Z)*0.045,-0.8,3)+(z>SHORE_Z+60?(z-SHORE_Z-60)*0.03:0);
 const sandGeo=new THREE.PlaneGeometry(3200,260,1,40);sandGeo.rotateX(-Math.PI/2);
 {const p=sandGeo.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i)+SHORE_Z+120;p.setZ(i,z);p.setY(i,sandY(z))}sandGeo.computeVertexNormals()}
-const sand=new THREE.Mesh(sandGeo,new THREE.MeshStandardMaterial({color:'#efdcaa',roughness:.95}));sand.position.x=200;scene.add(sand);
+// fine grain, wind ripples and scattered footprints so the beach reads as real sand up close
+function sandTexture(){const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#efdcaa';g.fillRect(0,0,N,N);
+  const id=g.getImageData(0,0,N,N),d=id.data;for(let i=0;i<d.length;i+=4){const v=(Math.random()-.5)*26+(Math.random()<.02?-30:0)+(Math.random()<.01?25:0);d[i]+=v;d[i+1]+=v;d[i+2]+=v*.8}g.putImageData(id,0,0);
+  for(let k=0;k<60;k++){const x=Math.random()*N,y=Math.random()*N,r=20+Math.random()*60,gr=g.createRadialGradient(x,y,0,x,y,r),dk=Math.random()<.5;gr.addColorStop(0,dk?'rgba(150,115,60,.16)':'rgba(255,248,225,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  g.globalAlpha=.16;for(let y=0;y<N;y+=32){g.strokeStyle='#8a6a3a';g.lineWidth=5;g.beginPath();for(let x=0;x<=N;x+=16)g.lineTo(x,y+Math.sin(x*.025+y*.3)*7);g.stroke();g.strokeStyle='#fff6dc';g.lineWidth=4;g.beginPath();for(let x=0;x<=N;x+=16)g.lineTo(x,y+5+Math.sin(x*.025+y*.3)*7);g.stroke()}
+  g.globalAlpha=.12;g.fillStyle='#7a5a30';for(let k=0;k<14;k++){const x=Math.random()*N,y=Math.random()*N,a=Math.random()*TAU;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,6,16,0,0,TAU);g.fill();g.beginPath();g.ellipse(15,28,6,16,0,0,TAU);g.fill();g.restore()}
+  g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(800,65);t.anisotropy=8;return t}
+const sand=new THREE.Mesh(sandGeo,new THREE.MeshStandardMaterial({color:'#ffffff',map:sandTexture(),roughness:.95}));sand.position.x=200;scene.add(sand);
 function mergeGeoms(list){let n=0;const parts=list.map(g=>{const ng=g.index?g.toNonIndexed():g;n+=ng.attributes.position.count;return ng});
   const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);let o=0;
   for(let k=0;k<parts.length;k++){const g=parts[k],c=list[k].userData.col||[1,1,1];pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);for(let i=0;i<g.attributes.position.count;i++){col[(o+i)*3]=c[0];col[(o+i)*3+1]=c[1];col[(o+i)*3+2]=c[2]}o+=g.attributes.position.count}
@@ -1420,6 +1427,17 @@ function animalHead(H,CH,ball,skinM){const eyeM=std('#141414',.25),hi=new THREE.
     for(const sx of [-1,1]){const e=ball(.035,skinM,sx*.11,.06,-.01,.5,1,.35);e.rotation.z=-sx*.8;H.add(e)}addAntlers(H,.02);
     const bell=ball(.025,new THREE.MeshStandardMaterial({color:'#ffd166',metalness:.8,roughness:.2}),0,-.15,.09);H.add(bell);const col=new THREE.Mesh(new THREE.TorusGeometry(.075,.016,8,20),std('#c8202a',.7));col.rotation.x=Math.PI/2;col.position.y=-.13;H.add(col)}}
 let S_head=null;
+// soft contact shadows under the feet and the board, plus a little heap of sand where the board is pushed in
+let blobTex=null;
+function blobTexture(){if(blobTex)return blobTex;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,'rgba(55,35,15,.8)');r.addColorStop(.45,'rgba(55,35,15,.42)');r.addColorStop(1,'rgba(60,40,20,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return blobTex=new THREE.CanvasTexture(c)}
+function menuProps(S){const grp=new THREE.Group();const bm=new THREE.MeshBasicMaterial({map:blobTexture(),transparent:true,depthWrite:false});
+  const blob=(x,z,w,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),bm);m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);m.renderOrder=2;grp.add(m)};
+  blob(0,0,1.15,.75);blob(-.14,.06,.42,.3);blob(.14,.06,.42,.3);blob(.72,-.08,.95,.55);// feet and board base (the sun casts the long shadows)
+  const sm=new THREE.MeshStandardMaterial({color:'#e3cc93',roughness:1});
+  const heap=new THREE.Mesh(new THREE.SphereGeometry(.3,18,10,0,TAU,0,Math.PI/2),sm);heap.scale.set(1.05,.32,.62);heap.position.set(.72,-.02,-.08);grp.add(heap);
+  for(let i=0;i<7;i++){const a=i/7*TAU,k=new THREE.Mesh(new THREE.SphereGeometry(.07+.04*Math.random(),8,5,0,TAU,0,Math.PI/2),sm);k.scale.y=.45;k.position.set(.72+Math.cos(a)*.34,-.01,-.08+Math.sin(a)*.2);grp.add(k)}// kicked-up clumps
+  grp.traverse(o=>o.layers.enable(1));S.root.add(grp);return grp}
 function buildSurfer(eq){
   const root=new THREE.Group();
   const WS=ITEM[eq.wetsuit]||ITEM.wsNone,WC=ITEM[eq.wsCol]||ITEM.wcBlack,wearWS=!!(WS.cover&&!CHARS[eq.char]);
@@ -1543,14 +1561,15 @@ function buildSurfer(eq){
   const leash=new THREE.Mesh(new THREE.BufferGeometry(),std('#1b1d22',.6));leash.frustumCulled=false;root.add(leash);
   return{root,holder,board,body,hips,spine,neck,arms,legs,dim,wet:[skinM,topM],wetK:0,leash,headG:S_head};
 }
+const HOLD_LEAN=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),.07);
 function poseSurfer(S,mode,t,o={}){
   const {body,hips,spine,neck,arms,legs,holder}=S;
   body.rotation.set(0,0,0);body.position.set(0,0,0);spine.rotation.set(0,0,0);neck.rotation.set(0,0,0);holder.position.set(0,0,0);holder.rotation.set(0,0,0);
   for(const a of arms){a.sh.rotation.set(0,0,0);a.el.rotation.set(0,0,0)}
   for(const l of legs){l.hp.rotation.set(0,0,0);l.kn.rotation.set(0,0,0)}
   if(mode==='hold'){
-    hips.position.y=.94;holder.rotation.set(-Math.PI/2,Math.PI,0);holder.position.set(.5,S.dim.len/2+.02,-.06);
-    arms[1].sh.rotation.set(-.12,0,.3);arms[1].el.rotation.set(-.35,0,0);
+    hips.position.y=.94;holder.rotation.set(-Math.PI/2,Math.PI,0);holder.quaternion.premultiply(HOLD_LEAN);holder.position.set(.72,S.dim.len/2-.34,-.08);// board planted tail-first in the sand, leaning in
+    arms[1].sh.rotation.set(-.05,0,.42);arms[1].el.rotation.set(-.55,0,0);
     arms[0].sh.rotation.set(.05,0,-.12+Math.sin(t*1.3)*.03);arms[0].el.rotation.x=-.15;
     legs[0].hp.rotation.z=.05;legs[1].hp.rotation.z=-.05;
     spine.rotation.x=Math.sin(t*1.4)*.015;spine.rotation.z=-.03;neck.rotation.y=Math.sin(t*.6)*.2;neck.rotation.x=-.05;
@@ -1562,7 +1581,7 @@ function poseSurfer(S,mode,t,o={}){
   }else if(mode==='paddle'){
     // prone paddling is a crawl stroke: reach forward, pull a long straight-ish arm down through the water to the hip,
     // then a quicker bent-elbow recovery out to the side; the body rolls toward the pulling arm and the head stays up
-    const ph=t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;body.position.set(0,.1,-.5);hips.position.y=0;
+    const ph=o.ph!=null?o.ph:t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;// callers pass an accumulated phase so a changing stroke rate never makes the arms whirlbody.position.set(0,.1,-.5);hips.position.y=0;
     body.rotation.y=Math.sin(ph)*.16;neck.rotation.x=-1.05+Math.sin(ph*2)*.04;neck.rotation.z=-Math.sin(ph)*.1;neck.rotation.y=Math.sin(ph)*.06;spine.rotation.x=-.12;
     for(const [i,a] of arms.entries()){const sd=i?1:-1,u=(((ph+(i?Math.PI:0))/TAU)%1+1)%1;let th,el,ab;
       if(u<.58){const k=u/.58,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;th=Math.PI+Math.PI*e;el=-.18-.55*Math.sin(Math.PI*k);ab=.1+.06*Math.sin(Math.PI*k)}
@@ -1977,7 +1996,7 @@ function updateLineup(dt){const vis=(G.mode==='play'||G.mode==='menu')&&!ROOM.on
     const r=L.S.root;r.quaternion.identity();r.rotation.order='YXZ';r.rotation.set(-Math.atan2(ahead-y,1)*.8,L.yaw,Math.sin(G.time*1.3+L.ph)*.05);
     const duck=L.st==='duck'?.55:0;r.position.set(L.x,y+.02-duck,L.z);
     if(L.st==='sit')poseSurfer(L.S,'sit',G.time+L.ph,{look:Math.sin(G.time*.4+L.ph)*.9+(W.state==='approach'?0:0)});
-    else poseSurfer(L.S,'paddle',G.time+L.ph,{rate:L.st==='duck'?.4:L.st==='back'?.7:1.1})}}
+    else{L.pp=(L.pp==null?L.ph:L.pp)+dt*3*(L.st==='duck'?.5:L.st==='back'?.8:1.05);poseSurfer(L.S,'paddle',G.time,{ph:L.pp})}}}
 /* ================= Body dynamics: springy weight, lean and arm lag ================= */
 const BD={c:0,cv:0,t:0,tv:0,w:0,wv:0,f:0,fv:0,s:0,sv:0,a:0,av:0};
 function spr(k,tgt,K,C,dt){const v=k+'v';BD[v]+=(K*(tgt-BD[k])-C*BD[v])*dt;BD[k]+=BD[v]*dt}
@@ -1990,14 +2009,17 @@ function updateLeash(S){if(!S.leash)return;const show=G.mode!=='play'||G.phase==
   const crv=new THREE.QuadraticBezierCurve3(lsA.clone(),lsM.clone(),lsB.clone());S.leash.geometry.dispose();S.leash.geometry=new THREE.TubeGeometry(crv,14,.006,4,false)}
 function placeSurfer(){
   const S=surfer;{const wk=G.mode==='play'?1:0;if(S.wetK!==wk){S.wetK=wk;for(const m of S.wet){m.clearcoat=wk?.6:(m===S.wet[1]&&m.clearcoat>.3?.35:0);m.roughness=Math.max(.25,m.roughness+(wk?-.15:.15))}}}
-  if(G.mode!=='play'){S.root.quaternion.identity();S.root.rotation.set(0,G.menuYaw,0);S.root.position.copy(MENU_POS);poseSurfer(S,'hold',G.time);return}
+  if(!S.menuProps)S.menuProps=menuProps(S);S.menuProps.visible=G.mode!=='play';
+  if(G.mode!=='play'){S.root.quaternion.identity();S.root.rotation.set(0,G.menuYaw,0);S.root.position.copy(MENU_POS);S.root.position.y-=.035;poseSurfer(S,'hold',G.time);return}
   if(G.phase==='paddle'){
     const y=heightAt(G.px,G.pz);S.root.position.set(G.px,y+.02,G.pz);
     const ahead=heightAt(G.px+Math.sin(G.heading),G.pz+Math.cos(G.heading));
     S.root.quaternion.identity();S.root.rotation.order='YXZ';S.root.rotation.set(-Math.atan2(ahead-y,1)*.8,G.heading,0);
     const paddling=keys['w']||G.pspeed>.6||G.paddlingOut;
     if(G.washT>0){poseSurfer(S,'wipe',1.6-G.washT);S.root.position.y=y-.2}
-    else{poseSurfer(S,paddling?'paddle':'sit',G.time,{rate:.7+G.pspeed*.2,look:keys['c']?Math.PI*.8:null});
+    else{{const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0||G.duckT>0;// steady even strokes; dig in a bit faster as a wave reaches you
+      G.padRate=lerp(G.padRate||1,keys['w']?(wave?1.45:1):.75,1-Math.exp(-(G.dt||.016)*2));G.padPh=(G.padPh||0)+(G.dt||.016)*3*G.padRate}
+      poseSurfer(S,paddling?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null});
       if(G.duckT>0){const u=1-G.duckT/(G.duckLen||1.25),dv=Math.sin(Math.PI*Math.min(1,u*1.15));S.root.position.y=y+.02-1.1*dv;S.root.rotation.x+=(u<.45?.55:-.45)*Math.sin(Math.PI*u)}
       else if(G.overT>0){const u=1-G.overT/.9;S.root.position.y+=.6*Math.sin(Math.PI*u);S.root.rotation.x-=.5*Math.sin(Math.PI*u*1.2)}}
     if(G.pspeed>1.5&&Math.random()<.4)emit(G.px+rnd(-.3,.3),y,G.pz+rnd(-.3,.3),0,rnd(.5,1.5),0,rnd(.15,.3),.8,.5,.5,.2);
@@ -2044,8 +2066,8 @@ function updateCamera(dt){
   const tgt=surfer.root.position;
   if(G.mode!=='play'||G.phase!=='ride')lipUniforms.uAlpha.value=1;
   if(G.mode!=='play'){
-    want.set(MENU_POS.x+.2,MENU_POS.y+1.15,MENU_POS.z+4.6);look.set(MENU_POS.x,MENU_POS.y+1.25,MENU_POS.z-3);
-    G.camPos.lerp(want,1-Math.exp(-dt*3));G.camLook.lerp(look,1-Math.exp(-dt*3));camera.position.copy(G.camPos);camera.lookAt(G.camLook);if(G.baseFov&&camera.fov!==G.baseFov){camera.fov=G.baseFov;camera.updateProjectionMatrix()}return}
+    want.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);look.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
+    G.camPos.lerp(want,1-Math.exp(-dt*3));G.camLook.lerp(look,1-Math.exp(-dt*3));camera.position.copy(G.camPos);camera.lookAt(G.camLook);{const f=(G.baseFov||66)*.55;if(Math.abs(camera.fov-f)>.01){camera.fov=f;camera.updateProjectionMatrix()}}return}
   if(G.phase==='paddle'){
     G.lookBack=lerp(G.lookBack,keys['c']?1:0,1-Math.exp(-dt*5));
     const sx=Math.sin(G.heading),sz=Math.cos(G.heading),b=G.lookBack,sg=1-2*b;
@@ -3120,7 +3142,7 @@ const XMAS={};
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshStandardMaterial({color:'#ffd166',emissive:'#ffb000',emissiveIntensity:.8,metalness:.5}));star.position.y=2.65;t.add(star);XMAS.star=star;
   XMAS.orn=[];const cols=['#ff3b4a','#ffd166','#4aa8ff','#ffffff'];for(let i=0;i<22;i++){const h=.5+Math.random()*1.9,r=(.95-h*.33)*.92,a=i*2.4;const o=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:cols[i%4]}));o.position.set(Math.cos(a)*r,h,Math.sin(a)*r);t.add(o);XMAS.orn.push(o)}
   for(const [dx,dz,c] of [[.5,.5,'#c8202a'],[-.5,.4,'#2a62c9'],[.1,.75,'#ffd166']]){const b=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,.32),std(c,.6));b.position.set(dx,.13,dz);t.add(b);const rb=new THREE.Mesh(new THREE.BoxGeometry(.34,.27,.06),std('#ffffff',.5));rb.position.copy(b.position);t.add(rb)}
-  t.scale.setScalar(.85);t.position.set(MENU_POS.x-2.7,MENU_POS.y,MENU_POS.z-2.6);scene.add(t);t.traverse(o=>o.layers.enable(1));XMAS.tree=t}
+  t.scale.setScalar(.85);t.position.set(MENU_POS.x-2.3,sandY(MENU_POS.z-5),MENU_POS.z-5);scene.add(t);t.traverse(o=>o.layers.enable(1));XMAS.tree=t}
 function updateXmas(dt){const t=G.time,p=XMAS.snow.geometry.attributes.position,a=p.array,c=camera.position;
   for(let i=0;i<XMAS.spd.length;i++){a[i*3+1]-=XMAS.spd[i]*dt;a[i*3]+=Math.sin(t*.7+i)*.3*dt;
     if(a[i*3+1]<c.y-6||a[i*3+1]<-1)a[i*3+1]=c.y+18+Math.random()*6;
@@ -3185,7 +3207,7 @@ function tick(dt){G.dt=dt;
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
-G.camPos.set(MENU_POS.x+.2,MENU_POS.y+1.15,MENU_POS.z+4.6);G.camLook.set(MENU_POS.x,MENU_POS.y+1.25,MENU_POS.z-3);
+G.camPos.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);G.camLook.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
 requestAnimationFrame(t=>{last=t;$('loading').remove();requestAnimationFrame(frame)});
 })();
 </script>
