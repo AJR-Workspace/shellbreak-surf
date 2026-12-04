@@ -460,7 +460,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 .tierH{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:4px}
 #contestHud{top:calc(64px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:8px 10px;width:220px;display:grid;gap:4px;font-size:12.5px;font-weight:800}
 #contestHud .rh{display:flex;justify-content:space-between;align-items:baseline}#contestHud .rh b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--sun)}
-#contestHud .pr{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center}#contestHud .pr small{opacity:.75;font-size:11px}#contestHud .pr.me{color:var(--sun)}#contestHud .ctFoot{font-size:11px;opacity:.75;margin-top:2px}.diffRow{display:flex;gap:6px;margin:6px 0}.diffRow button{flex:1;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 13px Nunito,sans-serif;padding:8px}.diffRow button.on{background:var(--sun);color:#3a2300;border-color:transparent}.offer{border-radius:14px;padding:10px;background:linear-gradient(135deg,rgba(255,209,102,.22),rgba(47,211,196,.12));display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:center;margin-bottom:6px}.offer canvas{width:100%;height:auto}.offer b{font-size:14px}.offer .cb{height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}.offer .cb i{display:block;height:100%;background:var(--sun)}.dailyDays{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.dailyDays div{border-radius:10px;padding:6px 2px;text-align:center;background:rgba(255,255,255,.07);font-size:11px;font-weight:800}.dailyDays div.on{background:var(--sun);color:#3a2300}.dailyDays div.gear{box-shadow:inset 0 0 0 2px #ffc04d}.dailyDays b{display:block;font:400 15px var(--display)}
+#contestHud .pr{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center}#contestHud .pr small{opacity:.75;font-size:11px}#contestHud .pr.me{color:var(--sun)}#contestHud .ctFoot{font-size:11px;opacity:.75;margin-top:2px}.diffRow{display:flex;gap:6px;margin:6px 0}.diffRow button{flex:1;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 13px Nunito,sans-serif;padding:8px}.diffRow button.on{background:var(--sun);color:#3a2300;border-color:transparent}.offer{border-radius:14px;padding:10px;background:linear-gradient(135deg,rgba(255,209,102,.22),rgba(47,211,196,.12));display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:center;margin-bottom:6px}.offer canvas{width:100%;height:auto}.offer b{font-size:14px}.offer .cb{height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}.offer .cb i{display:block;height:100%;background:var(--sun)}.dailyDays{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;scrollbar-width:thin}.dailyDays div{flex:0 0 74px;scroll-snap-align:center;position:relative;border-radius:12px;padding:8px 2px 6px;text-align:center;background:rgba(255,255,255,.07);font-size:10.5px;font-weight:800;display:grid;gap:1px}.dailyDays div span{opacity:.8}.dailyDays div small{opacity:.65;font-size:10px}.dailyDays div.on{background:var(--sun);color:#3a2300}.dailyDays div.gear{box-shadow:inset 0 0 0 2px #ffc04d}.dailyDays div.legend{background:linear-gradient(160deg,#1b2f6b,#0a1638);box-shadow:inset 0 0 0 2px #ffd666,0 0 14px rgba(255,214,102,.45);color:#ffe9a8}.dailyDays div.done{opacity:.55}.dailyDays div i{position:absolute;top:3px;right:6px;font-style:normal;color:#2fd3c4;font-size:13px}.dailyDays b{display:block;font:400 15px var(--display)}
 @media (max-width:760px){#contestHud{width:160px;top:calc(60px + env(safe-area-inset-top,0px))}}
 </style>
 
@@ -832,7 +832,7 @@ const LOCKER={
     {id:'fsQuad',name:'Quad',price:15,desc:'Four fins: speed and hold in the pocket',mod:{speed:1.05,grip:1.06,turn:.97}},
     {id:'fsSingle',name:'Single fin',price:10,desc:'One big fin: smooth, slow turns',mod:{turn:.85,grip:1.08,pump:.9}}]},
    {key:'deck',label:'Colour',items:[{id:'dkWhite',name:'Fresh white',col:'#f4f1ea'},{id:'dkHolly',name:'🎄 Holly red',col:'#c8202a',price:30},{id:'dkFrost',name:'🎄 Frost',col:'#dff6ff',price:30},{id:'dkSky',name:'Sky',col:'#8fd3ff'},{id:'dkSunset',name:'Sunset',col:'#ff9f5a',price:15},{id:'dkLime',name:'Lime',col:'#b7f05a',price:20},{id:'dkRose',name:'Rose',col:'#ff8fb8',price:20},{id:'dkMidnight',name:'Midnight',col:'#1c2440',price:40},{id:'dkGold',name:'★ Gold leaf',col:'#e3b341',price:400},{id:'dkHolo',name:'★ Holo violet',col:'#b9a7ff',price:750}]},
-   {key:'art',label:'Artwork',items:[{id:'artNone',name:'Clean'},{id:'artCandy',name:'🎄 Candy cane',price:60},{id:'artSnow',name:'🎄 Snowflakes',price:80},{id:'artEgg',name:'🥚 Golden egg',price:4000},{id:'artRocket',name:'🚀 Rooster Rocket',price:7500},{id:'artStripe',name:'Centre stripe',price:15},{id:'artRails',name:'Painted rails',price:25},{id:'artFlame',name:'Flames',price:60},{id:'artCheck',name:'Checkerboard',price:70},{id:'artWave',name:'Wave crest',price:90}]},
+   {key:'art',label:'Artwork',items:[{id:'artNone',name:'Clean'},{id:'artCandy',name:'🎄 Candy cane',price:60},{id:'artSnow',name:'🎄 Snowflakes',price:80},{id:'artEgg',name:'🥚 Golden egg',price:4000},{id:'artRocket',name:'🚀 Rooster Rocket',price:7500},{id:'artLegend',name:'🏅 50 Day Legend',price:1e9,excl:'Day 50 daily reward only'},{id:'artStripe',name:'Centre stripe',price:15},{id:'artRails',name:'Painted rails',price:25},{id:'artFlame',name:'Flames',price:60},{id:'artCheck',name:'Checkerboard',price:70},{id:'artWave',name:'Wave crest',price:90}]},
    {key:'fin',label:'Fins',items:[{id:'finBlack',name:'Black',col:'#1d2228'},{id:'finClear',name:'Clear',col:'#cfeaf0'},{id:'finGold',name:'Gold',col:'#e3b341',price:30}]}]}
  ]}
 };
@@ -1383,6 +1383,12 @@ function boardTexture(col,art){
     g.strokeStyle='rgba(255,241,214,.55)';g.lineWidth=5;for(let y=40;y<512;y+=46){g.beginPath();g.moveTo(14,y+18);g.lineTo(64,y);g.lineTo(114,y+18);g.stroke()}
     g.fillStyle='#ffd23a';g.strokeStyle='#5a1408';g.lineWidth=4;g.beginPath();g.moveTo(78,90);g.lineTo(40,270);g.lineTo(66,270);g.lineTo(48,430);g.lineTo(92,230);g.lineTo(66,230);g.lineTo(86,90);g.closePath();g.fill();g.stroke();
     g.fillStyle='#ffd23a';g.fillRect(0,0,6,512);g.fillRect(122,0,6,512)}
+  if(art==='artLegend'){const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#0a1638');gr.addColorStop(.5,'#1b2f6b');gr.addColorStop(1,'#0a1638');g.fillStyle=gr;g.fillRect(0,0,128,512);
+    g.save();g.translate(64,256);for(let i=0;i<24;i++){g.rotate(TAU/24);g.fillStyle=i%2?'rgba(255,214,102,.22)':'rgba(255,214,102,.08)';g.beginPath();g.moveTo(0,0);g.lineTo(-14,-300);g.lineTo(14,-300);g.fill()}g.restore();
+    g.fillStyle='#e3b341';g.fillRect(4,0,4,512);g.fillRect(120,0,4,512);g.fillStyle='#fff3c4';g.fillRect(10,0,1.5,512);g.fillRect(116.5,0,1.5,512);
+    for(const sd of [-1,1])for(let i=0;i<7;i++){g.save();g.translate(64+sd*30,290-i*13);g.rotate(sd*(.5+i*.12));g.fillStyle='#e3b341';g.beginPath();g.ellipse(0,0,4,9,0,0,TAU);g.fill();g.restore()}
+    g.save();g.translate(64,256);g.scale(1,-1);g.fillStyle='#fff3c4';g.strokeStyle='#8a5a12';g.lineWidth=3;g.font='900 46px "Arial Black",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText('50',0,-4);g.fillText('50',0,-4);
+    g.font='900 11px "Arial Black",Nunito,sans-serif';g.fillStyle='#e3b341';g.fillText('DAY LEGEND',0,26);g.restore()}
   if(art==='artEgg'){const gr=g.createLinearGradient(0,0,128,512);gr.addColorStop(0,'#fff0a8');gr.addColorStop(.5,'#e3b341');gr.addColorStop(1,'#b8861b');g.fillStyle=gr;g.fillRect(0,0,128,512);g.fillStyle='rgba(140,90,20,.5)';for(let i=0;i<70;i++){g.beginPath();g.arc((i*37)%128,(i*71)%512,2+(i%3),0,TAU);g.fill()}g.fillStyle='#fff8dc';g.beginPath();g.ellipse(64,256,26,36,0,0,TAU);g.fill();g.strokeStyle='#b8861b';g.lineWidth=4;g.stroke()}
   g.fillStyle='rgba(120,90,60,.45)';g.fillRect(63,0,2,512);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
@@ -2254,7 +2260,7 @@ function swatch(it){
     const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><circle cx='20' cy='7' r='4.5' fill='${it.hood?c:sk}'/>${it.hood?`<circle cx='20' cy='7.6' r='2.6' fill='${sk}'/>`:''}<rect x='14' y='12' width='12' height='13' rx='3' fill='${tor}'/><rect x='9' y='13' width='4' height='11' rx='2' fill='${arm}'/><rect x='27' y='13' width='4' height='11' rx='2' fill='${arm}'/>${cv==='spring'?`<rect x='9' y='13' width='4' height='5' rx='2' fill='${c}'/><rect x='27' y='13' width='4' height='5' rx='2' fill='${c}'/>`:''}<rect x='14.5' y='24' width='4.5' height='13' rx='2' fill='${leg}'/><rect x='21' y='24' width='4.5' height='13' rx='2' fill='${leg}'/>${cv?`<rect x='14.5' y='24' width='11' height='${cv==='spring'?5:3}' rx='1.5' fill='${c}'/>`:`<rect x='14' y='23' width='12' height='6' rx='2' fill='${ITEM[save.eq.shorts].col}'/>`}${it.boots?`<rect x='14' y='35' width='5' height='3' rx='1' fill='${c}'/><rect x='21' y='35' width='5' height='3' rx='1' fill='${c}'/>`:''}</svg>`;
     return `background:rgba(255,255,255,.06) url('data:image/svg+xml,${encodeURIComponent(svg).replace(/\'/g,"%27")}') center/contain no-repeat`}
   if(it.cat==='wsCol')return `background:linear-gradient(135deg,${it.col} 0 62%,${it.panel} 62% 72%,${it.col} 72%)`;
-  if(it.cat==='art'){const arts={artNone:deck,artStripe:`linear-gradient(90deg,${deck} 44%,#0b4a57 44% 56%,${deck} 56%)`,artRails:`linear-gradient(90deg,#ff6b57 12%,${deck} 12% 88%,#ff6b57 88%)`,artFlame:`linear-gradient(0deg,#ff6b57,#ffc04d 50%,${deck} 51%)`,artCheck:'repeating-conic-gradient(#16181c 0 25%,#f4f1ea 0 50%) 0 0/16px 16px',artWave:`radial-gradient(circle,#13a7a0 0 22%,${deck} 23%)`,artCandy:'repeating-linear-gradient(45deg,#d4202c 0 6px,#fff 6px 12px)',artSnow:`radial-gradient(circle 3px,#fff 0 90%,transparent) 0 0/12px 12px,${deck}`,artEgg:'radial-gradient(circle 2px,#a8741a 0 90%,transparent) 0 0/9px 9px,linear-gradient(135deg,#ffe48a,#d9a521)',artRocket:'linear-gradient(115deg,transparent 45%,#ffd23a 45% 55%,transparent 55%),linear-gradient(180deg,#7a1020,#e0262f 45%,#ff9a2a)'};return 'background:'+arts[it.id]}
+  if(it.cat==='art'){const arts={artNone:deck,artLegend:'radial-gradient(circle,#ffd666 0 18%,#1b2f6b 19% 60%,#0a1638 61%)',artStripe:`linear-gradient(90deg,${deck} 44%,#0b4a57 44% 56%,${deck} 56%)`,artRails:`linear-gradient(90deg,#ff6b57 12%,${deck} 12% 88%,#ff6b57 88%)`,artFlame:`linear-gradient(0deg,#ff6b57,#ffc04d 50%,${deck} 51%)`,artCheck:'repeating-conic-gradient(#16181c 0 25%,#f4f1ea 0 50%) 0 0/16px 16px',artWave:`radial-gradient(circle,#13a7a0 0 22%,${deck} 23%)`,artCandy:'repeating-linear-gradient(45deg,#d4202c 0 6px,#fff 6px 12px)',artSnow:`radial-gradient(circle 3px,#fff 0 90%,transparent) 0 0/12px 12px,${deck}`,artEgg:'radial-gradient(circle 2px,#a8741a 0 90%,transparent) 0 0/9px 9px,linear-gradient(135deg,#ffe48a,#d9a521)',artRocket:'linear-gradient(115deg,transparent 45%,#ffd23a 45% 55%,transparent 55%),linear-gradient(180deg,#7a1020,#e0262f 45%,#ff9a2a)'};return 'background:'+arts[it.id]}
   if(it.col)return `background:${it.col}`;
   return 'background:rgba(255,255,255,.1)';
 }
@@ -2278,12 +2284,13 @@ function renderLocker(){
   const grid=document.createElement('div');grid.className='opts';
   for(const it of sl.items){const b=document.createElement('button');b.type='button';const eq=save.eq[sl.key]===it.id,own=owns(it.id);
     b.className='opt'+(eq?' eq':'')+(preview===it.id?' sel':'');
-    b.innerHTML=`<span class="sw" style="${swatch(it)}"></span><b></b><span class="price${eq?' eqt':''}">${eq?(lockerKind==='board'?'Riding':'Wearing'):own?'Owned':shellSvg+it.price}</span>`;
+    b.innerHTML=`<span class="sw" style="${swatch(it)}"></span><b></b><span class="price${eq?' eqt':''}">${eq?(lockerKind==='board'?'Riding':'Wearing'):own?'Owned':it.excl?'🔒 Day 50':shellSvg+it.price}</span>`;
     b.querySelector('b').textContent=it.name;b.addEventListener('click',()=>clickItem(it));grid.appendChild(b)}
   body.appendChild(grid);
   if(openSlot==='shape')body.appendChild(statsBlock(preview&&ITEM[preview].cat==='shape'?preview:save.eq.shape));
   const row=$('buyRow'),buy=$('buyBtn'),msg=$('buyMsg');
-  if(preview&&!owns(preview)){const it=ITEM[preview],short=it.price-save.shells;row.hidden=false;buy.hidden=false;buy.innerHTML='Buy '+shellSvg+' '+it.price;buy.disabled=short>0;
+  if(preview&&!owns(preview)&&ITEM[preview].excl){const it=ITEM[preview];row.hidden=false;buy.hidden=true;msg.textContent='Trying on '+it.name+'. Exclusive: '+it.excl+'. Keep a 50 day login streak to earn it.'}
+  else if(preview&&!owns(preview)){const it=ITEM[preview],short=it.price-save.shells;row.hidden=false;buy.hidden=false;buy.innerHTML='Buy '+shellSvg+' '+it.price;buy.disabled=short>0;
     msg.textContent=short>0?`Trying on ${it.name}. Surf to earn ${short} more shells.`:`Trying on ${it.name}${it.desc?'. '+it.desc:''}.`}
   else row.hidden=true;
 }
@@ -2293,7 +2300,7 @@ function statsBlock(id){const it=ITEM[id];const d=document.createElement('div');
 function clickItem(it){if(owns(it.id)){save.eq[it.cat]=it.id;preview=null;persist();sfx('pump');flashSaved()}else preview=it.id;applyPreview();renderLocker()}
 function flashSaved(){const s=$('lockSaved');s.textContent='Saved';s.style.color='var(--glass)';setTimeout(()=>{s.style.color=''},700)}
 function applyPreview(){const eq=Object.assign({},save.eq);if(preview)eq[ITEM[preview].cat]=preview;rebuildSurfer(eq)}
-$('buyBtn').addEventListener('click',()=>{if(!preview)return;const it=ITEM[preview];if(save.shells<it.price)return;save.shells-=it.price;save.owned.push(it.id);save.eq[it.cat]=it.id;persist();updateShellHud(true);initAudio();sfx('shell');preview=null;applyPreview();renderLocker();
+$('buyBtn').addEventListener('click',()=>{if(!preview)return;const it=ITEM[preview];if(it.excl||save.shells<it.price)return;save.shells-=it.price;save.owned.push(it.id);save.eq[it.cat]=it.id;persist();updateShellHud(true);initAudio();sfx('shell');preview=null;applyPreview();renderLocker();
   $('buyRow').hidden=false;$('buyBtn').hidden=true;$('buyMsg').textContent=it.name+' is yours.'});
 
 /* ---------- Spots chart ---------- */
@@ -2720,20 +2727,29 @@ function drawStickers(tex,stk,rk){const src=tex.image,c=document.createElement('
 function logoCanvas(sp,w=300,h=110){const c=document.createElement('canvas');c.width=w;c.height=h;c.className='stk';drawLogo(c.getContext('2d'),sp,w/2,h/2,w*.9,h*.86);return c}
 
 /* ---------- Daily reward: come back each day for shells; every 10th day in a row brings gear ---------- */
-const DAILY_GEAR=[[10,'shorts','boardies'],[20,'wetsuit','a wetsuit'],[30,'art','board artwork'],[40,'top','a top'],[50,'shape','a new board'],[60,'deck','a deck colour'],[75,'finSet','a fin setup'],[100,'shape','a new board']];
+const DAILY_GEAR=[[10,'shorts','boardies'],[20,'wetsuit','a wetsuit'],[30,'art','board artwork'],[40,'top','a top'],[50,'legend','the exclusive 50 Day Legend board'],[60,'deck','a deck colour'],[75,'finSet','a fin setup'],[100,'shape','a new board']];
 const dailyShells=d=>15+5*Math.min(d-1,9)+(d%7===0?25:0);
 function dailyGear(d){const m=DAILY_GEAR.find(x=>x[0]===d)||(d>100&&d%25===0?[d,['shorts','wetsuit','art','top'][(d/25)%4],'gear']:null);return m}
-function grantGear(slot){const sl=SLOT[slot];if(!sl)return null;const c=sl.items.filter(it=>it.price&&!save.owned.includes(it.id)).sort((a,b)=>b.price-a.price);if(!c.length)return null;const it=c[Math.min(c.length-1,Math.floor(Math.random()*Math.min(3,c.length)))];save.owned.push(it.id);return it}
-function dailyCheck(){const L=CR.login,t=dayKey();if(L.last===t||!$('heatCard')||G.mode==='play')return;
-  const day=L.last===dayKey(-1)?L.streak+1:1;const box=$('heatBody');box.innerHTML='';const el=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function grantGear(slot){if(slot==='legend'){if(save.owned.includes('artLegend'))return null;save.owned.push('artLegend');return ITEM.artLegend}const sl=SLOT[slot];if(!sl)return null;const c=sl.items.filter(it=>it.price&&!it.excl&&!save.owned.includes(it.id)).sort((a,b)=>b.price-a.price);if(!c.length)return null;const it=c[Math.min(c.length-1,Math.floor(Math.random()*Math.min(3,c.length)))];save.owned.push(it.id);return it}
+const GEAR_ICON={shorts:'🩳',wetsuit:'🤿',art:'🎨',top:'👕',legend:'🏅',shape:'🏄',deck:'🖌️',finSet:'🦈'},GEAR_NAME={shorts:'Boardies',wetsuit:'Wetsuit',art:'Board art',top:'Top',legend:'Legend board',shape:'New board',deck:'Deck colour',finSet:'Fins'};
+function dailyCheck(){const L=CR.login;if(L.last===dayKey()||!$('heatCard')||G.mode==='play')return;dailyShow()}
+// the reward card: today's reward plus a strip you can scroll through to see every day ahead
+function dailyShow(){const L=CR.login,t=dayKey(),claimed=L.last===t,alive=claimed||L.last===dayKey(-1),day=claimed?L.streak:alive?L.streak+1:1;
+  const box=$('heatBody');box.innerHTML='';const el=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   box.append(el('div','trophy','🎁'),el('span','lbl','Daily reward'),el('h2',null,'Day '+day+(day>1?' in a row!':'')));
-  const row=el('div','dailyDays');const start=Math.max(1,day-2);for(let d=start;d<start+5;d++){const gm=dailyGear(d);const c=el('div',(d===day?'on':'')+(gm?' gear':''));c.append(el('b',null,gm?'🎁':'🐚'+dailyShells(d)),'Day '+d);row.appendChild(c)}box.appendChild(row);
-  const nxt=DAILY_GEAR.find(x=>x[0]>=day);box.appendChild(el('p','small',dailyGear(day)?'Today you also get '+dailyGear(day)[2]+'!':nxt?'Come back '+(nxt[0]-day)+' more day'+(nxt[0]-day===1?'':'s')+' in a row for '+nxt[2]+'. Miss a day and you start again.':'Keep the streak going!'));
-  const b1=el('button','btn gold','Claim '+dailyShells(day)+' shells'+(dailyGear(day)?' + gear':''));b1.type='button';
+  const row=el('div','dailyDays');const last=Math.max(100,day+30);let todayEl=null;
+  for(let d=1;d<=last;d++){const gm=dailyGear(d),done=d<day||(d===day&&claimed);const c=el('div',(d===day?'on':'')+(gm?' gear':'')+(gm&&gm[1]==='legend'?' legend':'')+(done?' done':''));
+    c.append(el('b',null,gm?GEAR_ICON[gm[1]]||'🎁':'🐚'+dailyShells(d)),el('span',null,gm?GEAR_NAME[gm[1]]||'Gear':'shells'),el('small',null,'Day '+d));if(done)c.appendChild(el('i',null,'✓'));
+    if(d===day)todayEl=c;row.appendChild(c)}
+  box.appendChild(row);box.appendChild(el('p','small','Scroll across to see every reward. Miss a day and the streak starts again from Day 1.'));
+  const nxt=DAILY_GEAR.find(x=>x[0]>day);box.appendChild(el('p','small',dailyGear(day)&&!claimed?'Today you also get '+dailyGear(day)[2]+'!':nxt?(nxt[0]-day)+' more day'+(nxt[0]-day===1?'':'s')+' in a row for '+nxt[2]+'.':'Keep the streak going!'));
+  if(claimed){const b2=el('button','btn ghost','Claimed today ✓ · come back tomorrow');b2.type='button';b2.onclick=()=>{$('heatCard').hidden=true};box.appendChild(b2)}
+  else{const b1=el('button','btn gold','Claim '+dailyShells(day)+' shells'+(dailyGear(day)?' + '+(GEAR_NAME[dailyGear(day)[1]]||'gear').toLowerCase():''));b1.type='button';
   b1.onclick=()=>{if(CR.login.last===dayKey())return;CR.login={last:dayKey(),streak:day,best:Math.max(CR.login.best||0,day)};save.shells+=dailyShells(day);let extra='';const gm=dailyGear(day);
     if(gm){const it=grantGear(gm[1]);if(it)extra=' + '+it.name;else{save.shells+=150;extra=' + 150 bonus shells'}}
     persist();updateShellHud(true);sfx('shell');toast('📅','Day '+day+' reward','+'+dailyShells(day)+' shells'+extra);$('heatCard').hidden=true};
-  box.appendChild(b1);$('heatCard').hidden=false}
+  box.appendChild(b1)}
+  $('heatCard').hidden=false;if(todayEl)requestAnimationFrame(()=>{row.scrollLeft=Math.max(0,todayEl.offsetLeft-row.clientWidth/2+todayEl.offsetWidth/2)})}
 setTimeout(dailyCheck,2500);
 
 /* ---------- Contests: a timed heat against computer surfers who actually ride the waves ---------- */
@@ -2834,6 +2850,7 @@ function renderCareer(){const c=$('careerCard');if($('career').hidden)return;c.i
   cp.appendChild(el('span','small','Want to race real people? Make a room with friends and the host can start a heat. Your placing counts here too.'));c.appendChild(cp);
   const st=el('div','crStats');for(const [v,l] of [[skillRating(),'Skill rating'],[avgPts().toLocaleString(),'Avg per wave'],[bestRide().toLocaleString(),'Best ride'],[longestBarrel().toFixed(1)+'s','Longest barrel'],[(CR.rides||0).toLocaleString(),'Rides'],[(CR.wins||0)+' / '+(CR.contests||0),'Wins / contests'],[(save.waves||0).toLocaleString(),'Waves'],[Object.keys(M.ach).length+'/'+ACH.length,'Badges']]){const d=el('div');d.append(el('b',null,String(v)),el('span',null,l));st.appendChild(d)}c.appendChild(st);
   // sponsors by tier
+  {const db=el('button','btn ghost','📅 Daily rewards · Day '+((CR.login.last===dayKey()||CR.login.last===dayKey(-1))?CR.login.streak:0)+' streak');db.type='button';db.onclick=()=>dailyShow();c.appendChild(db)}
   c.appendChild(el('span','lbl','Sponsors · '+n+' signed · they pay shells after every ride'));
   {const o=CR.offer,sp=o&&SPON_MAP[o.id];if(sp){const [v,g]=offerProg(sp,o);const of=el('div','offer');of.appendChild(logoCanvas(sp,280,100));const tx=el('div');tx.append(el('span','small','📩 Sponsor offer'),el('b',null,' '+sp.name),el('div',null,'Quest: '+sp.goal),el('span','small',(sp.k==='t'?Math.floor(v)+' of '+g+' minutes':sp.k==='n'?Math.floor(v)+' of '+g:'')+' · signing bonus '+sp.bonus+' shells'));const b2=el('div','cb'),i=el('i');i.style.width=Math.min(100,v/g*100)+'%';b2.appendChild(i);tx.appendChild(b2);of.appendChild(tx);c.appendChild(of)}
     else{const left=Math.max(0,CR.nextOffer-CR.playSec),nx=SPONSORS.find(x=>!CR.signed[x.id]&&sponsorOpen(x));c.appendChild(el('p','small',nx?'📭 No offer right now. The next sponsor gets in touch after about '+Math.ceil(left/60)+' more minute'+(Math.ceil(left/60)===1?'':'s')+' of surfing.':'📭 No sponsors are looking right now. Climb the ranks to get noticed by bigger ones.'))}}
