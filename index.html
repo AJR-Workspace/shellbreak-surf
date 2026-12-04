@@ -259,6 +259,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #waveLeft .lbl{font-size:10px;opacity:.85}
 #duckBadge{top:calc(104px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-family:var(--display);font-size:20px;color:#04202b;background:linear-gradient(180deg,#bff6ff,#5fd0ff);padding:5px 16px;border-radius:999px;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 0 20px rgba(95,208,255,.8);text-transform:uppercase;pointer-events:none}
 #duckBadge.late{background:linear-gradient(180deg,#ffd0c8,#ff8a75);opacity:.85}
+#duckBadge.soon{background:linear-gradient(180deg,#e9f9ff,#a9dff5);opacity:.9;animation:none}
+#duckBadge:not(.soon):not(.late){animation:duckPulse .5s ease-in-out infinite alternate}@keyframes duckPulse{to{transform:translateX(-50%) scale(1.12)}}
 .poToggle{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:800;font-size:13px;cursor:pointer;line-height:1.3}
 .poToggle small{opacity:.7;font-weight:700}
 .poToggle input{margin-top:2px;accent-color:#ffd166;width:16px;height:16px}
@@ -1452,7 +1454,7 @@ function updateZone(){const show=G.mode==='play'&&G.phase==='paddle';zoneGrp.vis
   for(const g of buoys){const u=g.userData,h=heightAt(u.x,u.z);g.position.set(u.x,h,u.z);g.rotation.set(Math.sin(G.time*1.3+u.ph)*.12,u.ph,Math.cos(G.time*1.1+u.ph)*.12)}}
 function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)}
 function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.prevRel=99;
-  if(paddleOutOn()){G.pz=ZONE.z+36;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
+  if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(600,1200);// a rogue wave turns up every 10 to 20 minutes
 function newSet(){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.random()*(n-1));W.queue=[];W.setN=n;W.setI=0;
@@ -1734,8 +1736,10 @@ function updateAir(dt,st){
 /* ================= Paddling ================= */
 // duck dive: push the nose under just before the whitewater hits; too late once it's right on you
 function duckWindow(){if(!G.paddlingOut||G.duckT>0||G.washT>0||W.state==='idle')return 0;const rel=G.pz-W.crestZ;if(rel<-.5)return 0;
-  const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3;if(!white&&p.H<1.2)return 0;return rel>1.1&&rel<6.5*WSF?1:rel>-.5&&rel<=1.1?2:0}
-function tryDuck(){const w=duckWindow();if(w===1){const tti=(G.pz-W.crestZ)/Math.max(1.5,W.speed+G.pspeed);G.duckT=clamp(tti+.7,1.1,2.2);G.duckLen=G.duckT;G.pspeed*=.5;sfx('splash');const y=heightAt(G.px,G.pz);burst(G.px,y,G.pz,0,2,0,30,2,.8)}else if(w===2)popup('Too late to duck-dive!',null,true);else if(G.paddlingOut)popup('Duck-dive just before a wave reaches you',null,true)}
+  const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3;if(!white&&p.H<1.2)return 0;
+  // the window is about time, not distance: from ~1.8 s before the wave reaches you until the last moment
+  const tti=rel/Math.max(2,W.speed+Math.max(0,-Math.cos(G.heading))*G.pspeed);return tti>.12&&tti<1.8?1:tti<=.12?2:tti<4.5?3:0}
+function tryDuck(){const w=duckWindow();if(w===3){popup('Wait for it… press E just before it hits',null,true);return}if(w===1){const tti=(G.pz-W.crestZ)/Math.max(1.5,W.speed+G.pspeed);G.duckT=clamp(tti+.7,1.1,2.2);G.duckLen=G.duckT;G.pspeed*=.5;sfx('splash');const y=heightAt(G.px,G.pz);burst(G.px,y,G.pz,0,2,0,30,2,.8)}else if(w===2)popup('Too late to duck-dive!',null,true);else if(G.paddlingOut)popup('Duck-dive just before a wave reaches you',null,true)}
 function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.prevRel;G.prevRel=rel;if(W.state==='idle'||!(prev>0&&rel<=0))return;
   const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3,y=heightAt(G.px,G.pz);
   if(G.duckT>0){popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);return}
@@ -1743,7 +1747,7 @@ function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.pr
   else if(p.H>1.2){G.overT=.9;if(!keys['w']){G.washT=.6;G.washV=3}else popup('Paddled over it',null,false)}}
 function updatePaddle(dt){G.padK=shapeStats().paddle;
   if(G.paddlingOut&&Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r){G.paddlingOut=false;popup("You're out the back. Catch one!",null,false)}
-  {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.innerHTML=w===2?'Too late to duck':'<kbd>E</kbd> Duck-dive'}
+  {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.classList.toggle('soon',w===3);b.innerHTML=w===2?'Too late to duck':w===3?'Wave coming! Get ready to press <kbd>E</kbd>':'Press <kbd>E</kbd> to duck-dive now!'}
   if(G.duckT>0)G.duckT-=dt;if(G.overT>0)G.overT-=dt;
   if(G.washT>0){G.washT-=dt;G.pz+=G.washV*dt;G.washV*=1-1.5*dt;G.pz=clamp(G.pz,-60,SHORE_Z-8);waveHits(dt);
     if(W.state==='done'&&!W.caught){W.doneT+=dt;if(W.doneT>2.5){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17)}}
