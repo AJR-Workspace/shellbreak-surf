@@ -1315,7 +1315,7 @@ const SUB=3,NMAIN=(NK-1)*SUB+1,NLIP=(NLK-1)*SUB+1;
 
 const W={hs:1,queue:[],setN:0,setI:0,seed:1,peak:15,crestZ:-90,state:'idle',speed:7,px:-999,peelSpeed:10,t:0,num:0,caught:false,timer:4,doneT:0};
 function hollowAt(r){const h=.5+.32*Math.sin(r*.045+W.seed)+.18*Math.sin(r*.12+W.seed*2.3);return smooth(.32,.68,h)}// sections along the wave: open walls and barrel sections
-function waveK(){return W.state==='approach'?smooth(-72,-2,W.crestZ):1}
+function waveK(){if(W.state!=='approach')return 1;const sl=SP.slab||0,st=SP.stand==null?1:SP.stand;return sl?lerp(smooth(-72,-16*st,W.crestZ),Math.pow(smooth(-30,-3,W.crestZ),2),sl):smooth(-72,-2-16*st,W.crestZ)}
 function noise(x,z,t){return Math.sin(x*.9+t*3.1)*Math.sin(z*1.3-t*2.3)*.5+Math.sin(x*2.3-t*4.7+z)*.25}
 function waveAt(x){
   if(W.state==='idle')return{H:0.2,c:0,b:0,k:0,d:999};
@@ -1396,8 +1396,7 @@ function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if
       const o=(i*NMAIN+j)*3;mp[o]=x;mp[o+1]=y;mp[o+2]=z;
       const front=j<=topRow;
       let thin=front?smooth(.55,1.05,yn)*(.35+.5*p.c):smooth(.8,1,yn)*.2;thin*=(1-p.b)*edge*(idle?0:1);
-      let foam=p.b*(.55+.45*smooth(0,.5,yn))*(front?1:smooth(.8,.97,yn)*.6);// behind a broken wave only the crest stays white; the flat water out the back just has trailing streaks
-      if(!front&&p.b>0)foam=Math.max(foam,p.b*.12*smooth(-14,-3,zr));
+      let foam=p.b*(.55+.45*smooth(0,.5,yn))*(front?1:smooth(.9,.99,yn)*.3);// behind a broken wave only the crest stays white; the flat water out the back just has trailing streaks
       if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.45*(1-smooth(4,22,zr)));
       if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
       if(RL&&front&&!idle&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
@@ -2071,7 +2070,7 @@ function updateRide(dt){
   }else{bankBarrel();G.spitT=1;G.lipT=Math.max(0,G.lipT-dt)}
   if(d<-8)wipeout('The whitewater caught you. Pump with A and D to stay ahead of the curl.');
   // the end of every wave is a closeout: the wall ahead throws all at once and closes back toward you
-  if(!W.cx&&!G.air&&W.crestZ>END_Z-10*WSF){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
+  if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||SP.len&&W.px-W.peak>SP.len)){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
   if(W.cx){W.cx-=(5+3*WSF)*dt;const gap=W.cx-G.x;
     if((gap<1.2||W.cx-W.px<5||W.crestZ>END_Z+14)&&!G.air)closeoutCrash()}
 }
@@ -2166,8 +2165,9 @@ function updateMenuWaves(){
 }
 function updateWaveTime(dt){
   W.t+=dt;if(W.state==='idle')W.timer-=G.mode==='play'?0:dt;
+  if(W.state==='approach')W.speed=lerp(7.2,(SP.slab?5:4.3),smooth(-28,-10,W.crestZ));
   if(W.state==='approach'||W.state==='breaking'||W.state==='done')W.crestZ+=W.speed*dt*(W.state!=='approach'&&setRush()?3:W.state==='done'&&!W.caught?.8:1);
-  if(W.state==='breaking'||W.state==='done'){{const hz=hollowAt(W.px-W.peak);W.peelSpeed=SP.peel*(SP.hold?.94+.06*hz:.82+.24*hz)+(W.caught||W.remote?0:2);if(W.caught||W.remote)W.peelSpeed=Math.min(W.peelSpeed,(ROOM.on?17*(1+.22*(CAMS-1)):maxSpeed())*.78)}W.px+=W.peelSpeed*dt}
+  if(W.state==='breaking'||W.state==='done'){{const hz=hollowAt(W.px-W.peak);W.peelSpeed=SP.peel*(SP.hold?.94+.06*hz:.82+.24*hz)*.9+(W.caught||W.remote?0:.8);if(SP.len&&!W.cx&&!W.caught&&W.px-W.peak>SP.len)W.cx=W.px+28;if(W.cx&&!W.caught)W.cx-=9*dt;if(W.caught||W.remote)W.peelSpeed=Math.min(W.peelSpeed,(ROOM.on?17*(1+.22*(CAMS-1)):maxSpeed())*.78)}W.px+=W.peelSpeed*dt}
 }
 
 /* ================= Lineup: other surfers waiting out the back ================= */
@@ -5328,7 +5328,7 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
     placeSurfer();if(surfer)updateLeash(surfer);updateSea(dt);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
-    {const br=W.state==='breaking'||W.state==='done';if(br)waterUniforms.uCrest.value=W.crestZ;waterUniforms.uLace.value=br?Math.min(1,waterUniforms.uLace.value+dt*.8):Math.max(.12,waterUniforms.uLace.value-dt*.06)}// foam lace only on water the broken wave has already rolled over
+    {const br=W.state==='breaking'||W.state==='done';if(br)waterUniforms.uCrest.value=W.crestZ;waterUniforms.uLace.value=0}// foam lace only on water the broken wave has already rolled over
     waterUniforms.uTime.value=W.t;skyMat.uniforms.uTime.value=W.t;
     ocean.position.x=camera.position.x;ocean.position.z=camera.position.z;sky.position.copy(camera.position);
     if(G.mode==='play')updateHud();
