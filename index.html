@@ -2058,6 +2058,7 @@ function updateCamera(dt){
     look.set(tgt.x+10*CAMS*G.dir,ty+lerp(.9,.7,b)*CAMS,tgt.z-lerp(1.6,.3,b));
     if(G.wipeT){want.y+=1.2;want.x-=G.dir}
   }
+  if(CT.watch&&G.endT)watchCam(want,look);// watching a rival from the ride summary
   G.camPos.lerp(want,1-Math.exp(-dt*5));G.camLook.lerp(look,1-Math.exp(-dt*7));camera.position.copy(G.camPos);
   if(G.shake>0){const k=G.shake;camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k);G.shake=Math.max(0,G.shake-dt*1.2)}camera.lookAt(G.camLook);
   {const ride=G.phase==='ride'&&!G.wipeT,fovT=(G.baseFov||66)+(ride?clamp((G.V-8)*.55,0,9):0),rollT=ride&&!G.air?clamp(-(G.om||0)*.035*G.dir,-.07,.07):0;
@@ -2721,13 +2722,16 @@ setTimeout(dailyCheck,2500);
 const BOT_NAMES=['Kai','Mia','Taj','Lani','Zeke','Noa','Ruby','Finn','Koa','Isla','Jett','Sol','Maya','Reef','Tama','Ava'];
 const CT={on:false,bots:[],mine:[],left:0,dur:0,startAt:0,decided:-1,rider:null,watch:false,pen:{},diff:'medium',myStart:0};
 // Easy, Medium and Hard: how good the others are, how many waves they take, and how often they drop in on you
-const DIFF={easy:{name:'Easy',skill:-.16,take:.6,drop:0,cp:.7},medium:{name:'Medium',skill:0,take:.85,drop:.25,cp:1},hard:{name:'Hard',skill:.16,take:.95,drop:.6,cp:1.35}};
+const DIFF={easy:{name:'Easy',skill:-.16,take:.8,drop:0,cp:.7},medium:{name:'Medium',skill:0,take:.95,drop:.25,cp:1},hard:{name:'Hard',skill:.16,take:1,drop:.6,cp:1.35}};
+// priority, like a real heat: whoever is first in line gets the next wave, then goes to the back of the line
+function prioBack(id){const i=CT.prio.indexOf(id);if(i>=0)CT.prio.splice(i,1);CT.prio.push(id)}
+function prioOf(id){return CT.prio.indexOf(id)+1}
 function contestName(){return ['Grom Grovel','Local Boardriders Cup','Amateur Open','Regional Qualifier','National Titles','Qualifying Series event','Championship Tour event','Title showdown','World Title Final'][ladderIdx()]}
 function contestStart(){if(ROOM.on){toast('🏄','You’re in a room','Room heats count for your career. Leave the room for a solo contest.');return}
   contestClear();const tier=ladderIdx(),rate=skillRating(),names=BOT_NAMES.slice().sort(()=>Math.random()-.5),D=DIFF[CR.diff]||DIFF.medium;CT.diff=CR.diff in DIFF?CR.diff:'medium';CT.pen={};CT.watch=false;
   for(let i=0;i<3;i++){const skill=clamp(.22+rate/100*.5+tier*.05+D.skill+rnd(-.1,.1),.08,.98);const S=buildSurfer(randEq(i+3));S.root.visible=false;scene.add(S.root);
     const label=nameSprite(names[i],PCOLS[(i+1)%PCOLS.length]);label.visible=false;scene.add(label);CT.bots.push({id:'bot'+i,name:names[i],skill,S,label,scores:[],ride:null})}
-  CT.dur=CT.left=300;CT.mine=[];CT.decided=-1;CT.rider=null;startGame();CT.on=true;CT.startAt=Date.now();
+  CT.prio=['me'].concat(CT.bots.map(b=>b.id).sort(()=>Math.random()-.5));CT.dur=CT.left=300;CT.mine=[];CT.decided=-1;CT.rider=null;startGame();CT.on=true;CT.startAt=Date.now();
   toast('🏁',contestName()+' · '+D.name+' · 5 minutes','Best two waves count. Watch the others ride with F. Don’t drop in!');renderContestHud()}
 function contestClear(){CT.watch=false;for(const b of CT.bots){scene.remove(b.S.root);scene.remove(b.label);b.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(b.label.material.map)b.label.material.map.dispose()}CT.bots=[];CT.on=false;CT.rider=null;$('contestHud').hidden=true}
 const best2=a=>a.slice().sort((x,y)=>y-x).slice(0,2).reduce((s,v)=>s+v,0);
@@ -2753,7 +2757,7 @@ function botEnd(b,wiped){const r=b.ride;if(!r)return;
 function watchCam(want,look){const b=CT.rider;if(!b||!b.ride||!b.S.root.visible)return false;const p=b.S.root.position,d=b.ride.dir;
   want.set(p.x-d*8*CAMS,p.y+3.4*CAMS,p.z+7.5*CAMS);look.set(p.x+d*5*CAMS,p.y+.8*CAMS,p.z-1);return true}
 window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat)return;if(e.key.toLowerCase()==='f'&&CT.on&&G.mode==='play'&&!G.paused){
-  if(CT.watch){CT.watch=false;popup('Back to you',null,false)}else if(CT.rider&&G.phase!=='ride'){CT.watch=true;popup('Watching '+CT.rider.name,'F to stop',false)}else popup('Nobody else is riding right now',null,true);renderContestHud()}});
+  if(CT.watch){CT.watch=false;popup('Back to you',null,false)}else if(CT.rider&&!(G.phase==='ride'&&!G.endT)){CT.watch=true;popup('Watching '+CT.rider.name,'F to stop',false)}else popup('Nobody else is riding right now',null,true);renderContestHud()}});
 let ctHudT=0;
 function contestLoop(){requestAnimationFrame(contestLoop);if(!window.__simOnly){const dt=Math.min(.1,G.dt||.016);playClock(dt);contestStep(dt)}}
 let playT=0;function playClock(dt){if(G.mode!=='play'||G.paused||document.hidden)return;CR.playSec+=dt;playT+=dt;if(playT>20){playT=0;careerCheck()}}
@@ -2764,12 +2768,18 @@ function contestStep(dt){if(!CT.on)return;
   // a bot takes a wave you're not going for (one surfer per wave, like a real heat)
   if(CT.left>0&&W.state==='approach'&&!W.caught&&!W.remote&&W.crestZ>-14&&CT.decided!==W.num){CT.decided=W.num;
     const going=G.phase==='paddle'&&Math.abs(G.px-W.peak)<30&&G.pspeed>1&&G.pz>W.crestZ-2;
-    if(!going&&Math.random()<(DIFF[CT.diff]||DIFF.medium).take){const b=CT.bots.slice().sort((x,y)=>x.scores.length-y.scores.length||Math.random()-.5)[0];botCatch(b)}}
+    // the first computer surfer in the priority line takes it, unless you have priority and are going for it
+    const meFirst=CT.prio[0]==='me';if(!(going&&meFirst)&&Math.random()<(DIFF[CT.diff]||DIFF.medium).take){const id=CT.prio.find(x=>x!=='me'),b=CT.bots.find(x=>x.id===id);if(b){botCatch(b);prioBack(b.id)}}}
   // you joined a wave a computer surfer was already on: you dropped in on them
-  if(G.phase==='ride'&&CT.myStart!==G.rideAt){CT.myStart=G.rideAt;if(CT.rider&&CT.rider.ride&&!CT.rider.ride.drop&&W.owner===CT.rider.id){CT.myDrop=true;CT.myDropOn=CT.rider.name;popup('Interference!','You dropped in on '+CT.rider.name,true)}
+  if(G.phase==='ride'&&CT.myStart!==G.rideAt){CT.myStart=G.rideAt;prioBack('me');if(CT.rider&&CT.rider.ride&&!CT.rider.ride.drop&&W.owner===CT.rider.id){CT.myDrop=true;CT.myDropOn=CT.rider.name;popup('Interference!','You dropped in on '+CT.rider.name,true)}
     else if(!CT.rider&&CT.left>0&&Math.random()<(DIFF[CT.diff]||DIFF.medium).drop){CT.dropAt=G.time+rnd(1.5,4)}else CT.dropAt=0}
   if(CT.dropAt&&G.time>=CT.dropAt){CT.dropAt=0;if(G.phase==='ride'&&!G.wipeT&&!G.endT&&!G.air&&!CT.rider)botDropIn(CT.bots[Math.floor(Math.random()*CT.bots.length)])}
-  if(CT.watch&&(!CT.rider||G.phase==='ride'))CT.watch=false;
+  if(G.phase!=='paddle'&&!(G.phase==='ride'&&!G.endT)){// you're done riding and looking at your score: the ocean keeps going
+    if(W.state==='done'&&!W.caught||W.state==='done'&&G.endT){W.doneT+=dt;if(W.doneT>2.5){W.state='idle';W.remote=null;W.caught=false;W.timer=W.queue.length?.6:rnd(8,12)}}
+    if(W.state==='breaking'&&(W.crestZ>END_Z-3||W.px-W.peak>360))W.state='done';
+    if(W.state==='idle'){W.timer-=dt;if(W.timer<=0)spawnWave()}
+    if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3.5;W.px=W.peak}}
+  if(CT.watch&&(!CT.rider||G.phase==='ride'&&!G.endT))CT.watch=false;
   const b=CT.rider;
   if(b&&b.ride){const r=b.ride;r.t+=dt;
     if(W.state==='idle'||W.state==='approach'||W.crestZ>END_Z-8||(W.state==='done'&&W.doneT>.5)){botEnd(b,false)}
@@ -2789,8 +2799,8 @@ function contestStep(dt){if(!CT.on)return;
 requestAnimationFrame(contestLoop);window.__ct={CT,step:contestStep,SPONSORS,logoCanvas};
 function renderContestHud(){const h=$('contestHud');h.hidden=!(CT.on&&G.mode==='play');if(h.hidden)return;h.innerHTML='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const top=el('div','rh');top.append(el('span',null,'🏁 '+(CT.left>0?'Heat':'Last wave')),el('b',null,CT.left>0?fmtClock(CT.left*1000):'0:00'));h.appendChild(top);
-  contestRanking().forEach((r,i)=>{const row=el('div','pr'+(r.id==='me'?' me':''));const live=CT.rider&&CT.rider.id===r.id&&CT.rider.ride;row.append(el('span',null,(i+1)+'.'),el('span',null,r.name+(live?' 🏄 '+Math.round(CT.rider.ride.score).toLocaleString():'')+(r.pen?' 🚩':'')),el('small',null,r.tot.toLocaleString()));h.appendChild(row)});
-  h.appendChild(el('div','ctFoot',(DIFF[CT.diff]||DIFF.medium).name+' · '+(CT.watch?'Watching '+(CT.rider?CT.rider.name:'')+' · F to stop':CT.rider&&G.phase!=='ride'?'F to watch '+CT.rider.name:'🚩 = interference')))}
+  contestRanking().forEach((r,i)=>{const row=el('div','pr'+(r.id==='me'?' me':''));const live=CT.rider&&CT.rider.id===r.id&&CT.rider.ride;const pr=prioOf(r.id);row.append(el('span',null,(i+1)+'.'),el('span',null,(pr?'P'+pr+' ':'')+r.name+(live?' 🏄 '+Math.round(CT.rider.ride.score).toLocaleString():'')+(r.pen?' 🚩':'')),el('small',null,r.tot.toLocaleString()));h.appendChild(row)});
+  h.appendChild(el('div','ctFoot',(DIFF[CT.diff]||DIFF.medium).name+' · '+(CT.watch?'Watching '+(CT.rider?CT.rider.name:'')+' · F to stop':CT.rider&&!(G.phase==='ride'&&!G.endT)?'F to watch '+CT.rider.name:CT.prio[0]==='me'?'You have priority (P1)':'P1 gets the next wave · 🚩 = interference')))}
 function contestFinish(){const rk=contestRanking(),me=rk.findIndex(r=>r.id==='me');const nm=contestName();
   const box=$('heatBody');box.innerHTML='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};const w=rk[0];
   box.append(el('div','trophy',me===0?'🏆':me<3?'🥈':'🌊'),el('span','lbl',nm+' · '+SP.name.replace(/ \(.*\)/,'')),el('h2',null,me===0?'You won!':w.name.replace(' (you)','')+' wins'));
