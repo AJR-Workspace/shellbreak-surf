@@ -1650,7 +1650,8 @@ function newSet(){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.ra
   if(performance.now()/1000>rogueAt){rogueAt=performance.now()/1000+rnd(600,1200);W.queue.push({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1});W.setN++}}
 function spawnWave(rq){W.seed=rnd(0,TAU*4);W.hs=1;W.peak=-25;W.remote=null;W.remoteDir=0;W.rid=0;W.owner=null;
   if(rq){W.seed=rq.seed;W.peak=rq.peak;W.hs=rq.hs;W.queue=rq.q.slice();W.setN=rq.setN;W.setI=rq.setI;W.rid=rq.n;W.num=rq.n-1}
-  else if(G.mode==='play'){if(!W.queue.length)newSet();const q=W.queue.shift();W.peak=q.peak;W.hs=q.hs;W.setI++;W.rogue=!!q.rogue}if(rq&&rq.q){W.rogue=W.hs>1.4}if(W.rogue&&G.mode==='play'){trickCard('barrel','ROGUE WAVE!',0,0,'A huge one is coming. Paddle hard or get out of the way');shake(.2);sfx('wipe')}W.state='approach';W.crestZ=-72;W.speed=7.2;W.caught=false;W.px=-999;W.cx=0;W.doneT=0;G.missFlag=false;
+  else if(G.mode==='play'){if(!W.queue.length)newSet();const q=W.queue.shift();W.peak=q.peak;W.hs=q.hs;W.setI++;W.rogue=!!q.rogue}if(rq&&rq.q){W.rogue=W.hs>1.4}if(W.rogue&&G.mode==='play'){trickCard('barrel','ROGUE WAVE!',0,0,'A huge one is coming. Paddle hard or get out of the way');shake(.2);sfx('wipe')}W.state='approach';W.crestZ=G.mode==='play'?-72:-44;W.speed=7.2;// on the home screen the next wave is already lining up, so there's always one breaking behind you
+  W.caught=false;W.px=-999;W.cx=0;W.doneT=0;G.missFlag=false;
   if(G.mode==='play'){W.num++;save.waves=(save.waves||0)+1;persist();$('waveTag').textContent='Wave '+W.num}}
 function updateShellHud(b){$('shellCount').textContent=save.shells;$('shellCount2').textContent=save.shells;if(b)for(const id of ['shellHud','gameShells']){const h=$(id);h.classList.remove('bump');void h.offsetWidth;h.classList.add('bump')}}
 function addShells(n){if(n<=0)return;save.shells+=n;G.earned+=n;persist();updateShellHud(true);sfx('shell')}
@@ -1971,7 +1972,7 @@ function waveGone(){return W.crestZ>END_Z+16||W.doneT>14}
 function updateMenuWaves(){
   if(W.state==='idle'){if(W.timer<=0)spawnWave()}
   if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3;W.px=W.peak}
-  if(W.state==='breaking'&&W.crestZ>END_Z){W.state='idle';W.timer=1.5}
+  if(W.state==='breaking'&&W.crestZ>END_Z){W.state='idle';W.timer=.6}
 }
 function updateWaveTime(dt){
   W.t+=dt;if(W.state==='idle')W.timer-=G.mode==='play'?0:dt;
