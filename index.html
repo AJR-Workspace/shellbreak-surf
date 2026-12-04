@@ -1057,7 +1057,7 @@ function landY(x,z){const sc=LSC,d=z-SHORE_Z;if(!sc||d<sc.beach)return sandY(z);
   const side=sc.cliffSide?1-smooth(-90,-35,x):1;
   const tc=t-16*(vfbm(x*.014,7.7,3)-.25)-7*(vfbm(x*.07,1.3,3)-.5),bt=1-Math.abs(2*vfbm(x*.045+2,z*.02,3)-1);
   const cliff=sc.cliff*(.4+.9*vfbm(x*.007,3.3,4))*(.82+.3*bt)*smooth(0,sc.cliffW*(.8+.4*vfbm(x*.03,9,2)),tc)*side;
-  const dune=sc.dune?9*Math.pow(vfbm(x*.03,z*.03,3),1.5)*smooth(0,25,t):0;
+  const dune=sc.dune?(sc.duneH||9)*Math.pow(vfbm(x*.03,z*.03,3),1.5)*smooth(0,25,t):0;
   const hills=12*vfbm(x*.018,z*.018,4)*smooth(0,50,t);
   const r=1-Math.abs(2*vfbm(x*.0035*sc.rug+5,z*.0035*sc.rug,5)-1);const mk=smooth(60,320,t);let mtn=sc.mtn*Math.pow(r,1.6)*mk;
   // finer ridges and gullies on the mountain sides, plus small bumps everywhere, so slopes read as real terrain
@@ -1184,6 +1184,7 @@ const SPOTS=[
  {id:'jbay',name:'Jeffreys Bay',where:'South Africa',lat:-34.05,lon:24.93,dir:-1,ft:[4,9],curl:.7,thick:.95,peel:14.5,pal:'cape',scene:'scrub',temp:19,desc:'One of the longest, most perfect rights anywhere. It runs and runs, so keep your speed up.',facts:['Right','Point','Long']},
  {id:'cloudbreak',name:'Cloudbreak',where:'Fiji',lat:-17.86,lon:177.19,dir:1,ft:[6,12],curl:.88,thick:1.05,peel:12.5,pal:'tahiti',scene:'jungle',temp:27,desc:'A powerful left on a reef far out at sea. Fast, hollow sections and warm blue water.',facts:['Left','Reef','Hollow']},
  {id:'hossegor',name:'Hossegor',where:'France',lat:43.66,lon:-1.44,dir:0,ft:[3,8],curl:.9,thick:1.05,peel:10,pal:'biscay',scene:'dunes',temp:18,desc:'Punchy beach-break peaks that go left and right, with sand dunes and pine forest behind.',facts:['A-frame','Beach','Punchy']},
+ {id:'skeleton',name:'Skeleton Bay',where:'Namibia',lat:-22.9,lon:14.4,dir:1,ft:[4,8],curl:.95,thick:.95,peel:16,pal:'namib',scene:'desert',temp:16,desc:'One of the longest left barrels on earth: a sand point that runs for over a kilometre, with nothing but desert dunes on the shore.',facts:['Left','Point','Endless']},
  {id:'malibu',name:'Malibu',where:'California, USA',lat:34.03,lon:-118.68,dir:-1,ft:[2,4],curl:.22,thick:.8,peel:9,pal:'calm',scene:'scrub',temp:18,desc:'Small, smooth, peeling rights. The classic longboard wave, perfect for learning.',facts:['Right','Point','Mellow']}];
 const PAL={
  tropical:{deep:'#04303a',body:'#0a5b5c',glass:'#33bfa0',sky:'#5aa7dc',hor:'#d6e8ee',fog:'#c9e1e8',cloud:0,sun:2.2},
@@ -1193,6 +1194,7 @@ const PAL={
  gold:{deep:'#043a54',body:'#0a6b88',glass:'#3ad0d2',sky:'#4aa2e8',hor:'#d8ecf5',fog:'#cde4ee',cloud:.1,sun:2.3},
  cape:{deep:'#05333f',body:'#0e5d68',glass:'#38a59f',sky:'#69ade0',hor:'#dceaf0',fog:'#cfe0e6',cloud:.2,sun:2.1},
  biscay:{deep:'#082f40',body:'#165a6c',glass:'#42a6a6',sky:'#76aedd',hor:'#e2ebee',fog:'#d3dfe3',cloud:.35,sun:1.9},
+ namib:{deep:'#06323c',body:'#11606a',glass:'#3fb0a6',sky:'#86b9de',hor:'#f0e2cc',fog:'#e6d9c4',cloud:0,sun:2.3},
  calm:{deep:'#0a3846',body:'#1a636a',glass:'#58b5a6',sky:'#8bbfe0',hor:'#f1e6d3',fog:'#e4ddcf',cloud:.15,sun:2}};
 const SCENE={
  jungle:{palms:1,jh:.29,js:.45,jl:.16,sand:'#efdcaa',tower:1,beach:34,cliff:0,cliffW:20,mtn:150,rug:1,veg:'#2f6b3b',rock:'#5f5a4c',houses:1,rocks:0,trees:1},
@@ -1203,6 +1205,7 @@ const SCENE={
  town:{palms:1,jh:.28,js:.4,jl:.22,sand:'#f2e2b6',tower:1,beach:30,cliff:6,cliffW:30,mtn:60,rug:.9,veg:'#3f7a45',rock:'#6f6352',houses:1,rocks:1,trees:.8},
  limestone:{rockSlope:.32,palms:1,jh:.28,js:.45,jl:.2,sand:'#efe0b8',beach:15,cliff:55,cliffW:8,mtn:50,rug:1,veg:'#3f7a3c',rock:'#bba57c',rocks:1,trees:.9},
  scrub:{palms:0,jh:.17,js:.3,jl:.24,sand:'#eadcb4',beach:28,cliff:4,cliffW:30,mtn:100,rug:1,veg:'#7e7f4e',rock:'#7a7262',houses:1,rocks:1,trees:.5},
+ desert:{palms:0,jh:.09,js:.55,jl:.62,sand:'#e8c48e',beach:60,cliff:4,cliffW:30,dune:1,duneH:26,mtn:30,rug:.55,veg:'#d9a669',rock:'#c99a62',rocks:0,trees:0},
  dunes:{palms:0,jh:.33,js:.35,jl:.13,sand:'#f1e3bd',tower:1,beach:55,cliff:16,cliffW:30,dune:1,mtn:18,rug:.8,veg:'#3d5c33',rock:'#cbb98f',houses:1,rocks:0,trees:1}};
 let SP=SPOTS[0],SPH=8.6,WS=1.95,WSF=1,CAMS=1,END_Z=48;
 // a surf report that changes every day, the same for everyone on that day
@@ -1649,10 +1652,10 @@ function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)
 function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.prevRel=99;
   if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;G.lastHit=-1;$('rideScore').textContent='0'}
-let rogueAt=performance.now()/1000+rnd(600,1200);// a rogue wave turns up every 10 to 20 minutes
-function newSet(){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.random()*(n-1));W.queue=[];W.setN=n;W.setI=0;
-  for(let i=0;i<n;i++)W.queue.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:i===big?rnd(1.08,1.2):rnd(.8,1.02)});
-  if(performance.now()/1000>rogueAt){rogueAt=performance.now()/1000+rnd(600,1200);W.queue.push({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1});W.setN++}}
+let rogueAt=performance.now()/1000+rnd(240,300);// a rogue wave turns up about every 5 minutes, slotted into a set
+function newSet(){const n=7,big=1+Math.floor(Math.random()*3);W.queue=[];W.setN=n;W.setI=0;// a set of five, then a couple of smaller in-betweeners
+  for(let i=0;i<n;i++)W.queue.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:i>=5?rnd(.6,.75):i===big?rnd(1.08,1.2):rnd(.86,1.04)});
+  if(performance.now()/1000>rogueAt){rogueAt=performance.now()/1000+rnd(270,330);W.queue.splice(Math.min(3,W.queue.length),0,{peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1});W.setN++}}
 function spawnWave(rq){W.seed=rnd(0,TAU*4);W.hs=1;W.peak=-25;W.remote=null;W.remoteDir=0;W.rid=0;W.owner=null;
   if(rq){W.seed=rq.seed;W.peak=rq.peak;W.hs=rq.hs;W.queue=rq.q.slice();W.setN=rq.setN;W.setI=rq.setI;W.rid=rq.n;W.num=rq.n-1}
   else if(G.mode==='play'){if(!W.queue.length)newSet();const q=W.queue.shift();W.peak=q.peak;W.hs=q.hs;W.setI++;W.rogue=!!q.rogue}if(rq&&rq.q){W.rogue=W.hs>1.4}if(W.rogue&&G.mode==='play'){trickCard('barrel','ROGUE WAVE!',0,0,'A huge one is coming. Paddle hard or get out of the way');shake(.2);sfx('wipe')}W.state='approach';W.crestZ=G.mode==='play'?-72:-44;W.speed=7.2;// on the home screen the next wave is already lining up, so there's always one breaking behind you
@@ -2461,10 +2464,10 @@ function drawSpotCard(){const c=$('spotCanvas'),g=c.getContext('2d'),w=c.width,h
 }
 
 /* ================= Rest of the set: low swell lines lining up out the back ================= */
-const ridges=[];{const geo=new THREE.PlaneGeometry(170,40,48,14);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;const base=Float32Array.from(pos.array);geo.userData.base=base;
+const ridges=[];{const geo=new THREE.PlaneGeometry(380,40,96,14);geo.rotateX(-Math.PI/2);const pos=geo.attributes.position;const base=Float32Array.from(pos.array);geo.userData.base=base;
   const n=pos.count;geo.setAttribute('aFoam',new THREE.BufferAttribute(new Float32Array(n),1));geo.setAttribute('aThin',new THREE.BufferAttribute(new Float32Array(n),1));
-  for(let i=0;i<n;i++){const x=base[i*3],z=base[i*3+2];pos.array[i*3+1]=Math.exp(-Math.pow(z/(z<0?9:6),2))*Math.exp(-Math.pow(x/62,2))-.07}geo.computeVertexNormals();
-  for(let i=0;i<4;i++){const m=new THREE.Mesh(geo,waterMat);m.visible=false;m.frustumCulled=false;scene.add(m);ridges.push({m,a:0})}}
+  for(let i=0;i<n;i++){const x=base[i*3],z=base[i*3+2];pos.array[i*3+1]=Math.exp(-Math.pow(z/(z<0?9:6),2))*Math.exp(-Math.pow(x/135,2))-.07}// long lines of swell stacked out to seageo.computeVertexNormals();
+  for(let i=0;i<6;i++){const m=new THREE.Mesh(geo,waterMat);m.visible=false;m.frustumCulled=false;scene.add(m);ridges.push({m,a:0})}}
 function updateRidges(dt){const play=G.mode==='play';
   for(let i=0;i<ridges.length;i++){const R=ridges[i],q=play?W.queue[i]:null;let want=0,z=0;
     if(q){if(W.state==='approach'){want=1;z=W.crestZ-34*(i+1)}else if(W.state==='idle'){want=1;z=-72-W.timer*5-34*i}else want=0;
