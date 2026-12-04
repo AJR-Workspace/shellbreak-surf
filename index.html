@@ -703,11 +703,11 @@ sunLight.shadow.bias=-.0005;sunLight.shadow.normalBias=.03;scene.add(sunLight.ta
 
 /* ================= Water shader ================= */
 const waterUniforms={uTime:{value:0},uSunDir:{value:SUN_DIR},uSunCol:{value:COL.sun},uSky:{value:COL.sky},uHor:{value:COL.horizon},
-  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1}};
+  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uCrest:{value:-999},uLace:{value:0}};
 const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.DoubleSide,
  vertexShader:`attribute float aFoam;attribute float aThin;varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
  void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vFoam=aFoam;vThin=aThin;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uTime,uFogNear,uFogFar,uAlpha;uniform vec3 uSunDir,uSunCol,uSky,uHor,uDeep,uBody,uGlass,uFoam,uFogCol;
+ fragmentShader:`uniform float uTime,uFogNear,uFogFar,uAlpha,uCrest,uLace;uniform vec3 uSunDir,uSunCol,uSky,uHor,uDeep,uBody,uGlass,uFoam,uFogCol;
  varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -735,8 +735,8 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
   col=mix(col,sk,clamp(fr,0.,1.)*.88);
   vec3 H=normalize(V+uSunDir);float sp=pow(max(dot(Np,H),0.),500.)*2.6+pow(max(dot(Np,H),0.),60.)*.16;
   col+=uSunCol*sp;
-  float gl=step(.9,n(vW.xz*2.6+uTime*vec2(.9,1.4)))*step(.5,n(vW.xz*7.+uTime*2.));col+=uSunCol*gl*pow(max(dot(R,uSunDir),0.),24.)*1.4*(1.-smoothstep(200.,600.,dist));
-  float lf=1.-smoothstep(.0,.03,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.38*smoothstep(12.,40.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
+  float gl=smoothstep(.86,.97,n(vW.xz*9.+uTime*vec2(.9,1.4)))*smoothstep(.45,.7,n(vW.xz*17.+uTime*2.));col+=uSunCol*gl*pow(max(dot(R,uSunDir),0.),140.)*.9*(1.-smoothstep(120.,450.,dist));
+  float lf=1.-smoothstep(.0,.022,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.32*uLace*smoothstep(uCrest+3.,uCrest-8.,vW.z)*smoothstep(10.,30.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
   if(vFoam>.002){
    float f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5),f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);
    float fv=f1*.62+f2*.48;float m=smoothstep(1.03-vFoam,1.18-vFoam,fv)*min(1.,vFoam*3.);
@@ -809,7 +809,8 @@ let LSC=null;
 function landY(x,z){const sc=LSC,d=z-SHORE_Z;if(!sc||d<sc.beach)return sandY(z);
   const t=d-sc.beach,base=sandY(SHORE_Z+sc.beach)+t*.035;
   const side=sc.cliffSide?1-smooth(-90,-35,x):1;
-  const tc=t-16*(vfbm(x*.014,7.7,3)-.25),cliff=sc.cliff*(.4+.9*vfbm(x*.007,3.3,4))*smooth(0,sc.cliffW,tc)*side;
+  const tc=t-16*(vfbm(x*.014,7.7,3)-.25)-7*(vfbm(x*.07,1.3,3)-.5),bt=1-Math.abs(2*vfbm(x*.045+2,z*.02,3)-1);
+  const cliff=sc.cliff*(.4+.9*vfbm(x*.007,3.3,4))*(.82+.3*bt)*smooth(0,sc.cliffW*(.8+.4*vfbm(x*.03,9,2)),tc)*side;
   const dune=sc.dune?9*Math.pow(vfbm(x*.03,z*.03,3),1.5)*smooth(0,25,t):0;
   const hills=12*vfbm(x*.018,z*.018,4)*smooth(0,50,t);
   const r=1-Math.abs(2*vfbm(x*.0035*sc.rug+5,z*.0035*sc.rug,5)-1);const mk=smooth(60,320,t);let mtn=sc.mtn*Math.pow(r,1.6)*mk;
@@ -841,7 +842,7 @@ function buildLand(sc){LSC=sc;const P=landGeo.attributes.position,C=landGeo.attr
     if(d<sc.beach-1&&rise<1){c.copy(d<5?wet:sandC).lerp(wet,smooth(3,-2,d))}
     else{c.copy(veg).multiplyScalar(.85+.3*vnoise(x*.03,z*.03));
       if(sc.dune&&y<sandY(SHORE_Z+sc.beach)+10)c.lerp(sandC,.75*(1-smooth(0,14,d-sc.beach)));
-      const rs=sc.rockSlope||.5,rk=smooth(rs,rs+.3,slope);c.lerp(rock.clone().multiplyScalar(.8+.2*Math.sin(y*.9+vnoise(x*.05,y*.2)*3)),rk);if(rise<4)c.multiplyScalar(1-.35*rk);if(sc.mtn>100)c.lerp(hi,smooth(sc.mtn*.45,sc.mtn*.9,y)*.7);
+      const rs=sc.rockSlope||.5,rk=smooth(rs,rs+.3,slope);c.lerp(rock.clone().multiplyScalar((.8+.2*Math.sin(y*.9+vnoise(x*.05,y*.2)*3))*(.72+.5*vnoise(x*.35,y*.06))*(Math.sin(y*1.6+vnoise(x*.02,y*.1)*5)>.75?1.18:1)),rk);if(rise<4)c.multiplyScalar(1-.35*rk);if(sc.mtn>100)c.lerp(hi,smooth(sc.mtn*.45,sc.mtn*.9,y)*.7);
       c.lerp(sandC,smooth(sc.beach+4,sc.beach-1,d)*(1-smooth(.5,2,rise)))}
     {const i=k%LNX,j=(k/LNX)|0;let ao=0;if(i>0&&i<LNX-1&&j>0&&j<LNZ-1){const avg=(P.getY(k-1)+P.getY(k+1)+P.getY(k-LNX)+P.getY(k+LNX))*.25;ao=clamp((avg-y)*.06,-.25,.25)}
      c.multiplyScalar((.93+.14*n)*(1.14-ao));if(rise>6)c.lerp(rock,.12*smooth(.2,.7,slope)*(.5+.5*Math.sin(y*.35+vnoise(x*.02,z*.02)*4)))}
@@ -990,7 +991,8 @@ function waveAt(x){
   H*=(0.86+0.14*Math.exp(-Math.pow(r/45,2)))*(1-0.35*smooth(260,420,r));
   let c=0,b=0,d=999;
   if(W.state==='breaking'||W.state==='done'){d=x-W.px;
-    if(wrong)d=Math.min(d,-r*.6-6);c=smooth(-7,0,d)*(1-smooth(10,32,d))*Math.min(1,SP.curl)*lerp(.34,1,hollowAt(r));b=1-smooth(-15,-2.5,d);
+    if(wrong)d=Math.min(d,-r*.3-6);c=smooth(-7,0,d)*(1-smooth(10,32,d))*Math.min(1,SP.curl)*lerp(.34,1,hollowAt(r));b=1-smooth(-15,-2.5,d);
+    if(wrong){const k=1-smooth(8,30,r);b*=k;c*=k;H*=1-.5*smooth(6,60,r)}// the wrong side of a point: only the peak itself folds over, the rest is a fading unbroken swell
     if(W.cx){const d2=W.cx-x;if(d2<d){d=d2;c=smooth(-7,0,d)*(1-smooth(10,32,d))*Math.max(.85,Math.min(1,SP.curl));b=1-smooth(-15,-2.5,d)}}// closeout: a second breaking front coming back up the line
     const end=W.caught?0:smooth(END_Z-18,END_Z+6,W.crestZ);H*=(1-0.5*b-0.45*end)*(1-0.3*smooth(30,70,d));c*=1-end;}
   else if(k>.85){c=0.12*smooth(.85,1,k)}
@@ -1314,9 +1316,15 @@ function poseSurfer(S,mode,t,o={}){
     for(const [i,a] of arms.entries()){a.sh.rotation.z=(i?1:-1)*.25;a.sh.rotation.x=-.3;a.el.rotation.x=-.5}
     spine.rotation.x=.05+Math.sin(t*1.5)*.03;neck.rotation.y=o.look!=null?o.look:Math.sin(t*.7)*.5;
   }else if(mode==='paddle'){
-    body.rotation.x=Math.PI/2;body.position.set(0,.17,-.55);hips.position.y=0;neck.rotation.x=-1.0;{const ph=t*6.5*(o.rate||1);body.rotation.y=Math.sin(ph)*.09;neck.rotation.z=-Math.sin(ph)*.12}
-    for(const [i,a] of arms.entries()){const ph=t*6.5*(o.rate||1)+(i?Math.PI:0);a.sh.rotation.x=Math.PI+Math.sin(ph)*1.15;a.sh.rotation.z=(i?1:-1)*(.25+Math.cos(ph)*.18);a.el.rotation.x=-.25}
-    for(const [i,l] of legs.entries()){l.hp.rotation.z=(i?-1:1)*.08;l.kn.rotation.x=.3+Math.sin(t*4+i)*.12}
+    // prone paddling is a crawl stroke: reach forward, pull a long straight-ish arm down through the water to the hip,
+    // then a quicker bent-elbow recovery out to the side; the body rolls toward the pulling arm and the head stays up
+    const ph=t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;body.position.set(0,.17,-.55);hips.position.y=0;
+    body.rotation.y=Math.sin(ph)*.16;neck.rotation.x=-1.05+Math.sin(ph*2)*.04;neck.rotation.z=-Math.sin(ph)*.1;neck.rotation.y=Math.sin(ph)*.06;spine.rotation.x=-.12;
+    for(const [i,a] of arms.entries()){const sd=i?1:-1,u=(((ph+(i?Math.PI:0))/TAU)%1+1)%1;let th,el,ab;
+      if(u<.58){const k=u/.58,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;th=Math.PI+Math.PI*e;el=-.18-.55*Math.sin(Math.PI*k);ab=.1+.06*Math.sin(Math.PI*k)}
+      else{const k=(u-.58)/.42;th=TAU+Math.PI*k;el=-.2-1.35*Math.sin(Math.PI*k);ab=.2+.75*Math.sin(Math.PI*k)}
+      a.sh.rotation.set(th,0,sd*ab);a.el.rotation.x=el}
+    for(const [i,l] of legs.entries()){l.hp.rotation.z=(i?-1:1)*.06;l.hp.rotation.x=.06;l.kn.rotation.x=.22+Math.sin(ph*2+i*Math.PI)*.06}
   }else{
     const k=clamp(o.crouch||0,0,1.15),lean=o.lean||0,tilt=o.tilt||0,tw=o.twist||0,fw=o.fwd||0,sw=o.sway||0,ar=o.arm||0;
     body.rotation.order='ZYX';body.rotation.set(0,Math.PI/2,tilt);
@@ -1469,13 +1477,13 @@ function startRide(){$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.
 // party wave: hop onto a wave a friend is already riding, without moving its peak or curl
 function joinRide(){G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const side=G.px>=W.peak?1:-1;G.dir=SP.dir||side;G.catchZ=W.crestZ;G.phase='ride';W.caught=true;
-  G.x=W.peak+Math.abs(G.px-W.peak);G.s=.8;G.theta=-.7;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;G.deepT=0;
+  G.x=Math.max(W.peak+Math.abs(G.px-W.peak),W.px+2.5);G.s=.8;G.theta=-.7;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;G.deepT=0;
   roomSend('c',{n:W.rid,peak:W.peak,px:W.px,dir:G.dir,cz:W.crestZ,join:1});
   trickCard('turn','Party wave!',250,4,'Riding with '+(W.remote?W.remote.name:'a friend'));G.score=250;G.tricks.push(['Party wave',250]);addShells(4);$('rideScore').textContent='250';sfx('splash')}
 function spit(){const p=riderWorld(),f=p.f;for(let i=0;i<110;i++){const v=rnd(10,20);emit(p.x+G.dir*rnd(-1,2),p.y+rnd(.3,2)*CAMS,p.z+rnd(-.5,.5),G.dir*v,rnd(-.5,2.5),rnd(0,2.5),rnd(.4,1.1)*CAMS,.8,rnd(.6,1.2),1.2,1.4)}sfx('splash')}
 function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
-  if(G.endT)return;G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
+  if(G.endT)return;if(G.barrelT>=.3&&!G.closed&&!G.wipeT)bankBarrel('still inside at the end');G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
   const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(ROOM.on)roomRideDone(G.score,G.bestBarrel||0);if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
   setTimeout(()=>{
     if(G.mode!=='play')return;
@@ -1592,18 +1600,15 @@ function updateRide(dt){
     if(up&&G.s<.3&&G.V>7&&G.theta>.2)fan(r,-.2,-.6,.8,.5,Math.round(dt*120),6+G.V*.3,1,.35*CAMS,.85,.6,.4);
     // a foamy wake that lingers on the face behind the board
     if(G.V>5&&Math.random()<dt*40)emit(r.x-.8*G.dir,r.y+.02,r.z+.1,0,rnd(.1,.4),0,rnd(.35,.6)*CAMS,.4,rnd(1.3,2),4,.9)}
-  const inCurl=d>-5&&d<10.5&&G.s>.2&&G.s<.93&&pre.c>.3;// the takeoff barrel counts too: tuck (Space) under the pitching lip as soon as you're upG.inCurl=inCurl;
+  const inCurl=d>-5&&d<10.5&&G.s>.2&&G.s<.93&&pre.c>.3;G.inCurl=inCurl;// the takeoff barrel counts too: you tuck under the pitching lip as soon as you're up
   if(inCurl){
     // you tuck automatically; holding Space is a deep tuck that scores double and keeps you safe
-    G.barrelT+=dt;G.barrelPts+=dt*(crouch?2:1);if(crouch)G.lipT=Math.max(0,G.lipT-dt);else if(d<-1.5)G.lipT+=dt;
+    G.barrelT+=dt;G.barrelPts+=dt*(crouch?2:1);if(crouch)G.lipT=Math.max(0,G.lipT-dt);else if(d<-3)G.lipT+=dt;else G.lipT=Math.max(0,G.lipT-dt*.5);
     if(Math.floor(G.barrelT)!==Math.floor(G.barrelT-dt)){G.score+=crouch?250:150;$('rideScore').textContent=G.score.toLocaleString();flashTrick('barrel')}
     G.deepT=(G.deepT||0)+(crouch?dt:0);
-    if(G.lipT>1.6&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
+    if(G.lipT>2.4&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
     G.spitT-=dt;if(G.spitT<=0&&G.barrelT>1){G.spitT=1.6;spit()}
-  }else{if(G.barrelT>=.3){G.tubeTotal=(G.tubeTotal||0)+G.barrelT;const t=G.barrelT,deep=(G.deepT||0)>t*.5,pts=Math.round(300+G.barrelPts*260),sh=2+Math.floor(t);
-      const nm=t>=4?'Epic barrel':t>=2.5?(deep?'Deep tube ride':'Long barrel'):t<.8?'Quick tube':(deep?'Deep barrel':'Barrel');
-      trick(nm,pts,sh,t.toFixed(1)+' seconds inside'+(deep?' · deep tuck':'')+' · clean exit');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t);if(t>=1)spit()}
-    G.barrelT=0;G.barrelPts=0;G.deepT=0;G.spitT=1;G.lipT=Math.max(0,G.lipT-dt)}
+  }else{bankBarrel();G.spitT=1;G.lipT=Math.max(0,G.lipT-dt)}
   if(d<-8)wipeout('The whitewater caught you. Pump with A and D to stay ahead of the curl.');
   // the end of every wave is a closeout: the wall ahead throws all at once and closes back toward you
   if(!W.cx&&!G.air&&W.crestZ>END_Z-10*WSF){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
@@ -1614,7 +1619,12 @@ function closeoutCrash(){if(G.wipeT)return;
   if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;const pts=Math.round(400+G.barrelPts*300),sh=3+Math.floor(t);trick(t>=2?'Closeout tube':'Closeout barrel',pts,sh,t.toFixed(1)+' seconds inside before it shut');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}
   G.barrelT=0;G.closed=true;wipeout('The closeout landed on you.');const p=riderWorld();burst(p.x,p.y+1,p.z,0,7,2,260,7,1.2);shake(.6)}
 function landSplash(k){kick(9*k);BD.sv+=rnd(-3,3)*k;const r=faceFrame();for(let i=0;i<Math.round(110*k);i++){const a=rnd(0,TAU),v=rnd(3,8)*k;emit(r.x,r.y+.1,r.z,Math.cos(a)*v,rnd(2,6)*k,Math.sin(a)*v,rnd(.3,.7)*CAMS,.9,rnd(.5,1),.5,.5)}fan(r,.3,.3,.6,1.4,Math.round(60*k),9*k,1.5,.5*CAMS,.9,1,.6);burst(r.x,r.y,r.z,0,1,0,25,2,1.6*CAMS);shake(.25*k)}
-function launchAir(vUp,st){const f=facePos(wx(G.x),1);G.air={y:f.y+.1,vy:(vUp*.9+7.5)*Math.sqrt(st.air)*(1+.12*(CAMS-1)),vx:G.V*Math.cos(G.theta),spin:0,flip:0,grabT:0,supT:0,t:0,auto:0};G.om=0;G.airReady=0;G.barrelT=0;G.barrelPts=0;G.s=1;sfx('splash');
+// score a barrel you came out of (clean exit, wave ended with you inside, or an air out of the tube)
+function bankBarrel(how){if(G.barrelT>=.3){G.tubeTotal=(G.tubeTotal||0)+G.barrelT;const t=G.barrelT,deep=(G.deepT||0)>t*.5,pts=Math.round(300+G.barrelPts*260),sh=2+Math.floor(t);
+    const nm=t>=4?'Epic barrel':t>=2.5?(deep?'Deep tube ride':'Long barrel'):t<.8?'Quick tube':(deep?'Deep barrel':'Barrel');
+    trick(nm,pts,sh,t.toFixed(1)+' seconds inside'+(deep?' · deep tuck':'')+' · '+(how||'clean exit'));metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t);if(t>=1)spit()}
+  G.barrelT=0;G.barrelPts=0;G.deepT=0}
+function launchAir(vUp,st){if(G.barrelT>=.3)bankBarrel('aired out');const f=facePos(wx(G.x),1);G.air={y:f.y+.1,vy:(vUp*.9+7.5)*Math.sqrt(st.air)*(1+.12*(CAMS-1)),vx:G.V*Math.cos(G.theta),spin:0,flip:0,grabT:0,supT:0,t:0,auto:0};G.om=0;G.airReady=0;G.barrelT=0;G.barrelPts=0;G.s=1;sfx('splash');
   const p=riderWorld();for(let i=0;i<60;i++)emit(p.x,p.y,p.z,rnd(-1,2),rnd(4,9),rnd(-2,2),rnd(.2,.5),.95,rnd(.5,1),.4,.2);{const r=faceFrame();fan(r,-.2,.8,.3,1.3,140,8,1.4,.4*CAMS,.9,1.1,.6);fan(r,0,.5,.2,1,40,4,2,1.3*CAMS,.35,1.5,1.6)}shake(.12)}
 function updateAir(dt,st){
   const a=G.air;a.t+=dt;a.vy-=12*dt;a.y+=a.vy*dt;G.x+=a.vx*dt;
@@ -1673,8 +1683,8 @@ function updatePaddle(dt){
   if(W.state==='breaking'&&!W.caught){
     const rel=G.pz-W.crestZ;
     if(ROOM.on&&ROOM.opt.party&&W.remote&&!G.caughtInside){const r=Math.abs(G.px-W.peak),ahead=W.peak+r-W.px,side=G.px>=W.peak?1:-1,facing=Math.cos(G.heading)>Math.cos(1.2);
-      if(rel>-.5&&rel<8*WSF&&ahead>1.5&&ahead<55&&(!SP.dir||side===SP.dir)&&G.pspeed>1.5&&facing){joinRide();return}}
-    if(!G.paddlingOut&&rel>-1&&rel<5*WSF&&(Math.abs(G.px-W.peak)<W.px-W.peak||(SP.dir&&(G.px-W.peak)*SP.dir<-4))&&!G.caughtInside){G.caughtInside=true;popup('Caught inside!',null,true);sfx('wipe');G.pspeed=0;burst(G.px,1,G.pz,0,5,3,90,5,.8)}
+      if(rel>-1.5&&rel<8*WSF&&ahead>-3&&ahead<60&&(!SP.dir||side===SP.dir)&&G.pspeed>1.2&&facing){joinRide();return}}
+    if(!G.paddlingOut&&rel>-1&&rel<5*WSF&&(Math.abs(G.px-W.peak)<W.px-W.peak||(SP.dir&&(G.px-W.peak)*SP.dir<-4&&Math.abs(G.px-W.peak)<24))&&!G.caughtInside){G.caughtInside=true;popup('Caught inside!',null,true);sfx('wipe');G.pspeed=0;burst(G.px,1,G.pz,0,5,3,90,5,.8)}
     if(W.crestZ>END_Z-3||W.px-W.peak>360)W.state='done';
   }
   if(W.state==='done'&&!W.caught){W.doneT+=dt;if(W.doneT>2.5){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17);if(G.caughtInside){G.caughtInside=false;G.pz=ZONE.z-2;G.px=ZONE.x;G.heading=0}}}
@@ -2401,7 +2411,11 @@ function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';if(!ROOM
   if(G.mode!=='play'||W.rid!==m.n)return;
   if(G.phase==='paddle'&&(W.state==='approach'||!W.remote)){W.remote={id:m.id,name};W.owner=m.id;W.state='breaking';W.speed=2.6;W.peak=m.peak;W.px=m.px!=null?m.px:m.peak;W.crestZ=m.cz;popup(ROOM.opt.party?name+' caught it! Paddle onto the shoulder to join':name+' caught it!',null,!ROOM.opt.party)}
   else if(G.phase==='paddle'){if(!W.remote)W.remote={id:m.id,name};popup(name+' joined the party wave!',null,false)}
-  else{if(!W.remote)W.remote={id:m.id,name};popup(m.join?name+' joined your wave!':name+' is on this wave too!',null,false)}}
+  else{if(!W.remote)W.remote={id:m.id,name};
+    // we both took off on the same wave at once: settle on one copy of it (lowest id wins) so we ride it together instead of two waves in different places
+    if(!m.join&&m.n===W.rid&&W.owner===myId&&String(m.id)<String(myId)&&m.peak!=null){const wOld=wx(G.x),prog=W.px-W.peak;W.peak=m.peak;W.px=m.peak+Math.max(0,prog);W.owner=m.id;
+      G.x=Math.max(W.peak+(wOld-W.peak)*G.dir,W.px+2.5);if(m.cz!=null&&Math.abs(m.cz-W.crestZ)<10)W.crestZ=m.cz}
+    popup(m.join?name+' joined your wave!':name+' is on this wave too!',null,false)}}
 function roomRideDone(score,barrel){const H=ROOM.heat,inHeat=!!(H&&!H.done&&G.rideAt>=H.start&&G.rideAt<=H.end);roomSend('r',{sc:score,b:+barrel.toFixed(1),s:SP.id,h:inHeat?H.id:0});
   const me=ROOM.scores[myId]||(ROOM.scores[myId]={best:0,rides:0,list:[]});me.rides++;me.best=Math.max(me.best,score);me.list.push(score);if(inHeat)heatAdd(myId,score)}
 function roomRide(m){if(m.h&&ROOM.heat&&ROOM.heat.id===m.h)heatAdd(m.id,m.sc);const P=ROOM.peers[m.id];const s=ROOM.scores[m.id]||(ROOM.scores[m.id]={best:0,rides:0,list:[]});s.rides++;s.best=Math.max(s.best,m.sc);s.list.push(m.sc);
@@ -2581,22 +2595,25 @@ function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSiz
 window.addEventListener('resize',resize);
 let last=performance.now();
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;G.dt=dt;
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(!window.__simOnly)tick(dt);
+  if(surfer){const P=surfer.root.position;sunLight.position.copy(P).addScaledVector(SUN_DIR,100);sunLight.target.position.copy(P);sunLight.target.updateMatrixWorld()}
+  if(!window.__simOnly){gfxWatch(dt);renderFrame(now)}requestAnimationFrame(frame);
+}
+function tick(dt){G.dt=dt;
   if(!(G.mode==='play'&&G.paused)){
     G.time+=dt;updateWaveTime(dt);
     if(G.mode==='play'){if(RP.on)replayStep(dt);else if(G.phase==='paddle')updatePaddle(dt);else{if(REC.rideAt!==G.rideAt)recStart();updateRide(dt);recTick(dt)}}else updateMenuWaves();
     placeSurfer();if(surfer)updateLeash(surfer);updateSea(dt);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
+    {const br=W.state==='breaking'||W.state==='done';if(br)waterUniforms.uCrest.value=W.crestZ;waterUniforms.uLace.value=br?Math.min(1,waterUniforms.uLace.value+dt*.8):Math.max(.12,waterUniforms.uLace.value-dt*.06)}// foam lace only on water the broken wave has already rolled over
     waterUniforms.uTime.value=W.t;skyMat.uniforms.uTime.value=W.t;
     ocean.position.x=camera.position.x;ocean.position.z=camera.position.z;sky.position.copy(camera.position);
     if(G.mode==='play')updateHud();
   }else if(ROOM.on)roomTick(dt);// paused in a room: keep your friends moving and the shared waves coming
   applyViewShift(dt);
-  if(surfer){const P=surfer.root.position;sunLight.position.copy(P).addScaledVector(SUN_DIR,100);sunLight.target.position.copy(P);sunLight.target.updateMatrixWorld()}
-  gfxWatch(dt);renderFrame(now);requestAnimationFrame(frame);
 }
-window.__surf={GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
+window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
 G.camPos.set(MENU_POS.x+.2,MENU_POS.y+1.15,MENU_POS.z+4.6);G.camLook.set(MENU_POS.x,MENU_POS.y+1.25,MENU_POS.z-3);
