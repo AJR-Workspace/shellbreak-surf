@@ -469,6 +469,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #contestHud .pr{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center}#contestHud .pr small{opacity:.75;font-size:11px}#contestHud .pr.me{color:var(--sun)}#contestHud .ctFoot{font-size:11px;opacity:.75;margin-top:2px}.diffRow{display:flex;gap:6px;margin:6px 0}.diffRow button{flex:1;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 13px Nunito,sans-serif;padding:8px}.diffRow button.on{background:var(--sun);color:#3a2300;border-color:transparent}.offer{border-radius:14px;padding:10px;background:linear-gradient(135deg,rgba(255,209,102,.22),rgba(47,211,196,.12));display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:center;margin-bottom:6px}.offer canvas{width:100%;height:auto}.offer b{font-size:14px}.offer .cb{height:7px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}.offer .cb i{display:block;height:100%;background:var(--sun)}.dailyDays{display:flex;gap:6px;margin:10px 0 4px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;scrollbar-width:thin}.dailyDays div{flex:0 0 74px;scroll-snap-align:center;position:relative;border-radius:12px;padding:8px 2px 6px;text-align:center;background:rgba(255,255,255,.07);font-size:10.5px;font-weight:800;display:grid;gap:1px}.dailyDays div span{opacity:.8}.dailyDays div small{opacity:.65;font-size:10px}.dailyDays div.on{background:var(--sun);color:#3a2300}.dailyDays div.gear{box-shadow:inset 0 0 0 2px #ffc04d}.dailyDays div.legend{background:linear-gradient(160deg,#1b2f6b,#0a1638);box-shadow:inset 0 0 0 2px #ffd666,0 0 14px rgba(255,214,102,.45);color:#ffe9a8}.dailyDays div.done{opacity:.55}.dailyDays div i{position:absolute;top:3px;right:6px;font-style:normal;color:#2fd3c4;font-size:13px}.dailyDays b{display:block;font:400 15px var(--display)}
 @media (max-width:760px){#contestHud{width:160px;top:calc(60px + env(safe-area-inset-top,0px))}}
 /* story mode */
+#room .roomStory{width:100%;margin-top:10px;background:linear-gradient(135deg,#2fc4a8,#1f8f9e);color:#fff;border-color:transparent;font-size:20px}
 .hc.story{flex:none;min-height:96px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 14px 14px 16px;background:linear-gradient(100deg,#1f6f8b,#2f9c9a 50%,#e0a458)}
 .hc.story .van{width:74px;height:46px}
 .hc.story b{display:block;font:400 30px var(--display);font-style:italic;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.3)}
@@ -3304,6 +3305,7 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
   ch.on('broadcast',{event:'dv'},({payload})=>devGot(payload));
   ch.on('broadcast',{event:'pq'},({payload})=>{if(payload&&save.paint&&payload.p===save.paint.id)roomSend('pt',{p:save.paint.id,d:save.paint.d})});
   ch.on('broadcast',{event:'pt'},({payload})=>paintGot(payload));
+  ch.on('broadcast',{event:'sg'},({payload})=>roomStoryGot(payload));
   ch.on('broadcast',{event:'sv'},({payload})=>{if(typeof stRoomVan==='function')stRoomVan(payload)});
   let settled=false;
   ch.subscribe(async status=>{
@@ -3319,6 +3321,12 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
 async function roomLeave(quiet){const ch=ROOM.ch;ROOM.on=false;ROOM.ch=null;ROOM.code='';for(const id in ROOM.peers)dropPeer(id);ROOM.peers={};W.remote=null;ROOM.pending=null;
   if(ch){try{await ch.untrack();await sbClient.removeChannel(ch)}catch(_){}}
   $('roomHud').hidden=true;$('chat').hidden=true;ROOM.heat=null;$('heatCard').hidden=true;refreshRoomTile();lobbyTrack();if(!quiet){toast('👋','Left the room','Back to solo surfing');if(!$('room').hidden)renderRoom()}}
+// story mode together: whoever presses it brings the room along; friends already surfing get asked
+function roomStory(lead){if(lead&&ROOM.on)roomSend('sg',{name:myName()});if(G.mode==='story')return;if(G.mode==='play'){if(lead)return;return}
+  go('home');setTimeout(()=>storyStart(),60)}
+function roomStoryGot(m){if(!ROOM.on||G.mode==='story'||!m)return;const who=String(m.name||'Your mate').slice(0,24);
+  if(G.mode==='play'){toast('🚐',who+' started a road trip','Open the menu and press Story mode to join them on the island');return}
+  toast('🚐',who+' started a road trip','Heading to Driftwood Island…');roomStory(false)}
 function refreshRoomTile(){$('gmSolo').classList.toggle('on',!ROOM.on);$('roomTile').classList.toggle('on',!!ROOM.on);$('roomTileT').textContent=ROOM.on?'Room '+ROOM.code:'With friends';$('roomTileS').textContent=ROOM.on?Object.keys(ROOM.peers).length+1+' surfer'+(Object.keys(ROOM.peers).length?'s':'')+' · tap for the room':'Make a room or join one with a 4-letter code'}
 // ----- presence: build/remove friends' surfers
 function peerColor(id){const ids=roomMembers().map(m=>m.id);const i=ids.indexOf(id);return PCOLS[(i<0?ids.length:i)%PCOLS.length]}
@@ -3453,6 +3461,7 @@ function renderRoom(){const c=$('roomCard');if($('room').hidden)return;c.innerHT
     else if(ROOM.isHost()){c.appendChild(el('span','lbl','Start a heat (best two waves win)'));const hb=el('div','heatBtns');for(const mins of [5,10,15]){const b=el('button','btn',mins+' min');b.type='button';b.onclick=()=>{hostHeat(mins);startGame()};hb.appendChild(b)}c.appendChild(hb)}
     else c.appendChild(el('p','small','The host can start a timed heat. Best two waves win.'));
     const r=el('div','row2');const go1=el('button','btn gold','Paddle out');go1.type='button';go1.onclick=()=>startGame();const lv=el('button','btn ghost','Leave room');lv.type='button';lv.onclick=()=>roomLeave();r.append(go1,lv);c.appendChild(r);
+    {const sb=el('button','btn roomStory','🚐  Story mode together');sb.type='button';sb.onclick=()=>roomStory(true);c.appendChild(sb);c.appendChild(el('p','small','Everyone in the room drives their own van on Driftwood Island and you start right behind each other.'))}
     c.appendChild(lobbyChat(el));c.appendChild(friendsBlock(el));
     const bk=el('button','back','‹ Back to the beach');bk.type='button';bk.onclick=()=>go('home');c.appendChild(bk);return}
   c.append(el('h2',null,'Play with friends'),el('p','tip','Make a room and share its code, or type a friend’s code to join them. You’ll see each other surfing the same waves.'));
@@ -4833,11 +4842,13 @@ function stPalette(){const pl=PAL.gold;COL.sky.set(pl.sky);COL.horizon.set(pl.ho
   if(ST.scene){ST.scene.fog.color.copy(COL.fog);ST.scene.environment=envRT?envRT.texture:null;ST.scene.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.isMeshStandardMaterial&&!m.isMeshPhysicalMaterial)m.envMapIntensity=.4})}}
 function stSpotAt(i){return STORY_SPOTS[(i+STORY_SPOTS.length)%STORY_SPOTS.length]}
 // place the van in a car park bay, nose toward the road, or on the road
-function stPlaceVan(spot){const V=ST.V,cp=spot.cp,b=(cp.bays||[]).filter(b=>!b.used),lx=b.length?b[Math.floor(b.length/2)].x:0,lz=-2.9;
+function stPlaceVan(spot){const V=ST.V,cp=spot.cp,b=(cp.bays||[]).filter(b=>!b.used),sl=ST.slot|0,bi=b.length?clamp(Math.floor(b.length/2)+(sl%2?1:-1)*Math.ceil(sl/2),0,b.length-1):0,lx=b.length?b[bi].x:sl*4.4,lz=-2.9;
   V.x=cp.cx-cp.tx*lx+cp.nx*lz;V.z=cp.cz-cp.tz*lx+cp.nz*lz;V.yaw=Math.atan2(-cp.nx,-cp.nz);V.v=0;V.steer=0;V.y=cp.e;V.vy=0;V.gear=1;ST.here=spot;stPoseVan(0,true)}
 function storyStart(){if(G.mode!=='menu')return;
   initAudio();const ld=$('stLoad');ld.hidden=false;
-  setTimeout(()=>{try{if(!ST.built)stBuildWorld();const sv=save.story||{};const spot=STORY_SPOTS.find(s=>s.id===sv.spot)||STORY_SPOTS[0];stEnter(spot,!sv.intro&&!ROOM.on);if(ROOM.on)stRoomMeet()}catch(e){console.error(e);toast('🚐','Story mode could not load','Try reloading the page.')}ld.hidden=true},40)}
+  setTimeout(()=>{try{if(!ST.built)stBuildWorld();const sv=save.story||{};// with mates everyone starts together in the Gull Point car park, each in their own bay
+    let spot=STORY_SPOTS.find(s=>s.id===sv.spot)||STORY_SPOTS[0];ST.slot=0;if(ROOM.on){spot=STORY_SPOTS.find(s=>s.id==='st_point')||spot;ST.slot=Math.max(0,roomMembers().findIndex(m=>m.id===myId))}
+    stEnter(spot,!sv.intro&&!ROOM.on);ST.slot=0;if(ROOM.on)toast('🚐','Road trip!','Everyone starts at Gull Point. Press Tab for your phone map')}catch(e){console.error(e);toast('🚐','Story mode could not load','Try reloading the page.')}ld.hidden=true},40)}
 function stEnter(spot,intro){if(!ENV.loaded){ENV.loaded=true;envLoad()}ENV.envT=99;G.mode='story';ST.on=true;G.paused=false;G.walk=false;showOnly(null);$('pause').hidden=true;$('summary').hidden=true;$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=true;$('chat').hidden=true;$('storyHud').hidden=false;
   stPalette();if(ST.van){ST.scene.remove(ST.van)}ST.van=stVan(true);ST.scene.add(ST.van);stPlaceVan(spot);ST.view='cab';ST.look.yaw=0;ST.look.pitch=0;ST.cine=null;
   camera.layers.enable(2);viewShift=0;camera.clearViewOffset();ST.camPos.set(0,0,0);stTrafficInit();stAudioStart();ST.helpT=0;$('stHelp').classList.remove('fade');
