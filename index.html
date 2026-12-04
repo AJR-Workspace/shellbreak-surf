@@ -427,7 +427,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #roomHud .heat{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-radius:9px;background:linear-gradient(90deg,rgba(255,122,89,.45),rgba(255,192,77,.25));font-weight:900}
 #roomHud .heat b{font:400 18px var(--display);font-variant-numeric:tabular-nums}
 #heatCard{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(4,32,43,.55);padding:16px}
-#heatCard .card{width:min(420px,100%);padding:24px;display:grid;gap:10px;text-align:center;box-sizing:border-box}
+#heatCard .card{width:min(420px,100%);padding:24px;display:grid;gap:10px;text-align:center;box-sizing:border-box;max-height:calc(100vh - 32px);overflow-y:auto}#heatBody>canvas.stk{width:min(240px,80%);height:auto;margin:0 auto;display:block}.ctTerms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ctTerms div{border-radius:12px;background:rgba(255,255,255,.08);padding:8px 4px;display:grid;gap:2px}.ctTerms b{font:400 20px var(--display);color:var(--sun)}.ctTerms span{font-size:11px;font-weight:800;opacity:.85;line-height:1.2}.ctPay{width:100%;border-collapse:collapse;font-size:13px;font-weight:800}.ctPay th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;padding:3px}.ctPay td{padding:4px;border-top:1px solid rgba(255,255,255,.1)}.ctPay td:last-child{color:var(--sun)}.ctEst{font-size:13px;font-weight:800;margin:0}.ctLegal{text-align:left;max-height:140px;overflow-y:auto;border-radius:12px;background:#f6efe0;color:#2b2112;padding:10px 12px;font-family:Georgia,serif;font-size:12.5px;line-height:1.4}.ctLegal b{display:block;margin-top:6px}.ctLegal p{margin:2px 0}.ctBtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;position:sticky;bottom:-24px;padding:8px 0 4px;background:inherit}.crRev{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;border-radius:12px;padding:8px 10px;background:rgba(255,209,102,.12);font-weight:800}.crRev b{font:400 20px var(--display);color:var(--sun)}.crRev span{grid-column:1/-1}
 #heatCard .trophy{font-size:64px;line-height:1}#heatCard h2{font-family:var(--display);font-weight:400;font-size:36px;margin:0}
 #heatCard ol{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left}#heatCard li{display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-weight:800}
 #heatCard li.win{background:linear-gradient(90deg,rgba(255,209,102,.35),rgba(255,209,102,.08))}#heatCard li small{grid-column:2/4;font-size:11px;opacity:.75}#heatCard .tot{font:400 20px var(--display)}
@@ -452,7 +452,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 .crRank small{display:block;font:900 10px Nunito,sans-serif;letter-spacing:.08em}.crHead h2{margin:0}.crHead .tip{margin:2px 0 0}
 .crStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.crStats div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 8px;text-align:center}.crStats b{display:block;font:400 20px var(--display);color:var(--sun)}.crStats span{font-size:11px;font-weight:800;opacity:.8}
 .spons{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.spon{border-radius:12px;padding:8px;background:rgba(255,255,255,.06);display:grid;gap:5px;font-size:12px;font-weight:700}
-.spon.lock{opacity:.6}.spon canvas.stk{width:100%;height:58px;object-fit:contain;display:block;padding:0;box-shadow:none;background:none;border-radius:0}.spon .stk{height:46px;border-radius:9px;display:grid;place-items:center;font:400 17px var(--display);letter-spacing:.03em;text-align:center;line-height:1;padding:2px 6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.devTag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ffc04d;color:#3a2300;font:900 11px Nunito,sans-serif;letter-spacing:.06em;vertical-align:middle;text-shadow:none}.rename{display:grid;gap:6px;margin-top:10px;text-align:left}.rnRow{display:grid;grid-template-columns:1fr auto;gap:8px}.rnRow input{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 15px Nunito,sans-serif;padding:9px 10px}.spon.lock{opacity:.6}.spon canvas.stk{width:100%;height:58px;object-fit:contain;display:block;padding:0;box-shadow:none;background:none;border-radius:0}.spon .stk{height:46px;border-radius:9px;display:grid;place-items:center;font:400 17px var(--display);letter-spacing:.03em;text-align:center;line-height:1;padding:2px 6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
 .spon.lock .stk{filter:grayscale(1) brightness(.6)}.spon .cb{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.spon .cb i{display:block;height:100%;background:var(--sun)}
 .stkRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stkRow label{display:grid;gap:4px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
 .stkRow select,.crSel{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 13px Nunito,sans-serif;padding:7px}
@@ -2253,7 +2253,7 @@ for(const el of document.querySelectorAll('[data-go]'))el.addEventListener('clic
 $('acctBtn').addEventListener('click',()=>{if(G.mode==='play')return;openAccount()});
 $('roomTile').addEventListener('click',()=>openRoom());
 $('pLeave').addEventListener('click',()=>{roomLeave();setPaused(false)});
-function refreshHome(){refreshMeta();refreshXmas();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=(careerRank()?'#'+careerRank()+' ':'')+(save.name||'Surfer');renderHomeCards()}
+function refreshHome(){refreshMeta();refreshXmas();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=(careerRank()?'#'+careerRank()+' ':'')+(save.name||'Surfer');if(isDev(NET.token&&NET.name))$('nameTag').appendChild(devBadge());renderHomeCards()}
 function renderHomeCards(){try{const i=ladderIdx(),L=LADDER,nx=L[i+1];$('hcTier').textContent=i+1;$('hcOf').textContent='/ '+L.length;$('hcRank').textContent=L[i][0];
   $('hcBar').style.width=(nx?Math.max(3,Math.min(100,(CR.cp-L[i][1])/(nx[1]-L[i][1])*100)):100)+'%';$('hcNext').textContent=nx?(nx[1]-CR.cp)+' CP to '+nx[0]:'Top of the ladder';
   ensureDaily();$('hcDailyN').textContent=M.daily.ch.filter(c=>c.done).length+'/'+M.daily.ch.length;$('hcContestName').textContent=contestName()}catch(e){}}
@@ -2577,7 +2577,7 @@ async function rpc(fn,args){let r;
   NET.reach=true;const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}
   if(!r.ok){const er=new Error((j&&j.message)||('error '+r.status));er.code=(j&&j.message)||'error';if(er.code==='not_signed_in')signedOut(true);throw er}return j}
 const ERRTXT={bad_username:'Usernames are 3 to 16 letters, numbers, spaces or _.',bad_password:'Passwords need at least 6 characters.',name_taken:'That username is taken. Try another.',
-  wrong_login:'That username and password don’t match.',too_many_tries:'Too many tries. Wait 10 minutes and try again.',offline:'Can’t reach the game server from here.'};
+  wrong_login:'That username and password don’t match.',rename_wait:'Your free name change isn’t ready yet. Pay 1,000 shells to change it now.',not_enough_shells:'You need 1,000 shells to change your name early.',same_name:'That’s already your name.',too_many_tries:'Too many tries. Wait 10 minutes and try again.',offline:'Can’t reach the game server from here.'};
 const errText=e=>ERRTXT[e&&e.code]||'Something went wrong. Try again.';
 function setAcct(token,name){NET.token=token;NET.name=name;if(typeof FR!=='undefined'){FR.loaded=false;FR.list=[];FR.names=new Set();if(token)setTimeout(lobbyJoin,500);else lobbyTrack()}try{if(token)localStorage.setItem('shellbreak.acct',JSON.stringify({token,name}));else localStorage.removeItem('shellbreak.acct')}catch(_){}syncAcctBtn()}
 function syncAcctBtn(){const b=$('acctBtn');b.classList.toggle('on',!!NET.token);$('acctName').textContent=NET.token?NET.name:'Sign in';
@@ -2589,19 +2589,33 @@ function setCloudT(t){cloudT=t;try{localStorage.setItem('shellbreak.cloudT',t||'
 function cloudDirty(){if(!NET.token)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,3000)}
 async function cloudPush(){if(!NET.token||cloudBusy)return;cloudBusy=true;try{const t=await rpc('surf_save',{p_token:NET.token,p_save:save});setCloudT(t)}catch(e){}cloudBusy=false}
 function adoptCloud(srv,t){try{localStorage.setItem(SAVE_KEY,JSON.stringify(srv))}catch(_){}setCloudT(t);location.reload()}
+var DEVS=new Set();function isDev(n){return !!n&&!!DEVS&&DEVS.has(String(n).toLowerCase())}
+function devBadge(n){const sp=document.createElement('span');sp.className='devTag';sp.textContent='DEV';return sp}
+async function devsFetch(){try{const r=await rpc('surf_devs',{});DEVS=new Set((r||[]).map(x=>String(x).toLowerCase()));refreshHome()}catch(e){}}
+// shells granted on the server (the developers' 50,000), collected once
+async function claimGrant(){if(!NET.token)return;try{const r=await rpc('surf_claim',{p_token:NET.token});if(r&&r.dev)DEVS.add(String(NET.name).toLowerCase());
+    if(r&&r.grant>0){save.shells+=r.grant;persist();updateShellHud(true);await cloudPush();sfx('shell');toast('🛠️','Developer bonus!','+'+r.grant.toLocaleString()+' shells')}refreshHome()}catch(e){}}
 async function cloudCheck(){if(!NET.token)return;try{const me=await rpc('surf_me',{p_token:NET.token});if(me.name&&me.name!==NET.name)setAcct(NET.token,me.name);
     if(me.save&&me.save_updated&&(!cloudT||new Date(me.save_updated)>new Date(cloudT))){adoptCloud(me.save,me.save_updated);return}
-    if(!me.save)cloudPush()}catch(e){}}
+    if(!me.save)cloudPush()}catch(e){}finally{setTimeout(claimGrant,1500)}}
 async function afterSignIn(res,isNew){setAcct(res.token,res.name);save.name=res.name;
-  if(res.save&&!isNew){adoptCloud(Object.assign(res.save,{name:res.name}),new Date().toISOString());return}
-  persist();await cloudPush();renderAccount();refreshHome();toast('🌊',isNew?'Account made!':'Signed in','Your shells and gear now save online')}
+  if(res.save&&!isNew){adoptCloud(Object.assign(res.save,{name:res.name}),new Date().toISOString());setTimeout(claimGrant,1500);return}
+  persist();await cloudPush();renderAccount();refreshHome();toast('🌊',isNew?'Account made!':'Signed in','Your shells and gear now save online');setTimeout(claimGrant,1500)}
 let acctMode='login';
 function openAccount(){showOnly('account');setNav(null);$('nameTag').hidden=true;renderAccount()}
 function renderAccount(){const c=$('acctCard');c.innerHTML='';const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
   if(NET.token){c.append(el('h2',null,NET.name),el('p','tip','You’re signed in. Your shells, gear, badges and best scores save to your account, so they follow you to any computer.'));
     const r=el('div','row2');const back=el('button','btn gold','Back to the beach');back.type='button';back.onclick=()=>go('home');
     const out=el('button','btn ghost','Sign out');out.type='button';out.onclick=async()=>{const t=NET.token;await cloudPush();signedOut();try{await rpc('surf_logout',{p_token:t})}catch(_){}renderAccount();refreshHome()};
-    r.append(back,out);c.appendChild(r);return}
+    r.append(back,out);c.appendChild(r);
+    // change your name: free once every 5 days, or 1,000 shells to do it sooner (the server checks both)
+    const rn=el('div','rename');rn.appendChild(el('span','lbl','Change your name'));const fl=el('div','rnRow');const inp=el('input');inp.maxLength=16;inp.placeholder='New username';inp.autocomplete='off';const bt=el('button','btn gold','Change');bt.type='button';fl.append(inp,bt);rn.appendChild(fl);
+    const info=el('p','small','Checking…');rn.appendChild(info);const rmsg=el('div','amsg');rn.appendChild(rmsg);c.appendChild(rn);let wait=null;
+    rpc('surf_rename_info',{p_token:NET.token}).then(r=>{wait=r&&r.next_free?new Date(r.next_free):null;if(wait){const d=Math.max(1,Math.ceil((wait-Date.now())/864e5));info.textContent='Your next free change is in '+d+' day'+(d===1?'':'s')+'. You can change it sooner for 1,000 shells.';bt.textContent='Change · 1,000 shells'}else info.textContent='You can change your name for free now. After that, it’s free once every 5 days (or 1,000 shells sooner). Sign in with your new name next time.'}).catch(e=>{info.textContent=errText(e)});
+    bt.onclick=async()=>{const nm=inp.value.trim();rmsg.textContent='';if(!nm)return;const pay=!!wait;if(pay&&save.shells<1000){rmsg.textContent='You need 1,000 shells to change your name before the 5 days are up.';return}
+      bt.disabled=true;try{await cloudPush();const r=await rpc('surf_rename',{p_token:NET.token,p_name:nm,p_pay:pay});if(r.paid)save.shells-=1000;save.name=r.name;setAcct(NET.token,r.name);persist();await cloudPush();updateShellHud(true);devsFetch();if(ROOM.on)roomTrack();
+        toast('✏️','You’re now '+r.name,(r.paid?'-1,000 shells · ':'')+'Sign in with this name from now on');renderAccount();refreshHome()}catch(e){rmsg.textContent=errText(e);bt.disabled=false}};
+    return}
   c.appendChild(el('h2',null,acctMode==='login'?'Sign in':'Make an account'));
   const seg=el('div','seg');for(const [k,t] of [['login','Sign in'],['new','New account']]){const b=el('button',acctMode===k?'on':'',t);b.type='button';b.onclick=()=>{acctMode=k;renderAccount()};seg.appendChild(b)}c.appendChild(seg);
   const f=el('form');f.style.cssText='display:grid;gap:12px';f.noValidate=true;
@@ -2622,7 +2636,7 @@ function renderWorldBoard(p,id,el){const box=el('div');p.appendChild(box);
   const draw=rows=>{box.innerHTML='';if(!rows){box.appendChild(el('div','lbl','Loading world scores…'));return}
     if(rows.err){box.appendChild(el('div','lbl',rows.err));return}
     if(!rows.length)box.appendChild(el('div','lbl','No world scores here yet. Be the first!'));
-    const ol=el('ol','lb');rows.forEach(e=>{const li=el('li',NET.name&&e.name===NET.name?'me':'');li.append(el('span','rk',e.rank<=3?['🥇','🥈','🥉'][e.rank-1]:e.rank+'.'),el('span','nm',e.name),el('span','sc',(+e.score).toLocaleString()),el('small',null,e.tot?e.spots+' spot'+(e.spots>1?'s':''):+e.barrel?(+e.barrel).toFixed(1)+'s tube':''));ol.appendChild(li)});box.appendChild(ol);
+    const ol=el('ol','lb');rows.forEach(e=>{const li=el('li',NET.name&&e.name===NET.name?'me':'');li.append(el('span','rk',e.rank<=3?['🥇','🥈','🥉'][e.rank-1]:e.rank+'.'),(()=>{const nm=el('span','nm',e.name);if(isDev(e.name))nm.appendChild(devBadge());return nm})(),el('span','sc',(+e.score).toLocaleString()),el('small',null,e.tot?e.spots+' spot'+(e.spots>1?'s':''):+e.barrel?(+e.barrel).toFixed(1)+'s tube':''));ol.appendChild(li)});box.appendChild(ol);
     {const R=CR.ranks,mine=R&&(id==='_all'?R.overall:R.spots&&R.spots[id]);if(mine)box.appendChild(el('div','lbl','You: #'+mine.rank+' of '+mine.of+(id==='_all'?' overall':' here')));if(id==='_all')box.appendChild(el('div','lbTot','Overall = your best ride at every spot added together. Surf more spots to climb.'))}
     if(!NET.token){const b=el('button','back','Sign in to get on the world board');b.type='button';b.onclick=openAccount;box.appendChild(b)}};
   const c=worldCache[id];draw(c&&c.rows);if(c&&Date.now()-c.t<20000)return;
@@ -2636,7 +2650,7 @@ async function worldSubmit(spot,score,barrel){const w=$('sumWorld');w.hidden=tru
 /* ================= Career: sponsors, stats, rank ladder, contests ================= */
 // 30 joke sponsor brands (parody names, original logos) in five tiers. Higher tiers need a higher career rank. Sponsors pay shells after every ride.
 // Sponsors are hard to get: only ONE offer at a time, each with its own quest, and the next offer only comes after more time in the water.
-const TIERS=['Grom sponsors','Local sponsors','Regional sponsors','National sponsors','World tour sponsors'],TIER_LVL=[0,1,3,5,7],TIER_PAY=[.4,.6,.9,1.3,2];
+const TIERS=['Grom sponsors','Local sponsors','Regional sponsors','National sponsors','World tour sponsors'],TIER_LVL=[0,1,3,5,7],TIER_PAY=[2,3,5,8,12];
 const avgPts=()=>CR.rides?Math.round(CR.pts/CR.rides):0;
 // L = sticker look: w wordmark, u small line, sh shape, ic emblem, f font, bg/fg/ac colours
 // k: 'n' = a quest counted from when the offer arrives, 't' = minutes surfed since the offer, 'r' = a record you have to hit
@@ -2673,9 +2687,16 @@ const SPONSORS=[
  SP_('legends','Firetire',{w:'FIRETIRE',u:'SURFBOARDS',sh:'rect',ic:'flame',f:'cond',bg:'#111',fg:'#ff5a1f',ac:'#ffd23a'},4,'Surf for 5 hours','t',()=>[CR.playSec/60,300]),
  SP_('kraken','Pyzzle',{w:'PYZZLE',u:'SURFBOARDS',sh:'circle',ic:'crown',f:'block',bg:'#fff',fg:'#111',ac:'#c9a227'},4,'Become World Champ','r',()=>[ladderIdx()>=LADDER.length-1?1:0,1])];
 const SPON_MAP=Object.fromEntries(SPONSORS.map(x=>[x.id,x]));
+// every contract has a base rate (shells per 1,000 points on each wave) plus one bonus that fits the brand
+const PERK_AMT={air:[6,9,14,20,30],barrel:[4,6,9,13,20],big:[15,25,40,60,90]},BIG_AT=[2000,4000,6000,9000,12000];
+for(const sp of SPONSORS){const n=sp.name.toLowerCase();sp.perk=/energy|gull|cola|foxy|vams|nopro|croakley|beef/.test(n)?'air':/wetsuit|board|fin|tunnel|xcess|kneel|mitten|pyzzle|firetire|found|haydenshakes|sharp|pastures|quik|vulcom|billabomb/.test(n)?'barrel':'big';sp.perkAmt=PERK_AMT[sp.perk][sp.t]}
+const shellN=n=>n.toLocaleString()+(n===1?' shell':' shells');
+function perkText(sp){return sp.perk==='air'?'+'+sp.perkAmt+' shells for every air':sp.perk==='barrel'?'+'+sp.perkAmt+' shells per second in the barrel':'+'+sp.perkAmt+' shells for any wave over '+BIG_AT[sp.t].toLocaleString()+' points'}
+// what one wave pays under a contract
+function contractPay(sp,score,airs,tube){let v=TIER_PAY[sp.t]*score/1000;if(sp.perk==='air')v+=sp.perkAmt*airs;else if(sp.perk==='barrel')v+=sp.perkAmt*tube;else if(score>=BIG_AT[sp.t])v+=sp.perkAmt;return v}
 // career rank ladder, climbed with career points from contests
 const LADDER=[['Grom',0],['Local hero',80],['Amateur',200],['Regional qualifier',380],['National pro',620],['Qualifying Series',920],['Championship Tour',1300],['Title contender',1760],['World Champ',2300]];
-var CR=save.career=Object.assign({signed:{},stk:[null,null,null],showRank:true,rank:0,rides:0,pts:0,cp:0,contests:0,wins:0,podiums:0,hardWins:0,playSec:0,offer:null,nextOffer:0,diff:'medium',login:{last:'',streak:0,best:0}},save.career||{});
+var CR=save.career=Object.assign({signed:{},earn:{},declined:{},lastAirs:0,stk:[null,null,null],showRank:true,rank:0,rides:0,pts:0,cp:0,contests:0,wins:0,podiums:0,hardWins:0,playSec:0,offer:null,nextOffer:0,diff:'medium',login:{last:'',streak:0,best:0}},save.career||{});
 if(!Array.isArray(CR.stk))CR.stk=[null,null,null];
 function ladderIdx(cp=CR.cp){let i=0;LADDER.forEach((l,k)=>{if(cp>=l[1])i=k});return i}
 function bestRide(){let b=0;for(const k in save.best)b=Math.max(b,save.best[k]||0);return b}
@@ -2688,18 +2709,44 @@ const OFFER_GAP=15*60;// minutes of surfing between one signing and the next off
 function offerProg(sp,o){const [v,g]=sp.p();return [Math.max(0,sp.k==='r'?v:v-(o&&o.id===sp.id?o.base:v)),g]}
 function careerCheck(){let o=CR.offer;const sp=o&&SPON_MAP[o.id];
   if(o&&(!sp||CR.signed[o.id])){CR.offer=o=null}
-  if(o){const [v,g]=offerProg(sp,o);if(v>=g){CR.signed[sp.id]=Date.now();CR.offer=null;CR.nextOffer=CR.playSec+OFFER_GAP;save.shells+=sp.bonus;
-      toast('🤝','Signed with '+sp.name+'!','+'+sp.bonus+' shell signing bonus · they pay you after every ride');sfx('shell');
-      const free=CR.stk.indexOf(null);if(free>=0)CR.stk[free]=sp.id;persist();updateShellHud(true);if(G.mode!=='play')rebuildSurfer(save.eq);if(!$('career').hidden)renderCareer()}
-    return}
+  if(o){if(!o.ready){const [v,g]=offerProg(sp,o);if(v>=g){o.ready=true;persist();toast('📜',sp.name+' sent you a contract!','Quest done. Read it and accept or decline.');sfx('shell');if(!$('career').hidden)renderCareer()}}
+    if(o.ready)contractMaybe();return}
   if(CR.playSec<CR.nextOffer)return;
-  const nx=SPONSORS.find(x=>!CR.signed[x.id]&&sponsorOpen(x));if(!nx)return;
+  const open=SPONSORS.filter(x=>!CR.signed[x.id]&&sponsorOpen(x));CR.declined=CR.declined||{};const nx=open.find(x=>!CR.declined[x.id])||open.sort((a,b)=>CR.declined[a.id]-CR.declined[b.id])[0];if(!nx)return;
   CR.offer={id:nx.id,base:nx.k==='r'?0:nx.p()[0],at:Date.now()};persist();
   setTimeout(()=>toast('📩','Sponsor offer: '+nx.name,'Their quest: '+nx.goal.toLowerCase()+'. See Career.'),600);if(!$('career').hidden)renderCareer()}
+// the contract screen pops up as soon as you're not mid-ride
+function contractMaybe(){const o=CR.offer;if(!o||!o.ready||!$('heatCard').hidden)return;if(G.mode==='play'&&(G.phase==='ride'&&!G.endT||CT.on))return;contractShow()}
+function contractShow(){const o=CR.offer,sp=o&&SPON_MAP[o.id];if(!sp||!o.ready)return;const box=$('heatBody');box.innerHTML='';const el=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const avg=avgPts()||2500,t=sp.t,ex=[2000,5000,10000];
+  box.appendChild(logoCanvas(sp,320,110));box.appendChild(el('span','lbl','Sponsorship contract · '+TIERS[t].replace(' sponsors','')));box.appendChild(el('h2',null,sp.name));
+  const tm=el('div','ctTerms');const term=(big,small)=>{const d=el('div');d.append(el('b',null,big),el('span',null,small));tm.appendChild(d)};
+  term('+'+sp.bonus,'shells now for signing');term(TIER_PAY[t]+'','shells per 1,000 points, every wave');term(sp.perk==='air'?'+'+sp.perkAmt+' / air':sp.perk==='barrel'?'+'+sp.perkAmt+' / sec':'+'+sp.perkAmt,sp.perk==='air'?'for every air you land':sp.perk==='barrel'?'for every second barrelled':'for waves over '+BIG_AT[t].toLocaleString());box.appendChild(tm);
+  const tb=el('table','ctPay');const hr=el('tr');hr.append(el('th',null,'Wave score'),el('th',null,'You earn'));tb.appendChild(hr);
+  for(const sc of ex){const r=el('tr');r.append(el('td',null,sc.toLocaleString()+' pts'),el('td',null,shellN(Math.round(contractPay(sp,sc,0,0)))));tb.appendChild(r)}box.appendChild(tb);
+  const per=contractPay(sp,avg,(M.stats.airs||0)/Math.max(1,CR.rides||1),0);box.appendChild(el('p','ctEst','At your average of '+avg.toLocaleString()+' points a wave, that’s about '+shellN(Math.round(per))+' a wave, or about '+shellN(Math.round(per*10))+' every 10 waves.'));
+  const legal=el('div','ctLegal');const L=[
+    ['1. The deal',sp.name+' ("the Sponsor") agrees to sponsor '+myName()+' ("the Surfer") from the day this contract is signed.'],
+    ['2. Signing bonus','The Sponsor pays the Surfer '+sp.bonus+' shells straight away when the Surfer presses Accept.'],
+    ['3. Wave pay','After every wave, the Sponsor pays '+TIER_PAY[t]+' shells for every 1,000 points the Surfer scores. Wipeouts still pay for the points scored before the fall.'],
+    ['4. Bonus','The Sponsor also pays '+perkText(sp).replace(/^\+/,'')+'.'],
+    ['5. Stickers','The Surfer may put the '+sp.name+' sticker on their board. Stickers can be swapped in Career at any time.'],
+    ['6. Other sponsors','The Surfer can have as many sponsors as they earn. All sponsor pay together is capped at 300 shells per wave.'],
+    ['7. Ending the deal','This contract lasts forever. Nobody gets dropped for a bad wave.'],
+    ['8. Declining','If the Surfer declines, the Sponsor walks away for now and the next offer comes after more time in the water. The Sponsor may come back later.']];
+  for(const [h,tx] of L){legal.append(el('b',null,h),el('p',null,tx))}legal.appendChild(el('p','small','Signed on the beach, '+new Date().toLocaleDateString()+'.'));box.appendChild(legal);
+  const row=el('div','ctBtns');const no=el('button','btn ghost','Decline');no.type='button';const yes=el('button','btn gold','Accept · +'+sp.bonus+' shells');yes.type='button';row.append(no,yes);box.appendChild(row);
+  yes.onclick=()=>{if(!CR.offer||CR.offer.id!==sp.id)return;CR.signed[sp.id]=Date.now();CR.offer=null;CR.nextOffer=CR.playSec+OFFER_GAP;save.shells+=sp.bonus;CR.earn=CR.earn||{};CR.earn[sp.id]=CR.earn[sp.id]||0;
+    toast('🤝','Signed with '+sp.name+'!','+'+sp.bonus+' shells · they pay you after every wave');sfx('shell');
+    const free=CR.stk.indexOf(null);if(free>=0)CR.stk[free]=sp.id;persist();updateShellHud(true);if(G.mode!=='play')rebuildSurfer(save.eq);$('heatCard').hidden=true;if(!$('career').hidden)renderCareer()};
+  no.onclick=()=>{if(!CR.offer||CR.offer.id!==sp.id)return;CR.declined=CR.declined||{};CR.declined[sp.id]=Date.now();CR.offer=null;CR.nextOffer=CR.playSec+OFFER_GAP;persist();toast('✋','Declined '+sp.name,'Another sponsor will get in touch after more surfing.');$('heatCard').hidden=true;if(!$('career').hidden)renderCareer()};
+  $('heatCard').hidden=false;box.scrollTop=0}
+setInterval(()=>{if(CR.offer&&CR.offer.ready)contractMaybe()},3000);
 // after every ride: stats, then sponsors pay out based on how well you surfed
 function careerRide(score){if(score>0){CR.rides++;CR.pts+=score}
-  let pay=0;for(const id in CR.signed){const sp=SPON_MAP[id];if(sp)pay+=TIER_PAY[sp.t]*score/1000}
-  pay=Math.min(300,Math.round(pay));if(pay>0){save.shells+=pay;updateShellHud(true);setTimeout(()=>toast('💸','Sponsor pay +'+pay+' shells',Object.keys(CR.signed).length+' sponsor'+(Object.keys(CR.signed).length>1?'s':'')+' · better rides pay more'),1200)}
+  const airs=Math.max(0,(M.stats.airs||0)-(CR.lastAirs||0)),tube=G.tubeTotal||0;CR.lastAirs=M.stats.airs||0;
+  const parts={};let raw=0;for(const id in CR.signed){const sp=SPON_MAP[id];if(sp){parts[id]=contractPay(sp,score,airs,tube);raw+=parts[id]}}
+  let pay=Math.min(300,Math.round(raw));const k=raw>0?pay/raw:0;CR.earn=CR.earn||{};for(const id in parts)CR.earn[id]=(CR.earn[id]||0)+parts[id]*k;CR.lastPay=pay;if(pay>0){save.shells+=pay;updateShellHud(true);setTimeout(()=>toast('💸','Sponsor pay +'+pay+' shells',Object.keys(CR.signed).length+' sponsor'+(Object.keys(CR.signed).length>1?'s':'')+' · better rides pay more'),1200)}
   if(CT.on&&G.rideAt>=CT.startAt)contestPlayerRide(score);
   persist();setTimeout(careerCheck,2400)}
 // a contest or room heat finished: career points by placing
@@ -2807,7 +2854,8 @@ function dailyShow(){const L=CR.login,t=dayKey(),claimed=L.last===t,alive=claime
 setTimeout(dailyCheck,2500);
 
 /* ---------- Contests: a timed heat against computer surfers who actually ride the waves ---------- */
-const BOT_NAMES=['Kai','Mia','Taj','Lani','Zeke','Noa','Ruby','Finn','Koa','Isla','Jett','Sol','Maya','Reef','Tama','Ava'];
+// joke versions of famous pro surfers' names
+const BOT_NAMES=['Selly Kater','Jom Jom Florence','Gabrial Maninia','Nick Fanning','Stephanie Goldmore','Italo Ferrari','Filipe Tolido','Carissa Mower','Jack Robinsong','Griffin Coldpinto','Ethan Chewing','Tyler Right','Molly Pickles','Caroline Sharks','Joel Parkingson','Kanoa Iguana','Layne Beachlee','Andy Irongs','Mark Occhiloopy','Lakey Petersun'];
 const CT={on:false,bots:[],mine:[],left:0,dur:0,startAt:0,decided:-1,rider:null,watch:false,pen:{},diff:'medium',myStart:0};
 // Easy, Medium and Hard: how good the others are, how many waves they take, and how often they drop in on you
 const DIFF={easy:{name:'Easy',skill:-.16,take:.8,drop:0,cp:.7},medium:{name:'Medium',skill:0,take:.95,drop:.25,cp:1},hard:{name:'Hard',skill:.16,take:1,drop:.6,cp:1.35}};
@@ -2915,11 +2963,12 @@ function renderCareer(){const c=$('careerCard');if($('career').hidden)return;c.i
   // sponsors by tier
   {const db=el('button','btn ghost','📅 Daily rewards · Day '+((CR.login.last===dayKey()||CR.login.last===dayKey(-1))?CR.login.streak:0)+' streak');db.type='button';db.onclick=()=>dailyShow();c.appendChild(db)}
   c.appendChild(el('span','lbl','Sponsors · '+n+' signed · they pay shells after every ride'));
-  {const o=CR.offer,sp=o&&SPON_MAP[o.id];if(sp){const [v,g]=offerProg(sp,o);const of=el('div','offer');of.appendChild(logoCanvas(sp,280,100));const tx=el('div');tx.append(el('span','small','📩 Sponsor offer'),el('b',null,' '+sp.name),el('div',null,'Quest: '+sp.goal),el('span','small',(sp.k==='t'?Math.floor(v)+' of '+g+' minutes':sp.k==='n'?Math.floor(v)+' of '+g:'')+' · signing bonus '+sp.bonus+' shells'));const b2=el('div','cb'),i=el('i');i.style.width=Math.min(100,v/g*100)+'%';b2.appendChild(i);tx.appendChild(b2);of.appendChild(tx);c.appendChild(of)}
+  if(n){const tot=Object.values(CR.earn||{}).reduce((a,b)=>a+b,0);const rv=el('div','crRev');rv.append(el('div',null,'💸 Sponsor revenue'),el('b',null,Math.round(tot).toLocaleString()+' shells'),el('span','small','Last wave paid '+(CR.lastPay||0)+' · cap 300 a wave'));c.appendChild(rv)}
+  {const o=CR.offer,sp=o&&SPON_MAP[o.id];if(sp){const [v,g]=offerProg(sp,o);const of=el('div','offer');of.appendChild(logoCanvas(sp,280,100));const tx=el('div');tx.append(el('span','small','📩 Sponsor offer'),el('b',null,' '+sp.name),el('div',null,'Quest: '+sp.goal),el('span','small',(sp.k==='t'?Math.floor(v)+' of '+g+' minutes':sp.k==='n'?Math.floor(v)+' of '+g:'')+' · signing bonus '+sp.bonus+' shells'));const b2=el('div','cb'),i=el('i');i.style.width=Math.min(100,v/g*100)+'%';b2.appendChild(i);tx.appendChild(b2);tx.appendChild(el('span','small','Pays '+TIER_PAY[sp.t]+' shells per 1,000 pts · '+perkText(sp)));if(o.ready){const cb2=el('button','btn gold','📜 Read contract');cb2.type='button';cb2.onclick=()=>contractShow();tx.appendChild(cb2)}of.appendChild(tx);c.appendChild(of)}
     else{const left=Math.max(0,CR.nextOffer-CR.playSec),nx=SPONSORS.find(x=>!CR.signed[x.id]&&sponsorOpen(x));c.appendChild(el('p','small',nx?'📭 No offer right now. The next sponsor gets in touch after about '+Math.ceil(left/60)+' more minute'+(Math.ceil(left/60)===1?'':'s')+' of surfing.':'📭 No sponsors are looking right now. Climb the ranks to get noticed by bigger ones.'))}}
   TIERS.forEach((tn,t)=>{const open=li>=TIER_LVL[t];c.appendChild(el('div','tierH',tn+(open?'':' · unlocks at '+LADDER[TIER_LVL[t]][0])));const g=el('div','spons');
     for(const sp of SPONSORS.filter(x=>x.t===t)){const got=!!CR.signed[sp.id],isOffer=CR.offer&&CR.offer.id===sp.id,[v,goal]=offerProg(sp,CR.offer);const d=el('div','spon'+(got?'':' lock'));d.appendChild(logoCanvas(sp));
-      d.appendChild(el('b',null,sp.name));d.appendChild(el('span',null,got?'✓ Signed · pays '+TIER_PAY[t]+' shells per 1,000 pts':!open?'Reach '+LADDER[TIER_LVL[t]][0]+' first':isOffer?'📩 Offer now: '+sp.goal.toLowerCase():'Waiting for an offer · quest: '+sp.goal.toLowerCase()));
+      d.appendChild(el('b',null,sp.name));d.appendChild(el('span',null,got?'✓ '+TIER_PAY[t]+' per 1,000 pts · '+perkText(sp)+' · paid you '+Math.round((CR.earn||{})[sp.id]||0).toLocaleString():!open?'Reach '+LADDER[TIER_LVL[t]][0]+' first':isOffer?(CR.offer.ready?'📜 Contract waiting for you':'📩 Offer now: '+sp.goal.toLowerCase()):'Waiting for an offer · quest: '+sp.goal.toLowerCase()));
       if(isOffer){const b2=el('div','cb'),i=el('i');i.style.width=Math.min(100,v/goal*100)+'%';b2.appendChild(i);d.appendChild(b2)}g.appendChild(d)}c.appendChild(g)});
   c.appendChild(el('span','lbl','Board stickers'));const sr=el('div','stkRow');
   ['Sticker 1','Sticker 2','Sticker 3'].forEach((nm,i)=>{const lb=el('label',null,nm);const se=el('select');const o0=el('option',null,'None');o0.value='';se.appendChild(o0);
@@ -2935,7 +2984,7 @@ function renderCareer(){const c=$('careerCard');if($('career').hidden)return;c.i
   const bk=el('button','back','‹ Back to the beach');bk.type='button';bk.onclick=()=>go('home');c.appendChild(bk)}
 setTimeout(()=>{careerCheck();careerFetch(true)},1500);
 
-syncAcctBtn();cloudCheck();
+syncAcctBtn();cloudCheck();devsFetch();
 
 /* ================= Friend rooms: Supabase Realtime (broadcast + presence) =================
    A room is a realtime channel named by a 4-letter code. Presence says who is in it (name, gear, spot).
@@ -3001,10 +3050,15 @@ async function roomLeave(quiet){const ch=ROOM.ch;ROOM.on=false;ROOM.ch=null;ROOM
 function refreshRoomTile(){$('gmSolo').classList.toggle('on',!ROOM.on);$('roomTile').classList.toggle('on',!!ROOM.on);$('roomTileT').textContent=ROOM.on?'Room '+ROOM.code:'With friends';$('roomTileS').textContent=ROOM.on?Object.keys(ROOM.peers).length+1+' surfer'+(Object.keys(ROOM.peers).length?'s':'')+' · tap for the room':'Make a room or join one with a 4-letter code'}
 // ----- presence: build/remove friends' surfers
 function peerColor(id){const ids=roomMembers().map(m=>m.id);const i=ids.indexOf(id);return PCOLS[(i<0?ids.length:i)%PCOLS.length]}
-function nameSprite(name,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='900 34px Nunito, sans-serif';const w=Math.min(250,g.measureText(name).width+36);
+function nameSprite(name,col){if(isDev(name))return devSprite(name,col);const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='900 34px Nunito, sans-serif';const w=Math.min(250,g.measureText(name).width+36);
   g.fillStyle='rgba(4,32,43,.82)';g.beginPath();if(g.roundRect)g.roundRect((256-w)/2,6,w,50,25);else g.rect((256-w)/2,6,w,50);g.fill();g.fillStyle=col;g.beginPath();g.arc((256-w)/2+20,31,8,0,TAU);g.fill();
   g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(name,128+8,33,w-40);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));sp.scale.set(3.4,.85,1);sp.renderOrder=5;return sp}
+function devSprite(name,col){const c=document.createElement('canvas');c.width=320;c.height=64;const g=c.getContext('2d');g.font='900 34px Nunito, sans-serif';const tw=Math.min(190,g.measureText(name).width),w=tw+36+70;const x0=(320-w)/2;
+  g.fillStyle='rgba(4,32,43,.82)';g.beginPath();if(g.roundRect)g.roundRect(x0,6,w,50,25);else g.rect(x0,6,w,50);g.fill();g.fillStyle=col;g.beginPath();g.arc(x0+20,31,8,0,TAU);g.fill();
+  g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText(name,x0+34,33,190);g.fillStyle='#ffc04d';g.beginPath();if(g.roundRect)g.roundRect(x0+34+tw+8,16,58,30,10);else g.rect(x0+34+tw+8,16,58,30);g.fill();
+  g.fillStyle='#3a2300';g.font='900 20px Nunito, sans-serif';g.textAlign='center';g.fillText('DEV',x0+34+tw+8+29,32);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));sp.scale.set(4.25,.85,1);sp.renderOrder=5;return sp}
 function dropPeer(id){const P=ROOM.peers[id];if(!P)return;scene.remove(P.S.root);scene.remove(P.label);P.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});P.label.material.map.dispose();delete ROOM.peers[id]}
 function roomSync(){if(!ROOM.ch)return;const mem=roomMembers(),seen={};
   for(const m of mem){if(m.id===myId)continue;seen[m.id]=1;let P=ROOM.peers[m.id];const col=peerColor(m.id),ek=JSON.stringify(m.eq||{});
