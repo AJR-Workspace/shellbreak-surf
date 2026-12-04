@@ -358,6 +358,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 .on-dot{width:9px;height:9px;border-radius:50%;background:#7d8e96;flex:none}.on-dot.on{background:var(--glass);box-shadow:0 0 6px var(--glass)}
 @media (max-width:760px){#chat{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
 @media (max-width:760px){#roomHud{width:150px;top:calc(60px + env(safe-area-inset-top,0px))}#roomHud .pr small{display:none}}
+.ropt{display:grid;gap:6px;margin:8px 0 10px}.ropt label{display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer}.ropt label small{display:block;font-weight:600;opacity:.75}.ropt input{width:20px;height:20px;accent-color:#ffc04d;flex:none}
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -1321,7 +1322,7 @@ function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZO
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;$('rideScore').textContent='0'}
 function newSet(){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.random()*(n-1));W.queue=[];W.setN=n;W.setI=0;
   for(let i=0;i<n;i++)W.queue.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:i===big?rnd(1.08,1.2):rnd(.8,1.02)})}
-function spawnWave(rq){W.seed=rnd(0,TAU*4);W.hs=1;W.peak=-25;W.remote=null;W.rid=0;
+function spawnWave(rq){W.seed=rnd(0,TAU*4);W.hs=1;W.peak=-25;W.remote=null;W.rid=0;W.owner=null;
   if(rq){W.seed=rq.seed;W.peak=rq.peak;W.hs=rq.hs;W.queue=rq.q.slice();W.setN=rq.setN;W.setI=rq.setI;W.rid=rq.n;W.num=rq.n-1}
   else if(G.mode==='play'){if(!W.queue.length)newSet();const q=W.queue.shift();W.peak=q.peak;W.hs=q.hs;W.setI++}W.state='approach';W.crestZ=-72;W.speed=7.2;W.caught=false;W.px=-999;W.cx=0;W.doneT=0;G.missFlag=false;
   if(G.mode==='play'){W.num++;save.waves=(save.waves||0)+1;persist();$('waveTag').textContent='Wave '+W.num}}
@@ -1401,10 +1402,16 @@ function riderWorld(){const f=facePos(wx(G.x),G.s);return{x:wx(G.x),y:f.y,z:W.cr
 function startRide(){
   G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
-  G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6;W.peak=G.px-G.dir*9;W.px=W.peak;
+  G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6;W.peak=G.px-G.dir*9;W.px=W.peak;W.owner=myId;
   G.x=W.peak+9;G.s=.82;G.theta=-.75;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;
   G.bestBarrel=0;G.deepT=0;if(ROOM.on)roomSend('c',{n:W.rid,peak:W.peak,dir:G.dir,cz:W.crestZ});trickCard('turn',G.dir>0?'Going left!':'Going right!',150,3,'Takeoff at '+SP.name.replace(/ \(.*\)/,''));G.score=150;G.tricks.push(['Takeoff',150]);addShells(3);$('rideScore').textContent='150';sfx('splash');
 }
+// party wave: hop onto a wave a friend is already riding, without moving its peak or curl
+function joinRide(){G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
+  const side=G.px>=W.peak?1:-1;G.dir=SP.dir||side;G.catchZ=W.crestZ;G.phase='ride';W.caught=true;
+  G.x=W.peak+Math.abs(G.px-W.peak);G.s=.8;G.theta=-.7;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;G.deepT=0;
+  roomSend('c',{n:W.rid,peak:W.peak,px:W.px,dir:G.dir,cz:W.crestZ,join:1});
+  trickCard('turn','Party wave!',250,4,'Riding with '+(W.remote?W.remote.name:'a friend'));G.score=250;G.tricks.push(['Party wave',250]);addShells(4);$('rideScore').textContent='250';sfx('splash')}
 function spit(){const p=riderWorld(),f=p.f;for(let i=0;i<110;i++){const v=rnd(10,20);emit(p.x+G.dir*rnd(-1,2),p.y+rnd(.3,2)*CAMS,p.z+rnd(-.5,.5),G.dir*v,rnd(-.5,2.5),rnd(0,2.5),rnd(.4,1.1)*CAMS,.8,rnd(.6,1.2),1.2,1.4)}sfx('splash')}
 function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
@@ -1587,6 +1594,8 @@ function updatePaddle(dt){
   }
   if(W.state==='breaking'&&!W.caught){
     const rel=G.pz-W.crestZ;
+    if(ROOM.on&&ROOM.opt.party&&W.remote&&!G.caughtInside){const r=Math.abs(G.px-W.peak),ahead=W.peak+r-W.px,side=G.px>=W.peak?1:-1,facing=Math.cos(G.heading)>Math.cos(1.2);
+      if(rel>-.5&&rel<8*WSF&&ahead>1.5&&ahead<55&&(!SP.dir||side===SP.dir)&&G.pspeed>1.5&&facing){joinRide();return}}
     if(rel>-1&&rel<5*WSF&&(Math.abs(G.px-W.peak)<W.px-W.peak||(SP.dir&&(G.px-W.peak)*SP.dir<-4))&&!G.caughtInside){G.caughtInside=true;popup('Caught inside!',null,true);sfx('wipe');G.pspeed=0;burst(G.px,1,G.pz,0,5,3,90,5,.8)}
     if(W.crestZ>END_Z-3||W.px-W.peak>360)W.state='done';
   }
@@ -1600,7 +1609,7 @@ function updateMenuWaves(){
 function updateWaveTime(dt){
   W.t+=dt;if(W.state==='idle')W.timer-=G.mode==='play'?0:dt;
   if(W.state==='approach'||W.state==='breaking'||(W.state==='done'&&W.caught))W.crestZ+=W.speed*dt;
-  if(W.state==='breaking'||W.state==='done'){{const hz=hollowAt(W.px-W.peak);W.peelSpeed=SP.peel*(.82+.24*hz)+(W.caught||W.remote?0:2);if(W.caught||W.remote)W.peelSpeed=Math.min(W.peelSpeed,(W.remote?17:maxSpeed())*.78)}W.px+=W.peelSpeed*dt}
+  if(W.state==='breaking'||W.state==='done'){{const hz=hollowAt(W.px-W.peak);W.peelSpeed=SP.peel*(.82+.24*hz)+(W.caught||W.remote?0:2);if(W.caught||W.remote)W.peelSpeed=Math.min(W.peelSpeed,(ROOM.on?17*(1+.22*(CAMS-1)):maxSpeed())*.78)}W.px+=W.peelSpeed*dt}
 }
 
 /* ================= Lineup: other surfers waiting out the back ================= */
@@ -1612,7 +1621,7 @@ function buildLineup(){for(const L of LINEUP){scene.remove(L.S.root);L.S.root.tr
   for(let i=0;i<n;i++){const S=buildSurfer(randEq(i));S.root.scale.setScalar(1);scene.add(S.root);
     const a=(i+.5)/n*Math.PI*.9+Math.PI*.05+rnd(-.12,.12),rr=rnd(7,13),x=ZONE.x-Math.cos(a)*rr*1.3,z=ZONE.z+Math.sin(a)*rr*.6-1;
     LINEUP.push({S,x,z,hx:x,hz:z,ph:rnd(0,TAU),yaw:Math.PI+rnd(-.5,.5),go:Math.random()<.55,st:'sit',look:0})}}
-function updateLineup(dt){const vis=G.mode==='play'||G.mode==='menu';
+function updateLineup(dt){const vis=(G.mode==='play'||G.mode==='menu')&&!ROOM.on;
   for(const L of LINEUP){L.S.root.visible=vis;if(!vis)continue;
     const rel=L.z-W.crestZ,near=W.state==='approach'&&rel>-1&&rel<26*WSF;
     let want='sit';if(near&&L.go)want=rel<3*WSF?'duck':'paddle';if(W.state!=='approach'&&L.st!=='sit')want='back';
@@ -1749,7 +1758,7 @@ function updateHud(){
    const pm=G.phase==='ride'?G.pumpMeter:0,n=Math.ceil(pm*6-.05),flow=pm>.6;if(sw._n!==n||sw._f!==flow){sw._n=n;sw._f=flow;[...$('pumpSegs').children].forEach((e,i)=>e.classList.toggle('on',i<n));sw.classList.toggle('flow',flow);$('pumpTxt').textContent=flow?'Flowing':''}}
   drawMap();if(!$('summary').hidden)return;
   if(G.phase==='paddle'){
-    if(W.remote&&W.state!=='idle')hint(W.remote.name+' has priority on this wave. Wait for the next one!');
+    if(W.remote&&W.state!=='idle')hint(ROOM.opt.party?'Party wave! '+W.remote.name+' is riding it. Paddle <kbd>W</kbd> onto the open shoulder, ahead of the whitewater, to join them.':W.remote.name+' has this wave (party waves are off). Wait for the next one!');
     else if(W.state==='idle')hint(G.inZone||true?(W.queue.length?`Set wave ${W.setI+1} of ${W.setN} in ${Math.max(1,Math.ceil(W.timer))}s. Watch the map for where it peaks · Paddle <kbd>W</kbd> · Look back <kbd>C</kbd>`:`Lull between sets. Next set in ${Math.max(1,Math.ceil(W.timer))}s · Paddle <kbd>W</kbd> · Steer <kbd>A</kbd> <kbd>D</kbd>`):'Paddle back inside the yellow buoys. Waves are easiest to catch there.');
     else if(W.state==='approach'){const rel=G.pz-W.crestZ,facing=Math.cos(G.heading)>Math.cos(.95);
       if(rel<26)hint(!facing?'Turn to face the beach with <kbd>A</kbd> <kbd>D</kbd>!':'Wave behind you! Hold <kbd>W</kbd> and paddle hard. '+(SP.dir?'':'Angle with <kbd>A</kbd> <kbd>D</kbd> to pick left or right.'));
@@ -2160,6 +2169,18 @@ ROOM.isHost=()=>{if(!ROOM.on)return false;const m=roomMembers();return !m.length
 function roomHost(){const m=roomMembers();return m[0]||null}
 // the wave clock is run by the first member we've heard from recently (a host in a background tab stops sending)
 function clockOwner(){const now=Date.now();return roomMembers().find(m=>m.id===myId||(ROOM.peers[m.id]&&now-ROOM.peers[m.id].last<4000))||{id:myId}}
+// room settings: the host's choices (shared through presence) apply to everyone in the room
+const ROOM_OPT_DEF={party:true,paddleOut:false};
+function loadRoomOpt(){let o={};try{o=JSON.parse(localStorage.getItem('shellbreak.roomopt')||'{}')}catch(_){}return Object.assign({},ROOM_OPT_DEF,o)}
+ROOM.opt=loadRoomOpt();
+// hooks for gameplay code: true when this rule is on for the room you're in (party waves default on, paddle outs off)
+function roomOpt(k){return ROOM.on?!!ROOM.opt[k]:false}
+window.roomOpt=roomOpt;
+function setRoomOpt(k,v){const o=loadRoomOpt();o[k]=v;try{localStorage.setItem('shellbreak.roomopt',JSON.stringify(o))}catch(_){}if(!ROOM.on||ROOM.isHost()){ROOM.opt=Object.assign({},ROOM.opt,{[k]:v});if(ROOM.me){ROOM.me.opt=ROOM.opt;roomTrack()}}}
+function roomOptBox(el,edit){const box=el('div','ropt');const o=ROOM.on?ROOM.opt:loadRoomOpt();
+  for(const [k,t,d] of [['party','Enable party waves','Friends can ride the same wave together'],['paddleOut','Enable paddle outs','Paddle out through the waves: go over them, or duck-dive under with E']]){
+    const lb=el('label');const cb=el('input');cb.type='checkbox';cb.checked=!!o[k];cb.disabled=!edit;cb.onchange=()=>{setRoomOpt(k,cb.checked);renderRoom()};
+    const sp=el('span',null,t);sp.appendChild(el('small',null,d+(edit?'':' (the host decides)')));lb.append(cb,sp);box.appendChild(lb)}return box}
 function myName(){return (NET.token&&NET.name)||save.name||'Surfer'}
 function roomTrack(){lobbyTrack();if(!ROOM.ch||!ROOM.me)return;ROOM.me.acct=NET.token?NET.name:'';ROOM.me.name=myName();ROOM.me.eq=save.eq;ROOM.me.spot=SP.id;ROOM.me.play=G.mode==='play';ROOM.ch.track(ROOM.me).catch(()=>{})}
 function roomSend(ev,payload){if(!ROOM.ch)return;payload.id=myId;ROOM.ch.send({type:'broadcast',event:ev,payload}).catch(()=>{})}
@@ -2168,7 +2189,7 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
   if(ROOM.on)await roomLeave(true);roomMsg=make?'Making room…':'Joining '+code+'…';renderRoom();
   let sb;try{sb=await loadSupabase()}catch(e){roomMsg='Can’t reach the game server from here. Friend rooms work on the public game link: '+PUBLIC_URL;renderRoom();return}
   const ch=sb.channel('surf-room-'+code,{config:{broadcast:{self:false,ack:false},presence:{key:myId}}});
-  ROOM.ch=ch;ROOM.code=code;ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:save.eq,spot:SP.id,acct:NET.token?NET.name:'',play:false};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;ROOM.heat=null;ROOM.chat=[];
+  ROOM.ch=ch;ROOM.code=code;ROOM.opt=loadRoomOpt();ROOM.me={id:myId,joined:Date.now(),name:myName(),eq:save.eq,spot:SP.id,acct:NET.token?NET.name:'',play:false,opt:ROOM.opt};ROOM.peers={};ROOM.taken={};ROOM.scores={};ROOM.pending=null;ROOM.heat=null;ROOM.chat=[];
   ch.on('presence',{event:'sync'},()=>roomSync());
   ch.on('broadcast',{event:'p'},({payload})=>roomPos(payload));
   ch.on('broadcast',{event:'w'},({payload})=>roomWave(payload));
@@ -2203,10 +2224,11 @@ function roomSync(){if(!ROOM.ch)return;const mem=roomMembers(),seen={};
   for(const m of mem){if(m.id===myId)continue;seen[m.id]=1;let P=ROOM.peers[m.id];const col=peerColor(m.id),ek=JSON.stringify(m.eq||{});
     if(P&&(P.ek!==ek||P.name!==m.name||P.col!==col)){dropPeer(m.id);P=null}
     if(!P){let eq=Object.assign({},defaultSave.eq);for(const k in m.eq||{})if(ITEM[m.eq[k]])eq[k]=m.eq[k];const S=buildSurfer(eq);scene.add(S.root);const label=nameSprite(m.name||'Surfer',col);scene.add(label);
-      P=ROOM.peers[m.id]={id:m.id,name:m.name||'Surfer',col,ek,S,label,cur:{x:ZONE.x,y:0,z:ZONE.z},tgt:null,q:new THREE.Quaternion(),tq:new THREE.Quaternion(),pose:'sit',vis:false,t:0,last:0,c:0,sc:0,ph:'beach'};S.root.visible=false;label.visible=false}
+      P=ROOM.peers[m.id]={id:m.id,name:m.name||'Surfer',col,ek,S,label,cur:{x:ZONE.x,y:0,z:ZONE.z},d:{x:0,s:.5,th:0},k:null,mode:'',tgt:null,q:new THREE.Quaternion(),tq:new THREE.Quaternion(),pose:'sit',vis:false,t:0,last:0,c:0,sc:0,ph:'beach'};S.root.visible=false;label.visible=false}
     P.spot=m.spot;P.play=m.play}
   for(const id in ROOM.peers)if(!seen[id])dropPeer(id);
-  const h=mem[0];if(ROOM.on&&h&&h.id!==myId&&h.spot&&h.spot!==SP.id){chooseSpot(h.spot,true);toast('🗺️','The host moved to '+SPOTS.find(z=>z.id===h.spot).name,'Paddling out there');if(G.mode==='play')startGame()}
+  const h=mem[0];if(h&&h.id!==myId&&h.opt){const was=JSON.stringify(ROOM.opt);ROOM.opt=Object.assign({},ROOM_OPT_DEF,h.opt);if(ROOM.on&&was!==JSON.stringify(ROOM.opt))toast('⚙️','Room rules changed','Party waves '+(ROOM.opt.party?'on':'off')+' · paddle outs '+(ROOM.opt.paddleOut?'on':'off'))}else if(h&&h.id===myId){ROOM.opt=loadRoomOpt();if(ROOM.me)ROOM.me.opt=ROOM.opt}
+  if(ROOM.on&&h&&h.id!==myId&&h.spot&&h.spot!==SP.id){chooseSpot(h.spot,true);toast('🗺️','The host moved to '+SPOTS.find(z=>z.id===h.spot).name,'Paddling out there');if(G.mode==='play')startGame()}
   refreshRoomTile();renderRoomHud();if(!$('room').hidden)renderRoom()}
 // ----- positions
 let sendT=0,stateT=0;
@@ -2223,31 +2245,59 @@ function roomTick(dt){
   if(ROOM.pending&&canTakeWave()){spawnWave(ROOM.pending.m);ROOM.pending=null}
   // send my surfer
   sendT-=dt;const riding=G.mode==='play'&&G.phase==='ride';
-  if(sendT<=0){sendT=riding?.18:.45;const r=surfer.root,pq=r.quaternion;
-    const pose=G.mode!=='play'?'beach':G.phase==='paddle'?((keys['w']||G.pspeed>.6)?'paddle':'sit'):G.wipeT?'wipe':(G.air&&(keys[' ']||keys['q']))?'grab':'stand';
-    roomSend('p',{ph:G.mode!=='play'?'beach':G.phase,s:SP.id,x:+r.position.x.toFixed(2),y:+r.position.y.toFixed(2),z:+r.position.z.toFixed(2),q:[+pq.x.toFixed(3),+pq.y.toFixed(3),+pq.z.toFixed(3),+pq.w.toFixed(3)],
-      po:pose,c:+BD.c.toFixed(2),tl:+BD.t.toFixed(2),tw:+BD.w.toFixed(2),a:+BD.a.toFixed(2),sc:riding?G.score:0})}
-  // draw friends
-  const k=1-Math.exp(-dt*9);
-  for(const P of Object.values(ROOM.peers)){P.vis=G.mode==='play'&&P.ph!=='beach'&&P.spot===SP.id&&Date.now()-P.last<5000&&!!P.tgt;P.S.root.visible=P.label.visible=P.vis;if(!P.vis)continue;
-    const T=P.tgt;P.cur.x=lerp(P.cur.x,T.x,k);P.cur.z=lerp(P.cur.z,T.z,k);P.cur.y=P.ph==='paddle'?heightAt(P.cur.x,P.cur.z)+.02:lerp(P.cur.y,T.y,k);P.q.slerp(P.tq,k);
-    const r=P.S.root;r.position.set(P.cur.x,P.cur.y,P.cur.z);r.quaternion.copy(P.q);P.t+=dt;
-    if(P.pose==='stand')poseSurfer(P.S,'stand',G.time,{crouch:P.c,tilt:P.tl,twist:P.tw,arm:P.a,sway:Math.sin(G.time*2.3+P.t)*.04});
-    else if(P.pose==='wipe')poseSurfer(P.S,'wipe',P.t);else if(P.pose==='grab')poseSurfer(P.S,'grab',G.time,{crouch:.8});else poseSurfer(P.S,P.pose,G.time+P.t*.3,{rate:1});
-    P.label.position.set(P.cur.x,P.cur.y+(P.pose==='paddle'||P.pose==='sit'?1.7:2.5),P.cur.z)}
+  if(sendT<=0){sendT=riding?.1:G.mode==='play'?.25:1;const r=surfer.root,pq=r.quaternion,f2=v=>Math.round(v*100)/100,f3=v=>Math.round(v*1000)/1000;
+    const pose=G.mode!=='play'?'beach':G.phase==='paddle'?((keys['w']||G.pspeed>.6)?'paddle':'sit'):G.wipeT?'wipe':(G.air&&keys['q'])?'super':(G.air&&keys[' '])?'grab':'stand';
+    const m={t:Math.round(performance.now()),ph:G.mode!=='play'?'beach':G.phase,s:SP.id,po:pose,x:f2(r.position.x),y:f2(r.position.y),z:f2(r.position.z)};
+    if(riding){m.n=W.rid;m.k=[f2(wx(G.x)),f3(G.s),f3(G.theta),G.dir,f2(G.om||0)];if(G.air)m.air=[f2(G.air.y),f2(G.air.vy),f3(G.air.spin),f3(G.air.flip)];
+      if(!G.air&&!G.wipeT)m.b=[f2(BD.c),f2(BD.t),f2(BD.w),f2(BD.a)];if(G.wipeT)m.q=[f3(pq.x),f3(pq.y),f3(pq.z),f3(pq.w)];m.sc=G.score;
+      if(W.owner===myId)m.wz=[f2(W.crestZ),f2(W.px)]}
+    else if(G.mode==='play'){m.k=[f2(G.heading),f2(G.pspeed)];if(W.owner===myId&&W.state!=='idle'&&W.rid)m.wz=[f2(W.crestZ),f2(W.px)],m.n=W.rid}
+    roomSend('p',m)}
+  // draw friends: predict ahead from their last update, then ease the drawn surfer toward that
+  const now=Date.now(),ke=1-Math.exp(-dt*12);
+  for(const P of Object.values(ROOM.peers)){const K=P.k;P.vis=G.mode==='play'&&!!K&&K.ph!=='beach'&&K.s===SP.id&&now-P.last<5000;P.S.root.visible=P.label.visible=P.vis;if(!P.vis)continue;
+    const age=Math.min(.35,(now-P.last)/1000),r=P.S.root,V=P.kv;P.t+=dt;
+    const onWave=K.ph==='ride'&&K.k&&K.n===W.rid&&W.state!=='idle'&&K.po!=='wipe';
+    if(onWave){const tx=K.k[0]+V.x*age,ts=clamp(K.k[1]+V.s*age,0,1),tt=K.k[2]+V.th*age;
+      if(P.mode!=='wave'||Math.abs(P.d.x-tx)>14){P.mode='wave';P.d.x=tx;P.d.s=ts;P.d.th=tt}
+      P.d.x=lerp(P.d.x,tx,ke);P.d.s=lerp(P.d.s,ts,ke);P.d.th=lerp(P.d.th,tt,ke);
+      let air=null;if(K.air){air={y:K.air[0]+K.air[1]*age-6*age*age,spin:K.air[2]+V.sp*age,flip:K.air[3]+V.fl*age}}
+      const f=peerOrient(P,P.d.x,P.d.s,P.d.th,K.k[3],K.k[4],air);P.cur.x=P.d.x;P.cur.y=air?air.y:f.y;P.cur.z=W.crestZ+f.z;r.position.set(P.cur.x,P.cur.y+.03,P.cur.z)}
+    else{const tx=K.x+V.x*age,tz=K.z+V.z*age;if(P.mode!=='abs'||Math.hypot(P.cur.x-tx,P.cur.z-tz)>25){P.mode='abs';P.cur.x=tx;P.cur.z=tz;P.cur.y=K.y}
+      P.cur.x=lerp(P.cur.x,tx,ke);P.cur.z=lerp(P.cur.z,tz,ke);
+      if(K.ph==='paddle'){const h=K.k?K.k[0]:0;P.cur.y=heightAt(P.cur.x,P.cur.z)+.02;const ah=heightAt(P.cur.x+Math.sin(h),P.cur.z+Math.cos(h));P.yaw=P.yaw==null?h:P.yaw+wrapAng(h-P.yaw)*ke;r.quaternion.identity();r.rotation.order='YXZ';r.rotation.set(-Math.atan2(ah-P.cur.y,1)*.8,P.yaw,0)}
+      else{P.cur.y=lerp(P.cur.y,K.y,ke);if(K.q){P.tq.set(K.q[0],K.q[1],K.q[2],K.q[3]);P.q.slerp(P.tq,ke);r.quaternion.copy(P.q)}}
+      r.position.set(P.cur.x,P.cur.y,P.cur.z)}
+    const b=K.b||[.3,0,0,0];
+    if(K.po==='stand')poseSurfer(P.S,'stand',G.time,{crouch:b[0],tilt:b[1],twist:b[2],arm:b[3],sway:Math.sin(G.time*2.3+P.t)*.04,air:K.air?clamp(K.air[1]*.12,-1,1):0});
+    else if(K.po==='wipe')poseSurfer(P.S,'wipe',P.t);else if(K.po==='grab'||K.po==='super')poseSurfer(P.S,K.po,G.time,{crouch:.8});else poseSurfer(P.S,K.po,G.time+P.t*.3,{rate:1});
+    P.label.position.set(P.cur.x,P.cur.y+(K.po==='paddle'||K.po==='sit'?1.7:2.5),P.cur.z)}
   hudT-=dt;if(hudT<=0){hudT=.5;renderRoomHud()}chatFade()}
 let hudT=0;
-function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;if(P.pose!=='wipe'&&m.po==='wipe')P.t=0;P.ph=m.ph;P.spot=m.s;P.pose=m.po;P.c=m.c;P.tl=m.tl;P.tw=m.tw;P.a=m.a;P.sc=m.sc;
-  if(!P.tgt||Date.now()-P.last>3000||Math.hypot(P.cur.x-m.x,P.cur.z-m.z)>25){P.cur.x=m.x;P.cur.y=m.y;P.cur.z=m.z;P.tq.set(m.q[0],m.q[1],m.q[2],m.q[3]);P.q.copy(P.tq)}
-  P.tgt={x:m.x,y:m.y,z:m.z};P.tq.set(m.q[0],m.q[1],m.q[2],m.q[3]);P.last=Date.now()}
+function peerOrient(P,x,s,th,dir,om,air){const f=facePos(x,s);vB.set(0,f.dy,f.dz).normalize();vC.set(0,-f.dz,f.dy).normalize();const t=air?Math.max(th,.6):th;
+  vA.set(Math.cos(t)*dir,0,0).addScaledVector(vB,Math.sin(t)).normalize();vR.crossVectors(vC,vA).normalize();
+  if(!air){const sg=-vR.dot(vB)>=0?1:-1,bank=clamp(om*.2,-.55,.55)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
+  mtx.makeBasis(vR,vC,vA);P.S.root.quaternion.setFromRotationMatrix(mtx);if(air){eAir.set(air.flip,air.spin,0,'YXZ');qAir.setFromEuler(eAir);P.S.root.quaternion.multiply(qAir)}return f}
+function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;const O=P.k,V=P.kv||(P.kv={x:0,z:0,s:0,th:0,sp:0,fl:0});
+  if(P.k&&P.k.po!=='wipe'&&m.po==='wipe')P.t=0;
+  // velocities from the sender's own clock, so network jitter doesn't make them shake
+  const sdt=O&&O.t&&m.t?(m.t-O.t)/1000:0,ok=sdt>.03&&sdt<.6,same=ok&&O.ph===m.ph&&O.n===m.n,cl=(v,l)=>clamp(v,-l,l);
+  if(same&&m.ph==='ride'&&m.k&&O.k){V.x=cl((m.k[0]-O.k[0])/sdt,30);V.s=cl((m.k[1]-O.k[1])/sdt,3);V.th=cl((m.k[2]-O.k[2])/sdt,6);
+    if(m.air&&O.air){V.sp=cl((m.air[2]-O.air[2])/sdt,14);V.fl=cl((m.air[3]-O.air[3])/sdt,14)}else{V.sp=V.fl=0}}else if(!same){V.s=V.th=V.sp=V.fl=0}
+  if(same){V.x=m.ph==='ride'&&m.k?V.x:cl((m.x-O.x)/sdt,30);V.z=cl((m.z-O.z)/sdt,30)}else{V.x=V.z=0}
+  P.k=m;P.last=Date.now();P.ph=m.ph;P.spot=m.s;P.sc=m.sc||0;
+  // the first rider on a wave keeps everyone's copy of it lined up
+  if(m.wz&&m.n===W.rid&&W.owner===m.id&&W.state!=='idle'){const dz=m.wz[0]+W.speed*.08-W.crestZ,dp=m.wz[1]+(W.peelSpeed||0)*.08-W.px;if(Math.abs(dz)<10)W.crestZ+=dz*.35;if(Math.abs(dp)<20)W.px+=dp*.35}}
 // ----- shared waves
 function canTakeWave(){return G.mode==='play'&&G.phase==='paddle'&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&!W.caught&&W.crestZ>12))}
 function roomWave(m){const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?18:28;
   if(canTakeWave())spawnWave(m);else ROOM.pending={m,t:Date.now()}}
 function roomState(m){if(m.heat&&(!ROOM.heat||ROOM.heat.id!==m.heat.id))heatStart(m.heat,true);if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
-function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';ROOM.taken[m.n]=m.id;
-  if(G.mode==='play'&&G.phase==='paddle'&&W.rid===m.n&&W.state==='approach'){W.remote={id:m.id,name};W.state='breaking';W.speed=2.6;W.peak=m.peak;W.px=m.peak;W.crestZ=m.cz;popup(name+' caught it!',null,true)}
-  else if(G.mode==='play'&&G.phase==='ride'&&W.rid===m.n)popup(name+' dropped in too!',null,true)}
+function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';if(!ROOM.taken[m.n])ROOM.taken[m.n]=m.id;
+  if(G.mode!=='play'||W.rid!==m.n)return;
+  if(G.phase==='paddle'&&(W.state==='approach'||!W.remote)){W.remote={id:m.id,name};W.owner=m.id;W.state='breaking';W.speed=2.6;W.peak=m.peak;W.px=m.px!=null?m.px:m.peak;W.crestZ=m.cz;popup(ROOM.opt.party?name+' caught it! Paddle onto the shoulder to join':name+' caught it!',null,!ROOM.opt.party)}
+  else if(G.phase==='paddle'){if(!W.remote)W.remote={id:m.id,name};popup(name+' joined the party wave!',null,false)}
+  else{if(!W.remote)W.remote={id:m.id,name};popup(m.join?name+' joined your wave!':name+' is on this wave too!',null,false)}}
 function roomRideDone(score,barrel){const H=ROOM.heat,inHeat=!!(H&&!H.done&&G.rideAt>=H.start&&G.rideAt<=H.end);roomSend('r',{sc:score,b:+barrel.toFixed(1),s:SP.id,h:inHeat?H.id:0});
   const me=ROOM.scores[myId]||(ROOM.scores[myId]={best:0,rides:0,list:[]});me.rides++;me.best=Math.max(me.best,score);me.list.push(score);if(inHeat)heatAdd(myId,score)}
 function roomRide(m){if(m.h&&ROOM.heat&&ROOM.heat.id===m.h)heatAdd(m.id,m.sc);const P=ROOM.peers[m.id];const s=ROOM.scores[m.id]||(ROOM.scores[m.id]={best:0,rides:0,list:[]});s.rides++;s.best=Math.max(s.best,m.sc);s.list.push(m.sc);
@@ -2264,7 +2314,7 @@ function renderRoomHud(){const h=$('roomHud');h.hidden=!(ROOM.on&&G.mode==='play
   for(const r of rows){const d=document.createElement('div');d.className='pr';const i=document.createElement('i');i.style.background=r.col;const n=document.createElement('span');n.textContent=r.name;const sm=document.createElement('small');sm.textContent=r.st;d.append(i,n,sm);h.appendChild(d)}}
 function openRoom(){if(G.mode==='play')return;showOnly('room');setNav(null);$('nameTag').hidden=true;renderRoom()}
 function renderRoom(){const c=$('roomCard');if($('room').hidden)return;c.innerHTML='';const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
-  if(ROOM.on){c.append(el('h2',null,'Your room'),el('div','code',ROOM.code),el('p','tip','Friends press Play with friends and type this code. Up to 6 surfers. Everyone gets the same waves, and only one person can ride each wave.'));
+  if(ROOM.on){c.append(el('h2',null,'Your room'),el('div','code',ROOM.code),el('p','tip','Friends press Play with friends and type this code. Up to 6 surfers. Everyone gets the same waves.'));c.appendChild(el('span','lbl','Room rules'));c.appendChild(roomOptBox(el,ROOM.isHost()));
     const ul=el('ul','plist');roomMembers().forEach((m,i)=>{const li=el('li');const dot=el('span','pc');dot.style.background=peerColor(m.id);li.append(dot,el('span',null,m.name+(m.id===myId?' (you)':'')));
       if(NET.token&&m.id!==myId&&m.acct&&!FR.names.has(m.acct.toLowerCase())){const af=el('button','af','+ friend');af.type='button';af.onclick=()=>friendAdd(m.acct);li.appendChild(af)}
       li.appendChild(el('span','tag',i===0?'👑 host':m.play?'surfing':'on the beach'));ul.appendChild(li)});c.appendChild(ul);
@@ -2278,6 +2328,7 @@ function renderRoom(){const c=$('roomCard');if($('room').hidden)return;c.innerHT
     const bk=el('button','back','‹ Back to the beach');bk.type='button';bk.onclick=()=>go('home');c.appendChild(bk);return}
   c.append(el('h2',null,'Play with friends'),el('p','tip','Make a room and share its code, or type a friend’s code to join them. You’ll see each other surfing the same waves.'));
   c.appendChild(el('p','small','You’ll show up as “'+myName()+'”. '+(NET.token?'':'Change your name in Avatar, or sign in.')));
+  c.appendChild(el('span','lbl','Room rules'));c.appendChild(roomOptBox(el,true));
   const mk=el('button','btn gold','Make a room');mk.type='button';mk.onclick=()=>roomJoin(newCode(),true);c.appendChild(mk);
   c.appendChild(el('span','lbl','Or join with a code'));
   const jr=el('form','joinRow');const inp=el('input');inp.maxLength=4;inp.placeholder='CODE';inp.autocomplete='off';inp.setAttribute('aria-label','Room code');const jb=el('button','btn','Join');jb.type='submit';jr.append(inp,jb);
