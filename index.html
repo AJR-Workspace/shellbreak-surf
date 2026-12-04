@@ -1790,7 +1790,17 @@ function spit(){const p=riderWorld();spitAt(p.x-G.dir*5,G.dir,1,G.V);sfx('splash
 function spitAt(x,dir,k,base=0){const p=waveAt(x);if(p.c<.15)return;section(p);const lz=secLip[(NLIP-1)*2],cz=W.crestZ+lz*.45,cy=p.H*.42,hv=clamp(SP.heavy||.7,.4,1.4)*k,n=Math.round(220*hv);
   for(let i=0;i<n;i++){const v=base+rnd(16,32)*(.7+.3*hv)*CAMS;emit(x+dir*rnd(-1,1.5),cy+rnd(-.35,.35)*p.H,cz+rnd(-.4,.4)*lz,dir*v,rnd(-1,3)*CAMS,rnd(0,4)*CAMS,rnd(.4,1.1)*CAMS,.85,rnd(.5,1.1),1.3,1.6)}
   for(let i=0;i<n*.45;i++){const v=base*.8+rnd(8,20)*CAMS;emit(x+dir*rnd(0,3),cy+rnd(-.2,.5)*p.H,cz+rnd(-.3,.5)*lz,dir*v,rnd(0,2.5)*CAMS,rnd(1,5)*CAMS,rnd(2.5,5)*CAMS,.55,rnd(1.8,3),1.4,3.5)}}
-function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
+// a big wipeout can snap the board: two halves fly out of the whitewash and float, and a repair costs 100 shells
+const PIECES=[];
+function snapBoard(){G.snapDone=1;const S=surfer;if(!S)return;S.holder.updateMatrixWorld(true);const wp=new THREE.Vector3(),wq=new THREE.Quaternion();S.board.getWorldPosition(wp);S.board.getWorldQuaternion(wq);const len=S.dim.len||2;
+  for(const sd of[-1,1]){const g=new THREE.Group(),m=S.board.clone();m.position.set(0,0,0);m.quaternion.identity();m.scale.set(1,1,.5);g.add(m);g.position.copy(wp).add(new THREE.Vector3(0,0,sd*len*.25).applyQuaternion(wq));g.quaternion.copy(wq);scene.add(g);
+    PIECES.push({g,v:new THREE.Vector3(rnd(-2.5,2.5),rnd(7,10)*CAMS,rnd(-1,2.5)),w:new THREE.Vector3(rnd(-6,6),rnd(-4,4),rnd(-6,6)),fl:0})}
+  burst(wp.x,Math.max(wp.y,0),wp.z,0,6,0,60,3,1.2);sfx('wipe');const c=Math.min(100,save.shells||0);save.shells-=c;persist();updateShellHud(true);
+  setTimeout(()=>{if(G.mode==='play')popup('Board snapped! Repair: '+c+' 🐚',null,true)},450)}
+function updatePieces(dt){if(!PIECES.length)return;if(!G.wipeT||G.mode!=='play'){for(const P of PIECES)scene.remove(P.g);PIECES.length=0;return}
+  for(const P of PIECES){const g=P.g,h=heightAt(g.position.x,g.position.z);if(!P.fl){P.v.y-=11*dt;g.position.addScaledVector(P.v,dt);g.rotation.x+=P.w.x*dt;g.rotation.y+=P.w.y*dt;g.rotation.z+=P.w.z*dt;if(g.position.y<h&&P.v.y<0){P.fl=1;burst(g.position.x,h,g.position.z,0,2,0,20,1.5,.8)}}
+    else{g.position.y+=(h+.05-g.position.y)*Math.min(1,dt*6);g.rotation.x*=1-Math.min(1,dt*3);g.rotation.z*=1-Math.min(1,dt*3);g.position.z+=1.2*dt}}}
+function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;G.wipeBig=!!(G.closed||G.wipeV>=13||(W.hs||1)*SPH>=10||/closed on you/.test(reason||''));G.wipeDur=G.wipeBig?2.9:1.9;G.snapBoard=G.wipeBig&&!RP.on&&Math.random()<.4;G.snapDone=0;G.popSp=0;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
   if(G.endT)return;if(G.barrelT>=.3&&!G.closed&&!G.wipeT)bankBarrel('still inside at the end');G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
   const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(ROOM.on)roomRideDone(G.score,G.bestBarrel||0);careerRide(G.score);if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
@@ -1894,7 +1904,7 @@ window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase
 window.addEventListener('keyup',e=>{if(RP.on){const k=e.key.toLowerCase();if(k.length===1)RPK[k]=false;e.stopImmediatePropagation()}},true);
 function updateRide(dt){
   const st=shapeStats();
-  if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.wipeT>1.3)endRide(!!G.closed);return}
+  if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.snapBoard&&!G.snapDone&&G.wipeT>.3)snapBoard();if(G.wipeT>(G.wipeDur||1.3))endRide(!!G.closed);return}
   if(G.endT)return;
   const pre=waveAt(wx(G.x)),d=pre.d;
   if(G.air){updateAir(dt,st);return}
@@ -2112,7 +2122,7 @@ function placeSurfer(){
       else if(G.overT>0){const u=1-G.overT/.9;S.root.position.y+=.6*Math.sin(Math.PI*u);S.root.rotation.x-=.5*Math.sin(Math.PI*u*1.2)}}
     if(G.pspeed>1.5&&Math.random()<.4)emit(G.px+rnd(-.3,.3),y,G.pz+rnd(-.3,.3),0,rnd(.5,1.5),0,rnd(.15,.3),.8,.5,.5,.2);
     return}
-  const r=riderWorld();let y=r.y;if(G.wipeT)y=Math.max(-.5,r.y-Math.max(0,G.wipeT-.2)*3.4*CAMS);
+  const r=riderWorld();let y=r.y;if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,hS=heightAt(r.x,r.z),under=smooth(.2,.7,T)*(1-smooth(D-.8,D-.42,T));y=lerp(r.y,hS,smooth(.15,.9,T))-(G.wipeBig?2.2:1.1)*CAMS*under;if(under>.5&&Math.random()<.3)emit(r.x+rnd(-.6,.6),hS,r.z+rnd(-.6,.6),0,rnd(.3,.8),0,rnd(.12,.25),.8,.4,.5,.3)}
   vB.set(0,r.f.dy,r.f.dz).normalize();vC.set(0,-r.f.dz,r.f.dy).normalize();
   const th=G.air?Math.max(G.theta,.6):G.theta;
   vA.set(Math.cos(th)*G.dir,0,0).addScaledVector(vB,Math.sin(th)).normalize();
@@ -2121,6 +2131,7 @@ function placeSurfer(){
   vR.crossVectors(vC,vA).normalize();
   if(!G.air&&!G.wipeT){// lean into the turn: tilt the body toward where the board is carving
     const sg=-vR.dot(vB)>=0?1:-1,bank=clamp(G.om*.2,-.55,.55)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
+  if(G.wipeT&&G.wipeT>(G.wipeDur||1.3)-1.3){vA.y=0;vA.normalize();vC.set(0,1,0);vR.crossVectors(vC,vA).normalize()}// floating at the surface: sit level on the water
   mtx.makeBasis(vR,vC,vA);S.root.quaternion.setFromRotationMatrix(mtx);
   if(G.air){y=G.air.y;eAir.set(G.air.flip,G.air.spin,0,'YXZ');qAir.setFromEuler(eAir);S.root.quaternion.multiply(qAir)}
   S.root.position.set(r.x,y+.03,r.z);if(G.wipeT)S.root.position.addScaledVector(vA,(G.wipeV||8)*.42*(1-Math.exp(-3*G.wipeT)));
@@ -2129,7 +2140,10 @@ function placeSurfer(){
   if(G.air){const vy=G.air.vy||0;cT=vy>2?.55:vy<-3?.15:.35}
   spr('c',cT,70,9,dt);spr('k',keys[' ']&&!G.air&&!G.wipeT?1:0,40,11,dt);spr('t',G.air?0:gT*.38,38,8,dt);spr('w',G.air?0:-gT*.55,26,6,dt);
   spr('f',clamp((G.V-10)*.04,-.4,.5)+(G.s>.8?-.2:0),20,7,dt);spr('s',0,30,4,dt);spr('a',G.air?0:gT,14,3.2,dt);
-  if(G.wipeT)poseSurfer(S,'wipe',G.wipeT);else if(G.air&&(keys[' ']||keys['q']))poseSurfer(S,keys['q']?'super':'grab',G.time,{crouch:.8});
+  if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,tPop=D-(G.wipeBig?1.25:.95);// the board pops up and floats first, then you surface and climb back on
+    if(T>D-.42)poseSurfer(S,'paddle',G.time,{ph:0});else{poseSurfer(S,'wipe',T);if(T>tPop){const u=smooth(tPop,tPop+.35,T),hS=heightAt(S.root.position.x,S.root.position.z);S.holder.position.y=lerp(S.holder.position.y,hS-S.root.position.y+.05,u);S.holder.rotation.x*=1-u;S.holder.rotation.z*=1-u;if(!G.popSp&&u>.5){G.popSp=1;if(!G.snapDone){const q=S.root.position;burst(q.x,hS,q.z,0,2.5,0,24,1.5,.7)}}}}
+    S.holder.visible=!G.snapDone;updatePieces(G.dt||.016)}else{S.holder.visible=true;if(PIECES.length)updatePieces(0)}
+  if(G.wipeT){}else if(G.air&&(keys[' ']||keys['q']))poseSurfer(S,keys['q']?'super':'grab',G.time,{crouch:.8});
   else poseSurfer(S,'stand',G.time,{crouch:BD.c,tuck:clamp(BD.k,0,1),lean:steer*.6,tilt:BD.t,twist:BD.w,fwd:BD.f,sway:BD.s+Math.sin(G.time*2.3)*.04,arm:BD.a,air:G.air?clamp((G.air.vy||0)*.12,-1,1):0});
 }
 const want=new THREE.Vector3(),look=new THREE.Vector3();
@@ -3412,7 +3426,7 @@ const SEA=(()=>{const fs=new THREE.Shape();fs.moveTo(.32,0);fs.quadraticCurveTo(
     for(const sd of[-1,1]){const pf=new THREE.Mesh(new THREE.ShapeGeometry(ps),fm);pf.rotation.x=sd*1.1;pf.position.set(.45,-.12,sd*.22);body.add(pf)}}
   body.visible=false;scene.add(body);
   return{body,school,fish,groups,jm,jump:null,jumpIn:rnd(8,20),fin,shark:null,sharkIn:rnd(40,80),mx:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),sv:new THREE.Vector3()}})();
-function updateSea(dt){const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=on;if(!on){S.fin.visible=false;S.jm.visible=false;S.body.visible=false;return}
+function updateSea(dt){if(PIECES.length&&(!G.wipeT||G.mode!=='play'))updatePieces(0);const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=on;if(!on){S.fin.visible=false;S.jm.visible=false;S.body.visible=false;return}
   const cx=G.phase==='ride'?wx(G.x):G.px,cz=G.phase==='ride'?riderWorld().z:G.pz;
   for(const g of S.groups){g.t-=dt;const far=Math.hypot(g.x-cx,g.z-cz)>45;if(far||g.t<0&&Math.random()<.01){if(far){const a=rnd(0,TAU),r=rnd(8,28);g.x=cx+Math.cos(a)*r;g.z=cz+Math.sin(a)*r}g.h+=rnd(-1.2,1.2);g.t=rnd(3,8)}
     g.h+=Math.sin(G.time*.3+g.x)*.2*dt;g.x+=Math.sin(g.h)*1.3*dt;g.z+=Math.cos(g.h)*1.3*dt}
