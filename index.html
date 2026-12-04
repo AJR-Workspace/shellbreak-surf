@@ -68,7 +68,7 @@ body.artOn #game{background:transparent}
 @media (max-width:1100px){#metaCard{display:none}#metaCard.show{display:grid}}
 @media (max-width:760px){#homeCol{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px))}.hc.career{min-height:120px}.hc.mini{height:96px}.hfoot{gap:12px;font-size:12px;left:16px;right:auto}#earnBtn{display:none}}
 </style></head><body>
-<title>Shellbreak Surf</title>
+<title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
@@ -141,6 +141,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #btnSurf:hover{transform:translateY(-2px);box-shadow:0 7px 0 #8db8c4}
 #btnSurf:active{transform:translateY(3px);box-shadow:0 2px 0 #8db8c4}
 #btnSurf .k{font-family:var(--body);font-weight:900;font-size:12px;border:2px solid var(--ink);border-radius:8px;padding:3px 7px;letter-spacing:.06em}
+#logo10{position:absolute;left:54%;transform:translateX(-50%) rotate(-3deg);top:calc(70px + env(safe-area-inset-top,0px));z-index:2;pointer-events:none;text-align:center;filter:drop-shadow(0 4px 0 rgba(10,20,40,.55)) drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+#logo10 span{display:block;font:400 64px/1 var(--display);font-style:italic;letter-spacing:.02em;color:#fff;-webkit-text-stroke:2px #14182c;margin-top:-6px}
+#logo10 b{font-weight:400;color:#ffd166;margin-left:.12em}
+#logo10 svg{display:block;width:210px;height:44px;margin:0 auto}
+@media (max-width:1100px){#logo10{display:none}}
 #nameTag{position:fixed;z-index:9;left:54%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));font-family:var(--display);font-size:22px;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
 .foot{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));font-size:12.5px;font-weight:700;opacity:.9;text-align:right;max-width:260px;margin:0;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 
@@ -572,7 +577,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 </header>
 
 <section class="screen" id="home">
-  <h1 class="brand" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Shellbreak Surf</h1>
+  <h1 class="brand" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Hang 10</h1>
+  <div id="logo10" aria-hidden="true"><svg viewBox="0 0 120 26"><path d="M4 20c14-14 30-14 44-3s30 10 44-2 20-8 24-4" fill="none" stroke="#5fe3d0" stroke-width="3.2" stroke-linecap="round"/><path d="M98 9c4-5 11-6 16-2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>HANG<b>10</b></span></div>
   <div id="homeCol">
     <button class="hc career" id="hcCareer" type="button" data-go="career"><span class="dots"></span><span class="stk">Career</span>
       <span class="tier"><small>RANK</small><b id="hcTier">1</b><i id="hcOf">/ 9</i></span>
@@ -843,7 +849,7 @@ function coldness(){const temp=SP&&SP.report?SP.report.temp:24,n=needWarmth(temp
 function shapeStats(){const eq=save.eq,b=ITEM[eq.shape]||ITEM.shortboard,d=boardDim(eq),o=Object.assign({speed:1,turn:1,air:1,pump:1,grip:1,paddle:1},b.stats);
   const tl=(eq.tail&&eq.tail!=='tlStock')?ITEM[eq.tail]:null,fs=(eq.finSet&&eq.finSet!=='fsStock')?ITEM[eq.finSet]:null;
   for(const m of [tl&&tl.mod,fs&&fs.mod])if(m)for(const k in m)o[k]*=m[k];
-  const w=suitWarmth(eq),c=coldness();o.turn*=1-.025*w;o.pump*=1-.06*c.cold;o.paddle*=Math.max(.7,1-.07*c.cold-.04*c.hot);return o}
+  const w=suitWarmth(eq);o.turn*=1-.025*w;return o}// the water temperature never slows you down; the right suit just earns a small bonus
 
 /* ================= Renderer ================= */
 const canvas=$('game');
@@ -910,7 +916,7 @@ const POST=(()=>{if(!GFX.post)return null;
       for(const k of [1,2.2]){blur.uniforms.tD.value=a.texture;blur.uniforms.uDir.value.set(k/this.q,0);pass(blur,b);blur.uniforms.tD.value=b.texture;blur.uniforms.uDir.value.set(0,k/this.r);pass(blur,a)}
       comp.uniforms.tS.value=main.texture;comp.uniforms.tB.value=a.texture;comp.uniforms.uT.value=t%10;pass(comp,null)}}})();
 // on the home and locker screens the painted beach sits behind the page and only your surfer (layer 1) is drawn on top
-function homeArtOn(){return G.mode!=='play'&&(!$('home').hidden||!$('locker').hidden)}
+function homeArtOn(){return false}// the home screen shows the live 3D beach and breaking waves (Andrew prefers it to a painted backdrop)
 let artWas=null;
 function renderFrame(now){const art=homeArtOn();if(art!==artWas){artWas=art;document.body.classList.toggle('artOn',art)}
   if(art){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);camera.layers.set(1);renderer.render(scene,camera);camera.layers.set(0);return}
@@ -964,9 +970,12 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
   float lf=1.-smoothstep(.0,.022,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.32*uLace*smoothstep(uCrest+3.,uCrest-8.,vW.z)*smoothstep(10.,30.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
   if(vFoam>.002){
    float f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5),f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);
-   float fv=f1*.62+f2*.48;float solid=smoothstep(1.02-vFoam*.95,1.3-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
-   vec3 fc=uFoam*(.72+.38*max(dot(N,uSunDir),0.))+vec3(.05,.08,.1)*(f2-.5);
-   col=mix(col,fc,clamp(m,0.,1.));
+   float fv=f1*.62+f2*.48;float solid=smoothstep(.96-vFoam*.95,1.4-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
+   float f3=n(vW.xz*2.6+vec2(0.,-uTime*.9)+vW.y*1.5),bub=smoothstep(.58,.8,n(vW.xz*6.5+vec2(uTime*.3,-uTime*1.3)+vW.y*3.))*(1.-smoothstep(12.,55.,dist));
+   col=mix(col,mix(col,uGlass*1.15+vec3(.12,.16,.16),.55),smoothstep(.35,.95,vFoam)*.55*smoothstep(.0,.3,m));// milky, aerated turquoise water under and between the foam
+   vec3 fc=uFoam*vec3(.92,.955,.98)*(.6+.32*max(dot(Np,uSunDir),0.)+.2*(f2-.5)+.12*f3);// lumpy, soft-shaded foam rather than flat white
+   fc=mix(fc,uGlass*.85+vec3(.22,.26,.28),.28*(1.-f2));fc*=1.-.24*bub*smoothstep(.2,.8,m);fc+=uSunCol*pow(max(dot(R,uSunDir),0.),18.)*.07*f3;// blue-grey in the hollows, bubble holes, a soft sheen
+   col=mix(col,fc,clamp(m,0.,1.)*(.78+.2*f3));
   }
   col=mix(col,col*vec3(.55,.8,1.15),smoothstep(60.,500.,dist)*(1.-hgt)*(1.-clamp(vFoam*2.,0.,1.))*.55);
   float fg=smoothstep(uFogNear,uFogFar,dist);col=mix(col,uFogCol,fg);
@@ -984,7 +993,14 @@ const SHORE_Z=78;
 const sandY=z=>clamp((z-SHORE_Z)*0.045,-0.8,3)+(z>SHORE_Z+60?(z-SHORE_Z-60)*0.03:0);
 const sandGeo=new THREE.PlaneGeometry(3200,260,1,40);sandGeo.rotateX(-Math.PI/2);
 {const p=sandGeo.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i)+SHORE_Z+120;p.setZ(i,z);p.setY(i,sandY(z))}sandGeo.computeVertexNormals()}
-const sand=new THREE.Mesh(sandGeo,new THREE.MeshStandardMaterial({color:'#efdcaa',roughness:.95}));sand.position.x=200;scene.add(sand);
+// fine grain, wind ripples and scattered footprints so the beach reads as real sand up close
+function sandTexture(){const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#efdcaa';g.fillRect(0,0,N,N);
+  const id=g.getImageData(0,0,N,N),d=id.data;for(let i=0;i<d.length;i+=4){const v=(Math.random()-.5)*26+(Math.random()<.02?-30:0)+(Math.random()<.01?25:0);d[i]+=v;d[i+1]+=v;d[i+2]+=v*.8}g.putImageData(id,0,0);
+  for(let k=0;k<60;k++){const x=Math.random()*N,y=Math.random()*N,r=20+Math.random()*60,gr=g.createRadialGradient(x,y,0,x,y,r),dk=Math.random()<.5;gr.addColorStop(0,dk?'rgba(150,115,60,.16)':'rgba(255,248,225,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  g.globalAlpha=.16;for(let y=0;y<N;y+=32){g.strokeStyle='#8a6a3a';g.lineWidth=5;g.beginPath();for(let x=0;x<=N;x+=16)g.lineTo(x,y+Math.sin(x*.025+y*.3)*7);g.stroke();g.strokeStyle='#fff6dc';g.lineWidth=4;g.beginPath();for(let x=0;x<=N;x+=16)g.lineTo(x,y+5+Math.sin(x*.025+y*.3)*7);g.stroke()}
+  g.globalAlpha=.12;g.fillStyle='#7a5a30';for(let k=0;k<14;k++){const x=Math.random()*N,y=Math.random()*N,a=Math.random()*TAU;g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,6,16,0,0,TAU);g.fill();g.beginPath();g.ellipse(15,28,6,16,0,0,TAU);g.fill();g.restore()}
+  g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(800,65);t.anisotropy=8;return t}
+const sand=new THREE.Mesh(sandGeo,new THREE.MeshStandardMaterial({color:'#ffffff',map:sandTexture(),roughness:.95}));sand.position.x=200;scene.add(sand);
 function mergeGeoms(list){let n=0;const parts=list.map(g=>{const ng=g.index?g.toNonIndexed():g;n+=ng.attributes.position.count;return ng});
   const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);let o=0;
   for(let k=0;k<parts.length;k++){const g=parts[k],c=list[k].userData.col||[1,1,1];pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);for(let i=0;i<g.attributes.position.count;i++){col[(o+i)*3]=c[0];col[(o+i)*3+1]=c[1];col[(o+i)*3+2]=c[2]}o+=g.attributes.position.count}
@@ -1219,7 +1235,7 @@ function waveAt(x){
     if(wrong)d=Math.min(d,-r*.3-6);c=smooth(-7,0,d)*(1-smooth(10,32,d))*Math.min(1,SP.curl)*lerp(.34,1,hollowAt(r));b=1-smooth(-15,-2.5,d);
     if(wrong){const k=1-smooth(8,30,r);b*=k;c*=k;H*=1-.5*smooth(6,60,r)}// the wrong side of a point: only the peak itself folds over, the rest is a fading unbroken swell
     if(W.cx){const d2=W.cx-x;if(d2<d){d=d2;c=smooth(-7,0,d)*(1-smooth(10,32,d))*Math.max(.85,Math.min(1,SP.curl));b=1-smooth(-15,-2.5,d)}}// closeout: a second breaking front coming back up the line
-    const end=W.caught?0:smooth(END_Z-18,END_Z+6,W.crestZ);H*=(1-0.5*b-0.45*end)*(1-0.3*smooth(30,70,d));c*=1-end;}
+    const end=W.caught?0:smooth(END_Z-18,END_Z+16,W.crestZ);H*=(1-0.5*b)*(1-0.88*end)*(1-0.3*smooth(30,70,d));c*=1-end;}
   else if(k>.85){c=0.12*smooth(.85,1,k)}
   return{H,c,b,k,d};
 }
@@ -1288,7 +1304,7 @@ function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if
       const o=(i*NMAIN+j)*3;mp[o]=x;mp[o+1]=y;mp[o+2]=z;
       const front=j<=topRow;
       let thin=front?smooth(.55,1.05,yn)*(.35+.5*p.c):smooth(.8,1,yn)*.2;thin*=(1-p.b)*edge*(idle?0:1);
-      let foam=p.b*(.55+.45*smooth(0,.5,yn));
+      let foam=p.b*(.55+.45*smooth(0,.5,yn))*(front?1:smooth(.2,.6,yn));// behind a broken wave only the crest stays white; the flat water out the back just has trailing streaks
       if(!front&&p.b>0)foam=Math.max(foam,p.b*.28*smooth(-30,-4,zr));
       if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.45*(1-smooth(4,22,zr)));
       if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
@@ -1417,6 +1433,17 @@ function animalHead(H,CH,ball,skinM){const eyeM=std('#141414',.25),hi=new THREE.
     for(const sx of [-1,1]){const e=ball(.035,skinM,sx*.11,.06,-.01,.5,1,.35);e.rotation.z=-sx*.8;H.add(e)}addAntlers(H,.02);
     const bell=ball(.025,new THREE.MeshStandardMaterial({color:'#ffd166',metalness:.8,roughness:.2}),0,-.15,.09);H.add(bell);const col=new THREE.Mesh(new THREE.TorusGeometry(.075,.016,8,20),std('#c8202a',.7));col.rotation.x=Math.PI/2;col.position.y=-.13;H.add(col)}}
 let S_head=null;
+// soft contact shadows under the feet and the board, plus a little heap of sand where the board is pushed in
+let blobTex=null;
+function blobTexture(){if(blobTex)return blobTex;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,'rgba(55,35,15,.8)');r.addColorStop(.45,'rgba(55,35,15,.42)');r.addColorStop(1,'rgba(60,40,20,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return blobTex=new THREE.CanvasTexture(c)}
+function menuProps(S){const grp=new THREE.Group();const bm=new THREE.MeshBasicMaterial({map:blobTexture(),transparent:true,depthWrite:false});
+  const blob=(x,z,w,d)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),bm);m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);m.renderOrder=2;grp.add(m)};
+  blob(0,0,1.15,.75);blob(-.14,.06,.42,.3);blob(.14,.06,.42,.3);blob(.72,-.08,.95,.55);// feet and board base (the sun casts the long shadows)
+  const sm=new THREE.MeshStandardMaterial({color:'#e3cc93',roughness:1});
+  const heap=new THREE.Mesh(new THREE.SphereGeometry(.3,18,10,0,TAU,0,Math.PI/2),sm);heap.scale.set(1.05,.32,.62);heap.position.set(.72,-.02,-.08);grp.add(heap);
+  for(let i=0;i<7;i++){const a=i/7*TAU,k=new THREE.Mesh(new THREE.SphereGeometry(.07+.04*Math.random(),8,5,0,TAU,0,Math.PI/2),sm);k.scale.y=.45;k.position.set(.72+Math.cos(a)*.34,-.01,-.08+Math.sin(a)*.2);grp.add(k)}// kicked-up clumps
+  grp.traverse(o=>o.layers.enable(1));S.root.add(grp);return grp}
 function buildSurfer(eq){
   const root=new THREE.Group();
   const WS=ITEM[eq.wetsuit]||ITEM.wsNone,WC=ITEM[eq.wsCol]||ITEM.wcBlack,wearWS=!!(WS.cover&&!CHARS[eq.char]);
@@ -1540,14 +1567,15 @@ function buildSurfer(eq){
   const leash=new THREE.Mesh(new THREE.BufferGeometry(),std('#1b1d22',.6));leash.frustumCulled=false;root.add(leash);
   return{root,holder,board,body,hips,spine,neck,arms,legs,dim,wet:[skinM,topM],wetK:0,leash,headG:S_head};
 }
+const HOLD_LEAN=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),.07);
 function poseSurfer(S,mode,t,o={}){
   const {body,hips,spine,neck,arms,legs,holder}=S;
   body.rotation.set(0,0,0);body.position.set(0,0,0);spine.rotation.set(0,0,0);neck.rotation.set(0,0,0);holder.position.set(0,0,0);holder.rotation.set(0,0,0);
   for(const a of arms){a.sh.rotation.set(0,0,0);a.el.rotation.set(0,0,0)}
   for(const l of legs){l.hp.rotation.set(0,0,0);l.kn.rotation.set(0,0,0)}
   if(mode==='hold'){
-    hips.position.y=.94;holder.rotation.set(-Math.PI/2,Math.PI,0);holder.position.set(.5,S.dim.len/2+.02,-.06);
-    arms[1].sh.rotation.set(-.12,0,.3);arms[1].el.rotation.set(-.35,0,0);
+    hips.position.y=.94;holder.rotation.set(-Math.PI/2,Math.PI,0);holder.quaternion.premultiply(HOLD_LEAN);holder.position.set(.72,S.dim.len/2-.34,-.08);// board planted tail-first in the sand, leaning in
+    arms[1].sh.rotation.set(-.05,0,.42);arms[1].el.rotation.set(-.55,0,0);
     arms[0].sh.rotation.set(.05,0,-.12+Math.sin(t*1.3)*.03);arms[0].el.rotation.x=-.15;
     legs[0].hp.rotation.z=.05;legs[1].hp.rotation.z=-.05;
     spine.rotation.x=Math.sin(t*1.4)*.015;spine.rotation.z=-.03;neck.rotation.y=Math.sin(t*.6)*.2;neck.rotation.x=-.05;
@@ -1559,7 +1587,7 @@ function poseSurfer(S,mode,t,o={}){
   }else if(mode==='paddle'){
     // prone paddling is a crawl stroke: reach forward, pull a long straight-ish arm down through the water to the hip,
     // then a quicker bent-elbow recovery out to the side; the body rolls toward the pulling arm and the head stays up
-    const ph=t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;body.position.set(0,.1,-.5);hips.position.y=0;
+    const ph=o.ph!=null?o.ph:t*4.6*(o.rate||1);body.rotation.x=Math.PI/2;// callers pass an accumulated phase so a changing stroke rate never makes the arms whirlbody.position.set(0,.1,-.5);hips.position.y=0;
     body.rotation.y=Math.sin(ph)*.16;neck.rotation.x=-1.05+Math.sin(ph*2)*.04;neck.rotation.z=-Math.sin(ph)*.1;neck.rotation.y=Math.sin(ph)*.06;spine.rotation.x=-.12;
     for(const [i,a] of arms.entries()){const sd=i?1:-1,u=(((ph+(i?Math.PI:0))/TAU)%1+1)%1;let th,el,ab;
       if(u<.58){const k=u/.58,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;th=Math.PI+Math.PI*e;el=-.18-.55*Math.sin(Math.PI*k);ab=.1+.06*Math.sin(Math.PI*k)}
@@ -1910,7 +1938,7 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;
   {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.classList.toggle('soon',w===3);b.innerHTML=w===2?'Too late to duck':w===3?'Wave coming! Get ready to press <kbd>E</kbd>':'Press <kbd>E</kbd> to duck-dive now!'}
   if(G.duckT>0)G.duckT-=dt;if(G.overT>0)G.overT-=dt;
   if(G.washT>0){G.washT-=dt;G.pz+=G.washV*dt;G.washV*=1-1.5*dt;G.pz=clamp(G.pz,-60,SHORE_Z-8);waveHits(dt);
-    if(W.state==='done'&&!W.caught){W.doneT+=dt;if(W.doneT>2.5){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17)}}
+    if(W.state==='done'&&!W.caught){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17)}}
     if(W.state==='idle'&&!ROOM.on){W.timer-=dt;if(W.timer<=0)spawnWave()}return}
   waveHits(dt);
   if(keys['a'])G.heading+=1.7*dt;if(keys['d'])G.heading-=1.7*dt;
@@ -1933,10 +1961,13 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;
     if(((ROOM.on&&ROOM.opt.party)||CT.on)&&W.remote&&!G.caughtInside){const r=Math.abs(G.px-W.peak),ahead=W.peak+r-W.px,side=G.px>=W.peak?1:-1,facing=Math.cos(G.heading)>Math.cos(1.3);
       if(rel>-2&&rel<9*WSF&&ahead>-10&&ahead<60&&(!SP.dir||side===SP.dir||r<10)&&G.pspeed>1&&facing){joinRide();return}}
     if(!G.paddlingOut&&rel>-1&&rel<5*WSF&&(Math.abs(G.px-W.peak)<W.px-W.peak||(SP.dir&&(G.px-W.peak)*SP.dir<-4&&Math.abs(G.px-W.peak)<24))&&!G.caughtInside){G.caughtInside=true;popup('Caught inside!',null,true);sfx('wipe');G.pspeed=0;burst(G.px,1,G.pz,0,5,3,90,5,.8)}
-    if(W.crestZ>END_Z-3||W.px-W.peak>360)W.state='done';
+    if(W.crestZ>END_Z-3)W.state='done';// a missed wave keeps rolling through as whitewater all the way in
   }
-  if(W.state==='done'&&!W.caught){W.doneT+=dt;if(W.doneT>2.5){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17);if(G.caughtInside){G.caughtInside=false;G.pz=ZONE.z-2;G.px=ZONE.x;G.heading=0}}}
+  if(G.caughtInside&&(W.crestZ>G.pz+18||W.state==='idle')){G.caughtInside=false;G.pz=ZONE.z-2;G.px=ZONE.x;G.heading=0}// back out once the whitewater has rolled past you
+  if(W.state==='done'&&!W.caught){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17);if(G.caughtInside){G.caughtInside=false;G.pz=ZONE.z-2;G.px=ZONE.x;G.heading=0}}}
 }
+// the wave is gone once its whitewater has run up near the sand (or a long safety timeout)
+function waveGone(){return W.crestZ>END_Z+16||W.doneT>14}
 function updateMenuWaves(){
   if(W.state==='idle'){if(W.timer<=0)spawnWave()}
   if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3;W.px=W.peak}
@@ -1944,7 +1975,7 @@ function updateMenuWaves(){
 }
 function updateWaveTime(dt){
   W.t+=dt;if(W.state==='idle')W.timer-=G.mode==='play'?0:dt;
-  if(W.state==='approach'||W.state==='breaking'||(W.state==='done'&&W.caught))W.crestZ+=W.speed*dt;
+  if(W.state==='approach'||W.state==='breaking'||W.state==='done')W.crestZ+=W.speed*dt*(W.state==='done'&&!W.caught?.8:1);
   if(W.state==='breaking'||W.state==='done'){{const hz=hollowAt(W.px-W.peak);W.peelSpeed=SP.peel*(.82+.24*hz)+(W.caught||W.remote?0:2);if(W.caught||W.remote)W.peelSpeed=Math.min(W.peelSpeed,(ROOM.on?17*(1+.22*(CAMS-1)):maxSpeed())*.78)}W.px+=W.peelSpeed*dt}
 }
 
@@ -1971,7 +2002,7 @@ function updateLineup(dt){const vis=(G.mode==='play'||G.mode==='menu')&&!ROOM.on
     const r=L.S.root;r.quaternion.identity();r.rotation.order='YXZ';r.rotation.set(-Math.atan2(ahead-y,1)*.8,L.yaw,Math.sin(G.time*1.3+L.ph)*.05);
     const duck=L.st==='duck'?.55:0;r.position.set(L.x,y+.02-duck,L.z);
     if(L.st==='sit')poseSurfer(L.S,'sit',G.time+L.ph,{look:Math.sin(G.time*.4+L.ph)*.9+(W.state==='approach'?0:0)});
-    else poseSurfer(L.S,'paddle',G.time+L.ph,{rate:L.st==='duck'?.4:L.st==='back'?.7:1.1})}}
+    else{L.pp=(L.pp==null?L.ph:L.pp)+dt*3*(L.st==='duck'?.5:L.st==='back'?.8:1.05);poseSurfer(L.S,'paddle',G.time,{ph:L.pp})}}}
 /* ================= Body dynamics: springy weight, lean and arm lag ================= */
 const BD={c:0,cv:0,t:0,tv:0,w:0,wv:0,f:0,fv:0,s:0,sv:0,a:0,av:0};
 function spr(k,tgt,K,C,dt){const v=k+'v';BD[v]+=(K*(tgt-BD[k])-C*BD[v])*dt;BD[k]+=BD[v]*dt}
@@ -1984,14 +2015,17 @@ function updateLeash(S){if(!S.leash)return;const show=G.mode!=='play'||G.phase==
   const crv=new THREE.QuadraticBezierCurve3(lsA.clone(),lsM.clone(),lsB.clone());S.leash.geometry.dispose();S.leash.geometry=new THREE.TubeGeometry(crv,14,.006,4,false)}
 function placeSurfer(){
   const S=surfer;{const wk=G.mode==='play'?1:0;if(S.wetK!==wk){S.wetK=wk;for(const m of S.wet){m.clearcoat=wk?.6:(m===S.wet[1]&&m.clearcoat>.3?.35:0);m.roughness=Math.max(.25,m.roughness+(wk?-.15:.15))}}}
-  if(G.mode!=='play'){S.root.quaternion.identity();S.root.rotation.set(0,G.menuYaw,0);S.root.position.copy(MENU_POS);poseSurfer(S,'hold',G.time);return}
+  if(!S.menuProps)S.menuProps=menuProps(S);S.menuProps.visible=G.mode!=='play';
+  if(G.mode!=='play'){S.root.quaternion.identity();S.root.rotation.set(0,G.menuYaw,0);S.root.position.copy(MENU_POS);S.root.position.y-=.035;poseSurfer(S,'hold',G.time);return}
   if(G.phase==='paddle'){
     const y=heightAt(G.px,G.pz);S.root.position.set(G.px,y+.02,G.pz);
     const ahead=heightAt(G.px+Math.sin(G.heading),G.pz+Math.cos(G.heading));
     S.root.quaternion.identity();S.root.rotation.order='YXZ';S.root.rotation.set(-Math.atan2(ahead-y,1)*.8,G.heading,0);
     const paddling=keys['w']||G.pspeed>.6||G.paddlingOut;
     if(G.washT>0){poseSurfer(S,'wipe',1.6-G.washT);S.root.position.y=y-.2}
-    else{poseSurfer(S,paddling?'paddle':'sit',G.time,{rate:.7+G.pspeed*.2,look:keys['c']?Math.PI*.8:null});
+    else{{const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0||G.duckT>0;// steady even strokes; dig in a bit faster as a wave reaches you
+      G.padRate=lerp(G.padRate||1,keys['w']?(wave?1.45:1):.75,1-Math.exp(-(G.dt||.016)*2));G.padPh=(G.padPh||0)+(G.dt||.016)*3*G.padRate}
+      poseSurfer(S,paddling?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null});
       if(G.duckT>0){const u=1-G.duckT/(G.duckLen||1.25),dv=Math.sin(Math.PI*Math.min(1,u*1.15));S.root.position.y=y+.02-1.1*dv;S.root.rotation.x+=(u<.45?.55:-.45)*Math.sin(Math.PI*u)}
       else if(G.overT>0){const u=1-G.overT/.9;S.root.position.y+=.6*Math.sin(Math.PI*u);S.root.rotation.x-=.5*Math.sin(Math.PI*u*1.2)}}
     if(G.pspeed>1.5&&Math.random()<.4)emit(G.px+rnd(-.3,.3),y,G.pz+rnd(-.3,.3),0,rnd(.5,1.5),0,rnd(.15,.3),.8,.5,.5,.2);
@@ -2038,8 +2072,8 @@ function updateCamera(dt){
   const tgt=surfer.root.position;
   if(G.mode!=='play'||G.phase!=='ride')lipUniforms.uAlpha.value=1;
   if(G.mode!=='play'){
-    want.set(MENU_POS.x+.2,MENU_POS.y+1.15,MENU_POS.z+4.6);look.set(MENU_POS.x,MENU_POS.y+1.25,MENU_POS.z-3);
-    G.camPos.lerp(want,1-Math.exp(-dt*3));G.camLook.lerp(look,1-Math.exp(-dt*3));camera.position.copy(G.camPos);camera.lookAt(G.camLook);if(G.baseFov&&camera.fov!==G.baseFov){camera.fov=G.baseFov;camera.updateProjectionMatrix()}return}
+    want.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);look.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
+    G.camPos.lerp(want,1-Math.exp(-dt*3));G.camLook.lerp(look,1-Math.exp(-dt*3));camera.position.copy(G.camPos);camera.lookAt(G.camLook);{const f=(G.baseFov||66)*.55;if(Math.abs(camera.fov-f)>.01){camera.fov=f;camera.updateProjectionMatrix()}}return}
   if(G.phase==='paddle'){
     G.lookBack=lerp(G.lookBack,keys['c']?1:0,1-Math.exp(-dt*5));
     const sx=Math.sin(G.heading),sz=Math.cos(G.heading),b=G.lookBack,sg=1-2*b;
@@ -2178,7 +2212,7 @@ $('earnBtn').addEventListener('click',()=>{if(G.mode==='play')return;go('home');
 $('hcContest').addEventListener('click',()=>{if(G.mode!=='play')contestStart()});
 $('friendsBtn').addEventListener('click',()=>openRoom());
 $('gmSolo').addEventListener('click',()=>{if(ROOM.on)openRoom()});
-$('hfAbout').addEventListener('click',()=>toast('🏄','Shellbreak Surf','An original browser surf game. Catch waves, earn shells, climb the career ladder.'));
+$('hfAbout').addEventListener('click',()=>toast('🏄','Hang 10','An original browser surf game. Catch waves, earn shells, climb the career ladder.'));
 $('hfPrivacy').addEventListener('click',()=>toast('🔒','Privacy','Progress saves in this browser. Signing in stores only a username and your scores online.'));
 $('hfCredits').addEventListener('click',()=>toast('🎨','Credits','Made for the Robertson crew. Built with three.js.'));
 
@@ -2186,7 +2220,8 @@ function showMenus(){if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
 function startGame(){initAudio();let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
-  {const c=coldness();if(c.cold>.8)toast('🥶','Water '+c.temp+'°C today','Your suit is too thin: you’ll paddle and pump slower. Try '+suitFor(c.temp)+' (Locker).');else if(c.hot>1)toast('🥵','Water '+c.temp+'°C today','That suit is very thick for warm water, so paddling is a bit slower. Boardies or a springsuit will do.')}
+  {const c=coldness(),k=dayKey()+SP.id;if(c.cold<=.8&&c.hot<=1){if(save.suitBonus!==k){save.suitBonus=k;setTimeout(()=>{addShells(5);toast('🌡️','Right suit for '+c.temp+'°C water','+5 shells for dressing for the day')},1200)}}
+   else toast(c.cold>.8?'🥶':'🥵','Water '+c.temp+'°C today','Wear '+suitFor(c.temp)+' (Locker) for a small shell bonus. No worries if not.')}
   rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
 $('btnSurf').addEventListener('click',startGame);
 $('poSolo').checked=!!save.paddleOut;$('poSolo').addEventListener('change',e=>{save.paddleOut=e.target.checked;persist()});
@@ -2521,7 +2556,7 @@ function renderAccount(){const c=$('acctCard');c.innerHTML='';const el=(t,cl,tx)
   const u=mk('Username','text','username'),pw=mk('Password','password',acctMode==='login'?'current-password':'new-password');
   if(acctMode==='new'&&save.name&&save.name!=='Surfer')u.value=save.name;
   const msg=el('div','amsg');f.appendChild(msg);
-  f.appendChild(el('p','small',acctMode==='new'?'Pick any username (no email needed). Your shells and gear from this browser come with you.':'Use the username and password you made in Shellbreak.'));
+  f.appendChild(el('p','small',acctMode==='new'?'Pick any username (no email needed). Your shells and gear from this browser come with you.':'Use the username and password you made in Hang 10.'));
   const go2=el('button','btn gold',acctMode==='login'?'Sign in':'Make account');go2.type='submit';f.appendChild(go2);
   const back=el('button','btn ghost','Not now');back.type='button';back.onclick=()=>go('home');f.appendChild(back);
   f.onsubmit=async e=>{e.preventDefault();msg.className='amsg';msg.textContent='…';go2.disabled=true;
@@ -3134,7 +3169,7 @@ const XMAS={};
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshStandardMaterial({color:'#ffd166',emissive:'#ffb000',emissiveIntensity:.8,metalness:.5}));star.position.y=2.65;t.add(star);XMAS.star=star;
   XMAS.orn=[];const cols=['#ff3b4a','#ffd166','#4aa8ff','#ffffff'];for(let i=0;i<22;i++){const h=.5+Math.random()*1.9,r=(.95-h*.33)*.92,a=i*2.4;const o=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:cols[i%4]}));o.position.set(Math.cos(a)*r,h,Math.sin(a)*r);t.add(o);XMAS.orn.push(o)}
   for(const [dx,dz,c] of [[.5,.5,'#c8202a'],[-.5,.4,'#2a62c9'],[.1,.75,'#ffd166']]){const b=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,.32),std(c,.6));b.position.set(dx,.13,dz);t.add(b);const rb=new THREE.Mesh(new THREE.BoxGeometry(.34,.27,.06),std('#ffffff',.5));rb.position.copy(b.position);t.add(rb)}
-  t.scale.setScalar(.85);t.position.set(MENU_POS.x-2.7,MENU_POS.y,MENU_POS.z-2.6);scene.add(t);t.traverse(o=>o.layers.enable(1));XMAS.tree=t}
+  t.scale.setScalar(.85);t.position.set(MENU_POS.x-2.3,sandY(MENU_POS.z-5),MENU_POS.z-5);scene.add(t);t.traverse(o=>o.layers.enable(1));XMAS.tree=t}
 function updateXmas(dt){const t=G.time,p=XMAS.snow.geometry.attributes.position,a=p.array,c=camera.position;
   for(let i=0;i<XMAS.spd.length;i++){a[i*3+1]-=XMAS.spd[i]*dt;a[i*3]+=Math.sin(t*.7+i)*.3*dt;
     if(a[i*3+1]<c.y-6||a[i*3+1]<-1)a[i*3+1]=c.y+18+Math.random()*6;
@@ -3199,7 +3234,7 @@ function tick(dt){G.dt=dt;
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
-G.camPos.set(MENU_POS.x+.2,MENU_POS.y+1.15,MENU_POS.z+4.6);G.camLook.set(MENU_POS.x,MENU_POS.y+1.25,MENU_POS.z-3);
+G.camPos.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);G.camLook.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
 requestAnimationFrame(t=>{last=t;$('loading').remove();requestAnimationFrame(frame)});
 })();
 </script>
