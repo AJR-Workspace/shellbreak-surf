@@ -1,4 +1,73 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* painted home backdrop (home + locker) */
+#homeArt{position:fixed;inset:0;display:none;background:#27325f}
+#homeArt svg{width:100%;height:100%;display:block}
+body.artOn #homeArt{display:block}
+body.artOn #vig{background:radial-gradient(ellipse at 50% 42%,transparent 55%,rgba(20,14,40,.38) 100%)}
+body.artOn #game{background:transparent}
+/* top bar, home style */
+#topbar{background:linear-gradient(180deg,rgba(18,20,42,.55),transparent)}
+.navb{font-style:italic;font-size:20px;padding:10px 14px;letter-spacing:.01em}
+.navb svg{width:22px;height:22px}
+.navb[aria-current="page"]{border-bottom-width:3px;border-bottom-color:#fff}
+#nav{border-bottom:1px solid rgba(255,255,255,.14)}
+.shellWrap{display:flex;align-items:stretch;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.shellWrap .pill{border:0;border-radius:0}
+#earnBtn{border:0;background:#f6f3ec;color:#11202b;font:400 18px var(--display);font-style:italic;padding:0 14px;letter-spacing:.02em}
+#earnBtn:hover{background:#fff}
+/* home: left column of cards */
+#home .left{display:none}
+#homeCol{position:absolute;left:max(24px,env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));bottom:calc(58px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 48px));display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none;padding:4px 4px 6px;margin:-4px}
+#homeCol::-webkit-scrollbar{display:none}
+.hc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;border-radius:14px;overflow:hidden;color:#fff;box-shadow:0 12px 26px rgba(12,10,40,.4),inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .15s,filter .15s}
+.hc:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.hc:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hc .dots{position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.13) 1.1px,transparent 1.6px) 0 0/9px 9px;pointer-events:none}
+.stk{display:inline-block;font:400 19px var(--display);font-style:italic;background:#fff;color:#14182c;padding:3px 12px 4px;border-radius:10px;transform:rotate(-4deg);box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 0 0 2px #14182c;letter-spacing:.02em}
+.stk.sm{font-size:15px;padding:2px 9px 3px}
+.hc.mini .stk{align-self:flex-start}
+@media (max-width:760px){#home #metaCard.show,#home #xmasCard.show{position:fixed;left:16px;right:16px;top:calc(80px + env(safe-area-inset-top,0px));bottom:auto;width:auto;max-width:none;transform:none;z-index:30;max-height:calc(100vh - 150px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}}
+.hc.career{padding:16px 18px 14px;min-height:150px;background:linear-gradient(120deg,#36c27f,#1c9d66 55%,#13805a)}
+.hc.career .tier{position:absolute;right:18px;top:8px;display:flex;align-items:baseline;gap:6px;font-family:var(--display);font-style:italic;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hc.career .tier small{font-size:15px;opacity:.9;letter-spacing:.06em}.hc.career .tier b{font-size:58px;font-weight:400;line-height:1}.hc.career .tier i{font-size:18px;opacity:.9}
+.hc.career .rname{display:block;margin-top:16px;font:400 22px var(--display);font-style:italic}
+.hc.career .bar{display:block;margin:10px 0 8px;height:11px;border-radius:99px;background:rgba(0,0,0,.24);overflow:hidden}
+.hc.career .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fff,#eafff4);box-shadow:0 0 12px rgba(255,255,255,.6)}
+.hc.career .sub{display:block;font:400 18px var(--display);font-style:italic;letter-spacing:.02em}
+.hrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hc.mini{height:128px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.hc.mini b{font:400 25px var(--display);font-style:italic;line-height:.95;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.hc.xm{background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.25),transparent 40%),linear-gradient(160deg,#a2182b,#d9303a 60%,#7a1020)}
+.hc.xm::after{content:'❄';position:absolute;right:12px;top:6px;font-size:46px;opacity:.6;animation:xSpin 9s linear infinite}
+.hc.xm::before{content:'';position:absolute;inset:auto 0 0;height:7px;background:repeating-linear-gradient(-45deg,#fff 0 9px,#ff4d5e 9px 18px)}
+.hc.daily{background:linear-gradient(160deg,#2c3d8c,#4b62cf 65%,#6a5bd1)}
+.hc.daily .ring{align-self:flex-start;font:400 22px var(--display);font-style:italic;background:rgba(0,0,0,.25);border-radius:99px;padding:3px 12px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.hc.contest{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 14px 14px 18px;background:linear-gradient(100deg,#8e1b2a,#c9303a 55%,#e3524a)}
+.hc.contest .tro{width:34px;height:34px}
+.hc.contest b{display:block;font:400 26px var(--display);font-style:italic;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.hc.contest small{display:block;margin-top:4px;font-size:13px;font-weight:800;opacity:.92}
+.hc.contest .go{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:400 34px var(--display);background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+#homeCol #playCard{position:relative;left:auto;bottom:auto;width:auto;margin-top:auto;flex:none;background:rgba(20,22,44,.9);border:0;box-shadow:0 12px 26px rgba(12,10,40,.45),inset 0 0 0 1px rgba(255,255,255,.14);border-radius:14px}
+.gmHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 0}
+.gmHead .lbl{letter-spacing:.18em}
+.gmSeg{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}
+.gmSeg button{border:0;border-radius:8px;background:transparent;padding:5px 10px;font:400 15px var(--display);font-style:italic;color:#fff;opacity:.7}
+.gmSeg button.on{background:#fff;color:#14182c;opacity:1}
+#homeCol .spotArt{margin:10px 14px 0;border-radius:10px;height:110px}
+#homeCol #btnSurf{margin:12px 14px 12px;width:calc(100% - 28px);border-radius:10px;background:#f6f3ec;box-shadow:none;font-style:italic;font-size:44px;padding:10px 20px}
+#homeCol #btnSurf:hover{transform:none;background:#fff}
+#btnSurf .arw{font:900 30px var(--body);font-style:normal}
+#btnSurf .kk{display:flex;align-items:center;gap:14px}
+#homeCol .poToggle{margin:0 14px 12px}
+#home .hstats{display:none}
+#home #xmasCard{display:none}
+#home #xmasCard.show{display:block}
+.hfoot{position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:20px;font-weight:700;font-size:14px}
+.hfoot button{border:0;background:none;color:rgba(255,255,255,.75);padding:0}.hfoot button:hover{color:#fff}
+#home .foot{display:none}
+@media (max-width:1100px){#metaCard{display:none}#metaCard.show{display:grid}}
+@media (max-width:760px){#homeCol{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px))}.hc.career{min-height:120px}.hc.mini{height:96px}.hfoot{gap:12px;font-size:12px;left:16px;right:auto}#earnBtn{display:none}}
+</style></head><body>
 <title>Shellbreak Surf</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -259,6 +328,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #waveLeft .lbl{font-size:10px;opacity:.85}
 #duckBadge{top:calc(104px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-family:var(--display);font-size:20px;color:#04202b;background:linear-gradient(180deg,#bff6ff,#5fd0ff);padding:5px 16px;border-radius:999px;box-shadow:0 0 0 2px rgba(255,255,255,.6),0 0 20px rgba(95,208,255,.8);text-transform:uppercase;pointer-events:none}
 #duckBadge.late{background:linear-gradient(180deg,#ffd0c8,#ff8a75);opacity:.85}
+#duckBadge.soon{background:linear-gradient(180deg,#e9f9ff,#a9dff5);opacity:.9;animation:none}
+#duckBadge:not(.soon):not(.late){animation:duckPulse .5s ease-in-out infinite alternate}@keyframes duckPulse{to{transform:translateX(-50%) scale(1.12)}}
 .poToggle{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:800;font-size:13px;cursor:pointer;line-height:1.3}
 .poToggle small{opacity:.7;font-weight:700}
 .poToggle input{margin-top:2px;accent-color:#ffd166;width:16px;height:16px}
@@ -389,6 +460,83 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
+<div id="homeArt"><svg id="homeArtSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="haSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27325f"/><stop offset=".38" stop-color="#5e5f9e"/><stop offset=".62" stop-color="#c97f9a"/><stop offset=".8" stop-color="#f6ad7b"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient>
+  <radialGradient id="haSun" cx="1050" cy="520" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff4d0" stop-opacity="1"/><stop offset=".08" stop-color="#ffe2a0" stop-opacity=".95"/><stop offset=".3" stop-color="#ffc58a" stop-opacity=".35"/><stop offset="1" stop-color="#ffb07a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="haSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8fc0"/><stop offset=".25" stop-color="#4d7fa8"/><stop offset="1" stop-color="#1f5d7c"/></linearGradient>
+  <linearGradient id="haSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c99a"/><stop offset=".5" stop-color="#e9b98a"/><stop offset="1" stop-color="#c99872"/></linearGradient>
+  <linearGradient id="haFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c7fb4"/><stop offset="1" stop-color="#b597b8"/></linearGradient>
+  <linearGradient id="haMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5f93"/><stop offset="1" stop-color="#7c78a6"/></linearGradient>
+  <linearGradient id="haHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f4f73"/><stop offset="1" stop-color="#2e3c5c"/></linearGradient>
+  <linearGradient id="haWave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0d6"/><stop offset=".6" stop-color="#3a8fa6"/><stop offset="1" stop-color="#2a6f8c"/></linearGradient>
+  <linearGradient id="haShack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9805a"/><stop offset="1" stop-color="#8a5638"/></linearGradient>
+  <filter id="haPaint" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
+  <filter id="haGrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .07 0"/></filter>
+  <filter id="haSoft"><feGaussianBlur stdDeviation="2"/></filter>
+  <g id="haPalm"><path d="M0 0 C6 -60 4 -120 22 -190" fill="none" stroke="#3b2c3c" stroke-width="9" stroke-linecap="round"/>
+   <g fill="#2f3a52"><path d="M22 -190 C-10 -200 -45 -185 -70 -150 C-40 -175 -10 -182 22 -186Z"/><path d="M22 -190 C55 -205 90 -195 112 -160 C85 -182 55 -186 22 -186Z"/><path d="M22 -190 C10 -225 -20 -240 -55 -238 C-22 -228 2 -214 20 -192Z"/><path d="M22 -190 C40 -228 75 -242 105 -236 C72 -226 46 -212 24 -192Z"/><path d="M22 -190 C0 -180 -18 -150 -22 -112 C-10 -148 6 -170 22 -186Z"/><path d="M22 -190 C46 -180 62 -150 64 -116 C54 -150 40 -170 22 -186Z"/></g></g>
+ </defs>
+ <rect width="1600" height="1000" fill="url(#haSky)"/>
+ <g opacity=".09" fill="#fff6d8">
+  <path d="M1050 520 L560 0 L700 0Z"/><path d="M1050 520 L840 0 L940 0Z"/><path d="M1050 520 L1120 0 L1210 0Z"/><path d="M1050 520 L1380 0 L1500 0Z"/><path d="M1050 520 L1600 90 L1600 200Z"/><path d="M1050 520 L1600 330 L1600 400Z"/><path d="M1050 520 L300 0 L410 0Z"/><path d="M1050 520 L0 120 L0 220Z"/>
+ </g>
+ <circle cx="1050" cy="520" r="420" fill="url(#haSun)"/>
+ <circle cx="1050" cy="540" r="54" fill="#fff1cc"/>
+ <g fill="#fbd9cf" opacity=".5" filter="url(#haSoft)"><path d="M120 240 C160 214 220 222 250 230 C280 200 350 204 380 226 C420 216 470 226 490 242 Z"/><path d="M1180 310 C1220 288 1270 292 1300 300 C1330 276 1400 280 1430 298 C1470 292 1510 300 1530 314 Z"/><path d="M660 392 C690 378 730 380 750 386 C780 372 820 376 840 392 Z"/></g><g fill="#ffe9d6" opacity=".35"><path d="M150 240 C200 232 300 236 470 242 L470 246 L140 246Z"/><path d="M1200 312 C1300 304 1420 306 1520 314 L1520 318 L1190 318Z"/></g>
+ <g filter="url(#haPaint)">
+  <path d="M0 560 L60 520 L140 540 L230 470 L320 515 L400 490 L470 530 L560 500 L640 545 L720 560 L1600 560 L1600 600 L0 600Z" fill="url(#haFar)" opacity=".85"/>
+  <path d="M1180 560 L1260 500 L1330 520 L1420 450 L1490 480 L1600 430 L1600 600 L1180 600Z" fill="url(#haFar)" opacity=".9"/>
+  <path d="M0 600 L0 470 C60 455 120 470 170 500 C230 470 300 480 360 520 C420 540 470 560 520 585 L560 600Z" fill="url(#haMid)"/>
+  <path d="M1600 470 C1540 470 1500 490 1460 520 C1410 540 1370 560 1330 585 L1300 600 L1600 600Z" fill="url(#haHead)"/>
+  <g fill="#e9e1f0"><rect x="1520" y="446" width="14" height="44" rx="3"/><rect x="1516" y="438" width="22" height="11" rx="3" fill="#ffd68a"/><path d="M1514 438 L1527 425 L1540 438Z" fill="#c95b5b"/></g>
+  <rect x="0" y="590" width="1600" height="200" fill="url(#haSea)"/>
+  <rect x="0" y="590" width="1600" height="14" fill="#d9a7b4" opacity=".55"/>
+  <g stroke="#ffe7b8" stroke-linecap="round" opacity=".6"><path d="M1035 604 h30" stroke-width="3"/><path d="M1025 616 h50" stroke-width="3"/><path d="M1040 628 h24" stroke-width="2"/><path d="M1015 642 h66" stroke-width="3"/><path d="M1030 660 h40" stroke-width="2"/><path d="M1005 676 h80" stroke-width="2"/><path d="M1022 694 h52" stroke-width="2"/><path d="M995 712 h100" stroke-width="2"/><path d="M1010 734 h70" stroke-width="2"/></g>
+  <g stroke="#cfe8f0" stroke-width="2" stroke-linecap="round" opacity=".45" fill="none"><path d="M60 640 h120 M260 655 h70 M420 630 h150 M700 650 h90 M860 636 h60 M1180 646 h130 M1380 662 h110 M120 700 h90 M520 712 h140 M940 690 h110 M1240 720 h150"/></g>
+  <path d="M560 690 C640 640 720 625 820 628 C900 630 960 650 1010 690 L1010 708 L560 708Z" fill="url(#haWave)"/>
+  <path d="M820 628 C870 626 930 640 975 668 C990 678 1000 688 1006 696 C990 690 975 686 958 690 C940 700 930 706 900 704 C930 690 920 670 890 660 C860 652 838 646 820 628Z" fill="#f4fbff" opacity=".95"/>
+  <path d="M560 707 C700 711 860 713 1010 707 C980 714 900 718 760 717 C680 716 610 713 560 707Z" fill="#f4fbff" opacity=".75"/>
+  <path d="M0 770 C220 742 420 760 640 752 C900 742 1150 770 1600 748 L1600 1000 L0 1000Z" fill="url(#haSand)"/>
+  <path d="M0 772 C220 745 420 762 640 754 C900 744 1150 772 1600 750 L1600 768 C1150 792 900 764 640 774 C420 782 220 766 0 790Z" fill="#9fc7c9" opacity=".65"/>
+  <path d="M0 790 C220 766 420 782 640 774 C900 764 1150 792 1600 768" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <path d="M0 805 C260 786 460 798 700 792 C960 786 1180 806 1600 790" fill="none" stroke="#f9e6c8" stroke-width="3" opacity=".6"/>
+
+  <g fill="#d9a882" opacity=".55"><ellipse cx="720" cy="880" rx="7" ry="3"/><ellipse cx="740" cy="870" rx="7" ry="3"/><ellipse cx="755" cy="858" rx="7" ry="3"/><ellipse cx="776" cy="848" rx="7" ry="3"/><ellipse cx="790" cy="836" rx="6" ry="3"/><ellipse cx="812" cy="828" rx="6" ry="3"/><ellipse cx="826" cy="818" rx="6" ry="2.5"/><ellipse cx="846" cy="810" rx="6" ry="2.5"/></g>
+  <g fill="#fff3e3" opacity=".8"><path d="M560 930 c6 -8 14 -8 18 0 z"/><path d="M1210 905 c5 -7 12 -7 16 0 z"/><circle cx="430" cy="900" r="3"/><circle cx="980" cy="960" r="3"/><path d="M260 950 l8 -5 l8 5 z"/></g>
+  <g stroke="#7f8a52" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"><path d="M20 990 l-6 -30 M28 990 l4 -34 M36 990 l12 -26 M600 1000 l-4 -22 M606 1000 l6 -24 M1560 990 l-8 -28 M1570 990 l2 -36 M1580 990 l10 -24"/></g>
+  <g transform="translate(560 860) rotate(-12)"><path d="M0 0 C-14 -50 -12 -120 0 -150 C12 -120 14 -50 0 0Z" fill="#f4f1ea"/><path d="M0 -4 L0 -146" stroke="#ff6b57" stroke-width="4"/></g>
+  <g fill="none" stroke="#d8a27d" stroke-width="5" stroke-linecap="round" opacity=".5"><path d="M1600 900 C1350 880 1180 850 1080 830"/><path d="M1600 925 C1340 905 1170 870 1070 845"/></g>
+ </g>
+ <g filter="url(#haPaint)">
+  <use href="#haPalm" transform="translate(150 820) scale(1.25)"/>
+  <use href="#haPalm" transform="translate(70 800) scale(-.95 .95)"/>
+  <use href="#haPalm" transform="translate(1440 830) scale(-1.3 1.3)"/>
+  <use href="#haPalm" transform="translate(1530 815) scale(1 1)"/>
+  <use href="#haPalm" transform="translate(255 600) scale(.4)"/><use href="#haPalm" transform="translate(300 590) scale(-.35 .35)"/><use href="#haPalm" transform="translate(1390 585) scale(.38)"/>
+  <g transform="translate(1180 690)">
+   <rect x="0" y="40" width="170" height="110" fill="url(#haShack)"/>
+   <g stroke="#7a4a30" stroke-width="2" opacity=".6"><path d="M0 62 h170 M0 86 h170 M0 110 h170 M0 134 h170"/></g>
+   <path d="M-22 46 L85 -6 L192 46Z" fill="#6b4a3e"/><path d="M-22 46 L85 -6 L192 46" fill="none" stroke="#e8c98f" stroke-width="5"/>
+   <rect x="58" y="78" width="54" height="72" fill="#4a2f24"/><rect x="18" y="72" width="30" height="26" fill="#ffd68a"/><rect x="122" y="72" width="30" height="26" fill="#ffd68a"/>
+   <rect x="40" y="18" width="90" height="22" rx="4" fill="#f4efe4"/><text x="85" y="35" font-family="Lilita One,Arial Black,sans-serif" font-size="16" text-anchor="middle" fill="#c4562f">SURF</text>
+   <g stroke="#ffe08a" stroke-width="2" fill="none"><path d="M-20 46 C20 60 60 60 85 50 C110 60 150 60 190 46"/></g>
+   <g><circle cx="0" cy="52" r="4" fill="#ff6b57"/><circle cx="30" cy="57" r="4" fill="#ffd23f"/><circle cx="60" cy="57" r="4" fill="#3fa8ff"/><circle cx="110" cy="57" r="4" fill="#7ee08a"/><circle cx="140" cy="57" r="4" fill="#ff8fb8"/><circle cx="170" cy="52" r="4" fill="#ffd23f"/></g>
+  </g>
+  <g transform="translate(1365 700)">
+   <rect x="0" y="40" width="8" height="112" fill="#6b4a3e"/><rect x="60" y="40" width="8" height="112" fill="#6b4a3e"/><rect x="-4" y="70" width="76" height="8" fill="#7a5a48"/>
+   <path d="M6 30 C2 70 4 110 12 150 L20 150 C14 110 14 70 18 30Z" fill="#ff6b57"/><path d="M22 20 C18 70 20 110 26 150 L34 150 C30 110 32 70 34 20Z" fill="#ffd23f"/><path d="M38 34 C34 70 36 110 40 150 L48 150 C46 110 48 70 50 34Z" fill="#5fd0ff"/><path d="M52 26 C50 70 52 110 56 150 L64 150 C62 110 64 70 64 26Z" fill="#f4f1ea"/>
+  </g>
+  <g transform="translate(330 760)">
+   <path d="M0 0 L-4 -70" stroke="#e9e1d6" stroke-width="4"/><path d="M-60 -64 C-30 -96 30 -96 52 -76Z" fill="#ff6b57"/><path d="M-60 -64 C-40 -72 -20 -74 -4 -72 C14 -74 34 -74 52 -76" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+   <rect x="-70" y="-6" width="60" height="10" rx="3" fill="#13a7a0" transform="rotate(-6)"/>
+  </g>
+  <g transform="translate(470 790)"><path d="M0 0 L2 -58" stroke="#e9e1d6" stroke-width="4"/><path d="M-46 -54 C-20 -82 30 -80 46 -60Z" fill="#ffd23f"/></g>
+  <g transform="translate(1000 640)" fill="#2f3a52"><path d="M0 0 l8 -3 l8 3 l-8 -1Z"/><path d="M40 -30 l7 -3 l7 3 l-7 -1Z"/><path d="M-60 -50 l9 -4 l9 4 l-9 -1Z"/></g>
+ </g>
+ <rect width="1600" height="1000" filter="url(#haGrain)"/>
+</svg>
+</div>
 <canvas id="game" aria-label="Surfing game view"></canvas><div id="vig" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -418,31 +566,33 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <button class="navb" data-go="controls" type="button"><svg><use href="#i-help"/></svg><span>How to play</span></button>
   </nav>
   <button id="acctBtn" type="button" aria-label="Your account"><i class="dot"></i><svg><use href="#i-user"/></svg><span id="acctName">Sign in</span></button>
+  <button class="iconbtn" id="friendsBtn" type="button" aria-label="Play with friends" title="Play with friends"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 4.6a3.4 3.4 0 010 6.8M18 14.4c2 .8 3.2 2.6 3.6 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button class="iconbtn" id="mute" type="button" aria-label="Turn sound off"><svg><use href="#i-sound"/></svg></button>
-  <div class="pill" id="shellHud" title="Shells"><svg><use href="#shell"/></svg><span id="shellCount">0</span></div>
+  <div class="shellWrap"><div class="pill" id="shellHud" title="Shells"><svg><use href="#shell"/></svg><span id="shellCount">0</span></div><button id="earnBtn" type="button" title="Ways to earn shells today">+ Earn</button></div>
 </header>
 
 <section class="screen" id="home">
-  <div class="left">
-    <h1 class="brand">Shellbreak<span>Surf</span></h1>
-    <div class="tiles">
-      <button class="tile av" type="button" data-go="avatar"><svg class="art"><use href="#i-user"/></svg><b>Avatar</b><small>Hair, gear, colours</small></button>
-      <button class="tile bd" type="button" data-go="board"><svg class="art"><use href="#i-board"/></svg><b>Board</b><small>Shapes and artwork</small></button>
-      <button class="tile fr" type="button" id="roomTile"><svg class="art"><use href="#i-wave"/></svg><b id="roomTileT">Play with friends</b><small id="roomTileS">Make a room or join one with a 4-letter code</small></button>
+  <h1 class="brand" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Shellbreak Surf</h1>
+  <div id="homeCol">
+    <button class="hc career" id="hcCareer" type="button" data-go="career"><span class="dots"></span><span class="stk">Career</span>
+      <span class="tier"><small>RANK</small><b id="hcTier">1</b><i id="hcOf">/ 9</i></span>
+      <span class="rname" id="hcRank">Grom</span><span class="bar"><i id="hcBar" style="width:0%"></i></span><span class="sub" id="hcNext">80 CP to Local hero</span></button>
+    <div class="hrow">
+      <button class="hc mini xm" id="hcXmas" type="button"><span class="stk sm">New</span><b>Holiday<br>Swell</b></button>
+      <button class="hc mini daily" id="hcDaily" type="button"><span class="dots"></span><span class="ring" id="hcDailyN">0/3</span><b>Daily<br>challenges</b></button>
     </div>
-    <div class="card stat">
-      <div><span class="lbl">Best here</span><b id="stBest">0</b></div>
-      <div><span class="lbl">Waves</span><b id="stWaves">0</b></div>
-      <div><span class="lbl">Gear owned</span><b id="stGear">0</b></div>
-    </div>
-  </div>
+    <button class="hc contest" id="hcContest" type="button"><span class="dots"></span><svg class="tro"><use href="#i-trophy"/></svg><span><b id="hcContestName">Contest</b><small id="hcContestSub">5 minutes · best two waves count · surfers at your level</small></span><span class="go">›</span></button>
   <div class="card" id="playCard">
-    <div class="spotArt"><canvas id="spotCanvas" width="720" height="240"></canvas>
-      <div class="meta"><div id="homeSpot"><span class="lbl">Oʻahu, Hawaiʻi</span><br><b>Banzai Pipeline</b><span id="homeReport"></span></div><button class="change" type="button" data-go="spots">Change spot</button></div>
+      <div class="gmHead"><span class="lbl">Game mode</span><div class="gmSeg"><button type="button" class="on" id="gmSolo">Solo</button><button type="button" id="roomTile"><span id="roomTileT">With friends</span><small id="roomTileS" hidden></small></button></div></div>
+      <div class="spotArt"><canvas id="spotCanvas" width="720" height="240"></canvas>
+        <div class="meta"><div id="homeSpot"><span class="lbl">Oʻahu, Hawaiʻi</span><br><b>Banzai Pipeline</b><span id="homeReport"></span></div><button class="change" type="button" data-go="spots">Change spot</button></div>
+      </div>
+      <button id="btnSurf" type="button">SURF <span class="kk"><span class="k">ENTER</span><span class="arw">↗</span></span></button>
+      <label class="poToggle"><input type="checkbox" id="poSolo"> <span>Paddle out from the beach <small>(paddle over waves or press <kbd>E</kbd> to duck-dive)</small></span></label>
     </div>
-    <button id="btnSurf" type="button">SURF <span class="k">ENTER</span></button>
-    <label class="poToggle"><input type="checkbox" id="poSolo"> <span>Paddle out from the beach <small>(paddle over waves or press <kbd>E</kbd> to duck-dive)</small></span></label>
   </div>
+  <div class="hstats"><b id="stBest">0</b><b id="stWaves">0</b><b id="stGear">0</b></div>
+
   <div class="card" id="xmasCard">
     <button class="xHead" type="button" id="xHead"><span class="xSnow">❄</span><span><small>New update</small><b>Holiday Swell</b></span><span class="xSnow">❄</span></button>
     <div class="xBody">
@@ -456,6 +606,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     </div>
   </div>
   <div class="card" id="metaCard"><div id="metaTabs"><button type="button" data-t="today">Today</button><button type="button" data-t="badges">Badges</button><button type="button" data-t="scores">Scores</button><button type="button" data-t="faves">⭐ Faves</button></div><div id="metaBody"></div></div>
+  <nav class="hfoot" aria-label="More"><button type="button" id="hfAbout">About</button><button type="button" data-go="controls">How to play</button><button type="button" id="hfUpdates">Updates</button><button type="button" id="hfPrivacy">Privacy</button><button type="button" id="hfCredits">Credits</button></nav>
   <p class="foot" id="homeFoot">Best on a computer with a keyboard. Your shells and gear save in this browser.</p>
 </section>
 <div id="nameTag"></div>
@@ -696,7 +847,7 @@ function shapeStats(){const eq=save.eq,b=ITEM[eq.shape]||ITEM.shortboard,d=board
 
 /* ================= Renderer ================= */
 const canvas=$('game');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
@@ -758,13 +909,18 @@ const POST=(()=>{if(!GFX.post)return null;
       bright.uniforms.tD.value=main.texture;pass(bright,a);
       for(const k of [1,2.2]){blur.uniforms.tD.value=a.texture;blur.uniforms.uDir.value.set(k/this.q,0);pass(blur,b);blur.uniforms.tD.value=b.texture;blur.uniforms.uDir.value.set(0,k/this.r);pass(blur,a)}
       comp.uniforms.tS.value=main.texture;comp.uniforms.tB.value=a.texture;comp.uniforms.uT.value=t%10;pass(comp,null)}}})();
-function renderFrame(now){if(POST&&GFX.post)POST.render(now*.001);else{renderer.setRenderTarget(null);renderer.render(scene,camera)}}
+// on the home and locker screens the painted beach sits behind the page and only your surfer (layer 1) is drawn on top
+function homeArtOn(){return G.mode!=='play'&&(!$('home').hidden||!$('locker').hidden)}
+let artWas=null;
+function renderFrame(now){const art=homeArtOn();if(art!==artWas){artWas=art;document.body.classList.toggle('artOn',art)}
+  if(art){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);camera.layers.set(1);renderer.render(scene,camera);camera.layers.set(0);return}
+  if(POST&&GFX.post)POST.render(now*.001);else{renderer.setRenderTarget(null);renderer.render(scene,camera)}}
 // keep it smooth: if frames are slow for a few seconds, drop post, then shadows, then resolution
 function gfxWatch(dt){if(G.mode!=='play')return;if(dt>.034)GFX.slow+=dt;else GFX.slow=Math.max(0,GFX.slow-dt*.5);
   if(GFX.slow>2.5){GFX.slow=0;if(GFX.post&&POST){GFX.post=false}else if(GFX.shadows){GFX.shadows=false;sunLight.castShadow=false}else if(renderer.getPixelRatio()>1){renderer.setPixelRatio(1);resize()}}}
 
 const hemi=new THREE.HemisphereLight(0xdcefff,0x2c5d52,0.85);scene.add(hemi);
-const sunLight=new THREE.DirectionalLight(0xfff0d8,2.2);sunLight.position.copy(SUN_DIR).multiplyScalar(100);scene.add(sunLight);
+const sunLight=new THREE.DirectionalLight(0xfff0d8,2.2);sunLight.position.copy(SUN_DIR).multiplyScalar(100);scene.add(sunLight);hemi.layers.enable(1);sunLight.layers.enable(1);
 /* realism: soft sun shadows that follow the surfer, sky reflections on everything, bloom + film grade */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 sunLight.castShadow=true;sunLight.shadow.mapSize.set(1024,1024);{const c=sunLight.shadow.camera;c.left=-9;c.right=9;c.top=9;c.bottom=-9;c.near=60;c.far=140}
@@ -1426,7 +1582,7 @@ function poseSurfer(S,mode,t,o={}){
 
 /* ================= Game state ================= */
 let surfer=null;
-function rebuildSurfer(eq){if(surfer){scene.remove(surfer.root);surfer.root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}surfer=buildSurfer(withStickers(eq));surfer.root.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(surfer.root)}
+function rebuildSurfer(eq){if(surfer){scene.remove(surfer.root);surfer.root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}surfer=buildSurfer(withStickers(eq));surfer.root.traverse(o=>o.layers.enable(1));surfer.root.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(surfer.root)}
 const keys={};
 // friend room state (filled in by the Rooms section further down)
 const ROOM={on:false,code:'',ch:null,me:null,peers:{},clock:{timer:6,q:[],setN:0,setI:0,n:0},pending:null,taken:{},scores:{},isHost:()=>false};
@@ -1452,7 +1608,7 @@ function updateZone(){const show=G.mode==='play'&&G.phase==='paddle';zoneGrp.vis
   for(const g of buoys){const u=g.userData,h=heightAt(u.x,u.z);g.position.set(u.x,h,u.z);g.rotation.set(Math.sin(G.time*1.3+u.ph)*.12,u.ph,Math.cos(G.time*1.1+u.ph)*.12)}}
 function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)}
 function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.prevRel=99;
-  if(paddleOutOn()){G.pz=ZONE.z+36;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
+  if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(600,1200);// a rogue wave turns up every 10 to 20 minutes
 function newSet(){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.random()*(n-1));W.queue=[];W.setN=n;W.setI=0;
@@ -1734,8 +1890,10 @@ function updateAir(dt,st){
 /* ================= Paddling ================= */
 // duck dive: push the nose under just before the whitewater hits; too late once it's right on you
 function duckWindow(){if(!G.paddlingOut||G.duckT>0||G.washT>0||W.state==='idle')return 0;const rel=G.pz-W.crestZ;if(rel<-.5)return 0;
-  const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3;if(!white&&p.H<1.2)return 0;return rel>1.1&&rel<6.5*WSF?1:rel>-.5&&rel<=1.1?2:0}
-function tryDuck(){const w=duckWindow();if(w===1){const tti=(G.pz-W.crestZ)/Math.max(1.5,W.speed+G.pspeed);G.duckT=clamp(tti+.7,1.1,2.2);G.duckLen=G.duckT;G.pspeed*=.5;sfx('splash');const y=heightAt(G.px,G.pz);burst(G.px,y,G.pz,0,2,0,30,2,.8)}else if(w===2)popup('Too late to duck-dive!',null,true);else if(G.paddlingOut)popup('Duck-dive just before a wave reaches you',null,true)}
+  const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3;if(!white&&p.H<1.2)return 0;
+  // the window is about time, not distance: from ~1.8 s before the wave reaches you until the last moment
+  const tti=rel/Math.max(2,W.speed+Math.max(0,-Math.cos(G.heading))*G.pspeed);return tti>.12&&tti<1.8?1:tti<=.12?2:tti<4.5?3:0}
+function tryDuck(){const w=duckWindow();if(w===3){popup('Wait for it… press E just before it hits',null,true);return}if(w===1){const tti=(G.pz-W.crestZ)/Math.max(1.5,W.speed+G.pspeed);G.duckT=clamp(tti+.7,1.1,2.2);G.duckLen=G.duckT;G.pspeed*=.5;sfx('splash');const y=heightAt(G.px,G.pz);burst(G.px,y,G.pz,0,2,0,30,2,.8)}else if(w===2)popup('Too late to duck-dive!',null,true);else if(G.paddlingOut)popup('Duck-dive just before a wave reaches you',null,true)}
 function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.prevRel;G.prevRel=rel;if(W.state==='idle'||!(prev>0&&rel<=0))return;
   const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3,y=heightAt(G.px,G.pz);
   if(G.duckT>0){popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);return}
@@ -1743,7 +1901,7 @@ function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.pr
   else if(p.H>1.2){G.overT=.9;if(!keys['w']){G.washT=.6;G.washV=3}else popup('Paddled over it',null,false)}}
 function updatePaddle(dt){G.padK=shapeStats().paddle;
   if(G.paddlingOut&&Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r){G.paddlingOut=false;popup("You're out the back. Catch one!",null,false)}
-  {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.innerHTML=w===2?'Too late to duck':'<kbd>E</kbd> Duck-dive'}
+  {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.classList.toggle('soon',w===3);b.innerHTML=w===2?'Too late to duck':w===3?'Wave coming! Get ready to press <kbd>E</kbd>':'Press <kbd>E</kbd> to duck-dive now!'}
   if(G.duckT>0)G.duckT-=dt;if(G.overT>0)G.overT-=dt;
   if(G.washT>0){G.washT-=dt;G.pz+=G.washV*dt;G.washV*=1-1.5*dt;G.pz=clamp(G.pz,-60,SHORE_Z-8);waveHits(dt);
     if(W.state==='done'&&!W.caught){W.doneT+=dt;if(W.doneT>2.5){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:rnd(12,17)}}
@@ -2001,7 +2159,22 @@ for(const el of document.querySelectorAll('[data-go]'))el.addEventListener('clic
 $('acctBtn').addEventListener('click',()=>{if(G.mode==='play')return;openAccount()});
 $('roomTile').addEventListener('click',()=>openRoom());
 $('pLeave').addEventListener('click',()=>{roomLeave();setPaused(false)});
-function refreshHome(){refreshMeta();refreshXmas();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=(careerRank()?'#'+careerRank()+' ':'')+(save.name||'Surfer')}
+function refreshHome(){refreshMeta();refreshXmas();$('stBest').textContent=(save.best[SP.id]||0).toLocaleString();$('stWaves').textContent=save.waves||0;$('stGear').textContent=save.owned.length;$('nameTag').textContent=(careerRank()?'#'+careerRank()+' ':'')+(save.name||'Surfer');renderHomeCards()}
+function renderHomeCards(){try{const i=ladderIdx(),L=LADDER,nx=L[i+1];$('hcTier').textContent=i+1;$('hcOf').textContent='/ '+L.length;$('hcRank').textContent=L[i][0];
+  $('hcBar').style.width=(nx?Math.max(3,Math.min(100,(CR.cp-L[i][1])/(nx[1]-L[i][1])*100)):100)+'%';$('hcNext').textContent=nx?(nx[1]-CR.cp)+' CP to '+nx[0]:'Top of the ladder';
+  ensureDaily();$('hcDailyN').textContent=M.daily.ch.filter(c=>c.done).length+'/'+M.daily.ch.length;$('hcContestName').textContent=contestName()}catch(e){}}
+function homePanel(id,tab){const c=$(id),on=!c.classList.contains('show');$('xmasCard').classList.remove('show');$('metaCard').classList.remove('show');if(on){c.classList.add('show');if(tab){metaTab=tab;refreshMeta()}if(id==='xmasCard')c.classList.add('open')}}
+document.addEventListener('pointerdown',e=>{for(const id of ['xmasCard','metaCard']){const c=$(id);if(c.classList.contains('show')&&!c.contains(e.target)&&!e.target.closest('#hcXmas,#hcDaily,#hfUpdates,#earnBtn'))c.classList.remove('show')}});
+$('hcXmas').addEventListener('click',()=>homePanel('xmasCard'));$('hfUpdates').addEventListener('click',()=>homePanel('xmasCard'));
+$('hcDaily').addEventListener('click',()=>homePanel('metaCard','today'));
+$('earnBtn').addEventListener('click',()=>{if(G.mode==='play')return;go('home');homePanel('metaCard','today')});
+$('hcContest').addEventListener('click',()=>{if(G.mode!=='play')contestStart()});
+$('friendsBtn').addEventListener('click',()=>openRoom());
+$('gmSolo').addEventListener('click',()=>{if(ROOM.on)openRoom()});
+$('hfAbout').addEventListener('click',()=>toast('🏄','Shellbreak Surf','An original browser surf game. Catch waves, earn shells, climb the career ladder.'));
+$('hfPrivacy').addEventListener('click',()=>toast('🔒','Privacy','Progress saves in this browser. Signing in stores only a username and your scores online.'));
+$('hfCredits').addEventListener('click',()=>toast('🎨','Credits','Made for the Robertson crew. Built with three.js.'));
+
 function showMenus(){if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
@@ -2710,7 +2883,7 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
 async function roomLeave(quiet){const ch=ROOM.ch;ROOM.on=false;ROOM.ch=null;ROOM.code='';for(const id in ROOM.peers)dropPeer(id);ROOM.peers={};W.remote=null;ROOM.pending=null;
   if(ch){try{await ch.untrack();await sbClient.removeChannel(ch)}catch(_){}}
   $('roomHud').hidden=true;$('chat').hidden=true;ROOM.heat=null;$('heatCard').hidden=true;refreshRoomTile();lobbyTrack();if(!quiet){toast('👋','Left the room','Back to solo surfing');if(!$('room').hidden)renderRoom()}}
-function refreshRoomTile(){$('roomTileT').textContent=ROOM.on?'Room '+ROOM.code:'Play with friends';$('roomTileS').textContent=ROOM.on?Object.keys(ROOM.peers).length+1+' surfer'+(Object.keys(ROOM.peers).length?'s':'')+' · tap for the room':'Make a room or join one with a 4-letter code'}
+function refreshRoomTile(){$('gmSolo').classList.toggle('on',!ROOM.on);$('roomTile').classList.toggle('on',!!ROOM.on);$('roomTileT').textContent=ROOM.on?'Room '+ROOM.code:'With friends';$('roomTileS').textContent=ROOM.on?Object.keys(ROOM.peers).length+1+' surfer'+(Object.keys(ROOM.peers).length?'s':'')+' · tap for the room':'Make a room or join one with a 4-letter code'}
 // ----- presence: build/remove friends' surfers
 function peerColor(id){const ids=roomMembers().map(m=>m.id);const i=ids.indexOf(id);return PCOLS[(i<0?ids.length:i)%PCOLS.length]}
 function nameSprite(name,col){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='900 34px Nunito, sans-serif';const w=Math.min(250,g.measureText(name).width+36);
@@ -2934,7 +3107,7 @@ const XMAS={};
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshStandardMaterial({color:'#ffd166',emissive:'#ffb000',emissiveIntensity:.8,metalness:.5}));star.position.y=2.65;t.add(star);XMAS.star=star;
   XMAS.orn=[];const cols=['#ff3b4a','#ffd166','#4aa8ff','#ffffff'];for(let i=0;i<22;i++){const h=.5+Math.random()*1.9,r=(.95-h*.33)*.92,a=i*2.4;const o=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:cols[i%4]}));o.position.set(Math.cos(a)*r,h,Math.sin(a)*r);t.add(o);XMAS.orn.push(o)}
   for(const [dx,dz,c] of [[.5,.5,'#c8202a'],[-.5,.4,'#2a62c9'],[.1,.75,'#ffd166']]){const b=new THREE.Mesh(new THREE.BoxGeometry(.32,.26,.32),std(c,.6));b.position.set(dx,.13,dz);t.add(b);const rb=new THREE.Mesh(new THREE.BoxGeometry(.34,.27,.06),std('#ffffff',.5));rb.position.copy(b.position);t.add(rb)}
-  t.scale.setScalar(.85);t.position.set(MENU_POS.x-2.7,MENU_POS.y,MENU_POS.z-2.6);scene.add(t);XMAS.tree=t}
+  t.scale.setScalar(.85);t.position.set(MENU_POS.x-2.7,MENU_POS.y,MENU_POS.z-2.6);scene.add(t);t.traverse(o=>o.layers.enable(1));XMAS.tree=t}
 function updateXmas(dt){const t=G.time,p=XMAS.snow.geometry.attributes.position,a=p.array,c=camera.position;
   for(let i=0;i<XMAS.spd.length;i++){a[i*3+1]-=XMAS.spd[i]*dt;a[i*3]+=Math.sin(t*.7+i)*.3*dt;
     if(a[i*3+1]<c.y-6||a[i*3+1]<-1)a[i*3+1]=c.y+18+Math.random()*6;
