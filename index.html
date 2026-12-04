@@ -1258,19 +1258,27 @@ function applySpot(sp){
    curl: how hollow it barrels. thick: how far the lip throws. peel: how fast it breaks down the line.
    spray = how much offshore spray feathers off the lip, heavy = how thick and white the throwing lip is, roll = a soft wave whose crest crumbles over instead of barrelling.
    optional: tube = how far the barrel runs ahead of the curl, hold = how hollow even the open sections stay, run = how slowly the wave walks to the beach (longer rides). */
+/* wave kinds: each one breaks and rides differently. curl = how hollow it can get (rollers never barrel), onset = how gradually the lip pitches, face = how wide (gentle) the face is, power = push in the pocket, stand = how long the wall holds before it breaks, peel = break speed, bowl = how much the section jacks up at the curl, close = how fast a barrel shuts on you, soft = whitewater you can ride in front of */
+const KINDS={
+ roller:{label:'Roller',tip:'soft rolling wave. No barrels: carve the shoulder and ride the foam.',curl:.1,onset:14,face:1.8,power:.6,stand:1.45,peel:.78,bowl:0,thick:.7,close:1,soft:1,speed:.86,appr:3.9},
+ wall:{label:'Wall',tip:'long open walls. Hold your line, carve and boost off the lip.',curl:.72,onset:7,face:1.12,power:1,stand:1.05,peel:1,bowl:.06,thick:1,close:1,soft:0,speed:1,appr:4.3},
+ barrel:{label:'Barrel',tip:'stands up, holds, then throws. Pull in and tuck (Space).',curl:1,onset:6,face:.95,power:1.12,stand:.9,peel:1,bowl:.16,thick:1.05,close:1,soft:0,speed:1.04,appr:4.5},
+ slab:{label:'Slab',tip:'jacks up out of deep water and throws hard. Commit early!',curl:1,onset:3.5,face:.66,power:1.45,stand:.35,peel:1.12,bowl:.6,thick:1.2,close:1.45,soft:0,speed:1.1,appr:5.3,slab:1},
+ beach:{label:'Beach break',tip:'short punchy peaks that close out fast. Get a quick one.',curl:.88,onset:5.5,face:.92,power:1.08,stand:.6,peel:.95,bowl:.12,thick:1,close:1.15,soft:0,speed:1,appr:4.6,len:65}};
+function KD(sp){sp=sp||SP;return KINDS[sp.kind]||KINDS[(sp.roll||0)>=.8?'roller':sp.curl>=1.15?'slab':sp.curl>=.95?'barrel':'wall']}
 const SPOTS=[
- {id:'pipeline',name:'Banzai Pipeline',where:'Oʻahu, Hawaiʻi',lat:21.66,lon:-158.05,dir:0,ft:[6,15],curl:1,thick:1,peel:10.5,spray:0.9,heavy:1,pal:'tropical',scene:'jungle',temp:25,desc:'The most famous barrel in the world. Pipeline goes left and Backdoor goes right, over a shallow lava reef off Ehukai Beach.',facts:['A-frame','Barrel','Reef']},
- {id:'jaws',name:'Peʻahi (Jaws)',where:'Maui, Hawaiʻi',lat:20.94,lon:-156.3,dir:-1,ft:[25,45],curl:.72,thick:1.2,peel:12,spray:1,heavy:1.1,pal:'tahiti',scene:'greenCliffs',temp:24,desc:'Outer-reef giants under green cliffs. A huge, fast right with a giant face to draw lines on.',facts:['Right','Giant','Reef']},
- {id:'teahupoo',name:'Teahupoʻo',where:'Tahiti',lat:-17.85,lon:-149.27,dir:1,ft:[6,14],curl:1.2,thick:1.5,peel:11.5,spray:1,heavy:1.35,pal:'tahiti',scene:'mountains',temp:27,desc:'The heaviest left on the planet. The lip is almost as thick as the wave is tall.',facts:['Left','Heavy','Barrel']},
- {id:'mavericks',name:'Mavericks',where:'California, USA',lat:37.49,lon:-122.5,dir:-1,ft:[18,35],curl:.6,thick:1.15,peel:11,spray:0.75,heavy:1,roll:0.2,pal:'cold',scene:'rock',temp:12,desc:'Cold, grey and enormous. A big-wave right that breaks far off the rocks near Half Moon Bay.',facts:['Right','Big wave','Cold']},
- {id:'nazare',name:'Nazaré',where:'Portugal',lat:39.6,lon:-9.07,dir:0,ft:[25,60],curl:.45,thick:1,peel:9,spray:0.6,heavy:0.85,roll:0.55,pal:'atlantic',scene:'nazare',temp:15,desc:'The tallest waves ever ridden, pushed up by an undersea canyon. A moving mountain of water with a lighthouse watching.',facts:['A-frame','Giant','Beach']},
- {id:'snapper',name:'Snapper Rocks',where:'Gold Coast, Australia',lat:-28.16,lon:153.55,dir:-1,ft:[3,6],curl:.75,thick:.9,peel:13,spray:0.6,heavy:0.65,pal:'gold',scene:'town',temp:23,desc:'A long, fast right-hand point break. Speed down the line and pull into little sand barrels.',facts:['Right','Point','Fast']},
- {id:'uluwatu',name:'Uluwatu',where:'Bali, Indonesia',lat:-8.81,lon:115.09,dir:1,ft:[4,9],curl:.68,thick:.95,peel:12,spray:0.65,heavy:0.7,pal:'tahiti',scene:'limestone',temp:28,desc:'Long lefts peeling below pale limestone cliffs. Great walls for big turns.',facts:['Left','Reef','Walls']},
- {id:'jbay',name:'Jeffreys Bay',where:'South Africa',lat:-34.05,lon:24.93,dir:-1,ft:[4,9],curl:.7,thick:.95,peel:14.5,spray:0.7,heavy:0.7,pal:'cape',scene:'scrub',temp:19,desc:'One of the longest, most perfect rights anywhere. It runs and runs, so keep your speed up.',facts:['Right','Point','Long']},
- {id:'cloudbreak',name:'Cloudbreak',where:'Fiji',lat:-17.86,lon:177.19,dir:1,ft:[6,12],curl:.88,thick:1.05,peel:12.5,spray:0.85,heavy:0.95,pal:'tahiti',scene:'jungle',temp:27,desc:'A powerful left on a reef far out at sea. Fast, hollow sections and warm blue water.',facts:['Left','Reef','Hollow']},
- {id:'hossegor',name:'Hossegor',where:'France',lat:43.66,lon:-1.44,dir:0,ft:[3,8],curl:.9,thick:1.05,peel:10,spray:0.7,heavy:0.9,pal:'biscay',scene:'dunes',temp:18,desc:'Punchy beach-break peaks that go left and right, with sand dunes and pine forest behind.',facts:['A-frame','Beach','Punchy']},
- {id:'skeleton',name:'Skeleton Bay',where:'Namibia',lat:-22.9,lon:14.4,dir:1,ft:[4,8],curl:1,thick:1.15,peel:16,tube:1.7,hold:.9,run:.7,spray:0.85,heavy:1,pal:'namib',scene:'desert',temp:16,desc:'One of the longest left barrels on earth: a sand point that runs for over a kilometre, with nothing but desert dunes on the shore.',facts:['Left','Point','Endless']},
- {id:'malibu',name:'Malibu',where:'California, USA',lat:34.03,lon:-118.68,dir:-1,ft:[2,4],curl:.22,thick:.8,peel:9,spray:0.3,heavy:0.4,roll:1,pal:'calm',scene:'scrub',temp:18,desc:'Small, smooth, peeling rights. The classic longboard wave, perfect for learning.',facts:['Right','Point','Mellow']}];
+ {id:'pipeline',kind:'barrel',name:'Banzai Pipeline',where:'Oʻahu, Hawaiʻi',lat:21.66,lon:-158.05,dir:0,ft:[6,15],curl:1,thick:1,peel:10.5,spray:0.9,heavy:1,pal:'tropical',scene:'jungle',temp:25,desc:'The most famous barrel in the world. Pipeline goes left and Backdoor goes right, over a shallow lava reef off Ehukai Beach.',facts:['A-frame','Barrel','Reef']},
+ {id:'jaws',kind:'wall',name:'Peʻahi (Jaws)',where:'Maui, Hawaiʻi',lat:20.94,lon:-156.3,dir:-1,ft:[25,45],curl:.72,thick:1.2,peel:12,spray:1,heavy:1.1,pal:'tahiti',scene:'greenCliffs',temp:24,desc:'Outer-reef giants under green cliffs. A huge, fast right with a giant face to draw lines on.',facts:['Right','Giant','Reef']},
+ {id:'teahupoo',kind:'slab',name:'Teahupoʻo',where:'Tahiti',lat:-17.85,lon:-149.27,dir:1,ft:[6,14],curl:1.2,thick:1.5,peel:11.5,spray:1,heavy:1.35,pal:'tahiti',scene:'mountains',temp:27,desc:'The heaviest left on the planet. The lip is almost as thick as the wave is tall.',facts:['Left','Heavy','Barrel']},
+ {id:'mavericks',kind:'wall',name:'Mavericks',where:'California, USA',lat:37.49,lon:-122.5,dir:-1,ft:[18,35],curl:.6,thick:1.15,peel:11,spray:0.75,heavy:1,roll:0.2,pal:'cold',scene:'rock',temp:12,desc:'Cold, grey and enormous. A big-wave right that breaks far off the rocks near Half Moon Bay.',facts:['Right','Big wave','Cold']},
+ {id:'nazare',kind:'wall',name:'Nazaré',where:'Portugal',lat:39.6,lon:-9.07,dir:0,ft:[25,60],curl:.45,thick:1,peel:9,spray:0.6,heavy:0.85,roll:0.55,pal:'atlantic',scene:'nazare',temp:15,desc:'The tallest waves ever ridden, pushed up by an undersea canyon. A moving mountain of water with a lighthouse watching.',facts:['A-frame','Giant','Beach']},
+ {id:'snapper',kind:'barrel',name:'Snapper Rocks',where:'Gold Coast, Australia',lat:-28.16,lon:153.55,dir:-1,ft:[3,6],curl:.75,thick:.9,peel:13,spray:0.6,heavy:0.65,pal:'gold',scene:'town',temp:23,desc:'A long, fast right-hand point break. Speed down the line and pull into little sand barrels.',facts:['Right','Point','Fast']},
+ {id:'uluwatu',kind:'wall',name:'Uluwatu',where:'Bali, Indonesia',lat:-8.81,lon:115.09,dir:1,ft:[4,9],curl:.68,thick:.95,peel:12,spray:0.65,heavy:0.7,pal:'tahiti',scene:'limestone',temp:28,desc:'Long lefts peeling below pale limestone cliffs. Great walls for big turns.',facts:['Left','Reef','Walls']},
+ {id:'jbay',kind:'wall',name:'Jeffreys Bay',where:'South Africa',lat:-34.05,lon:24.93,dir:-1,ft:[4,9],curl:.7,thick:.95,peel:14.5,spray:0.7,heavy:0.7,pal:'cape',scene:'scrub',temp:19,desc:'One of the longest, most perfect rights anywhere. It runs and runs, so keep your speed up.',facts:['Right','Point','Long']},
+ {id:'cloudbreak',kind:'barrel',name:'Cloudbreak',where:'Fiji',lat:-17.86,lon:177.19,dir:1,ft:[6,12],curl:.88,thick:1.05,peel:12.5,spray:0.85,heavy:0.95,pal:'tahiti',scene:'jungle',temp:27,desc:'A powerful left on a reef far out at sea. Fast, hollow sections and warm blue water.',facts:['Left','Reef','Hollow']},
+ {id:'hossegor',kind:'beach',name:'Hossegor',where:'France',lat:43.66,lon:-1.44,dir:0,ft:[3,8],curl:.9,thick:1.05,peel:10,spray:0.7,heavy:0.9,pal:'biscay',scene:'dunes',temp:18,desc:'Punchy beach-break peaks that go left and right, with sand dunes and pine forest behind.',facts:['A-frame','Beach','Punchy']},
+ {id:'skeleton',kind:'barrel',name:'Skeleton Bay',where:'Namibia',lat:-22.9,lon:14.4,dir:1,ft:[4,8],curl:1,thick:1.15,peel:16,tube:1.7,hold:.9,run:.7,spray:0.85,heavy:1,pal:'namib',scene:'desert',temp:16,desc:'One of the longest left barrels on earth: a sand point that runs for over a kilometre, with nothing but desert dunes on the shore.',facts:['Left','Point','Endless']},
+ {id:'malibu',kind:'roller',name:'Malibu',where:'California, USA',lat:34.03,lon:-118.68,dir:-1,ft:[2,4],curl:.22,thick:.8,peel:9,spray:0.3,heavy:0.4,roll:1,pal:'calm',scene:'scrub',temp:18,desc:'Small, smooth, peeling rights. The classic longboard wave, perfect for learning.',facts:['Right','Point','Mellow']}];
 const PAL={
  tropical:{deep:'#04303a',body:'#0a5b5c',glass:'#33bfa0',sky:'#5aa7dc',hor:'#d6e8ee',fog:'#c9e1e8',cloud:0,sun:2.2},
  tahiti:{deep:'#022f48',body:'#06607e',glass:'#2fd3c4',sky:'#4f9fe0',hor:'#d3e9f2',fog:'#c6e2ec',cloud:0,sun:2.3},
@@ -1316,30 +1324,30 @@ const SUB=3,NMAIN=(NK-1)*SUB+1,NLIP=(NLK-1)*SUB+1;
 
 const W={hs:1,queue:[],setN:0,setI:0,seed:1,peak:15,crestZ:-90,state:'idle',speed:7,px:-999,peelSpeed:10,t:0,num:0,caught:false,timer:4,doneT:0};
 function hollowAt(r){const h=.5+.32*Math.sin(r*.045+W.seed)+.18*Math.sin(r*.12+W.seed*2.3);return smooth(.32,.68,h)}// sections along the wave: open walls and barrel sections
-function waveK(){if(W.state!=='approach')return 1;const sl=SP.slab||0,st=SP.stand==null?1:SP.stand;return sl?lerp(smooth(-72,-16*st,W.crestZ),Math.pow(smooth(-30,-3,W.crestZ),2),sl):smooth(-72,-2-16*st,W.crestZ)}
+function waveK(){if(W.state!=='approach')return 1;const K=KD(),sl=SP.slab!=null?SP.slab:K.slab||0,st=SP.stand==null?K.stand:SP.stand;return sl?lerp(smooth(-72,-16*st,W.crestZ),Math.pow(smooth(-30,-3,W.crestZ),2),sl):smooth(-72,-2-16*st,W.crestZ)}
 function noise(x,z,t){return Math.sin(x*.9+t*3.1)*Math.sin(z*1.3-t*2.3)*.5+Math.sin(x*2.3-t*4.7+z)*.25}
 function waveAt(x){
   if(W.state==='idle')return{H:0.2,c:0,b:0,k:0,d:999};
-  const k=waveK();let H=SPH*(0.3+0.7*k)*(W.hs||1);
+  const k=waveK(),K=KD();let H=SPH*(0.3+0.7*k)*(W.hs||1);
   const r=Math.abs(x-W.peak),side=x>=W.peak?1:-1,wrong=SP.dir!==0&&side!==SP.dir;x=W.peak+r;// mirror about the peak; one-way spots are just whitewater on the other side
   H*=(0.86+0.14*Math.exp(-Math.pow(r/45,2)))*(1-0.35*smooth(260,420,r));
   let c=0,b=0,d=999;
   if(W.state==='breaking'||W.state==='done'){d=x-W.px;
-    if(wrong)d=Math.min(d,-r*.3-6);c=smooth(-7,0,d)*(1-smooth(10*(SP.tube||1),32*(SP.tube||1),d))*Math.min(1,SP.curl)*lerp(SP.hold||.34,1,hollowAt(r));b=1-smooth(-15,-2.5,d);
+    if(wrong)d=Math.min(d,-r*.3-6);c=smooth(-K.onset,0,d)*(1-smooth(10*(SP.tube||1),32*(SP.tube||1),d))*Math.min(1,SP.kind?K.curl:Math.min(K.curl+.1,SP.curl))*lerp(SP.hold||.34,1,hollowAt(r));b=1-smooth(-15,-2.5,d);if(K.bowl)H*=1+K.bowl*Math.exp(-Math.pow((d-3)/9,2))*(1-b)*(.6+.4*hollowAt(r));
     if(wrong){const k=1-smooth(8,30,r);b*=k;c*=k;H*=1-.5*smooth(6,60,r)}// the wrong side of a point: only the peak itself folds over, the rest is a fading unbroken swell
-    if(W.cx){const d2=W.cx-x;if(d2<d){d=d2;c=smooth(-7,0,d)*(1-smooth(10,32,d))*Math.max(.85,Math.min(1,SP.curl));b=1-smooth(-15,-2.5,d)}}// closeout: a second breaking front coming back up the line
+    if(W.cx){const d2=W.cx-x;if(d2<d){d=d2;c=smooth(-7,0,d)*(1-smooth(10,32,d))*(K.soft?K.curl:Math.max(.85,Math.min(1,SP.curl)));b=1-smooth(-15,-2.5,d)}}// closeout: a second breaking front coming back up the line
     const end=W.caught?0:smooth(END_Z-18,END_Z+16,W.crestZ);H*=(1-b*(.22+.38*smooth(-10,END_Z,W.crestZ)))*(1-0.88*end)*(1-0.3*smooth(30,70,d));c*=1-end;}// a broken section stays a rolling wall of whitewater that shrinks as it nears the sand, so the wave never looks split in two
   else if(k>.85){c=0.12*smooth(.85,1,k)}
   return{H,c,b,k,d};
 }
 const keyBuf=new Float32Array(NK*2),lipKey=new Float32Array(NLK*2);
 function keySection(p){
-  const {c,b,k}=p,wide=1+1.8*(1-k)+0.8*b;
-  for(let i=0;i<NF;i++){keyBuf[i*2]=lerp(F0[i][0],F1[i][0],c)*(i<2?1:wide)*WS;keyBuf[i*2+1]=lerp(F0[i][1],F1[i][1],c)}
+  const {c,b,k}=p,wide=1+1.8*(1-k)+0.8*b,K=KD(),KF=lerp(K.face,1,b*.6);
+  for(let i=0;i<NF;i++){keyBuf[i*2]=lerp(F0[i][0],F1[i][0],c)*(i<2?1:wide*KF)*WS;keyBuf[i*2+1]=lerp(F0[i][1],F1[i][1],c)}
   for(let i=0;i<NB;i++){keyBuf[(NF+i)*2]=lerp(B0[i][0],B1[i][0],c)*(i>5?1:wide)*WS;keyBuf[(NF+i)*2+1]=lerp(B0[i][1],B1[i][1],c)}
   const tz=keyBuf[(NF-1)*2],ty=keyBuf[(NF-1)*2+1];lipKey[0]=tz;lipKey[1]=ty;
   const cz=Math.min(1,c*1.25),cy=Math.pow(c,2.4);
-  for(let i=0;i<L1.length;i++){const u=i/(L1.length-1);lipKey[(i+1)*2]=lerp(tz,L1[i][0]*WS*SP.thick,cz*(1-.35*u*(1-c)));lipKey[(i+1)*2+1]=lerp(ty,L1[i][1],lerp(cz*.5*u+ (1-u)*cz, cy, u))}
+  for(let i=0;i<L1.length;i++){const u=i/(L1.length-1);lipKey[(i+1)*2]=lerp(tz,L1[i][0]*WS*SP.thick*K.thick,cz*(1-.35*u*(1-c)));lipKey[(i+1)*2+1]=lerp(ty,L1[i][1],lerp(cz*.5*u+ (1-u)*cz, cy, u))}
 }
 function catmull(src,nk,out){let o=0;
   for(let i=0;i<nk-1;i++){const i0=Math.max(i-1,0),i2=i+1,i3=Math.min(i+2,nk-1);
@@ -1381,7 +1389,7 @@ function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if
 
   const mp=mainGeom.attributes.position.array,mf=mainGeom.attributes.aFoam.array,mt=mainGeom.attributes.aThin.array;
   const lp=lipGeom.attributes.position.array,lf=lipGeom.attributes.aFoam.array,lt=lipGeom.attributes.aThin.array;
-  const HV=clamp(SP.heavy||.7,0,1.4)*.75,RL=SP.roll||0,ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
+  const HV=clamp(SP.heavy||.7,0,1.4)*.75,RL=Math.max(SP.roll||0,KD().soft||0),RS=KD().soft||0,ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
   const topRow=(NF-1)*SUB;
   for(let i=0;i<NX;i++){
     const x=x0+i*dx,p=waveAt(x);section(p);
@@ -1400,7 +1408,7 @@ function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if
       let foam=p.b*(.55+.45*smooth(0,.5,yn))*(front?1:smooth(.9,.99,yn)*.3);// behind a broken wave only the crest stays white; the flat water out the back just has trailing streaks
       if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.45*(1-smooth(4,22,zr)));
       if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
-      if(RL&&front&&!idle&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
+      if(RL&&front&&!idle&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));if(RS&&front&&!idle&&p.d>-4&&p.d<45)foam=Math.max(foam,.95*smooth(.5-.25*smooth(12,-2,p.d),.9,yn)*(1-smooth(16,45,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
       if(idle)foam=0;
       mf[i*NMAIN+j]=foam*edge;mt[i*NMAIN+j]=thin;
       if(yn<.12&&foam*edge<.25)mp[o+1]-=.14*(1-smooth(.02,.12,yn))*(1-foam*edge*4);// flat, foam-free rows tuck just under the open ocean so the two never z-fight
@@ -1450,7 +1458,8 @@ function waveSpray(dt,cx){
   const pAt=waveAt(W.px+2);if(pAt.H<.8)return;
   const rate=dt*60;
   for(const sd of [1,-1]){if(SP.dir&&sd!==SP.dir)continue;const px=W.peak+sd*(W.px-W.peak),mx=x=>W.peak+sd*(x-W.peak);if(Math.abs(px-cx)>260)continue;
-  for(let k=0;k<rate*1.2;k++){const x=mx(W.px+rnd(-2,3));emit(x,rnd(.2,1.6)*CAMS,W.crestZ+rnd(3.5,5.5)*WS*SP.thick,rnd(-2,2),rnd(4,11),rnd(-1,3),rnd(.9,2.4),.85,rnd(.6,1.3),.6,1.2)}
+  const KS=KD();if(KS.soft){const h=pAt.H;for(let k=0;k<rate*2;k++){const x=mx(W.px+rnd(-3,14));emit(x,h*rnd(.65,.95),W.crestZ+rnd(.8,2.4)*WS,rnd(-1,1),rnd(.2,1.2),rnd(1,2.5),rnd(.6,1.5)*CAMS,.8,rnd(.6,1.1),1.2,1.1)}}
+  for(let k=0;k<rate*1.2*(KS.soft?.25:KS.power);k++){const x=mx(W.px+rnd(-2,3));emit(x,rnd(.2,1.6)*CAMS,W.crestZ+rnd(3.5,5.5)*WS*SP.thick,rnd(-2,2),rnd(4,11),rnd(-1,3),rnd(.9,2.4),.85,rnd(.6,1.3),.6,1.2)}
   for(let k=0;k<rate*.5;k++){const x=mx(W.px+rnd(-12,0));emit(x,rnd(.5,2.8),W.crestZ+rnd(0,6)*WS,rnd(-1,1),rnd(1,3),rnd(-1,1),rnd(2,4),.35,rnd(1.2,2.2),1.5,1.5)}
   if((SP.heavy||.7)>=.9&&!(G.mode==='play'&&G.phase==='ride')){W.spitT=(W.spitT==null?rnd(2,4):W.spitT)-dt;if(W.spitT<=0){W.spitT=rnd(3,6);spitAt(mx(W.px+rnd(6,11)),sd,.9)}}// heavy barrels spit now and then even when nobody is in them
   const spr=SP.spray!=null?SP.spray:.6;
@@ -1817,7 +1826,7 @@ G.score+=points;G.tricks.push([name,points]);metaTrick(name);$('rideScore').text
 const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
-const maxSpeed=()=>17*shapeStats().speed*(1+.22*(CAMS-1));
+const maxSpeed=()=>17*shapeStats().speed*(1+.22*(CAMS-1))*KD().speed;
 const airSpeed=()=>11.5/Math.sqrt(shapeStats().air)*(1+.15*(CAMS-1));
 
 /* ================= Input ================= */
@@ -2041,7 +2050,7 @@ function updateRide(dt){
   const climb=G.theta>0&&airNow?.45:1;
   G.V+=(-9.8*.62*Math.sin(G.theta)*climb-.015*G.om*G.om*G.V-.2*G.V*(crouch?.85:1)-stall*2.2*G.V*.2+push)*dt;if(stall&&Math.random()<.5){const q=riderWorld();emit(q.x-.4*G.dir,q.y,q.z+.3,0,rnd(1,3),rnd(.5,2),rnd(.2,.4),.8,.5,.5,.2)}G.V=clamp(G.V,2.5,maxSpeed());
   {const band=Math.exp(-Math.pow((G.s-.6)/.28,2)),pocket=Math.exp(-Math.pow((d-6)/12,2)),flat=smooth(.25,.05,G.s);
-    G.V+=(1.3*band*pocket*(1-Math.abs(G.theta)*.5)-1.1*flat*(G.V>5?1:0))*dt*(.6+.4*CAMS)}
+    G.V+=(1.3*KD().power*band*pocket*(1-Math.abs(G.theta)*.5)-1.1*flat*(G.V>5?1:0))*dt*(.6+.4*CAMS)}
   G.pumpMeter=Math.max(0,G.pumpMeter-dt*.45);
   let dirX=1;if(G.cutT>0){G.cutT-=dt;const u=clamp(1-G.cutT,0,1);dirX=u>.25&&u<.75?-.6:1}
   if(G.snapCD>0)G.snapCD-=dt;if(G.cutCD>0)G.cutCD-=dt;
@@ -2066,12 +2075,13 @@ function updateRide(dt){
     G.barrelT+=dt;G.barrelPts+=dt*(crouch?2:1);if(crouch)G.lipT=Math.max(0,G.lipT-dt);else if(d<-3)G.lipT+=dt;else G.lipT=Math.max(0,G.lipT-dt*.5);
     if(Math.floor(G.barrelT)!==Math.floor(G.barrelT-dt)){G.score+=crouch?250:150;$('rideScore').textContent=G.score.toLocaleString();flashTrick('barrel')}
     G.deepT=(G.deepT||0)+(crouch?dt:0);
-    if(G.lipT>2.4&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
+    if(G.lipT>2.4/KD().close&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
     G.spitT-=dt;if(G.spitT<=0&&G.barrelT>.7){G.spitT=rnd(1.4,2.2)/clamp(SP.heavy||.7,.6,1.3);spit()}
   }else{bankBarrel();G.spitT=1;G.lipT=Math.max(0,G.lipT-dt)}
-  if(d<-8)wipeout('The whitewater caught you. Pump with A and D to stay ahead of the curl.');
+  if(KD().soft&&d<-4&&!G.air){G.V=Math.max(4,G.V-dt*1.6);if(Math.random()<dt*20){const q=riderWorld();burst(q.x,q.y+.3,q.z+.4,0,1.5,1,6,1.2,.6)}}// a soft roller: the foam just pushes you along
+  if(d<(KD().soft?-20:-8))wipeout('The whitewater caught you. Pump with A and D to stay ahead of the curl.');
   // the end of every wave is a closeout: the wall ahead throws all at once and closes back toward you
-  if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||SP.len&&W.px-W.peak>SP.len)){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
+  if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
   if(W.cx){W.cx-=(5+3*WSF)*dt;const gap=W.cx-G.x;
     if((gap<1.2||W.cx-W.px<5||W.crestZ>END_Z+14)&&!G.air)closeoutCrash()}
 }
@@ -2166,9 +2176,9 @@ function updateMenuWaves(){
 }
 function updateWaveTime(dt){
   W.t+=dt;if(W.state==='idle')W.timer-=G.mode==='play'?0:dt;
-  if(W.state==='approach')W.speed=lerp(7.2,(SP.slab?5:4.3),smooth(-28,-10,W.crestZ));
+  if(W.state==='approach')W.speed=lerp(7.2,KD().appr,smooth(-28,-10,W.crestZ));
   if(W.state==='approach'||W.state==='breaking'||W.state==='done')W.crestZ+=W.speed*dt*(W.state!=='approach'&&setRush()?3:W.state==='done'&&!W.caught?.8:1);
-  if(W.state==='breaking'||W.state==='done'){{const hz=hollowAt(W.px-W.peak);W.peelSpeed=SP.peel*(SP.hold?.94+.06*hz:.82+.24*hz)*.9+(W.caught||W.remote?0:.8);if(SP.len&&!W.cx&&!W.caught&&W.px-W.peak>SP.len)W.cx=W.px+28;if(W.cx&&!W.caught)W.cx-=9*dt;if(W.caught||W.remote)W.peelSpeed=Math.min(W.peelSpeed,(ROOM.on?17*(1+.22*(CAMS-1)):maxSpeed())*.78)}W.px+=W.peelSpeed*dt}
+  if(W.state==='breaking'||W.state==='done'){{const hz=hollowAt(W.px-W.peak);const K=KD(),ln=SP.len||K.len||0;W.peelSpeed=SP.peel*(SP.hold?.94+.06*hz:.82+.24*hz)*.9*K.peel+(W.caught||W.remote?0:.8);if(ln&&!W.cx&&!W.caught&&W.px-W.peak>ln)W.cx=W.px+28;if(W.cx&&!W.caught)W.cx-=9*dt;if(W.caught||W.remote)W.peelSpeed=Math.min(W.peelSpeed,(ROOM.on?17*(1+.22*(CAMS-1)):maxSpeed())*.78)}W.px+=W.peelSpeed*dt}
 }
 
 /* ================= Lineup: other surfers waiting out the back ================= */
@@ -2435,7 +2445,7 @@ $('hfCredits').addEventListener('click',()=>toast('🎨','Credits','Made for the
 function showMenus(){if(G.story&&G.mode==='play'){stBackToVan();return}if(G.mode==='story'||ST.on)stLeave();$('uwTint').style.opacity=0;if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
-function startGame(){initAudio();let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
+function startGame(){initAudio();clearTimeout(G.kindTip);G.kindTip=setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle'&&!G.walk){const K=KD();popup(K.label+': '+K.tip,null,false)}},4000);let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
   {const c=coldness(),k=dayKey()+SP.id;if(c.cold<=.8&&c.hot<=1){if(save.suitBonus!==k){save.suitBonus=k;setTimeout(()=>{addShells(5);toast('🌡️','Right suit for '+c.temp+'°C water','+5 shells for dressing for the day')},1200)}}
    else toast(c.cold>.8?'🥶':'🥵','Water '+c.temp+'°C today','Wear '+suitFor(c.temp)+' (Locker) for a small shell bonus. No worries if not.')}
   rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
@@ -2678,7 +2688,7 @@ function renderSpotPanel(){const s=SPOTS.find(z=>z.id===selSpot);const p=$('spot
   p.querySelector('.rpBig').innerHTML='';const big=p.querySelector('.rpBig');big.append(r.lo+'–'+r.hi);const u=document.createElement('small');u.textContent=' ft today';big.appendChild(u);
   p.querySelector('.rpStars').textContent='★'.repeat(r.stars)+'☆'.repeat(5-r.stars)+'  '+r.label;
   const grid=p.querySelector('.rpGrid');for(const [k,v] of [['Wind',r.wind],['Swell period',r.period+' s'],['Tide',r.tide],['Water',r.temp+'°C · '+Math.round(r.temp*9/5+32)+'°F · wear '+suitFor(r.temp)]]){const d=document.createElement('div');const a=document.createElement('span');a.className='lbl';a.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(a,b);grid.appendChild(d)}
-  const f=p.querySelector('.facts');for(const t of s.facts){const sp=document.createElement('span');sp.textContent=t;f.appendChild(sp)}
+  const f=p.querySelector('.facts');{const sp=document.createElement('span');sp.textContent=KD(s).label;sp.style.background='rgba(120,230,255,.28)';f.appendChild(sp)}for(const t of s.facts){const sp=document.createElement('span');sp.textContent=t;f.appendChild(sp)}
   const bst=save.best[s.id]||0;if(bst){const q=document.createElement('span');q.className='lbl';q.textContent='Your best here: '+bst.toLocaleString();p.appendChild(q)}
   {const fc=document.createElement('div');fc.className='fcast';const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];for(let o=0;o<5;o++){const rr=surfReport(s,o),d=new Date();d.setDate(d.getDate()+o);const c=document.createElement('div');const a=document.createElement('span');a.className='lbl';a.textContent=o?days[d.getDay()]:'Today';const v=document.createElement('b');v.textContent=rr.hi+'ft';v.style.height=(10+Math.min(26,rr.hi/s.ft[1]*26))+'px';c.append(v,a);fc.appendChild(c)}p.insertBefore(fc,p.querySelector('.rpGrid'))}
   const b=document.createElement('button');b.type='button';b.className='btn gold';
