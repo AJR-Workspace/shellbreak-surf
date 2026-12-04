@@ -3316,7 +3316,7 @@ function roomTick(dt){
   // host: run the shared wave clock
   if(clockOwner().id===myId){const c=ROOM.clock;c.timer-=dt;
     if(c.timer<=0){if(!c.q.length){const n=3+Math.floor(Math.random()*3);c.q=[];c.setN=n;c.setI=0;for(let i=0;i<n;i++)c.q.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:Math.min(1.8,DEVW.mul*(i===n-1?rnd(1.16,1.28):lerp(.82,1.02,i/(n-1))+rnd(-.03,.03)))})}// same sets as solo: 3 to 5 waves building to the biggest
-      if(DEVW.rogue>0){DEVW.rogue=0;c.q.unshift({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1})}const q=c.q.shift();c.n++;c.setI++;const m={n:c.n,peak:q.peak,hs:q.hs,seed:rnd(0,TAU*4),setN:c.setN,setI:c.setI,q:c.q.slice()};c.timer=c.q.length?10:rnd(22,28);roomSend('w',m);roomWave(m,true)}
+      if(DEVW.rogue>0){DEVW.rogue=0;c.q.unshift({peak:ZONE.x-SP.dir*4,hs:1.55,rogue:1})}const q=c.q.shift();c.n++;c.setI++;const m={n:c.n,peak:q.peak,hs:q.hs,seed:rnd(0,TAU*4),setN:c.setN,setI:c.setI,q:c.q.slice()};c.timer=c.q.length?12:rnd(22,26);roomSend('w',m);roomWave(m,true)}
     stateT-=dt;if(stateT<=0){stateT=2;const H=ROOM.heat,hh=H&&!H.done?{id:H.id,toStart:H.start-Date.now(),left:H.end-Date.now(),dur:H.dur}:null;roomSend('st',{t:c.timer,n:c.n,setN:c.setN,setI:c.setI,q:c.q,heat:hh})}}
   else ROOM.clock.timer=Math.max(0,ROOM.clock.timer-dt);
   heatTick();
@@ -3346,6 +3346,8 @@ function roomTick(dt){
     else{const tx=K.x+V.x*age,tz=K.z+V.z*age;if(P.mode!=='abs'||Math.hypot(P.cur.x-tx,P.cur.z-tz)>25){P.mode='abs';P.cur.x=tx;P.cur.z=tz;P.cur.y=K.y}
       P.cur.x=lerp(P.cur.x,tx,ke);P.cur.z=lerp(P.cur.z,tz,ke);
       if(K.ph==='paddle'){const h=K.k?K.k[0]:0;P.cur.y=heightAt(P.cur.x,P.cur.z)+.02;const ah=heightAt(P.cur.x+Math.sin(h),P.cur.z+Math.cos(h));P.yaw=P.yaw==null?h:P.yaw+wrapAng(h-P.yaw)*ke;r.quaternion.identity();r.rotation.order='YXZ';r.rotation.set(-Math.atan2(ah-P.cur.y,1)*.8,P.yaw,0)}
+      else if(K.ph==='ride'&&K.po!=='wipe'){// riding an older wave that has already passed you: keep them on the water in a trail of whitewash
+        const wy=heightAt(P.cur.x,P.cur.z);P.cur.y=lerp(P.cur.y,wy+.06,ke);for(let k=0;k<dt*40;k++)emit(P.cur.x+rnd(-1.6,1.6),wy+.1,P.cur.z+rnd(-1,2.2),rnd(-1,1),rnd(.5,2),rnd(0,1.5),rnd(.35,.7)*CAMS,.8,rnd(.5,.9),.5,.6)}
       else{P.cur.y=lerp(P.cur.y,K.y,ke);if(K.q){P.tq.set(K.q[0],K.q[1],K.q[2],K.q[3]);P.q.slerp(P.tq,ke);r.quaternion.copy(P.q)}}
       r.position.set(P.cur.x,P.cur.y,P.cur.z)}
     const b=K.b||[.3,0,0,0];
@@ -3372,15 +3374,15 @@ function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;const O=P.k,V=P.kv||(P
 // ----- shared waves
 function peerOnWave(){if(!W.rid)return false;const now=Date.now();for(const id in ROOM.peers){const P=ROOM.peers[id];if(P.ph==='ride'&&P.k&&P.k.n===W.rid&&now-P.last<2500)return true}return false}
 function peerNear(){for(const id in ROOM.peers){const P=ROOM.peers[id];if(P.vis&&Math.hypot(P.S.root.position.x-G.px,P.S.root.position.z-G.pz)<25)return true}return false}
-function canTakeWave(){return G.mode==='play'&&G.phase==='paddle'&&!peerOnWave()&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&!W.caught&&W.crestZ>12))}
+function canTakeWave(){const past=W.crestZ>G.pz+12;return G.mode==='play'&&G.phase==='paddle'&&(!peerOnWave()||past)&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&!W.caught&&(W.crestZ>12||past)))}
 // a room wave that turns up late on this screen is moved on by the time that has passed, so everyone's copy is in the same place
 function waveFF(sec){sec=Math.min(sec,30);for(let t=0;t<sec;t+=.05){const dt=Math.min(.05,sec-t);updateWaveTime(dt);if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3.5;W.px=W.peak}
   if(W.state==='breaking'&&(W.crestZ>END_Z-3||W.px-W.peak>360)){W.state='done'}}}
 function roomSpawn(m,at){spawnWave(m);const late=(Date.now()-(at||Date.now()))/1000;if(late>.3)waveFF(late)}
 // a friend is riding a room wave you don't have on screen: switch to it, lined up with them
-function roomJump(n,id,cz,px){const k=ROOM.wv&&ROOM.wv[n];if(!k||G.mode!=='play'||G.phase!=='paddle'||W.rid===n)return false;const P=ROOM.peers[id];
+function roomJump(n,id,cz,px){const k=ROOM.wv&&ROOM.wv[n];if(!k||G.mode!=='play'||G.phase!=='paddle'||W.rid===n)return false;if(W.rid&&n<W.rid&&W.state!=='idle'&&W.state!=='done')return false;const P=ROOM.peers[id];
   spawnWave(k.m);W.state='breaking';W.speed=2.6;W.crestZ=cz;W.px=px!=null?px:k.m.peak;W.owner=id;W.remote={id,name:P?P.name:'A friend'};if(ROOM.pending&&ROOM.pending.m.n<=n)ROOM.pending=null;return true}
-function roomWave(m){ROOM.wv=ROOM.wv||{};ROOM.wv[m.n]={m,at:Date.now()};for(const k in ROOM.wv)if(+k<m.n-6)delete ROOM.wv[k];const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?10:24;
+function roomWave(m){ROOM.wv=ROOM.wv||{};ROOM.wv[m.n]={m,at:Date.now()};for(const k in ROOM.wv)if(+k<m.n-6)delete ROOM.wv[k];const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?12:24;
   if(canTakeWave())spawnWave(m);else ROOM.pending={m,t:Date.now()}}
 function roomState(m){if(m.heat&&(!ROOM.heat||ROOM.heat.id!==m.heat.id))heatStart(m.heat,true);if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
 function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';if(!ROOM.taken[m.n])ROOM.taken[m.n]=m.id;
