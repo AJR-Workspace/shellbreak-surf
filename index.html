@@ -739,7 +739,7 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
   float lf=1.-smoothstep(.0,.022,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.32*uLace*smoothstep(uCrest+3.,uCrest-8.,vW.z)*smoothstep(10.,30.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
   if(vFoam>.002){
    float f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5),f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);
-   float fv=f1*.62+f2*.48;float m=smoothstep(1.03-vFoam,1.18-vFoam,fv)*min(1.,vFoam*3.);
+   float fv=f1*.62+f2*.48;float solid=smoothstep(1.02-vFoam*.95,1.3-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
    vec3 fc=uFoam*(.72+.38*max(dot(N,uSunDir),0.))+vec3(.05,.08,.1)*(f2-.5);
    col=mix(col,fc,clamp(m,0.,1.));
   }
@@ -1043,7 +1043,8 @@ const lipUniforms=Object.assign({},waterUniforms,{uAlpha:{value:1}});
 const lipMat=new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,vertexShader:waterMat.vertexShader,fragmentShader:waterMat.fragmentShader});
 const mainMesh=new THREE.Mesh(mainGeom,waterMat),lipMesh=new THREE.Mesh(lipGeom,lipMat);
 mainMesh.frustumCulled=lipMesh.frustumCulled=false;scene.add(mainMesh,lipMesh);
-function updateWaveMesh(cx){
+function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if(W.state==="idle")return;// between waves the open ocean carries the swell; an idle wave mesh on top of it only z-fights
+
   const mp=mainGeom.attributes.position.array,mf=mainGeom.attributes.aFoam.array,mt=mainGeom.attributes.aThin.array;
   const lp=lipGeom.attributes.position.array,lf=lipGeom.attributes.aFoam.array,lt=lipGeom.attributes.aThin.array;
   const ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
@@ -1061,13 +1062,14 @@ function updateWaveMesh(cx){
       }
       const o=(i*NMAIN+j)*3;mp[o]=x;mp[o+1]=y;mp[o+2]=z;
       const front=j<=topRow;
-      let thin=front?smooth(.55,1.05,yn)*(.35+.5*p.c):smooth(.8,1,yn)*.2;thin*=(1-p.b)*edge;
+      let thin=front?smooth(.55,1.05,yn)*(.35+.5*p.c):smooth(.8,1,yn)*.2;thin*=(1-p.b)*edge*(idle?0:1);
       let foam=p.b*(.55+.45*smooth(0,.5,yn));
-      if(!front&&p.b>0)foam=Math.max(foam,p.b*.5*smooth(-35,-6,zr));
-      if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.6*(1-smooth(6,26,zr)));
+      if(!front&&p.b>0)foam=Math.max(foam,p.b*.28*smooth(-30,-4,zr));
+      if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.45*(1-smooth(4,22,zr)));
       if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
       if(idle)foam=0;
       mf[i*NMAIN+j]=foam*edge;mt[i*NMAIN+j]=thin;
+      if(yn<.12&&foam*edge<.25)mp[o+1]-=.14*(1-smooth(.02,.12,yn))*(1-foam*edge*4);// flat, foam-free rows tuck just under the open ocean so the two never z-fight
     }
     for(let j=0;j<NLIP;j++){
       const o=(i*NLIP+j)*3,u=j/(NLIP-1);lp[o]=x;lp[o+1]=secLip[j*2+1]*H;lp[o+2]=W.crestZ+secLip[j*2];
@@ -2104,7 +2106,7 @@ function updateRidges(dt){const play=G.mode==='play';
   for(let i=0;i<ridges.length;i++){const R=ridges[i],q=play?W.queue[i]:null;let want=0,z=0;
     if(q){if(W.state==='approach'){want=1;z=W.crestZ-34*(i+1)}else if(W.state==='idle'){want=1;z=-72-W.timer*5-34*i}else want=0;
       if(want)R.z=z;R.peak=q.peak;R.hs=q.hs}
-    R.a+= (want-R.a)*Math.min(1,dt*1.5);R.m.visible=R.a>.02&&R.z!==undefined;if(!R.m.visible)continue;
+    if(G.phase==='ride')want=0;R.a+= (want-R.a)*Math.min(1,dt*(want?1.5:4));R.m.visible=R.a>.02&&R.z!==undefined&&G.phase!=='ride';if(!R.m.visible)continue;
     R.m.position.set(R.peak,0,R.z);R.m.scale.set(1,2.4*R.hs*CAMS*R.a,1.3)}}
 /* ================= Progression: daily challenges, streak, badges, unlocks, leaderboards, treasure ================= */
 const dayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
