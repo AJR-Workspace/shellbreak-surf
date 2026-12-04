@@ -2340,7 +2340,7 @@ function roomTick(dt){
   // host: run the shared wave clock
   if(clockOwner().id===myId){const c=ROOM.clock;c.timer-=dt;
     if(c.timer<=0){if(!c.q.length){const n=3+Math.floor(Math.random()*3),big=1+Math.floor(Math.random()*(n-1));c.q=[];c.setN=n;c.setI=0;for(let i=0;i<n;i++)c.q.push({peak:ZONE.x+rnd(-20,20)-SP.dir*6,hs:i===big?rnd(1.08,1.2):rnd(.8,1.02)})}
-      const q=c.q.shift();c.n++;c.setI++;const m={n:c.n,peak:q.peak,hs:q.hs,seed:rnd(0,TAU*4),setN:c.setN,setI:c.setI,q:c.q.slice()};c.timer=c.q.length?18:rnd(26,34);roomSend('w',m);roomWave(m,true)}
+      const q=c.q.shift();c.n++;c.setI++;const m={n:c.n,peak:q.peak,hs:q.hs,seed:rnd(0,TAU*4),setN:c.setN,setI:c.setI,q:c.q.slice()};c.timer=c.q.length?10:rnd(22,28);roomSend('w',m);roomWave(m,true)}
     stateT-=dt;if(stateT<=0){stateT=2;const H=ROOM.heat,hh=H&&!H.done?{id:H.id,toStart:H.start-Date.now(),left:H.end-Date.now(),dur:H.dur}:null;roomSend('st',{t:c.timer,n:c.n,setN:c.setN,setI:c.setI,q:c.q,heat:hh})}}
   else ROOM.clock.timer=Math.max(0,ROOM.clock.timer-dt);
   heatTick();
@@ -2394,7 +2394,7 @@ function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;const O=P.k,V=P.kv||(P
   if(m.wz&&m.n===W.rid&&W.owner===m.id&&W.state!=='idle'){const dz=m.wz[0]+W.speed*.08-W.crestZ,dp=m.wz[1]+(W.peelSpeed||0)*.08-W.px;if(Math.abs(dz)<10)W.crestZ+=dz*.35;if(Math.abs(dp)<20)W.px+=dp*.35}}
 // ----- shared waves
 function canTakeWave(){return G.mode==='play'&&G.phase==='paddle'&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&!W.caught&&W.crestZ>12))}
-function roomWave(m){const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?18:28;
+function roomWave(m){const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?10:24;
   if(canTakeWave())spawnWave(m);else ROOM.pending={m,t:Date.now()}}
 function roomState(m){if(m.heat&&(!ROOM.heat||ROOM.heat.id!==m.heat.id))heatStart(m.heat,true);if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
 function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';if(!ROOM.taken[m.n])ROOM.taken[m.n]=m.id;
