@@ -1627,7 +1627,7 @@ function updateRide(dt){
     if(load>grip)G.slip=Math.min(1,(G.slip||0)+dt*5*(load-grip)/grip);else G.slip=Math.max(0,(G.slip||0)-dt*2.5);
     if(G.slip>.05){G.om*=1-Math.min(.9,G.slip*4*dt);G.V-=G.slip*3.2*dt;BD.sv+=(Math.random()-.5)*G.slip*8*dt*60*.05;
       const r=faceFrame();fan(r,-.55,G.om>0?-.9:.9,.7,.6,Math.round(dt*200*G.slip),4+G.V*.35,1,.3*CAMS,.85,.6,.4);
-      G.slideT=(G.slideT||0)+dt;if(G.slideT>.45&&!G.slideDone&&G.slip>.4&&!(G.snapT>0)&&G.snapCD<.3){G.slideDone=1;trick('Tail slide',120,0,'pushed the rail past its grip')}}
+      G.slideT=(G.slideT||0)+dt;if(G.slideT>.6&&!G.slideDone&&G.slip>.55&&!(G.snapT>0)&&G.snapCD<.3){G.slideDone=1;trick('Tail slide',120,0,'pushed the rail past its grip')}}
     else{G.slideT=0;if(G.slip<.01)G.slideDone=0}}
   const crouch=keys[' ']?1:0,stall=keys['s']?1:0;
   if(up&&G.s<.3&&G.V>6&&G.theta>.2)G.V+=1.4*dt*st.pump;// bottom turn drives speed back up the face
