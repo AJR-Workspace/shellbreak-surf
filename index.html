@@ -122,6 +122,10 @@ body.artOn #game{background:transparent}
 #twistMenu .tw{display:grid;grid-template-columns:28px 1fr;column-gap:8px;align-items:center;text-align:left;padding:7px 9px;border-radius:12px;border:0;background:rgba(255,255,255,.06);color:inherit;font:800 13px var(--body);cursor:pointer}
 #twistMenu .tw .ti{grid-row:span 2;font-size:20px}#twistMenu .tw small{font-weight:700;opacity:.75;font-size:11.5px}#twistMenu .tw.on{box-shadow:inset 0 0 0 2px #ffd166}
 #playCard .gmHead #twistBtn{margin-left:auto;margin-right:8px;position:static;font:800 12px var(--body);padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+#chapHud{position:fixed;z-index:6;pointer-events:none;top:calc(134px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:300px;padding:8px 12px;display:grid;gap:4px;font-weight:800;font-size:12.5px}
+#chapHud b{font-size:13px;color:var(--sun)}#chapHud .cr{display:flex;gap:6px;align-items:baseline;line-height:1.25}#chapHud .cr.done{opacity:.6;text-decoration:line-through}#chapHud .ck{width:12px;flex:none}
+#stPhone .chRow{display:grid;gap:3px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:5px;font-size:12.5px}#stPhone .chRow.on{box-shadow:inset 0 0 0 2px #ffd166}#stPhone .chRow.locked{opacity:.5}#stPhone .chRow.done{opacity:.75}
+#stPhone .chRow small.ok{opacity:.6;text-decoration:line-through}#stPhone .chBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}#stPhone .chBtns .btn{font-size:11.5px;padding:5px 9px}#stPhone .chCars{display:block;opacity:.8;margin-top:4px}
 /*/RET-CSS*/</style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -890,6 +894,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 
 
 
+
+
   <div class="hud card" id="hint"></div>
   <div class="hud card" id="mapWrap"><div class="lbl" id="mapLbl" style="margin:0 0 5px 2px">Surf map · Pipeline</div><canvas id="minimap" width="520" height="294"></canvas></div>
   <div class="hud card" id="speedWrap">
@@ -935,6 +941,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <div id="sumWorld" hidden></div>
     <ul id="sumList"></ul>
     <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
+
+
 
 
 
@@ -6179,6 +6187,82 @@ const _retSR=startRide;startRide=function(){_retSR();try{ghostStart()}catch(e){c
 const _retPS=placeSurfer;placeSurfer=function(){_retPS();try{ghostTick()}catch(e){if(GH.S)GH.S.root.visible=false}};
 const _retEnd2=endRide;endRide=function(c){const best=save.best[SP.id]||0;_retEnd2(c);if(G.score>best&&G.score>0)setTimeout(ghostUpload,(c?700:1500)+400)};
 const _retHC2=renderHomeCards;renderHomeCards=function(){_retHC2();if(NET.token){retFriendBests();ghostFetch(SP.id)}};
+/* ---------- story chapters: each chapter = a surf task at a spot + an explore task somewhere on the island; rewards shells and cars; the last chapters open the bridge to a second island ---------- */
+// explore targets resolve to island coordinates at run time (the island is built procedurally)
+function stchTarget(id){try{
+  if(id==='town')return TOWN.cx!=null?{x:TOWN.cx,z:TOWN.cz,r:140,name:'Driftwood town'}:null;
+  if(id==='eastside')return EAST.cx!=null?{x:EAST.cx,z:EAST.cz,r:120,name:'Eastside'}:null;
+  if(id==='falls')return ST.fall?{x:ST.fall.x,z:ST.fall.z,r:70,name:'Rainforest Falls'}:null;
+  if(id==='harbour'||id==='lake'||id==='lookout'){const cp=ISL.cps.find(c=>c.poi&&c.poi.kind===id);return cp?{x:cp.cx,z:cp.cz,r:45,name:cp.poi.name}:null}
+  if(id==='bridge'&&typeof window.stBridgeAt==='function'){const b=window.stBridgeAt();return b?{x:b.x,z:b.z,r:b.r||60,name:b.name||'The bridge'}:null}
+ }catch(e){}return null}
+const STCH=[
+ {t:'Welcome to Driftwood',surf:{spot:'st_main',k:'catch',n:3,d:'Catch 3 waves at Driftwood Main Beach'},exp:{to:'town',d:'Drive into Driftwood town'},rw:{sh:150}},
+ {t:'Point break',surf:{spot:'st_point',k:'ends',n:2,d:'Ride 2 waves to the end at Gull Point'},exp:{to:'harbour',d:'Find Driftwood Harbour'},rw:{sh:200}},
+ {t:'Cruisy Cove',surf:{spot:'st_cove',k:'long',n:2,v:15,d:'Ride 2 waves for 15 seconds or more at Pelican Cove'},exp:{to:'lake',d:'Find Crystal Lake'},rw:{sh:200,car:'ute',carName:'the beach ute'}},
+ {t:'Sand and sky',surf:{spot:'st_long',k:'airs',n:2,d:'Land 2 airs at Long Sand'},exp:{to:'falls',d:'Find Rainforest Falls'},rw:{sh:250}},
+ {t:'Under the cliffs',surf:{spot:'st_lefts',k:'barrel',n:1,v:3,d:'Get a 3 second barrel at Lefthanders'},exp:{to:'lookout',d:'Drive up to Summit Lookout'},rw:{sh:250,car:'wagon',carName:'the surf wagon'}},
+ {t:'Reef Coast',surf:{spot:'st_bommie',k:'score',n:1,v:6000,d:'Score 6,000 in one ride at The Bommie'},exp:{to:'eastside',d:'Visit the Eastside shops'},rw:{sh:300}},
+ {t:'Off the map',surf:{spot:'secret',k:'catch',n:2,d:'Catch 2 waves at any secret spot'},exp:{to:'secrets',d:'Find all 3 secret spots (look for dirt roads and boardwalks)'},rw:{sh:350,car:'4x4',carName:'the 4x4'}},
+ {t:'The Reef',surf:{spot:'reef',k:'barrel',n:1,v:4,d:'Take a boat out to The Reef and get a 4 second barrel'},exp:null,rw:{sh:400,island2:1}},
+ {t:'Across the bridge',surf:{spot:'island2',k:'catch',n:3,d:'Catch 3 waves on the new island'},exp:{to:'bridge',d:'Drive over the bridge to the new island'},rw:{sh:600,car:'hotrod',carName:'the hot rod'}},
+ {t:'The best wave on earth',surf:{spot:'island2best',k:'barrel',n:1,v:5,d:'Get a 5 second barrel at the new island\'s best break'},exp:null,rw:{sh:1000}}];
+function stchState(){save.story=save.story||{};const s=save.story;if(!Array.isArray(s.cars))s.cars=['van'];if(!s.ch||typeof s.ch!=='object')s.ch={i:0,surf:0,exp:false};return s.ch}
+function stchCur(){const c=stchState();return c.i<STCH.length?STCH[c.i]:null}
+function stchSpotOk(want){const sp=G.story;if(!sp||sp.pool||/^st_pool/.test(sp.id||''))return false;
+  if(want==='reef')return typeof REEF!=='undefined'&&sp===REEF;if(want==='secret')return !!sp.secret;if(want==='island2')return sp.island===2;if(want==='island2best')return sp.island===2&&!!sp.best;return sp.id===want}
+function stchSecretsFound(){return STORY_SPOTS.filter(s=>s.secret&&stFound(s)).length}
+function stchExpDone(C,c){if(!C.exp)return true;if(C.exp.to==='secrets')return stchSecretsFound()>=STORY_SPOTS.filter(s=>s.secret).length;return !!c.exp}
+function stchSurfDone(C,c){return c.surf>=C.surf.n}
+function stchEv(k,v){const C=stchCur();if(!C)return;const c=stchState(),S=C.surf;if(stchSurfDone(C,c)||S.k!==k||!stchSpotOk(S.spot))return;
+  if((k==='long'||k==='barrel'||k==='score')&&!(v>=S.v))return;c.surf++;persist();sfx('shell');
+  retBanner('📖',stchSurfDone(C,c)?'Chapter task done!':S.d,stchSurfDone(C,c)?(stchExpDone(C,c)?'Chapter complete!':'Now: '+C.exp.d):c.surf+' of '+S.n,'gold');stchCheck();stchHud(true)}
+function stchCheck(){const C=stchCur();if(!C)return;const c=stchState();if(!stchSurfDone(C,c)||!stchExpDone(C,c))return;
+  const R=C.rw,n=c.i+1;save.shells+=R.sh||0;let extra='';if(R.car&&!save.story.cars.includes(R.car)){save.story.cars.push(R.car);extra=' · new car unlocked: '+R.carName}
+  if(R.island2){save.story.island2=true;extra=' · the bridge to the new island is open!'}
+  c.i++;c.surf=0;c.exp=false;persist();updateShellHud(true);sfx('shell');
+  const msg='Chapter '+n+' complete: '+C.t,sub='+'+(R.sh||0)+' shells'+extra;setTimeout(()=>{retBanner('🏆',msg,sub,'gold');if(ST.on)try{stBanner(msg,sub)}catch(e){}},900);stchHud(true)}
+let stchT=0;
+function stchExploreTick(dt){stchT-=dt;if(stchT>0)return;stchT=.5;const C=stchCur();if(!C||!C.exp)return;const c=stchState();
+  if(C.exp.to==='secrets'){stchCheck();stchHud();return}if(c.exp)return;const T=stchTarget(C.exp.to);if(!T||!ST.V)return;
+  if(Math.hypot(ST.V.x-T.x,ST.V.z-T.z)<T.r){c.exp=true;persist();sfx('shell');try{stBanner('Found: '+T.name,stchSurfDone(C,c)?'Chapter complete!':'Next: '+C.surf.d)}catch(e){}stchCheck();stchHud(true)}}
+// HUD: the current chapter, its two tasks, shown while driving and while surfing a story spot
+function stchLines(){const C=stchCur(),c=stchState();if(!C)return null;const S=C.surf,sd=stchSurfDone(C,c),ed=stchExpDone(C,c);
+  const exp=C.exp?(C.exp.to==='secrets'?C.exp.d+' ('+stchSecretsFound()+'/3)':(C.exp.to==='bridge'&&!stchTarget('bridge')?'The bridge is being built… check back soon':C.exp.d)):null;
+  return{title:'Chapter '+(c.i+1)+' · '+C.t,rows:[[sd,'🏄 '+S.d+(S.n>1?' ('+Math.min(c.surf,S.n)+'/'+S.n+')':'')]].concat(exp?[[ed,'🧭 '+exp]]:[])}}
+function stchHud(force){const h=$('chapHud');if(!h)return;const on=(G.mode==='story'&&ST.on&&!(ST.boat&&ST.boat.on&&false))||(G.mode==='play'&&!!G.story);const L=on&&stchLines();if(!L){h.hidden=true;return}
+  const key=JSON.stringify(L);if(!force&&h._k===key&&!h.hidden)return;h._k=key;h.hidden=false;h.innerHTML='';h.appendChild(retEl('b',null,'📖 '+L.title));for(const [done,t] of L.rows){const r=retEl('div','cr'+(done?' done':''));r.append(retEl('span','ck',done?'✓':'○'),retEl('span',null,t));h.appendChild(r)}}
+// phone: a Story tab with every chapter, and a button to set the next place as your destination
+function stchPhone(body){const mk=retEl,c=stchState();const h=mk('div','phd');h.append(mk('b',null,'Story'),mk('small',null,Math.min(c.i,STCH.length)+' of '+STCH.length+' chapters'));body.appendChild(h);
+  STCH.forEach((C,i)=>{const row=mk('div','chRow'+(i<c.i?' done':i===c.i?' on':' locked'));row.append(mk('b',null,(i<c.i?'✓ ':i===c.i?'▶ ':'🔒 ')+(i+1)+'. '+(i<=c.i?C.t:'???')));
+    if(i===c.i){const L=stchLines();for(const [d,t] of L.rows)row.appendChild(mk('small',d?'ok':'',(d?'✓ ':'○ ')+t));
+      const tgt=!stchSurfDone(C,c)&&C.surf.spot!=='secret'&&C.surf.spot!=='island2'&&C.surf.spot!=='island2best'?stDests().find(d=>C.surf.spot==='reef'?d.kind==='reef':d.id===C.surf.spot):null,T=C.exp&&!c.exp&&C.exp.to!=='secrets'?stchTarget(C.exp.to):null;
+      const bx=mk('div','chBtns');if(tgt){const b=mk('button','btn','📍 Go surf: '+tgt.name);b.type='button';b.onclick=()=>stSetDest(tgt);bx.appendChild(b)}
+      if(T){const b=mk('button','btn','📍 Go to: '+T.name);b.type='button';b.onclick=()=>stSetDest({id:'chap_exp',kind:'poi',name:T.name,sub:'Chapter task',x:T.x,z:T.z});bx.appendChild(b)}if(bx.children.length)row.appendChild(bx)}
+    else if(i<=c.i||i===c.i+1)row.appendChild(mk('small',null,i<c.i?'Reward: +'+C.rw.sh+' shells'+(C.rw.carName?', '+C.rw.carName:'')+(C.rw.island2?', the bridge':''):'Finish chapter '+(i)+' to unlock'));
+    body.appendChild(row)});
+  const cars=save.story.cars||['van'];body.appendChild(mk('small','chCars','Your cars: '+cars.map(x=>({van:'Campervan',ute:'Beach ute',wagon:'Surf wagon','4x4':'4x4',hotrod:'Hot rod'}[x]||x)).join(', ')))}
+function stchPhoneTab(){const el=$('stPhone');if(!el)return;const tabs=el.querySelector('.ptabs');if(!tabs||tabs.querySelector('[data-t="story"]'))return;const b=document.createElement('button');b.type='button';b.dataset.t='story';b.textContent='📖 Story';
+  b.addEventListener('click',e=>{e.stopPropagation();ST.phoneTab='story';stPhoneRender()});tabs.insertBefore(b,tabs.firstChild)}
+// map: a pulsing gold marker on the current chapter's place
+function stchMapMark(c,Wd,H,zoom){const C=stchCur();if(!C||!ST.V)return;const cs=stchState();let T=null;
+  if(C.exp&&!cs.exp&&C.exp.to!=='secrets')T=stchTarget(C.exp.to);if(!T&&!stchSurfDone(C,cs)){const d=stDests().find(d=>C.surf.spot==='reef'?d.kind==='reef':d.id===C.surf.spot);if(d)T={x:d.x,z:d.z,name:d.name}}if(!T)return;
+  const V=ST.V,sc=Wd/(ISL.half*2)*(zoom||1),cx=Wd/2,cy=H/2,ox=zoom>1?V.x:0,oz=zoom>1?V.z:0,x=cx+(T.x-ox)*sc,y=cy+(T.z-oz)*sc,p=.5+.5*Math.sin(performance.now()/250);
+  c.save();c.strokeStyle='rgba(255,209,102,'+(.5+.5*p)+')';c.lineWidth=Math.max(2,Wd/160);c.beginPath();c.arc(x,y,Wd/45+p*Wd/90,0,TAU);c.stroke();c.fillStyle='#ffd166';c.beginPath();c.arc(x,y,Math.max(3,Wd/110),0,TAU);c.fill();
+  c.font='800 '+Math.max(10,Math.round(Wd/38))+'px system-ui,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText('📖 '+T.name,x,y-Wd/30);c.fillStyle='#fff';c.fillText('📖 '+T.name,x,y-Wd/30);c.restore()}
+// hooks
+const _stchDM=stDrawMap;stDrawMap=function(c,Wd,H,zoom){_stchDM(c,Wd,H,zoom);try{stchMapMark(c,Wd,H,zoom)}catch(e){}};
+const _stchPR=stPhoneRender;stPhoneRender=function(){stchPhoneTab();if(ST.phoneTab==='story'){const el=$('stPhone'),body=el.querySelector('.pbody');for(const b of el.querySelectorAll('.ptabs button'))b.classList.toggle('on',b.dataset.t==='story');body.innerHTML='';stchPhone(body);return}_stchPR()};
+const _stchTick=storyTick;storyTick=function(dt){_stchTick(dt);try{stchExploreTick(dt);stchHud()}catch(e){}};
+const _stchMC=metaCatch;metaCatch=function(){_stchMC();if(G.story)stchEv('catch')};
+const _stchMR=metaRide;metaRide=function(complete,score){_stchMR(complete,score);if(G.story){if(complete)stchEv('ends');stchEv('score',score);stchEv('long',(Date.now()-(G.rideAt||Date.now()))/1000)}};
+const _stchMA=metaAir;metaAir=function(h,f){_stchMA(h,f);if(G.story)stchEv('airs')};
+const _stchMB=metaBarrel;metaBarrel=function(t){_stchMB(t);if(G.story)stchEv('barrel',t)};
+const _stchHud=updateHud;updateHud=function(){_stchHud();if(G.story&&(RT.hudT||0)>=.24)stchHud()};
+const _stchGo=go;go=function(id){_stchGo(id);stchHud()};
+stchState();
+if(!$('chapHud')){const h=document.createElement('div');h.id='chapHud';h.className='card';h.hidden=true;document.body.appendChild(h)}
+window.__stch={STCH,stchState,stchEv,stchCheck,stchTarget,stchHud};
 /*/RET-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
