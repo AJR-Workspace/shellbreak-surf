@@ -896,6 +896,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 
 
 
+
   <div class="hud card" id="hint"></div>
   <div class="hud card" id="mapWrap"><div class="lbl" id="mapLbl" style="margin:0 0 5px 2px">Surf map · Pipeline</div><canvas id="minimap" width="520" height="294"></canvas></div>
   <div class="hud card" id="speedWrap">
@@ -941,6 +942,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <div id="sumWorld" hidden></div>
     <ul id="sumList"></ul>
     <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
+
 
 
 
@@ -6230,7 +6232,7 @@ function stchExploreTick(dt){stchT-=dt;if(stchT>0)return;stchT=.5;const C=stchCu
 function stchLines(){const C=stchCur(),c=stchState();if(!C)return null;const S=C.surf,sd=stchSurfDone(C,c),ed=stchExpDone(C,c);
   const exp=C.exp?(C.exp.to==='secrets'?C.exp.d+' ('+stchSecretsFound()+'/3)':(C.exp.to==='bridge'&&!stchTarget('bridge')?'The bridge is being built… check back soon':C.exp.d)):null;
   return{title:'Chapter '+(c.i+1)+' · '+C.t,rows:[[sd,'🏄 '+S.d+(S.n>1?' ('+Math.min(c.surf,S.n)+'/'+S.n+')':'')]].concat(exp?[[ed,'🧭 '+exp]]:[])}}
-function stchHud(force){const h=$('chapHud');if(!h)return;const on=(G.mode==='story'&&ST.on&&!(ST.boat&&ST.boat.on&&false))||(G.mode==='play'&&!!G.story);const L=on&&stchLines();if(!L){h.hidden=true;return}
+function stchHud(force){const h=$('chapHud');if(!h)return;const on=((G.mode==='story'&&ST.on)||(G.mode==='play'&&!!G.story))&&!(G.story&&(G.story.pool||/^st_pool/.test(G.story.id||'')));const L=on&&stchLines();if(!L){h.hidden=true;return}
   const key=JSON.stringify(L);if(!force&&h._k===key&&!h.hidden)return;h._k=key;h.hidden=false;h.innerHTML='';h.appendChild(retEl('b',null,'📖 '+L.title));for(const [done,t] of L.rows){const r=retEl('div','cr'+(done?' done':''));r.append(retEl('span','ck',done?'✓':'○'),retEl('span',null,t));h.appendChild(r)}}
 // phone: a Story tab with every chapter, and a button to set the next place as your destination
 function stchPhone(body){const mk=retEl,c=stchState();const h=mk('div','phd');h.append(mk('b',null,'Story'),mk('small',null,Math.min(c.i,STCH.length)+' of '+STCH.length+' chapters'));body.appendChild(h);
