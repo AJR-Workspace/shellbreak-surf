@@ -68,7 +68,7 @@ body.artOn #game{background:transparent}
 @media (max-width:1100px){#metaCard{display:none}#metaCard.show{display:grid}}
 @media (max-width:760px){#homeCol{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(44px + env(safe-area-inset-bottom,0px))}.hc.career{min-height:120px}.hc.mini{height:56px}.hfoot{gap:12px;font-size:12px;left:16px;right:auto}#earnBtn{display:none}}
 /* compact home column: everything fits above the Surf button */#homeCol{gap:10px}#homeCol .hc.career{min-height:0;padding:10px 14px}#homeCol .hc.career .stk{font-size:14px;padding:1px 8px 2px}#homeCol .hc.career .tier{top:4px;right:14px}#homeCol .hc.career .tier b{font-size:38px}#homeCol .hc.career .tier small{font-size:12px}#homeCol .hc.career .tier i{font-size:14px}#homeCol .hc.career .rname{margin-top:6px;font-size:18px}#homeCol .hc.career .bar{margin:6px 0 4px;height:8px}#homeCol .hc.career .sub{font-size:14px}#homeCol .hc.story{min-height:0;padding:8px 10px 8px 12px;gap:10px}#homeCol .hc.story .van{width:48px;height:30px}#homeCol .hc.story b{font-size:22px}#homeCol .hc.story small{display:none}#homeCol .hc.story .go,#homeCol .hc.contest .go{width:36px;height:36px;font-size:24px}#homeCol .hc.mini{height:48px}#homeCol .hc.xm::after{font-size:20px;margin-top:-11px;right:9px}#homeCol .hc.xm{padding-right:30px}#homeCol .hrow{gap:10px}#homeCol .hc.contest{min-height:0;padding:8px 10px 8px 14px;gap:12px}#homeCol .hc.contest .tro{width:28px;height:28px}#homeCol .hc.contest b{font-size:22px}
-/* story mode stands out, stack sits lower */#homeCol{top:calc(108px + env(safe-area-inset-top,0px))}@media(max-width:760px){#homeCol{top:calc(86px + env(safe-area-inset-top,0px))}}@media(max-height:760px){#homeCol{top:calc(92px + env(safe-area-inset-top,0px))}}#homeCol>.hc{flex-shrink:0}#homeCol #hcContest{margin-top:22px}#homeCol #playCard{margin-top:12px}@media(max-height:800px){#homeCol #hcContest{margin-top:4px}#homeCol #playCard{margin-top:2px}}#homeCol .hc.story{padding:13px 12px 13px 14px;gap:12px}#homeCol .hc.story .van{width:66px;height:41px}#homeCol .hc.story b{font-size:27px}#homeCol .hc.story small{display:block;font-size:12.5px}#homeCol .hc.story .go{width:44px;height:44px;font-size:28px}/*RET-CSS*/
+/* story mode stands out, stack sits lower */#homeCol{top:calc(108px + env(safe-area-inset-top,0px))}@media(max-width:760px){#homeCol{top:calc(86px + env(safe-area-inset-top,0px))}}@media(max-height:760px){#homeCol{top:calc(92px + env(safe-area-inset-top,0px))}}#homeCol>.hc{flex-shrink:0}#homeCol #hcContest{margin-top:22px}#homeCol #playCard{margin-top:12px}@media(max-height:800px){#homeCol #hcContest{margin-top:4px}#homeCol #playCard{margin-top:2px}}#homeCol .hc.story{padding:13px 12px 13px 14px;gap:12px}#homeCol .hc.story .van{width:66px;height:41px}#homeCol .hc.story b{font-size:27px}#homeCol .hc.story small{display:block;font-size:12.5px}#homeCol .hc.story .go{width:44px;height:44px;font-size:28px}#sandboxBar{position:fixed;z-index:200;bottom:10px;left:10px;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border-radius:99px;background:#ffd166;color:#04202b;font:800 12.5px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.3)}#sandboxBar button{font:900 12px var(--body);border:0;border-radius:99px;padding:5px 12px;cursor:pointer;background:#04202b;color:#fff}/*RET-CSS*/
 /* retention: goals, combo, coach, banner, summary rank bar */
 #goalBox{top:calc(64px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:210px;padding:8px 11px;display:grid;gap:4px;font-weight:800;font-size:13px}
 #roomHud:not([hidden])~#goalBox,#contestHud:not([hidden])~#goalBox{top:auto;bottom:calc(190px + env(safe-area-inset-bottom,0px))}
@@ -100,7 +100,21 @@ body.artOn #game{background:transparent}
 #coach .tstep{font:900 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
 #coach .tbar{display:block;width:min(320px,70vw);height:8px;border-radius:99px;background:rgba(4,32,43,.6);overflow:hidden}#coach .tbar i{display:block;height:100%;background:linear-gradient(90deg,#2fc4a8,#ffd166);transition:width .25s}
 #coach:not([hidden])~#hint{display:none!important}#coach .tmsg{line-height:1.5}
-/*/RET-CSS*/#sandboxBar{position:fixed;z-index:200;bottom:10px;left:10px;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border-radius:99px;background:#ffd166;color:#04202b;font:800 12.5px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.3)}#sandboxBar button{font:900 12px var(--body);border:0;border-radius:99px;padding:5px 12px;cursor:pointer;background:#04202b;color:#fff}</style></head><body>
+#goalBox{width:auto;min-width:150px;max-width:250px;padding:0;pointer-events:auto;overflow:hidden}
+#goalBox .qbtn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;background:none;border:0;color:inherit;font:800 13px var(--body);cursor:pointer}
+#goalBox .qbtn b{margin-left:auto;color:var(--sun);font-weight:900}#goalBox .qbtn i{font-style:normal;opacity:.7}
+#goalBox.bump{animation:qBump .5s}@keyframes qBump{40%{box-shadow:0 0 0 2px #ffd166,0 0 18px rgba(255,192,77,.7)}}
+#goalBox .qlist{display:grid;gap:6px;padding:0 10px 10px;width:230px}
+.qrow{display:grid;gap:3px;font-weight:800;font-size:12.5px}.qrow .qt{display:flex;justify-content:space-between;gap:8px}.qrow em{font-style:normal;color:var(--sun);font-weight:900}.qrow small{opacity:.75;font-size:11px}
+.qrow.done{opacity:.6}.qrow.done .cb i{background:#2fc4a8}
+#metaBody .qrow{padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
+#goalBox .qbonus{font-size:11px;font-weight:800;opacity:.8;text-align:center}
+.hooks{display:grid;gap:5px;margin:6px 0}.hooks .hk{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:0;color:inherit;font:800 12.5px var(--body);text-align:left;cursor:pointer}
+.hooks .hk .ht{flex:1}.hooks .hk em{font-style:normal;color:var(--sun);font-weight:900;white-space:nowrap}.hooks .hk.hot{box-shadow:inset 0 0 0 1.5px #ffd166}.hooks .hk.done em{color:#7fe3cf}
+#hcStreak{margin-left:6px;font-weight:900;font-size:13px}
+.wkPrizes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0}.wkPrizes div{display:grid;justify-items:center;padding:6px 2px;border-radius:10px;background:rgba(255,255,255,.07)}.wkPrizes b{font-size:12.5px}.wkPrizes small{font-size:10.5px;opacity:.8}
+#metaCard #metaTabs{grid-template-columns:repeat(5,auto)}#metaCard #metaTabs button{padding:7px 7px;font-size:14px}
+/*/RET-CSS*/</style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -856,6 +870,11 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 
 
 
+
+
+
+
+
   <div class="hud card" id="hint"></div>
   <div class="hud card" id="mapWrap"><div class="lbl" id="mapLbl" style="margin:0 0 5px 2px">Surf map · Pipeline</div><canvas id="minimap" width="520" height="294"></canvas></div>
   <div class="hud card" id="speedWrap">
@@ -901,6 +920,11 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <div id="sumWorld" hidden></div>
     <ul id="sumList"></ul>
     <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
+
+
+
+
+
 
 
 
@@ -5874,7 +5898,7 @@ function retFtueStart(){if(G.mode!=='menu'||ROOM.on||ST.on)return;RET.ftue=1;per
 function retCoach(html,cls){const c=$('coach');if(!c)return;if(!html){c.hidden=true;return}c.hidden=false;c.className='hud card '+(cls||'');c.innerHTML=html;
   if(!c.querySelector('.skip')&&RET.ftue===1){const s=retEl('button','skip','Skip tips');s.type='button';s.addEventListener('click',retFtueDone);c.appendChild(s)}}
 function retFtueDone(){if(RET.ftue===2)return;retTutStop();RET.ftue=2;RT.coachStep=0;persist();retCoach(null);
-  retBanner('🤙','You can surf!','Every ride climbs the rank ladder. Grab goals for bonus shells','gold')}
+  retBanner('🤙','You can surf!','Every ride climbs the rank ladder. Daily quests pay bonus shells','gold')}
 function retCoachTick(){if(RET.ftue!==1||G.mode!=='play'||!$('summary').hidden){retCoach(null);return}
   const s=RT.coachStep;
   if(s===1){if(G.phase==='ride'){retTutStart()}
@@ -5886,32 +5910,39 @@ function retCoachTick(){if(RET.ftue!==1||G.mode!=='play'||!$('summary').hidden){
 function retAssist(){if(RET.ftue!==1||RT.coachStep!==1||G.phase!=='paddle'||W.state!=='approach')return;const rel=G.pz-W.crestZ;
   if(rel>0&&rel<9&&(keys.w||keys.arrowup)){G.pspeed=Math.max(G.pspeed,2.6);G.heading*=.8}}
 
-/* ---------- 2. Session goals: one at a time, always something to chase ---------- */
-const GOALS=[
- {k:'catches',d:n=>`Catch ${n} waves`,g:[2,3,4]},{k:'barrels',d:n=>`Get ${n} barrel${n>1?'s':''}`,g:[1,2,3]},{k:'snaps',d:n=>`Do ${n} snaps`,g:[3,5,8]},
- {k:'cutbacks',d:n=>`Do ${n} cutbacks`,g:[2,3,4]},{k:'airs',d:n=>`Land ${n} air${n>1?'s':''}`,g:[1,2,3]},{k:'ends',d:n=>`Ride ${n} wave${n>1?'s':''} to the end`,g:[1,2,3]},
- {k:'tube',d:n=>`Spend ${n}s in the barrel`,g:[2,4,6]},{k:'best',d:n=>`Score ${n.toLocaleString()} in one ride`,g:[1500,2500,4000]}];
-function retGoalReward(n){return Math.min(150,40+15*n)}
-function retNewGoal(){const n=RET.goalN,lvl=Math.min(2,Math.floor(n/2)),prev=RET.goal&&RET.goal.k;let pool=GOALS.filter(g=>g.k!==prev);
-  if(!(M.stats.airs>0)&&n<3)pool=pool.filter(g=>g.k!=='airs');const g=pool[Math.floor(Math.random()*pool.length)];let goal=g.g[lvl];if(g.k==='best')goal=Math.max(goal,Math.ceil(RT.sess.best*1.15/500)*500);
-  RET.goal={k:g.k,goal,base:g.k==='best'?0:RT.sess[g.k]||0,desc:g.d(goal),r:retGoalReward(n)};persist();retGoalHud(true)}
-function retGoalProg(){const g=RET.goal;if(!g)return 0;return g.k==='best'?RT.sess.best:(RT.sess[g.k]||0)-g.base}
-function retEv(k,v){if(G.mode!=='play'||RP.on)return;if(k==='best')RT.sess.best=Math.max(RT.sess.best,v);else RT.sess[k]=(RT.sess[k]||0)+(v==null?1:v);
-  if(RET.ftue===1)return;const g=RET.goal;if(!g){retNewGoal();return}
-  if(retGoalProg()>=g.goal){RET.goalN++;save.shells+=g.r;M.stats.earned+=g.r;persist();updateShellHud(true);sfx('shell');retBanner('🎯','Goal done: '+g.desc,'+'+g.r+' shells · next goal is up','gold');RET.goal=null;setTimeout(()=>{if(!RET.goal)retNewGoal()},1600)}
-  retGoalHud(true)}
+/* ---------- 2. Daily quests: five a day (same five for everyone), each pays shells, all five pays a bonus ---------- */
+const QUESTS=[
+ {k:'catches',d:n=>`Catch ${n} waves`,g:[3,5,8]},{k:'barrels',d:n=>`Get ${n} barrels (1s or longer)`,g:[1,2,4]},{k:'tube',d:n=>`Spend ${n}s in barrels`,g:[4,8,14]},
+ {k:'snaps',d:n=>`Do ${n} snaps (any kind)`,g:[3,6,10]},{k:'vsnaps',d:n=>`Do ${n} vertical snaps`,g:[1,2,4]},{k:'cutbacks',d:n=>`Do ${n} cutbacks`,g:[2,4,6]},
+ {k:'airs',d:n=>`Land ${n} air${n>1?'s':''}`,g:[1,2,3]},{k:'spins',d:n=>`Land ${n} 360${n>1?'s':''} or bigger`,g:[1,1,2]},{k:'ends',d:n=>`Ride ${n} waves to the end`,g:[1,2,3]},
+ {k:'best',d:n=>`Score ${n.toLocaleString()} in one ride`,g:[2000,3500,6000]},{k:'combos',d:n=>`Land ${n} combo${n>1?'s':''} (3+ tricks chained)`,g:[1,2,3]},
+ {k:'slides',d:n=>`Do ${n} tail slide${n>1?'s':''}`,g:[1,2,3]},{k:'sotd',d:n=>`Catch ${n} waves at the spot of the day`,g:[2,3,5]}];
+const Q_REWARD=[40,60,80,100,130],Q_BONUS=150;
+function retQuests(){const k=dayKey();if(RET.q&&RET.q.day===k)return RET.q;const r=seeded('quests'+k),pool=QUESTS.slice(),list=[];
+  for(let i=0;i<5;i++){const lvl=i<2?0:i<4?1:2,c=pool.splice(Math.floor(r()*pool.length),1)[0],goal=c.g[lvl];list.push({k:c.k,goal,prog:0,done:false,r:Q_REWARD[i],desc:c.d(goal)})}
+  RET.q={day:k,list,bonus:false};persist();return RET.q}
+function retQDone(){return retQuests().list.filter(q=>q.done).length}
+function retEv(k,v){if(G.mode!=='play'||RP.on)return;if(RET.ftue===1)return;const Q=retQuests();let changed=false;
+  for(const q of Q.list){if(q.done||q.k!==k)continue;q.prog=k==='best'?Math.max(q.prog,v):q.prog+(v==null?1:v);changed=true;
+    if(q.prog>=q.goal){q.prog=q.goal;q.done=true;save.shells+=q.r;M.stats.earned+=q.r;updateShellHud(true);sfx('shell');retBanner('🎯','Quest done: '+q.desc,'+'+q.r+' shells · '+retQDone()+' of 5 today','gold')}}
+  if(changed&&!Q.bonus&&Q.list.every(q=>q.done)){Q.bonus=true;save.shells+=Q_BONUS;updateShellHud(true);setTimeout(()=>retBanner('🏅','All 5 daily quests done!','Bonus +'+Q_BONUS+' shells. New quests tomorrow','gold'),2700)}
+  if(changed){persist();retGoalHud(true);if(!$('home').hidden)refreshMeta()}}
+const qFmt=q=>(q.k==='tube'?q.prog.toFixed(1):q.k==='best'?q.prog.toLocaleString():Math.floor(q.prog))+' / '+q.goal.toLocaleString();
+function retQRow(q){const r=retEl('div','qrow'+(q.done?' done':''));const t=retEl('div','qt');t.append(retEl('span',null,q.desc),retEl('em',null,q.done?'✓':'+'+q.r));
+  const bar=retEl('div','cb'),i=retEl('i');i.style.width=(q.prog/q.goal*100)+'%';bar.appendChild(i);r.append(t,bar,retEl('small',null,qFmt(q)));return r}
+// the HUD: a Quests button (collapsed by default); click it to drop down all five
 function retGoalHud(force){const b=$('goalBox');if(!b)return;const on=G.mode==='play'&&!RP.on&&!CT.on&&RET.ftue!==1;b.hidden=!on;if(!on)return;
-  if(!RET.goal){retNewGoal();return}const g=RET.goal,p=Math.min(g.goal,retGoalProg()),left=g.goal-p;
-  const txt=g.desc+(g.k==='best'?(RT.sess.best?' (best '+RT.sess.best.toLocaleString()+')':''):' · '+(g.k==='tube'?p.toFixed(1):p)+'/'+g.goal);
-  const key=txt+'|'+g.r+'|'+RET.goalN;if(!force&&b._k===key)return;b._k=key;
-  b.innerHTML='';const h=retEl('div','gh');h.append(retEl('span','lbl','Goal '+(RET.goalN+1)),retEl('em',null,'+'+g.r+' 🐚'));b.append(h,retEl('div','gt',txt));const bar=retEl('div','cb'),i=retEl('i');i.style.width=(p/g.goal*100)+'%';bar.appendChild(i);b.appendChild(bar)}
+  const Q=retQuests(),n=retQDone(),key=n+'|'+RT.qOpen+'|'+Q.list.map(q=>q.prog.toFixed(1)).join(',');if(!force&&b._k===key)return;const bump=b._n!=null&&b._k&&b._k.split('|')[2]!==key.split('|')[2];b._k=key;b._n=n;
+  b.innerHTML='';const h=retEl('button','qbtn');h.type='button';h.append(retEl('span',null,'🎯 Quests'),retEl('b',null,n+'/5'),retEl('i',null,RT.qOpen?'▴':'▾'));h.addEventListener('click',e=>{e.stopPropagation();RT.qOpen=!RT.qOpen;retGoalHud(true);h.blur()});b.appendChild(h);
+  if(bump){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+  if(RT.qOpen){const l=retEl('div','qlist');for(const q of Q.list)l.appendChild(retQRow(q));l.appendChild(retEl('div','qbonus',Q.bonus?'All 5 done · bonus collected 🏅':'Finish all 5 for +'+Q_BONUS+' bonus'));b.appendChild(l)}}
 
 /* ---------- combo meter: chain tricks within 3.5 seconds for a bonus; a wipeout loses the chain ---------- */
 const COMBO_WIN=3.5;
 function retComboAdd(name,pts){const c=RT.combo,n=name.toLowerCase();if(n==='takeoff'||/^rode it|^combo/.test(n)||pts<=0)return;
   if(G.time-c.t>COMBO_WIN){retComboCash();c.n=0;c.pts=0}c.n++;c.pts+=pts;c.t=G.time;retComboHud()}
 function retComboBonus(){const c=RT.combo;return c.n>=3?Math.min(2500,Math.round(c.pts*.12*(c.n-1))):0}
-function retComboCash(){const c=RT.combo,b=retComboBonus(),n=c.n;c.n=0;c.pts=0;retComboHud();if(b>0&&G.phase==='ride'&&!G.wipeT){_retTrick('Combo ×'+n,b,Math.min(10,n),n+' tricks chained together');RT.sess.combos=(RT.sess.combos||0)+1}}
+function retComboCash(){const c=RT.combo,b=retComboBonus(),n=c.n;c.n=0;c.pts=0;retComboHud();if(b>0&&G.phase==='ride'&&!G.wipeT){_retTrick('Combo ×'+n,b,Math.min(10,n),n+' tricks chained together');retEv('combos')}}
 function retComboLose(){const c=RT.combo;if(c.n>=3)popup('Combo lost!',null,true);c.n=0;c.pts=0;retComboHud()}
 function retComboHud(){const b=$('comboBox');if(!b)return;const c=RT.combo,on=G.mode==='play'&&G.phase==='ride'&&c.n>=2&&G.time-c.t<=COMBO_WIN;b.hidden=!on;if(!on)return;
   b.querySelector('b').textContent='×'+c.n;b.querySelector('small').textContent=c.n>=3?'+'+retComboBonus().toLocaleString():'1 more to start a combo';b.querySelector('i').style.width=(100*(1-(G.time-c.t)/COMBO_WIN)).toFixed(0)+'%'}
@@ -5939,14 +5970,16 @@ function retSummary(){const box=$('sumRet');if(!box)return;box.innerHTML='';cons
   rk.appendChild(retEl('small',null,nx?(nx[1]-cp)+' CP to '+nx[0]+(RT.rideCp?' · about '+Math.max(1,Math.ceil((nx[1]-cp)/Math.max(3,RT.rideCp)))+' rides like that':''):'You are the World Champ!'));
   box.appendChild(rk);requestAnimationFrame(()=>requestAnimationFrame(()=>{b1.style.width=(p1*100)+'%'}));
   const nu=retNextBlock();if(nu)box.appendChild(nu);
-  if(RET.goal&&RET.ftue!==1){const g=RET.goal,p=Math.min(g.goal,retGoalProg());const gl=retEl('div','sg');gl.append(retEl('span',null,'🎯 '+g.desc),retEl('em',null,(g.k==='tube'?p.toFixed(1):g.k==='best'?(p>=g.goal?'✓':'best '+p.toLocaleString()):p)+(g.k==='best'?'':' / '+g.goal)+' · +'+g.r+' 🐚'));box.appendChild(gl)}}
+  if(RET.ftue!==1){const Q=retQuests(),open=Q.list.filter(q=>!q.done).sort((x,y)=>y.prog/y.goal-x.prog/x.goal).slice(0,2);const gl=retEl('div','sg');gl.append(retEl('span',null,'🎯 Daily quests '+retQDone()+'/5'),retEl('em',null,open.length?open[0].desc+' · '+qFmt(open[0]):'all done ✓'));box.appendChild(gl)}}
 
 /* ---------- hooks into the existing game ---------- */
 const _retTrick=trick;trick=function(name,points,shells,detail,silent){_retTrick(name,points,shells,detail,silent);if(G.phase==='ride'&&!G.wipeT)retComboAdd(name,points)};
 const _retMB=metaBarrel;metaBarrel=function(t){_retMB(t);if(t>=1)retEv('barrels');retEv('tube',t);if(TUT.on&&TUT_STEPS[TUT.step]==='barrel'&&t>=1)retTutNext()};
-const _retMA=metaAir;metaAir=function(h,f){_retMA(h,f);retEv('airs');if(TUT.on&&TUT_STEPS[TUT.step]==='air')retTutNext()};
-const _retMT=metaTrick;metaTrick=function(name){_retMT(name);const n=name.toLowerCase();if(n==='snap')retEv('snaps');else if(n==='cutback')retEv('cutbacks')};
-const _retMC=metaCatch;metaCatch=function(){_retMC();retEv('catches')};
+const _retMA=metaAir;metaAir=function(h,f){_retMA(h,f);retEv('airs');if(h>=2)retEv('spins');if(TUT.on&&TUT_STEPS[TUT.step]==='air')retTutNext()};
+const _retMT=metaTrick;metaTrick=function(name){const n=name.toLowerCase();if(n==='snap'||n==='cutback')_retMT(name);else if(n.includes('snap')){M.stats.snaps++;if(M.stats.snaps>=25)award('snap25');persist()}
+  if(n.includes('snap')){retEv('snaps');if(n.includes('vertical'))retEv('vsnaps')}else if(n.includes('cutback'))retEv('cutbacks');else if(n.includes('tail slide'))retEv('slides')};
+chProg=function(){};// the old 3 daily challenges are replaced by the 5 daily quests
+const _retMC=metaCatch;metaCatch=function(){_retMC();retEv('catches');if(typeof retDailySpot==='function'&&!G.story&&SP.id===retDailySpot().id)retEv('sotd')};
 const _retMR=metaRide;metaRide=function(complete,score){_retMR(complete,score);if(complete)retEv('ends');retEv('best',score);
   if(RET.ftue===1){const fin=TUT.done;retTutStop();if(fin)setTimeout(retFtueDone,2200);else if(RT.coachStep===1)RT.coachStep=20}};
 const _retWipe=wipeout;wipeout=function(reason){if(TUT.on&&!TUT.done&&!G.wipeT){retComboLose();retTutRecover();return}if(!G.wipeT)retComboLose();_retWipe(reason)};
@@ -5960,8 +5993,55 @@ const _retPaddle=updatePaddle;updatePaddle=function(dt){retAssist();_retPaddle(d
 const _retHud=updateHud;updateHud=function(){_retHud();RT.hudT-=G.dt||.016;retComboHud();if(RT.hudT<=0){RT.hudT=.25;retGoalHud();retCoachTick()}};
 const _retSS=stSumStory;stSumStory=function(){_retSS.apply(this,arguments);try{retSummary()}catch(e){console.warn(e)}};
 setTimeout(()=>{if(retIsNew())retFtueStart()},700);
-window.__ret={TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
+window.__ret={metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
 const _retGo=go;go=function(id){_retGo(id);if((id==='home'||!id)&&G.mode==='menu'&&RET.ftue===2&&!RET.dailyAsked){RET.dailyAsked=1;setTimeout(()=>{try{dailyCheck()}catch(e){}},700)}};
+/* ---------- daily and weekly hooks on the home screen: spot of the day, daily reward, quest streak, weekly cup ---------- */
+function retDailySpot(){const open=SPOTS.filter(s=>spotOpen(s.id));if(!open.length)return SPOTS[0];const r=seeded('sotd'+dayKey());r();return open[Math.floor(r()*open.length)]}
+const spotShort=s=>s.name.replace(/ \(.*\)/,'');
+// double shells at the spot of the day (normal free surf and rooms, not story or contests)
+const _retAdd=addShells;addShells=function(n){if(n>0&&G.mode==='play'&&!G.story&&!CT.on&&SP.id===retDailySpot().id){_retAdd(n*2);return}_retAdd(n)};
+const _retStart=startGame;startGame=function(){_retStart.apply(this,arguments);if(!G.story&&!CT.on&&SP.id===retDailySpot().id&&RET.ftue!==1)setTimeout(()=>retBanner('☀️','Spot of the day','Double shells here today','gold'),900)};
+$('btnSurf').removeEventListener('click',_retStart);$('btnSurf').addEventListener('click',()=>startGame());
+// weekly cup: every signed-in free-surf ride counts toward this week's world board (resets Monday 00:00 UTC)
+const WK={me:null,top:null,at:0,claimed:false};
+function retWeekEnd(){const d=new Date(),day=(d.getUTCDay()+6)%7,end=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-day+7);return end}
+function retLeft(ms){const h=Math.max(0,Math.floor(ms/3600000)),d=Math.floor(h/24);return d>0?d+'d '+(h%24)+'h':h>0?h+'h '+Math.floor(ms/60000)%60+'m':Math.max(1,Math.floor(ms/60000))+'m'}
+const WK_PRIZES=[[1,500],[3,300],[10,150],[9999,50]];
+async function retWeeklyFetch(force){if(!NET.token)return;if(!force&&Date.now()-WK.at<60000)return;WK.at=Date.now();
+  try{const [me,top]=await Promise.all([rpc('surf_weekly_me',{p_token:NET.token}),rpc('surf_weekly_top',{p_limit:20})]);WK.me=me;WK.top=top||[];if(!$('home').hidden)refreshMeta()}catch(e){}}
+async function retWeeklyClaim(){if(!NET.token||WK.claimed)return;WK.claimed=true;try{const r=await rpc('surf_weekly_claim',{p_token:NET.token});
+  if(r&&r.prize>0){save.shells+=r.prize;persist();updateShellHud(true);sfx('shell');retBanner('🏆','Weekly cup: #'+r.rank+' of '+r.of,'Last week\'s prize: +'+r.prize+' shells','gold')}}catch(e){WK.claimed=false}}
+const _retWS=worldSubmit;worldSubmit=async function(spot,score,barrel){await _retWS(spot,score,barrel);if(!NET.token||score<=0)return;
+  try{const r=await rpc('surf_weekly_submit',{p_token:NET.token,p_spot:spot,p_score:score,p_barrel:+(barrel||0).toFixed(1)});WK.at=0;
+    const w=$('sumWorld');if(w){w.hidden=false;const d=document.createElement('div');d.textContent=r.improved?'🏆 Weekly cup: your best this week, #'+r.rank+' in the world':'🏆 Weekly cup: you are #'+r.rank+' this week ('+(+r.best).toLocaleString()+')';w.appendChild(d)}}catch(e){}};
+// ---- the home panel ----
+if(!document.querySelector('#metaTabs [data-t="weekly"]')){const b=document.createElement('button');b.type='button';b.dataset.t='weekly';b.textContent='Weekly';b.addEventListener('click',()=>{metaTab='weekly';refreshMeta()});const f=document.querySelector('#metaTabs [data-t="faves"]');$('metaTabs').insertBefore(b,f)}
+function retTodayHooks(p,after){const box=retEl('div','hooks');
+  // daily reward
+  {const L=CR.login,claimed=L.last===dayKey(),alive=claimed||L.last===dayKey(-1),day=claimed?L.streak:alive?L.streak+1:1;const r=retEl('button','hk'+(claimed?' done':' hot'));r.type='button';
+    r.append(retEl('span','hi','🎁'),retEl('span','ht',claimed?'Daily reward claimed':'Daily reward ready'),retEl('em',null,claimed?'Day '+day+' ✓':'Day '+day+' · claim'));r.addEventListener('click',()=>{try{dailyShow()}catch(e){}});box.appendChild(r)}
+  // spot of the day
+  {const s=retDailySpot(),here=SP.id===s.id,r=retEl('button','hk sotd');r.type='button';r.append(retEl('span','hi','☀️'),retEl('span','ht','Spot of the day: '+spotShort(s)),retEl('em',null,'×2 shells'+(here?' ✓':' · go')));
+    r.addEventListener('click',()=>{if(G.mode==='play')return;if(!here){try{chooseSpot(s.id)}catch(e){}refreshMeta();if(typeof drawSpotCard==='function')drawSpotCard()}});box.appendChild(r)}
+  // weekly cup
+  {const r=retEl('button','hk');r.type='button';const me=WK.me;r.append(retEl('span','hi','🏆'),retEl('span','ht','Weekly cup · ends in '+retLeft(retWeekEnd()-Date.now())),retEl('em',null,!NET.token?'sign in':me&&me.rank?'#'+me.rank+' of '+me.of:'no ride yet'));
+    r.addEventListener('click',()=>{metaTab='weekly';refreshMeta()});box.appendChild(r)}
+  p.insertBefore(box,after?after.nextSibling:p.firstChild)}
+function retWeeklyTab(p){const el=retEl;p.innerHTML='';document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='weekly'));
+  const head=el('div','streak');head.append(el('span','fl','🏆'),el('b',null,'Weekly cup'),el('small',null,'Best single ride this week, any spot. Resets in '+retLeft(retWeekEnd()-Date.now())+' ('+new Date(retWeekEnd()).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+')'));p.appendChild(head);
+  const pr=el('div','wkPrizes');for(const [k,v,t] of [[1,500,'1st'],[3,300,'Top 3'],[10,150,'Top 10'],[0,50,'Any ride']]){const c=el('div');c.append(el('b',null,'+'+v+' 🐚'),el('small',null,t));pr.appendChild(c)}p.appendChild(pr);
+  if(!NET.token){const b=el('button','btn gold','Sign in to enter the weekly cup');b.type='button';b.addEventListener('click',()=>openAccount());p.appendChild(b);return}
+  if(!WK.top){p.appendChild(el('div','lbl','Loading this week\'s board…'));retWeeklyFetch(true);return}retWeeklyFetch();
+  if(WK.me)p.appendChild(el('div','lbl',WK.me.rank?'You: #'+WK.me.rank+' of '+WK.me.of+' with '+(+WK.me.score).toLocaleString():'No ride from you yet this week. Any free-surf ride counts!'));
+  if(!WK.top.length)p.appendChild(el('div','lbl','Nobody on the board yet this week. First ride takes the lead!'));
+  const ol=el('ol','lb');WK.top.forEach((e,i)=>{const li=el('li');const nm=el('span','nm',e.name);if(typeof isDev==='function'&&isDev(e.name))nm.appendChild(devBadge());li.append(el('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),nm,el('span','sc',(+e.score).toLocaleString()),el('small',null,(SPOTS.find(s=>s.id===e.spot)?spotShort(SPOTS.find(s=>s.id===e.spot)):'')));ol.appendChild(li)});p.appendChild(ol)}
+function retTodayTab(p){p.innerHTML='';document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='today'));
+  const st=retEl('div','streak');st.append(retEl('span','fl','🔥'),retEl('b',null,(M.lastDay===dayKey()||M.lastDay===dayKey(-1)?M.streak:0)+' day streak'),retEl('small',null,M.lastDay===dayKey()?'Surfed today ✓':'Catch a wave today to keep it going'));p.appendChild(st);
+  retTodayHooks(p,st);const Q=retQuests();p.appendChild(retEl('div','lbl','Daily quests · '+retQDone()+' of 5 done'));for(const q of Q.list)p.appendChild(retQRow(q));
+  p.appendChild(retEl('div','bonus'+(Q.bonus?' done':''),Q.bonus?'All 5 done · bonus collected 🏅':'Finish all five for a +'+Q_BONUS+' bonus 🏅'));p.appendChild(retEl('div','lbl','New quests every day at midnight'))}
+const _retRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='weekly'){retWeeklyTab(p);return}if(p&&metaTab==='today'){try{retTodayTab(p);return}catch(e){console.warn(e)}}_retRM()};
+const _retHC=renderHomeCards;renderHomeCards=function(){_retHC();try{const n=$('hcDailyN');n.textContent=retQDone()+'/5';const lb=n.parentNode.querySelector('b');if(lb)lb.textContent='Daily quests';const st=M.lastDay===dayKey()||M.lastDay===dayKey(-1)?M.streak:0;let f=$('hcStreak');if(!f){f=document.createElement('span');f.id='hcStreak';n.parentNode.appendChild(f)}f.textContent=st>0?'🔥'+st:'';
+  if(NET.token){retWeeklyClaim();retWeeklyFetch()}}catch(e){}};
 /*/RET-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
