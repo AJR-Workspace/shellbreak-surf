@@ -1259,7 +1259,7 @@ function applySpot(sp){
   COL.deep.set(pl.deep);COL.body.set(pl.body);COL.glass.set(pl.glass);COL.sky.set(pl.sky);COL.horizon.set(pl.hor);COL.fog.set(pl.fog);scene.fog.color.set(pl.fog);
   skyMat.uniforms.uCloud.value=pl.cloud;sunLight.intensity=pl.sun;hemi.intensity=.5+pl.cloud*.2;buildEnv();
   sand.visible=false;sc.scene=sp.scene;buildLand(sc);placeScenery(sc);tintRidges(sc,pl);palms.visible=!!sc.palms;
-  tower.visible=!!sc.tower;waterUniforms.uFogNear.value=90*CAMS;waterUniforms.uFogFar.value=900*CAMS;scene.fog.near=90*CAMS;scene.fog.far=900*CAMS;lighthouse.visible=!!sc.light;if(typeof stReefScene==='function')stReefScene(!!sp.reef);
+  tower.visible=!!sc.tower;waterUniforms.uFogNear.value=90*CAMS;waterUniforms.uFogFar.value=900*CAMS;scene.fog.near=90*CAMS;scene.fog.far=900*CAMS;lighthouse.visible=!!sc.light;if(typeof stReefScene==='function')stReefScene(!!sp.reef);if(typeof stReefScene==='function')stReefScene(!!sp.reef);
 
   const lt=document.querySelector('#levelTag b');if(lt)lt.textContent=sp.name;const ml=$('mapLbl');if(ml)ml.textContent='Surf map · '+sp.name.replace(/ \(.*\)/,'');
   const hm=$('homeSpot');if(hm){hm.querySelector('.lbl').textContent=sp.where;hm.querySelector('b').textContent=sp.name}
@@ -5545,14 +5545,14 @@ function stHarbourBuild(){const cp=ISL.harbour;if(!cp||cp.grp)return;stReefPos()
   {const lm=new THREE.InstancedMesh(new THREE.SphereGeometry(.18,10,8),lampM,lamps.length);lamps.forEach((p,i)=>lm.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p[0],p[1],p[2])));G2.add(lm)}
   // life rings on the piles
   for(const [x,z] of [[-28,S1-1.6],[28,S1-1.6],[-30,S2-2.1],[30,S2-2.1],[1.5,(S1+S2)/2]]){P(new THREE.TorusGeometry(.32,.08,6,14),x,DY+.9,z,'#ff6b2a',0,0,0);box(.06,1.2,.06,x,DY+.6,z-.1,'#3a3d42')}
-  // the breakwater: a long arm of big rocks wrapping round the marina, the entrance on the town side
-  {const rocks=[],pts=[];for(let t=0;t<=1.0001;t+=.006){const a=t*1.25,lx=lerp(66,66,Math.min(1,t*2.5)),r=Math.min(1,t*2.5);let x,z;if(t<.4){x=66;z=lerp(L0+4,S2+26,t/.4)}else{const u=(t-.4)/.6;x=lerp(66,-18,u);z=S2+26+Math.sin(u*Math.PI)*8-u*2}pts.push([x,z])}
+  // the breakwater: an arm of big rocks shielding the east side, with a wide open entrance (70 m+) straight out from the hire pontoon
+  {const rocks=[],pts=[];for(let t=0;t<=1.0001;t+=.006){const a=t*1.25,lx=lerp(66,66,Math.min(1,t*2.5)),r=Math.min(1,t*2.5);let x,z;if(t<.4){x=66;z=lerp(L0+4,S2+26,t/.4)}else{const u=(t-.4)/.6;x=lerp(66,24,u);z=S2+26+Math.sin(u*Math.PI)*5-u*2}pts.push([x,z])}
     for(const [x,z] of pts){for(let k=0;k<4;k++){const ox=(rr()-.5)*9,oz=(rr()-.5)*9,g0=gY(x+ox,z+oz),s=1.6+rr()*2.2,top=wl+lerp(2.2,.2,Math.min(1,Math.hypot(ox,oz)/5))+(rr()-.3)*.8;if(top<g0+.2)continue;rocks.push([x+ox,(top+Math.min(g0,wl-3))/2,z+oz,s,top-Math.min(g0,wl-3)])}obC(x,z,4.6)}
     const rg=new THREE.IcosahedronGeometry(1,1),RP=rg.attributes.position;for(let i=0;i<RP.count;i++){const n=1+.18*Math.sin(RP.getX(i)*5+RP.getZ(i)*3);RP.setXYZ(i,RP.getX(i)*n,RP.getY(i)*n,RP.getZ(i)*n)}rg.computeVertexNormals();
     const rm=new THREE.InstancedMesh(rg,new THREE.MeshStandardMaterial({color:'#77716a',roughness:.95,flatShading:true}),rocks.length);const col=new THREE.Color();
     rocks.forEach((r,i)=>{e.set(rr()*3,rr()*3,rr()*3);q.setFromEuler(e);m4.compose(v.set(r[0],r[1],r[2]),q,new THREE.Vector3(r[3],r[4]/2,r[3]*(.8+rr()*.4)));rm.setMatrixAt(i,m4);const gg=.85+rr()*.3;col.setRGB(gg,gg*.97,gg*.92);rm.setColorAt(i,col)});rm.castShadow=rm.receiveShadow=true;G2.add(rm);
     // a navigation light on the breakwater head
-    const hx=-18,hz=S2+24;box(1.6,1.6,1.6,hx,wl+2.6,hz,'#f4f2ea');cyl(.4,3,hx,wl+4.9,hz,'#c9372c',10);cyl(.3,.4,hx,wl+6.6,hz,'#ffdcc8',10);obC(hx,hz,2)}
+    const hx=24,hz=S2+24;box(1.6,1.6,1.6,hx,wl+2.6,hz,'#f4f2ea');cyl(.4,3,hx,wl+4.9,hz,'#c9372c',10);cyl(.3,.4,hx,wl+6.6,hz,'#ffdcc8',10);obC(hx,hz,2)}
   const mm=new THREE.Mesh(stMerge(parts,true),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide}));mm.castShadow=mm.receiveShadow=true;G2.add(mm);
   if(moorM.length)G2.add(new THREE.Mesh(stMerge(moorM,true),stBoatMats().m));if(moorG.length)G2.add(new THREE.Mesh(stMerge(moorG,true),stBoatMats().g));if(moorB.length){const mb=new THREE.Mesh(stMerge(moorB,true),stBoatMats().b);mb.castShadow=true;G2.add(mb)}
   cp.moor=moor;cp.S2=S2;stReefWorldRocks();
@@ -5730,7 +5730,7 @@ function stDustTick(dt){if(!DUST.pts)return;const V=ST.V;
   for(let k=0;k<DUST.n;k++){if(DUST.a[k]<=0)continue;DUST.l[k]-=dt;const w=DUST.c[3*k+2]>.9;if(w)DUST.v[3*k+1]-=9.8*dt;else{DUST.v[3*k]*=1-dt*1.2;DUST.v[3*k+2]*=1-dt*1.2;DUST.v[3*k+1]*=1-dt*.8}
     DUST.p[3*k]+=DUST.v[3*k]*dt;DUST.p[3*k+1]+=DUST.v[3*k+1]*dt;DUST.p[3*k+2]+=DUST.v[3*k+2]*dt;DUST.s[k]+=dt*(w?.4:1.6);DUST.a[k]=DUST.l[k]>0?DUST.a[k]*(1-dt*(w?1.5:.9)):0}
   const G=DUST.pts.geometry;G.attributes.position.needsUpdate=G.attributes.aA.needsUpdate=G.attributes.aS.needsUpdate=G.attributes.color.needsUpdate=true}
-window.__story.ND=ND;window.__story.stBoatStart=stBoatStart;window.__story.stGoSurfReef=stGoSurfReef;window.__story.REEFV=REEFV;window.__story.REEF=REEF;window.__story.BOATS=BOATS;window.__story.stTeleport=stTeleport;window.__story.stDests=stDests;window.__story.save=()=>save;window.__story.ndGen=ndGen;window.__story.stSurfAt=stSurfAt;window.__story.stGroundY=stGroundY;
+window.__story.ND=ND;window.__story.stBoatStart=stBoatStart;window.__story.stObstHit=stObstHit;window.__story.islN=islN;window.__story.stGoSurfReef=stGoSurfReef;window.__story.REEFV=REEFV;window.__story.REEF=REEF;window.__story.BOATS=BOATS;window.__story.stTeleport=stTeleport;window.__story.stDests=stDests;window.__story.save=()=>save;window.__story.ndGen=ndGen;window.__story.stSurfAt=stSurfAt;window.__story.stGroundY=stGroundY;
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
