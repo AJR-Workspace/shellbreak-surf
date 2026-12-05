@@ -888,6 +888,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 
 
 
+
+
   <div class="hud card" id="hint"></div>
   <div class="hud card" id="mapWrap"><div class="lbl" id="mapLbl" style="margin:0 0 5px 2px">Surf map · Pipeline</div><canvas id="minimap" width="520" height="294"></canvas></div>
   <div class="hud card" id="speedWrap">
@@ -933,6 +935,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
     <div id="sumWorld" hidden></div>
     <ul id="sumList"></ul>
     <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
+
+
 
 
 
@@ -6009,7 +6013,7 @@ const _retPaddle=updatePaddle;updatePaddle=function(dt){retAssist();_retPaddle(d
 const _retHud=updateHud;updateHud=function(){_retHud();RT.hudT-=G.dt||.016;retComboHud();if(RT.hudT<=0){RT.hudT=.25;retGoalHud();retCoachTick()}};
 const _retSS=stSumStory;stSumStory=function(){_retSS.apply(this,arguments);try{retSummary()}catch(e){console.warn(e)}};
 setTimeout(()=>{if(retIsNew())retFtueStart()},700);
-window.__ret={metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
+window.__retD=()=>({GH,ghostPack,ghostStart});window.__ret={metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
 const _retGo=go;go=function(id){_retGo(id);if((id==='home'||!id)&&G.mode==='menu'&&RET.ftue===2&&!RET.dailyAsked){RET.dailyAsked=1;setTimeout(()=>{try{dailyCheck()}catch(e){}},700)}};
 /* ---------- daily and weekly hooks on the home screen: spot of the day, daily reward, quest streak, weekly cup ---------- */
 function retDailySpot(){const open=SPOTS.filter(s=>spotOpen(s.id));if(!open.length)return SPOTS[0];const r=seeded('sotd'+dayKey());r();return open[Math.floor(r()*open.length)]}
@@ -6124,6 +6128,57 @@ const _retHud2=updateHud;updateHud=function(){_retHud2();twistTick();if(TW.on===
 const _retCR2=careerRide;careerRide=function(score){_retCR2(score);if(twistLive()&&TW.on==='heat'&&!TW.done&&score>0){TW.total+=score;TW.rides++;twistHud(true)}};
 const _retSS2=stSumStory;stSumStory=function(){_retSS2.apply(this,arguments);$('sumVideo').hidden=!(G.lastRide&&G.lastRide.rec);if(RT.clipWant&&G.lastRide){RT.clipWant=false;favAddLast();retBanner('🎬','Clip saved','Watch it in ⭐ Faves on the home screen')}};
 const _retUZ=updateZone;updateZone=function(){_retUZ();if(TW.on==='night'&&G.mode==='play'){zoneFill.material.opacity*=.12;zoneRing.material.opacity*=.6}};
+/* ---------- social pull: friend beat your best, mates' ghost rides on your wave, invite links that drop you in the lineup ---------- */
+// 1) friends' bests: a notice when a friend has beaten your best at a spot
+const FB={list:null,at:0};
+async function retFriendBests(){if(!NET.token||SANDBOX||Date.now()-FB.at<90000)return;FB.at=Date.now();try{FB.list=await rpc('surf_friend_bests',{p_token:NET.token})||[]}catch(e){return}
+  RET.fseen=RET.fseen||{};const fresh=[];
+  for(const r of FB.list){const mine=save.best[r.spot]||0,k=r.name+'|'+r.spot;if(r.score>mine&&mine>0&&(RET.fseen[k]||0)<r.score){fresh.push(r);RET.fseen[k]=r.score}}
+  if(fresh.length){persist();fresh.sort((a,b)=>(b.score-(save.best[b.spot]||0))-(a.score-(save.best[a.spot]||0)));const f=fresh[0],sp=SPOTS.find(s=>s.id===f.spot);
+    retBanner('👥',f.name+' beat your best!',(sp?spotShort(sp):f.spot)+': '+(+f.score).toLocaleString()+' vs your '+(save.best[f.spot]||0).toLocaleString()+'. Race their ghost','gold')}
+  if(!$('home').hidden&&metaTab==='today')refreshMeta()}
+function retRivals(){if(!FB.list)return [];return FB.list.filter(r=>r.score>(save.best[r.spot]||0)).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,2)}
+const _retTH=retTodayHooks;retTodayHooks=function(p,after){_retTH(p,after);const box=p.querySelector('.hooks');if(!box)return;
+  for(const r of retRivals()){const sp=SPOTS.find(s=>s.id===r.spot);if(!sp)continue;const b=retEl('button','hk hot');b.type='button';b.append(retEl('span','hi','👥'),retEl('span','ht',r.name+' beat you at '+spotShort(sp)),retEl('em',null,(+r.score).toLocaleString()+' · race'));
+    b.addEventListener('click',()=>{if(G.mode==='play')return;if(spotOpen(sp.id)){chooseSpot(sp.id);if(typeof drawSpotCard==='function')drawSpotCard();startGame()}else go('spots')});box.appendChild(b)}};
+
+// 2) ghost rides: your best ride per spot is uploaded; a friend's best shows as a see-through surfer on your wave
+const GH={list:{},cur:null,S:null,tag:null,at:{}};
+function ghostPack(rec){const f=rec.f,out=[];for(let i=0;i<f.length;i+=2){const a=f[i];out.push([a[0],a[2],a[6],a[7],a[8],a[11],a[12],a[13],a[15]])}return{v:1,dir:rec.meta.dir,eq:rec.meta.eq,f:out}}
+async function ghostUpload(){const L=G.lastRide;if(!NET.token||SANDBOX||!L||!L.rec||G.story||ROOM.on)return;try{await rpc('surf_ghost_put',{p_token:NET.token,p_spot:L.spot,p_score:L.score,p_data:ghostPack(L.rec)})}catch(e){}}
+async function ghostFetch(spot){if(!NET.token||SANDBOX)return;if(GH.at[spot]&&Date.now()-GH.at[spot]<120000)return;GH.at[spot]=Date.now();try{GH.list[spot]=(await rpc('surf_ghost_get',{p_token:NET.token,p_spot:spot}))||[]}catch(e){}}
+function ghostMesh(g){if(GH.S){scene.remove(GH.S.root);GH.S=null}const eq=Object.assign({},defaultSave.eq,g.data.eq||{});for(const k in eq)if(!ITEM[eq[k]])eq[k]=defaultSave.eq[k];
+  const S=buildSurfer(eq);const gm=m=>{m=m.clone();m.transparent=true;m.opacity=.42;m.depthWrite=false;return m};S.root.traverse(o=>{if(o.material){o.material=Array.isArray(o.material)?o.material.map(gm):gm(o.material);o.castShadow=false}});
+  try{const t=nameSprite('👻 '+g.name,'#9be7ff');t.position.y=2.3;S.root.add(t)}catch(e){}scene.add(S.root);GH.S=S}
+function ghostStart(){GH.cur=null;if(!twistOk()||TW.on==='heat')return;const L=(GH.list[SP.id]||[]).filter(g=>g.data&&g.data.f&&g.data.f.length>5&&g.score>0);if(!L.length)return;
+  const mine=save.best[SP.id]||0,g=L.find(x=>x.score>mine)||L[0];GH.cur={g,t0:G.time};if(!GH.S||GH.S._name!==g.name){ghostMesh(g);GH.S._name=g.name}GH.S.root.visible=false;
+  if(!GH.toldAt||G.time-GH.toldAt>120){GH.toldAt=G.time;popup('👻 '+g.name+'\'s best ride ('+g.score.toLocaleString()+') is racing you',null,false)}}
+const ghV={a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),r:new THREE.Vector3(),m:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler()};
+function ghostTick(){const S=GH.S;if(!S)return;const C=GH.cur;if(!C||G.mode!=='play'||G.phase!=='ride'||RP.on){S.root.visible=false;return}
+  const f=C.g.data.f,t=G.time-C.t0;let i=0;while(i<f.length-2&&f[i+1][0]<t)i++;const A=f[i],B=f[i+1]||A;if(t>f[f.length-1][0]+1.5){S.root.visible=false;return}
+  const u=B[0]>A[0]?clamp((t-A[0])/(B[0]-A[0]),0,1):0,L=(k)=>A[k]+(B[k]-A[k])*u;const off=L(2)-L(1),gx=W.px+off,gs=clamp(L(3),0,1),th=L(4),wipe=A[8]>0;
+  if(Math.abs(gx-G.x)>80||wipe){S.root.visible=false;return}
+  const sx=G.x,ss=G.s;G.x=gx;G.s=gs;const r=riderWorld();G.x=sx;G.s=ss;
+  ghV.b.set(0,r.f.dy,r.f.dz).normalize();ghV.c.set(0,-r.f.dz,r.f.dy).normalize();ghV.a.set(Math.cos(th)*G.dir,0,0).addScaledVector(ghV.b,Math.sin(th)).normalize();ghV.r.crossVectors(ghV.c,ghV.a).normalize();
+  ghV.m.makeBasis(ghV.r,ghV.c,ghV.a);S.root.quaternion.setFromRotationMatrix(ghV.m);let y=r.y;if(A[5]>-900){y=L(5);ghV.e.set(L(7),L(6),0,'YXZ');ghV.q.setFromEuler(ghV.e);S.root.quaternion.multiply(ghV.q)}
+  S.root.position.set(r.x,y+.03,r.z);S.root.visible=true;poseSurfer(S,'stand',G.time,{crouch:.45,tuck:0,lean:0,tilt:0,twist:0,fwd:0,sway:Math.sin(G.time*2.3)*.04,arm:0,air:0})}
+
+// 3) invite links: ?join=CODE opens the game, joins the room and paddles you straight out
+function inviteUrl(){return PUBLIC_URL+'?join='+ROOM.code}
+const _retRR=renderRoom;renderRoom=function(){_retRR();if(!ROOM.on)return;const c=$('roomCard'),code=c&&c.querySelector('.code');if(!code||c.querySelector('#inviteBtn'))return;
+  const b=retEl('button','btn');b.id='inviteBtn';b.type='button';b.textContent='🔗 Copy invite link';b.title=inviteUrl();
+  b.onclick=async()=>{const u=inviteUrl();try{if(navigator.share&&/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)){await navigator.share({title:'Hang 10',text:'Surf with me on Hang 10! Room '+ROOM.code,url:u});return}await navigator.clipboard.writeText(u);b.textContent='✓ Link copied. Send it to your mates'}catch(e){prompt('Copy this link:',u)}};
+  code.insertAdjacentElement('afterend',b)};
+(function(){let code=null;try{code=new URLSearchParams(location.search).get('join')}catch(e){}if(!code||!/^[A-Za-z]{4}$/.test(code))return;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}RET.ftue=RET.ftue||2;// invited players skip the tutorial and go straight to their mates
+  setTimeout(async()=>{if(SANDBOX)return;try{await roomJoin(code,false)}catch(e){}let n=0;const iv=setInterval(()=>{n++;if(ROOM.on&&ROOM.ch&&G.mode==='menu'){clearInterval(iv);$('room').hidden=true;startGame();retBanner('🤙','You\'re in room '+ROOM.code.toUpperCase(),'Paddling out to your mates')}else if(n>40){clearInterval(iv);if(!ROOM.on)openRoom()}},250)},1200)})();
+
+// hooks
+const _retSG3=startGame;startGame=function(){_retSG3.apply(this,arguments);ghostFetch(SP.id)};
+const _retSR=startRide;startRide=function(){_retSR();try{ghostStart()}catch(e){console.warn(e);GH.cur=null}};
+const _retPS=placeSurfer;placeSurfer=function(){_retPS();try{ghostTick()}catch(e){if(GH.S)GH.S.root.visible=false}};
+const _retEnd2=endRide;endRide=function(c){const best=save.best[SP.id]||0;_retEnd2(c);if(G.score>best&&G.score>0)setTimeout(ghostUpload,(c?700:1500)+400)};
+const _retHC2=renderHomeCards;renderHomeCards=function(){_retHC2();if(NET.token){retFriendBests();ghostFetch(SP.id)}};
 /*/RET-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
