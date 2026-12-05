@@ -3821,7 +3821,7 @@ const SEA=(()=>{const fs=new THREE.Shape();fs.moveTo(.32,0);fs.quadraticCurveTo(
     const ps=new THREE.Shape();ps.moveTo(.18,0);ps.quadraticCurveTo(0,-.05,-.3,-.5);ps.quadraticCurveTo(-.12,-.1,-.2,0);ps.lineTo(.18,0);
     for(const sd of[-1,1]){const pf=new THREE.Mesh(new THREE.ShapeGeometry(ps),fm);pf.rotation.x=sd*1.1;pf.position.set(.45,-.12,sd*.22);body.add(pf)}}
   body.visible=false;scene.add(body);
-  return{body,school,fish,groups,jm,jump:null,jumpIn:rnd(8,20),fin,shark:null,sharkIn:rnd(40,80),mx:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),sv:new THREE.Vector3()}})();
+  return{body,school,fish,groups,jm,jump:null,jumpIn:rnd(8,20),fin,shark:null,sharkIn:rnd(300,480),mx:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),sv:new THREE.Vector3()}})();
 function updateSea(dt){if(PIECES.length&&(!G.wipeT||G.mode!=='play'))updatePieces(0);const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=on;if(!on){S.fin.visible=false;S.jm.visible=false;S.body.visible=false;return}
   const cx=G.phase==='ride'?wx(G.x):G.px,cz=G.phase==='ride'?riderWorld().z:G.pz;
   for(const g of S.groups){g.t-=dt;const far=Math.hypot(g.x-cx,g.z-cz)>45;if(far||g.t<0&&Math.random()<.01){if(far){const a=rnd(0,TAU),r=rnd(8,28);g.x=cx+Math.cos(a)*r;g.z=cz+Math.sin(a)*r}g.h+=rnd(-1.2,1.2);g.t=rnd(3,8)}
@@ -3833,8 +3833,8 @@ function updateSea(dt){if(PIECES.length&&(!G.wipeT||G.mode!=='play'))updatePiece
   S.jumpIn-=dt;if(!S.jump&&S.jumpIn<0){const a=rnd(0,TAU),r=rnd(7,20),x=cx+Math.cos(a)*r,z=Math.min(cz+Math.sin(a)*r,SHORE_Z-10);if(heightAt(x,z)<.5){S.jump={x,z,h:rnd(0,TAU),t:0}}S.jumpIn=rnd(10,25)}
   if(S.jump){const J=S.jump;J.t+=dt;const u=J.t/.9,y0=heightAt(J.x,J.z);S.jm.visible=u<1;S.jm.position.set(J.x+Math.sin(J.h)*u*2.2,y0+Math.sin(Math.PI*u)*1.1,J.z+Math.cos(J.h)*u*2.2);S.jm.rotation.set(0,J.h-Math.PI/2,(.5-u)*2.2);
     if(J.t<dt*1.5||(u>=1&&!J.sp)){if(u>=1)J.sp=1;burst(S.jm.position.x,y0,S.jm.position.z,0,1.5,0,14,1.5,.5)}if(u>1.1)S.jump=null}
-  // a shark fin cruises past in the distance at random moments: easy to miss
-  S.sharkIn-=dt;if(!S.shark&&S.sharkIn<0){S.sharkIn=rnd(100,150);const side=Math.random()<.5?-1:1,z=clamp(cz+rnd(-22,-10),-90,SHORE_Z-25);S.shark={x:cx-side*45,z,dir:side,yaw:side>0?0:Math.PI,t:0,jumpAt:Math.random()<.3?rnd(12,24):-1};if(G.phase==='paddle')setTimeout(()=>{if(S.shark&&G.mode==='play')popup('🦈 Shark fin out the back!',null,true)},5000)}// every couple of minutes, cruising past just outside the lineup
+  // a shark fin is rare: one every 8 to 13 minutes, and easy to miss
+  S.sharkIn-=dt;if(!S.shark&&S.sharkIn<0){S.sharkIn=rnd(480,780);const side=Math.random()<.5?-1:1,z=clamp(cz+rnd(-22,-10),-90,SHORE_Z-25);S.shark={x:cx-side*45,z,dir:side,yaw:side>0?0:Math.PI,t:0,jumpAt:Math.random()<.3?rnd(12,24):-1};if(G.phase==='paddle')setTimeout(()=>{if(S.shark&&G.mode==='play')popup('🦈 Shark fin out the back!',null,true)},5000)}// every couple of minutes, cruising past just outside the lineup
   if(S.shark){const K=S.shark;K.t+=dt;
     // shark pod: once it gets within about 28 m it turns away and swims back out to sea
     if(save.sharkPod&&!K.turned&&Math.hypot(K.x-cx,K.z-cz)<28){K.turned=1;K.dir*=-1;K.jumpAt=-1;K.t=Math.min(K.t,30);if(G.phase==='paddle')popup('🦈 Your shark pod sent it away',null,true)}
