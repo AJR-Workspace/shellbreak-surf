@@ -4039,21 +4039,32 @@ function islBuild(){ISL.roads=[];const N=ISL.N;LAKE.e=null;for(const T of TOWNS)
     ISL.cps.push(islEndCP(R,{spot:s,i0:ia,s0:R0.S[ia],hw:sec?10:16,hd:sec?9:11,sec,gravel:1}))}
   for(const s of STORY_SPOTS)s.cp=ISL.cps.find(c=>c.spot===s);
   // spatial hash of every road point for nearest-road queries
-  const g=new Map(),c=ISL.cell;for(const R of ISL.roads)for(let i=0;i<R.N;i++){const k=Math.floor((R.P[2*i]+ISL.half)/c)*1000+Math.floor((R.P[2*i+1]+ISL.half)/c);let L=g.get(k);if(!L)g.set(k,L=[]);L.push(R.id*65536+i)}ISL.grid=g}
+  const g=new Map(),c=ISL.cell;for(const R of ISL.roads)for(let i=0;i<R.N;i++){const k=Math.floor((R.P[2*i]+ISL.half)/c)*1000+Math.floor((R.P[2*i+1]+ISL.half)/c);let L=g.get(k);if(!L)g.set(k,L=[]);L.push(R.id*65536+i)}ISL.grid=g;islFixOverlaps()}
+// where two roads run close together (junctions, parallel runs), the lesser road takes the height of the main one, easing in over ~40 m,
+// so neither road is buried under the other's cutting or embankment. Town streets rank first (the towns are flat), then the coast road, then the rest, dirt last.
+function islFixOverlaps(){const rank=R=>R.kind==='town'?0:R===ISL.R0?1:R.kind==='dirt'?3:2;
+  for(let pass=0;pass<2;pass++)for(const B of ISL.roads){const rb=rank(B),tgt=new Float32Array(B.N),wt=new Float32Array(B.N);let any=false;
+    for(let i=0;i<B.N;i++){const A=islNearAll(B.P[2*i],B.P[2*i+1]);let bw=0,be=0;for(let k=0;k<A.n;k++){const q=A[k],R=q.r;if(R===B)continue;const ra=rank(R);if(ra>rb||(ra===rb&&R.id>B.id))continue;
+        const D=R.hw+B.hw+5,w=1-smooth(D,D+40,Math.abs(q.d));if(w>bw&&Math.abs(q.e-B.E[i])>.15){bw=w;be=q.e}}if(bw>0){tgt[i]=be;wt[i]=bw;any=true}}
+    if(any)for(let i=0;i<B.N;i++)if(wt[i]>0)B.E[i]=lerp(B.E[i],tgt[i],wt[i])}}
 // nearest point on any road centre line: the road, arc length s, signed offset d (+ toward the sea on the coast road) and the road height e
 const islQ={r:null,i:0,s:0,d:0,e:0,tx:0,tz:1};
-function islNear(x,z,only){const c=ISL.cell,cx=Math.floor((x+ISL.half)/c),cz=Math.floor((z+ISL.half)/c);let best=1e18,bi=-1;
-  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=ISL.grid.get((cx+a)*1000+cz+b);if(!L)continue;for(const k of L){const R=ISL.roads[k>>16];if(only&&R!==only)continue;const i=k&65535,dx=x-R.P[2*i],dz=z-R.P[2*i+1],dd=dx*dx+dz*dz;if(dd<best){best=dd;bi=k}}}
-  if(bi<0)return null;const R=ISL.roads[bi>>16],P=R.P,N=R.N,i0=bi&65535;let bd=1e18;
-  for(const [a,b] of [[i0,R.closed?(i0+1)%N:Math.min(N-1,i0+1)],[R.closed?(i0+N-1)%N:Math.max(0,i0-1),i0]]){if(a===b)continue;const ax=P[2*a],az=P[2*a+1],sx=P[2*b]-ax,sz=P[2*b+1]-az,l2=sx*sx+sz*sz||1e-6;
-    const u=clamp(((x-ax)*sx+(z-az)*sz)/l2,0,1),px=ax+sx*u,pz=az+sz*u,dd=(x-px)*(x-px)+(z-pz)*(z-pz);
-    if(dd<bd){bd=dd;const l=Math.sqrt(l2),tx=sx/l,tz=sz/l;islQ.r=R;islQ.i=a;islQ.s=R.S[a]+u*l;islQ.d=(x-ax)*tz-(z-az)*tx;islQ.e=lerp(R.E[a],R.E[b],u);islQ.tx=tx;islQ.tz=tz}}
-  return islQ}
+// every road near a point, each with its own closest point (so a road with sparse points next to a busy one is never missed)
+const islQA=[];
+function islNearAll(x,z,only){const c=ISL.cell,cx=Math.floor((x+ISL.half)/c),cz=Math.floor((z+ISL.half)/c),bv=new Map();
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=ISL.grid.get((cx+a)*1000+cz+b);if(!L)continue;for(const k of L){const ri=k>>16,R=ISL.roads[ri];if(only&&R!==only)continue;const i=k&65535,dx=x-R.P[2*i],dz=z-R.P[2*i+1],dd=dx*dx+dz*dz,o=bv.get(ri);if(!o||dd<o[0])bv.set(ri,[dd,i])}}
+  let n=0;for(const [ri,[,i0]] of bv){const R=ISL.roads[ri],P=R.P,N=R.N;let bd=1e18,q=islQA[n]||(islQA[n]={r:null,i:0,s:0,d:0,e:0,tx:0,tz:1,dd:0});
+    for(const [a,b] of [[i0,R.closed?(i0+1)%N:Math.min(N-1,i0+1)],[R.closed?(i0+N-1)%N:Math.max(0,i0-1),i0]]){if(a===b)continue;const ax=P[2*a],az=P[2*a+1],sx=P[2*b]-ax,sz=P[2*b+1]-az,l2=sx*sx+sz*sz||1e-6;
+      const u=clamp(((x-ax)*sx+(z-az)*sz)/l2,0,1),px=ax+sx*u,pz=az+sz*u,dd=(x-px)*(x-px)+(z-pz)*(z-pz);
+      if(dd<bd){bd=dd;const l=Math.sqrt(l2),tx=sx/l,tz=sz/l;q.r=R;q.i=a;q.s=R.S[a]+u*l;q.d=(x-ax)*tz-(z-az)*tx;q.e=lerp(R.E[a],R.E[b],u);q.tx=tx;q.tz=tz;q.dd=dd}}
+    if(bd<1e18)n++}
+  islQA.n=n;return islQA}
+function islNear(x,z,only){const A=islNearAll(x,z,only);if(!A.n)return null;let b=A[0];for(let k=1;k<A.n;k++)if(A[k].dd<b.dd)b=A[k];Object.assign(islQ,b);return islQ}
 function islCP(x,z,cp){const dx=x-cp.cx,dz=z-cp.cz;return[dx*cp.tx+dz*cp.tz,dx*cp.nx+dz*cp.nz]}
 // how far a point is outside a car park; 0 = inside
 function islCPout(x,z,cp){const [lx,lz]=islCP(x,z,cp);return Math.hypot(Math.max(0,Math.abs(lx)-cp.hw),Math.max(0,Math.abs(lz)-cp.hd))}
 // final ground height: the land with the roads and car parks cut in (cuttings into hills, embankments and ledges on the slopes)
-function islH(x,z){let h=islN(x,z);const q=islNear(x,z);if(q){const hw=q.r.hw;let o=hw+(q.r.kind==='town'?14:q.r.kind==='dirt'?16:31);const F=ISL.fall;if(F&&F.e!=null){const fx=x-F.x,fz=z-F.z,dF=Math.hypot(fx,fz);if(dF<90&&fx*F.ix+fz*F.iz>0)o=lerp(hw+5.5,o,smooth(45,90,dF))}const w=1-smooth(hw+3.3,o,Math.abs(q.d));if(w>0)h=lerp(h,q.e-.14,w)}
+function islH(x,z){let h=islN(x,z);const A=islNearAll(x,z),ord=[];for(let k=0;k<A.n;k++)ord.push(A[k]);ord.sort((a,b)=>b.dd-a.dd);for(const q of ord){const hw=q.r.hw;let o=hw+(q.r.kind==='town'?14:q.r.kind==='dirt'?16:31);const F=ISL.fall;if(F&&F.e!=null){const fx=x-F.x,fz=z-F.z,dF=Math.hypot(fx,fz);if(dF<90&&fx*F.ix+fz*F.iz>0)o=lerp(hw+5.5,o,smooth(45,90,dF))}const w=1-smooth(hw+3.3,o,Math.abs(q.d));if(w>0)h=lerp(h,q.e-.14,w)}
   for(const cp of ISL.cps){const o=islCPout(x,z,cp);if(o<16)h=lerp(h,cp.e-.1,1-smooth(0,cp.sec?9:16,o))}
   return h}
 // what the wheels sit on: a road, a car park, or the ground
