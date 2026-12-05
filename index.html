@@ -100,7 +100,7 @@ body.artOn #game{background:transparent}
 #coach .tstep{font:900 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
 #coach .tbar{display:block;width:min(320px,70vw);height:8px;border-radius:99px;background:rgba(4,32,43,.6);overflow:hidden}#coach .tbar i{display:block;height:100%;background:linear-gradient(90deg,#2fc4a8,#ffd166);transition:width .25s}
 #coach:not([hidden])~#hint{display:none!important}#coach .tmsg{line-height:1.5}
-/*/RET-CSS*/</style></head><body>
+/*/RET-CSS*/#sandboxBar{position:fixed;z-index:200;bottom:10px;left:10px;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;border-radius:99px;background:#ffd166;color:#04202b;font:800 12.5px var(--body);box-shadow:0 4px 14px rgba(0,0,0,.3)}#sandboxBar button{font:900 12px var(--body);border:0;border-radius:99px;padding:5px 12px;cursor:pointer;background:#04202b;color:#fff}</style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -930,7 +930,9 @@ if(!window.THREE){$('loading').innerHTML='<div>Could not load the 3D engine.<sma
 THREE.ColorManagement.legacyMode=false;
 
 /* ================= Save ================= */
-const SAVE_KEY='shellbreak.v1';
+// dev 'view as new player': a throwaway save in its own key, signed out, so the real save and account are never touched
+const SANDBOX=(()=>{try{return sessionStorage.getItem('shellbreak.sandbox')==='1'}catch(_){return false}})();
+const SAVE_KEY=SANDBOX?'shellbreak.sandbox':'shellbreak.v1';
 const defaultSave={name:'Surfer',shells:25,owned:[],eq:{char:'chHuman',skin:'skin2',hair:'hairShort',hairCol:'hcBrown',head:'headNone',eyes:'eyNone',top:'topRed',shorts:'shBlue',shape:'shortboard',tail:'tlStock',finSet:'fsStock',deck:'dkWhite',art:'artNone',fin:'finBlack',wetsuit:'wsNone',wsCol:'wcBlack'},best:{pipeline:0},waves:0,spot:'pipeline'};
 let save=JSON.parse(JSON.stringify(defaultSave));
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){Object.assign(save,s);save.eq=Object.assign({},defaultSave.eq,s.eq||{});save.best=Object.assign({},defaultSave.best,s.best||{})}}catch(e){}
@@ -2027,7 +2029,7 @@ function recTick(dt){if(!REC.on)return;REC.t+=dt;REC.acc+=dt;if(REC.acc<.05)retu
   if(REC.f.length>20*90)REC.on=false}
 function recFinish(){REC.on=false;if(REC.f.length<10)return null;return{meta:REC.meta,f:REC.f}}
 const FAV_KEY='shellbreak.favs';
-let FAVMEM=null;// used when the browser won't let us store (private mode); favourites then last for this visit
+let FAVMEM=SANDBOX?[]:null;// used when the browser won't let us store (private mode); favourites then last for this visit
 function favLoad(){if(FAVMEM)return FAVMEM.slice();try{const v=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');return Array.isArray(v)?v:[]}catch(_){return[]}}
 function favStore(list){if(FAVMEM){FAVMEM=list.slice();return true}try{localStorage.setItem(FAV_KEY,JSON.stringify(list));return true}catch(e){if(e&&e.name==='QuotaExceededError'||e&&e.code===22)return false;FAVMEM=list.slice();return true}}
 function favAddLast(){const L=G.lastRide;if(!L||!L.rec)return;const list=favLoad();if(list.some(f=>f.id===L.id)){toast('⭐','Already in your favourites','Find it on the home screen');return}
@@ -2911,7 +2913,7 @@ function refreshMeta(){const p=$('metaBody');if(!p)return;ensureDaily();p.innerH
    game username + password (no email). If the server can't be reached the game just plays offline. */
 const NET={url:'https://oueezojubdwmdcgfhjwd.supabase.co',key:'sb_publishable_3cUfPOnpvbvkiEJosSgI8A_VE0ALljm',token:null,name:null,reach:null};
 const PUBLIC_URL='https://ajr-workspace.github.io/shellbreak-surf/';
-try{const a=JSON.parse(localStorage.getItem('shellbreak.acct')||'null');if(a&&a.token){NET.token=a.token;NET.name=a.name}}catch(_){}
+if(!SANDBOX)try{const a=JSON.parse(localStorage.getItem('shellbreak.acct')||'null');if(a&&a.token){NET.token=a.token;NET.name=a.name}}catch(_){}
 async function rpc(fn,args){let r;
   try{r=await fetch(NET.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}
   catch(e){NET.reach=false;const er=new Error('offline');er.code='offline';throw er}
@@ -2920,14 +2922,14 @@ async function rpc(fn,args){let r;
 const ERRTXT={bad_username:'Usernames are 3 to 16 letters, numbers, spaces or _.',bad_password:'Passwords need at least 6 characters.',name_taken:'That username is taken. Try another.',
   wrong_login:'That username and password don’t match.',rename_wait:'Your free name change isn’t ready yet. Pay 1,000 shells to change it now.',not_enough_shells:'You need 1,000 shells to change your name early.',same_name:'That’s already your name.',too_many_tries:'Too many tries. Wait 10 minutes and try again.',offline:'Can’t reach the game server from here.'};
 const errText=e=>ERRTXT[e&&e.code]||'Something went wrong. Try again.';
-function setAcct(token,name){NET.token=token;NET.name=name;if(typeof FR!=='undefined'){FR.loaded=false;FR.list=[];FR.names=new Set();if(token)setTimeout(lobbyJoin,500);else lobbyTrack()}try{if(token)localStorage.setItem('shellbreak.acct',JSON.stringify({token,name}));else localStorage.removeItem('shellbreak.acct')}catch(_){}syncAcctBtn()}
+function setAcct(token,name){if(SANDBOX&&token){toast('👀','New player view','Exit it first to sign in');return}NET.token=token;NET.name=name;if(typeof FR!=='undefined'){FR.loaded=false;FR.list=[];FR.names=new Set();if(token)setTimeout(lobbyJoin,500);else lobbyTrack()}try{if(token)localStorage.setItem('shellbreak.acct',JSON.stringify({token,name}));else localStorage.removeItem('shellbreak.acct')}catch(_){}syncAcctBtn()}
 function syncAcctBtn(){const b=$('acctBtn');b.classList.toggle('on',!!NET.token);$('acctName').textContent=NET.token?NET.name:'Sign in';
   const f=$('homeFoot');if(f)f.textContent='Best on a computer with a keyboard. '+(NET.token?'Signed in: your shells and gear are saved online.':'Sign in (top right) to save your shells and gear online.')}
 function signedOut(expired){setAcct(null,null);if(expired)toast('👋','Signed out','Sign in again to keep saving online')}
 // cloud save: the account's copy wins when it is newer than what this browser last synced
 let cloudT=null,cloudTimer=0,cloudBusy=false;try{cloudT=localStorage.getItem('shellbreak.cloudT')}catch(_){}
 function setCloudT(t){cloudT=t;try{localStorage.setItem('shellbreak.cloudT',t||'')}catch(_){}}
-function cloudDirty(){if(!NET.token)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,3000)}
+function cloudDirty(){if(!NET.token||SANDBOX)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,3000)}
 async function cloudPush(){if(!NET.token||cloudBusy)return;cloudBusy=true;try{const t=await rpc('surf_save',{p_token:NET.token,p_save:save});setCloudT(t)}catch(e){}cloudBusy=false}
 function adoptCloud(srv,t){try{localStorage.setItem(SAVE_KEY,JSON.stringify(srv))}catch(_){}setCloudT(t);location.reload()}
 var DEVS=new Set();function isDev(n){return !!n&&!!DEVS&&DEVS.has(String(n).toLowerCase())}
@@ -3619,6 +3621,8 @@ $('chatIn').addEventListener('keydown',e=>{const L=acList();if(!L.length)return;
   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();acSel=(acSel+(e.key==='ArrowDown'?1:L.length-1))%L.length;acRender()}},true);
 // ---- the admin panel: a button that only the two developer accounts see
 // the admin panel opens with the M key on the developer accounts; nothing shows on screen
+function sandboxSet(on){try{if(on){localStorage.removeItem('shellbreak.sandbox');sessionStorage.setItem('shellbreak.sandbox','1')}else{sessionStorage.removeItem('shellbreak.sandbox');localStorage.removeItem('shellbreak.sandbox')}}catch(_){}location.reload()}
+if(SANDBOX){const b=document.createElement('div');b.id='sandboxBar';b.innerHTML='<span>👀 New player view · nothing here is saved to your account</span>';const r=document.createElement('button');r.type='button';r.textContent='Restart';r.onclick=()=>sandboxSet(true);const x=document.createElement('button');x.type='button';x.textContent='Exit';x.onclick=()=>sandboxSet(false);b.append(r,x);document.body.appendChild(b)}
 function adminOpen(){if(!amDev())return;for(const k in keys)keys[k]=false;let P=$('adminPanel');if(P)P.remove();P=document.createElement('div');P.id='adminPanel';
   const h=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};const card=h('div','card');const x=h('button','x','✕');x.type='button';x.onclick=()=>P.remove();
   card.append(x,h('h3',null,'🛠️ Admin panel'),h('small',null,'Only Gman and Chicken Joe can open this. Press M to open or close it. You can also type the commands in chat: press Enter, then type /'));
@@ -3635,7 +3639,9 @@ function adminOpen(){if(!amDev())return;for(const k in keys)keys[k]=false;let P=
   const s3=h('div','sec');s3.append(h('b',null,'📏 Wave height'),h('small',null,'1 is normal. Applies from the next set.'));const r3=h('div','row'),sl=h('input'),lb=h('b',null,'');sl.type='range';sl.min=.5;sl.max=1.5;sl.step=.1;sl.value=DEVW.mul;
   const upd=()=>{lb.textContent=Math.round(sl.value*100)+'%'};sl.oninput=upd;upd();const hb=h('button','btn','Set');hb.type='button';hb.onclick=()=>run('/height '+sl.value);const nb=h('button','btn ghost','Normal');nb.type='button';nb.onclick=()=>{sl.value=1;upd();run('/height 1')};
   r3.append(sl,lb,hb,nb);s3.appendChild(r3);
-  card.append(s1,s2,s3,msg);P.appendChild(card);P.addEventListener('click',e=>{if(e.target===P)P.remove()});P.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key.toLowerCase()==='m'&&e.target.tagName!=='INPUT'))P.remove();e.stopPropagation()});P.addEventListener('keyup',e=>e.stopPropagation());
+  const s4=h('div','sec');s4.append(h('b',null,'👀 View as a new player'),h('small',null,'See exactly what a brand-new player sees: tutorial wave, zero shells, nothing unlocked, signed out. Your real save and account aren’t touched. Exit from the bar at the top.'));
+  const vb=h('button','btn','View as new player');vb.type='button';vb.onclick=()=>sandboxSet(true);s4.appendChild(vb);
+  card.append(s1,s2,s3,s4,msg);P.appendChild(card);P.addEventListener('click',e=>{if(e.target===P)P.remove()});P.addEventListener('keydown',e=>{if(e.key==='Escape'||(e.key.toLowerCase()==='m'&&e.target.tagName!=='INPUT'))P.remove();e.stopPropagation()});P.addEventListener('keyup',e=>e.stopPropagation());
   document.body.appendChild(P);P.tabIndex=-1;P.focus()}
 const QUICK=['🤙','Nice one!','Party wave!','Your wave','Mine!','GG'];
 function chatSend(t){if(/^\s*\//.test(t||'')){devCmd(String(t).trim());return}t=clean(t).trim();if(!t||!ROOM.on)return;const m={t,n:myName()};roomSend('m',m);m.id=myId;chatGot(m,true)}
