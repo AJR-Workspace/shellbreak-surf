@@ -1259,7 +1259,7 @@ function applySpot(sp){
   COL.deep.set(pl.deep);COL.body.set(pl.body);COL.glass.set(pl.glass);COL.sky.set(pl.sky);COL.horizon.set(pl.hor);COL.fog.set(pl.fog);scene.fog.color.set(pl.fog);
   skyMat.uniforms.uCloud.value=pl.cloud;sunLight.intensity=pl.sun;hemi.intensity=.5+pl.cloud*.2;buildEnv();
   sand.visible=false;sc.scene=sp.scene;buildLand(sc);placeScenery(sc);tintRidges(sc,pl);palms.visible=!!sc.palms;
-  tower.visible=!!sc.tower;waterUniforms.uFogNear.value=90*CAMS;waterUniforms.uFogFar.value=900*CAMS;scene.fog.near=90*CAMS;scene.fog.far=900*CAMS;lighthouse.visible=!!sc.light;if(typeof stReefScene==='function')stReefScene(!!sp.reef);if(typeof stReefScene==='function')stReefScene(!!sp.reef);
+  tower.visible=!!sc.tower;waterUniforms.uFogNear.value=90*CAMS;waterUniforms.uFogFar.value=900*CAMS;scene.fog.near=90*CAMS;scene.fog.far=900*CAMS;lighthouse.visible=!!sc.light;if(typeof stReefScene==='function')stReefScene(!!sp.reef);if(typeof stReefScene==='function')stReefScene(!!sp.reef);if(typeof stReefScene==='function')stReefScene(!!sp.reef);
 
   const lt=document.querySelector('#levelTag b');if(lt)lt.textContent=sp.name;const ml=$('mapLbl');if(ml)ml.textContent='Surf map · '+sp.name.replace(/ \(.*\)/,'');
   const hm=$('homeSpot');if(hm){hm.querySelector('.lbl').textContent=sp.where;hm.querySelector('b').textContent=sp.name}
@@ -5150,9 +5150,9 @@ $('stBoatNo').addEventListener('click',()=>stBoatMenu(false));
 /* ---------- road trips with your mates: everyone in the room drives their own van on the same island ----------
    Each driver sends their van a few times a second ('sv'); presence carries where your van is (sv), that you're on
    the island (st) and which story spot you're surfing (ss), so friends at the same beach share the same sets. */
-ST.mates={};let stMateSendT=0,stMateTrackT=0;
+ST.mates={};let stMateSendT=0,stMateTrackT=0;const fin2=v=>typeof v==='number'&&isFinite(v);
 // bump this whenever story mode changes in a way mates need to match; anyone in the room on an older copy gets told to refresh
-var STORY_VER=7;const stVerWarned={};
+var STORY_VER=8;const stVerWarned={};
 function stVerCheck(){for(const m of roomMembers()){if(m.id===myId||stVerWarned[m.id])continue;const v=m.hv|0;if(v===STORY_VER)continue;stVerWarned[m.id]=1;
   if(v<STORY_VER)toast('🔄',(m.name||'Your mate')+' has an older version','Ask them to refresh the page (Cmd+Shift+R) so you can see each other on the island');else toast('🔄','A newer version is out','Refresh the page (Cmd+Shift+R) to drive with '+(m.name||'your mate'))}}
 function stRoomVan(m){if(!m||!m.id||m.id===myId||!ROOM.on)return;const P=ROOM.peers[m.id];if(!P)return;let M=ST.mates[m.id];const fin=v=>typeof v==='number'&&isFinite(v);if(!fin(m.x)||!fin(m.z)||!fin(m.y))return;
@@ -5162,19 +5162,30 @@ function stRoomVan(m){if(!m||!m.id||m.id===myId||!ROOM.on)return;const P=ROOM.pe
     if(G.mode==='story')toast('🚐',M.name+' is on the island',stMateWhere(m))}
   const O=M.k;M.k=m;M.last=Date.now();M.off=false;M.v=fin(m.v)?m.v:0}
 function stMateWhere(m){const q=islNear(m.x,m.z);if(q&&q.r&&q.r.name)return 'Driving on '+q.r.name;let best=null,bd=1e9;for(const s of STORY_SPOTS){const d=Math.hypot(m.x-s.cp.cx,m.z-s.cp.cz);if(d<bd){bd=d;best=s}}return best?'Near '+best.name:'On the road'}
-function stRoomDrop(id){const M=ST.mates[id];if(!M)return;ST.scene.remove(M.van);ST.scene.remove(M.label);M.van.traverse(o=>{if(o.geometry)o.geometry.dispose()});M.label.material.map.dispose();delete ST.mates[id]}
+function stRoomDrop(id){const M=ST.mates[id];if(!M)return;if(M.boat)ST.scene.remove(M.boat);ST.scene.remove(M.van);ST.scene.remove(M.label);M.van.traverse(o=>{if(o.geometry)o.geometry.dispose()});M.label.material.map.dispose();delete ST.mates[id]}
 function stRoomSync(){for(const id in ST.mates)if(!ROOM.peers[id])stRoomDrop(id)}
 function stRoomTick(dt){const V=ST.V;
   // send my van: often while moving, slowly while parked
-  stMateSendT-=dt;if(stMateSendT<=0){stMateSendT=Math.abs(V.v)>.5?.1:.8;const f2=v=>Math.round(v*100)/100;roomSend('sv',{x:f2(V.x),y:f2(V.y),z:f2(V.z),yaw:f2(V.yaw),v:f2(V.v),st:f2(V.steer),p:f2(V.pitch||0),r:f2(V.roll||0),L:ENV.lights?1:0})}
-  stMateTrackT-=dt;if(stMateTrackT<=0&&ROOM.me&&ROOM.ch){stMateTrackT=4;stVerCheck();ROOM.me.sv={x:Math.round(V.x),z:Math.round(V.z),yaw:+V.yaw.toFixed(2)};roomTrack()}
+  const bt=ST.boat&&ST.boat.on?ST.boat:null;stMateSendT-=dt;if(stMateSendT<=0){stMateSendT=Math.abs(V.v)>.5||(bt&&Math.abs(bt.v)>.3)?.1:.8;const f2=v=>Math.round(v*100)/100,msg={x:f2(V.x),y:f2(V.y),z:f2(V.z),yaw:f2(V.yaw),v:f2(V.v),st:f2(V.steer),p:f2(V.pitch||0),r:f2(V.roll||0),L:ENV.lights?1:0};
+    // out on a boat: the van stays parked at the harbour and the boat goes with it
+    if(bt){msg.v=0;msg.b=bt.B.id;msg.bx=f2(bt.x);msg.bz=f2(bt.z);msg.by=f2(bt.yaw);msg.bv=f2(bt.v);msg.bs=f2(bt.steer||0);msg.ba=bt.anchored?1:0}roomSend('sv',msg)}
+  stMateTrackT-=dt;if(stMateTrackT<=0&&ROOM.me&&ROOM.ch){stMateTrackT=4;stVerCheck();ROOM.me.sv=bt?{x:Math.round(bt.x),z:Math.round(bt.z),yaw:+bt.yaw.toFixed(2),b:bt.B.id}:{x:Math.round(V.x),z:Math.round(V.z),yaw:+V.yaw.toFixed(2)};roomTrack()}
   // draw my mates' vans: predict from their last update along their heading, then ease toward it
   const now=Date.now(),ke=1-Math.exp(-dt*8);
   for(const M of Object.values(ST.mates)){const K=M.k,age=Math.min(.6,(now-M.last)/1000),P=ROOM.peers[M.id],gone=M.off||(now-M.last>12000&&!(P&&P.st));M.van.visible=M.label.visible=!gone;if(gone)continue;
     const yawP=K.yaw+(K.st||0)*K.v/2.9*age*.5,tx=K.x+Math.sin(yawP)*K.v*age,tz=K.z+Math.cos(yawP)*K.v*age,c=M.cur;if(Math.hypot(c.x-tx,c.z-tz)>25){c.x=tx;c.z=tz;c.y=K.y;c.yaw=K.yaw}
     c.x+=Math.sin(c.yaw)*K.v*dt;c.z+=Math.cos(c.yaw)*K.v*dt;const kf=1-Math.exp(-dt*5);c.x=lerp(c.x,tx,kf);c.z=lerp(c.z,tz,kf);c.y=lerp(c.y,islSurf(c.x,c.z)>-50?Math.max(K.y-1,Math.min(K.y+1,islSurf(c.x,c.z))):K.y,ke);c.yaw+=wrapAng(K.yaw-c.yaw)*ke;c.pitch=lerp(c.pitch,K.p||0,ke);c.roll=lerp(c.roll,K.r||0,ke);
     M.van.position.set(c.x,c.y,c.z);M.van.rotation.set(-c.pitch,c.yaw,c.roll,'YXZ');const ud=M.van.userData;if(ud.wheels)for(const w of ud.wheels){w.w.rotation.x+=K.v/.37*dt;if(w.front)w.pv.rotation.y=K.st||0}
-    const d=Math.hypot(c.x-V.x,c.z-V.z);M.label.position.set(c.x,c.y+3.2+Math.min(6,d*.02),c.z);M.label.visible=d<900;
+    let d=Math.hypot(c.x-V.x,c.z-V.z);M.label.position.set(c.x,c.y+3.2+Math.min(6,d*.02),c.z);M.label.visible=d<900;
+    // their boat, if they're out on the water: same predict-and-ease, bobbing on the swell, with the name tag over the boat
+    if(K.b&&fin2(K.bx)&&fin2(K.bz)){if(!M.boat||M.boatId!==K.b){if(M.boat)ST.scene.remove(M.boat);M.boat=stBoatMesh(K.b);M.boatId=K.b;ST.scene.add(M.boat);M.bc={x:K.bx,z:K.bz,yaw:K.by||0,t:0}}
+      const b=M.boat,bc=M.bc,bv=K.bv||0,tx2=K.bx+Math.sin(K.by)*bv*age,tz2=K.bz+Math.cos(K.by)*bv*age;b.visible=true;if(Math.hypot(bc.x-tx2,bc.z-tz2)>40){bc.x=tx2;bc.z=tz2;bc.yaw=K.by}
+      bc.t+=dt;bc.x+=Math.sin(bc.yaw)*bv*dt;bc.z+=Math.cos(bc.yaw)*bv*dt;bc.x=lerp(bc.x,tx2,kf);bc.z=lerp(bc.z,tz2,kf);bc.yaw+=wrapAng(K.by-bc.yaw)*ke;
+      const top=(BOATS.find(x=>x.id===K.b)||{top:20}).top,pl=clamp(bv/top,0,1),sw=Math.sin(bc.t*1.3)*.18+Math.sin(bc.t*2.1+1)*.08;b.position.set(bc.x,sw+.05,bc.z);b.rotation.set(-(pl*.09+Math.sin(bc.t*1.1)*.03),bc.yaw,Math.sin(bc.t*.9)*.04-(K.bs||0)*pl*.12,'YXZ');
+      for(const mo of b.userData.motors)mo.rotation.y=-(K.bs||0)*.4;b.userData.rope.visible=!!K.ba;if(typeof stBoatLights==='function'){const was=ENV.lightsOn;ENV.lightsOn=!!K.L;stBoatLights(b,dt);ENV.lightsOn=was}
+      if(pl>.2&&Math.random()<pl*.5&&typeof emitWake==='function')emitWake({x:bc.x,z:bc.z,yaw:bc.yaw,B:{len:b.userData.L||6}});
+      d=Math.hypot(bc.x-V.x,bc.z-V.z);const bx=ST.boat&&ST.boat.on?Math.hypot(bc.x-ST.boat.x,bc.z-ST.boat.z):d;M.label.position.set(bc.x,4.5+Math.min(8,bx*.02),bc.z);M.label.visible=bx<1500}
+    else if(M.boat)M.boat.visible=false;
     // bump into a mate and both of you feel it (only you are moved: they get the same on their screen)
     const ob=d<8&&!ST.cine&&stObb(V.x,V.z,V.yaw,VAN_HX,VAN_HZ,c.x,c.z,c.yaw,VAN_HX,VAN_HZ);if(ob){V.x+=ob.x*.5;V.z+=ob.z*.5;if(Math.abs(V.v)>3&&ST.t-(V.lastHit||0)>.8){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.v*=-.25}}}}
 // joining the island in a room: start beside a mate who is already driving, or at the town beach car park
@@ -5730,7 +5741,7 @@ function stDustTick(dt){if(!DUST.pts)return;const V=ST.V;
   for(let k=0;k<DUST.n;k++){if(DUST.a[k]<=0)continue;DUST.l[k]-=dt;const w=DUST.c[3*k+2]>.9;if(w)DUST.v[3*k+1]-=9.8*dt;else{DUST.v[3*k]*=1-dt*1.2;DUST.v[3*k+2]*=1-dt*1.2;DUST.v[3*k+1]*=1-dt*.8}
     DUST.p[3*k]+=DUST.v[3*k]*dt;DUST.p[3*k+1]+=DUST.v[3*k+1]*dt;DUST.p[3*k+2]+=DUST.v[3*k+2]*dt;DUST.s[k]+=dt*(w?.4:1.6);DUST.a[k]=DUST.l[k]>0?DUST.a[k]*(1-dt*(w?1.5:.9)):0}
   const G=DUST.pts.geometry;G.attributes.position.needsUpdate=G.attributes.aA.needsUpdate=G.attributes.aS.needsUpdate=G.attributes.color.needsUpdate=true}
-window.__story.ND=ND;window.__story.stBoatStart=stBoatStart;window.__story.stObstHit=stObstHit;window.__story.islN=islN;window.__story.stGoSurfReef=stGoSurfReef;window.__story.REEFV=REEFV;window.__story.REEF=REEF;window.__story.BOATS=BOATS;window.__story.stTeleport=stTeleport;window.__story.stDests=stDests;window.__story.save=()=>save;window.__story.ndGen=ndGen;window.__story.stSurfAt=stSurfAt;window.__story.stGroundY=stGroundY;
+window.__story.ND=ND;window.__story.stBoatStart=stBoatStart;window.__story.stObstHit=stObstHit;window.__story.stRoomTick=stRoomTick;window.__story.islN=islN;window.__story.stGoSurfReef=stGoSurfReef;window.__story.REEFV=REEFV;window.__story.REEF=REEF;window.__story.BOATS=BOATS;window.__story.stTeleport=stTeleport;window.__story.stDests=stDests;window.__story.save=()=>save;window.__story.ndGen=ndGen;window.__story.stSurfAt=stSurfAt;window.__story.stGroundY=stGroundY;
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
