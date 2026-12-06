@@ -1172,11 +1172,11 @@ sunLight.shadow.bias=-.0005;sunLight.shadow.normalBias=.03;scene.add(sunLight.ta
 
 /* ================= Water shader ================= */
 const waterUniforms={uTime:{value:0},uSunDir:{value:SUN_DIR},uSunCol:{value:COL.sun},uSky:{value:COL.sky},uHor:{value:COL.horizon},
-  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uCrest:{value:-999},uLace:{value:0}};
+  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uCrest:{value:-999},uLace:{value:0},uLip:{value:0}};
 const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.DoubleSide,
  vertexShader:`attribute float aFoam;attribute float aThin;varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
  void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vFoam=aFoam;vThin=aThin;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uTime,uFogNear,uFogFar,uAlpha,uCrest,uLace;uniform vec3 uSunDir,uSunCol,uSky,uHor,uDeep,uBody,uGlass,uFoam,uFogCol;
+ fragmentShader:`uniform float uTime,uFogNear,uFogFar,uAlpha,uCrest,uLace,uLip;uniform vec3 uSunDir,uSunCol,uSky,uHor,uDeep,uBody,uGlass,uFoam,uFogCol;
  varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -1189,17 +1189,17 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
   float k=mix(.95,.22,smoothstep(20.,160.,dist));
   float streak=n(vec2(vW.x*1.3,vW.y*.25-uTime*.5))*.5+n(vec2(vW.x*3.1,vW.y*.6-uTime*.9))*.5;
   float calm=mix(1.,.1,smoothstep(.3,2.5,vW.y)*(1.-vFoam));vec3 pert=vec3(r0-rx,0.,r0-rz)*k*1.6*calm;pert.z+=sin(vW.z*.33-uTime*1.1+n(vW.xz*.04)*5.)*.045*calm*(1.-vThin);pert.x+=(streak-.5)*.05*vThin;
-  vec3 Np=normalize(N+pert-N*dot(pert,N));
+  float near=1.-smoothstep(6.,38.,dist),face=smoothstep(.25,1.2,vW.y)*(1.-vFoam);float drain=n(vec2(vW.x*1.7+n(vW.xz*.3)*1.5,vW.y*.32+uTime*.75))*.6+n(vec2(vW.x*4.3,vW.y*.8+uTime*1.3))*.4;pert.x+=(drain-.5)*.06*face*(1.-vThin*.6);float mc=n(vW.xz*3.1+vec2(uTime*.7,uTime*.4))+n(vW.xz*5.7-vec2(uTime*.5,-uTime*.9))-1.;pert.xz+=vec2(mc,n(vW.zx*4.2+uTime*.6)-.5)*.045*near*(.35+.65*face)*(1.-vThin*.5);vec3 Np=normalize(N+pert-N*dot(pert,N));
   float ndl=max(dot(Np,uSunDir),0.);
   float hgt=clamp(vW.y/4.2,0.,1.);
   vec3 col=mix(uDeep,uBody,smoothstep(.0,.55,hgt));
   col=mix(col,uGlass,vThin*.75);col*=mix(.75,1.,smoothstep(.0,.35,hgt));
   float back=pow(max(dot(V,-uSunDir)*.5+.5,0.),3.);
   col+=uGlass*vThin*(.16+.45*back)*(.8+.2*streak);
-  col+=uGlass*vThin*pow(hgt,1.3)*.22;
+  col+=uGlass*vThin*pow(hgt,1.3)*.22;{float sss=vThin*(.35+.65*back)*(.45+.55*smoothstep(.2,.9,hgt));vec3 em=mix(uGlass,vec3(.28,.92,.72),.45)*(1.05+.25*drain);col+=em*sss*.42*(1.-vFoam);col=mix(col,col*vec3(.86,.93,1.),face*(1.-vThin)*(drain-.45)*.5);}
   float shw=smoothstep(28.,76.,vW.z)*(1.-hgt);col=mix(col,uGlass*1.08+vec3(.06,.07,.02),shw*.42);
   col*=.62+.55*ndl;
-  float fr=.03+.97*pow(1.-max(dot(Np,V),0.),5.);
+  float fr=.03+.97*pow(1.-max(dot(Np,V),0.),5.);if(uLip>.5){float st=n(vec2(vW.x*1.1+n(vW.xz*.7)*2.,vW.y*.5-uTime*1.6))*.55+n(vec2(vW.x*3.3+vW.z*.8,vW.y*1.3-uTime*2.4))*.45;fr*=.6+.3*st;col*=.94+.12*st;col=mix(col,uFoam*.95,smoothstep(.7,.92,st)*smoothstep(.55,.95,vThin)*.22);}
   vec3 R=reflect(-V,Np);vec3 sk=mix(uHor,uSky,clamp(R.y*1.4,0.,1.));
   col=mix(col,sk,clamp(fr,0.,1.)*.88);
   vec3 H=normalize(V+uSunDir);float sp=pow(max(dot(Np,H),0.),500.)*2.6+pow(max(dot(Np,H),0.),60.)*.16;
@@ -1208,16 +1208,17 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
   float lf=1.-smoothstep(.0,.022,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.13*uLace*smoothstep(uCrest+3.,uCrest-8.,vW.z)*smoothstep(uCrest-45.,uCrest-10.,vW.z)*(1.-smoothstep(25.,90.,dist))*smoothstep(10.,30.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
   if(vFoam>.002){
    float f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5),f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);
-   float fv=f1*.62+f2*.48;float solid=smoothstep(.96-vFoam*.95,1.4-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
+   float f4=n(vW.xz*7.3+vec2(-uTime*.4,uTime*.8)+vW.y*4.);float fv=f1*.6+f2*.44+(f4-.5)*.22*(1.-smoothstep(10.,45.,dist));float solid=smoothstep(.96-vFoam*.95,1.4-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
    float f3=n(vW.xz*2.6+vec2(0.,-uTime*.9)+vW.y*1.5),bub=smoothstep(.58,.8,n(vW.xz*6.5+vec2(uTime*.3,-uTime*1.3)+vW.y*3.))*(1.-smoothstep(12.,55.,dist));
    col=mix(col,mix(col,uGlass*1.15+vec3(.12,.16,.16),.55),smoothstep(.35,.95,vFoam)*.55*smoothstep(.0,.3,m));// milky, aerated turquoise water under and between the foam
    vec3 fc=uFoam*vec3(.92,.955,.98)*(.6+.32*max(dot(Np,uSunDir),0.)+.2*(f2-.5)+.12*f3);// lumpy, soft-shaded foam rather than flat white
    fc=mix(fc,uGlass*.85+vec3(.22,.26,.28),.28*(1.-f2));fc*=1.-.24*bub*smoothstep(.2,.8,m);fc+=uSunCol*pow(max(dot(R,uSunDir),0.),18.)*.07*f3;// blue-grey in the hollows, bubble holes, a soft sheen
-   col=mix(col,fc,clamp(m,0.,1.)*(.78+.2*f3));
+   fc+=uSunCol*smoothstep(.93,.99,n(vW.xz*31.+uTime*vec2(1.3,-.7)))*.5*near;col=mix(col,fc,clamp(m,0.,1.)*(.78+.2*f3));{float sp2=smoothstep(.72,.9,n(vW.xz*11.+vec2(0.,-uTime*.8)))*smoothstep(.0,.3,lace+solid)*(1.-smoothstep(.6,1.,m))*(1.-smoothstep(8.,40.,dist));col=mix(col,uFoam*.93,sp2*.6);}
   }
   col=mix(col,col*vec3(.55,.8,1.15),smoothstep(60.,500.,dist)*(1.-hgt)*(1.-clamp(vFoam*2.,0.,1.))*.55);
   float fg=smoothstep(uFogNear,uFogFar,dist);col=mix(col,uFogCol,fg);
-  gl_FragColor=vec4(col,uAlpha);
+  float al=uAlpha;if(uLip>.5&&vFoam>.25){float tear=fbm(vW.xz*.9+vec2(vW.y*.7,-uTime*1.2))*.7+n(vW.xz*3.7+vW.y*2.-uTime*2.)*.3;float cut=smoothstep(.25,.95,vFoam)*.62;if(tear<cut)discard;al*=smoothstep(cut,cut+.08,tear);}// a broken lip tears into ragged chunks of whitewater instead of a flat sheet
+  gl_FragColor=vec4(col,al);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
  }`});
@@ -1532,7 +1533,7 @@ function stripGeom(rows){const g=new THREE.BufferGeometry(),n=NX*rows;
   g.setIndex(new THREE.BufferAttribute(idx,1));return g}
 const mainGeom=stripGeom(NMAIN),lipGeom=stripGeom(NLIP);
 // the lip gets its own material so it can turn see-through while you're in the barrel
-const lipUniforms=Object.assign({},waterUniforms,{uAlpha:{value:1}});
+const lipUniforms=Object.assign({},waterUniforms,{uAlpha:{value:1},uLip:{value:1}});
 const lipMat=new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,vertexShader:waterMat.vertexShader,fragmentShader:waterMat.fragmentShader});
 const mainMesh=new THREE.Mesh(mainGeom,waterMat),lipMesh=new THREE.Mesh(lipGeom,lipMat);
 mainMesh.frustumCulled=lipMesh.frustumCulled=false;scene.add(mainMesh,lipMesh);
