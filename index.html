@@ -616,6 +616,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #poolHud[hidden]{display:none}#poolHud b{font-size:13px}#poolHud span{font:700 20px system-ui;font-variant-numeric:tabular-nums}#poolHud small{opacity:.75;font-size:12px}#poolHud.low span{color:#ffb347}
 
 #poolEnd{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,12,20,.55);backdrop-filter:blur(4px);font-family:system-ui,sans-serif;color:#fff;pointer-events:auto}#poolEnd[hidden]{display:none}#poolEnd .card{width:min(420px,calc(100vw - 32px));background:linear-gradient(160deg,#10303a,#0c1a22);border-radius:22px;padding:24px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center}#poolEnd h2{margin:0 0 6px;font:400 28px var(--display);font-style:italic}#poolEnd p{margin:0 0 14px;opacity:.82;font-size:13.5px;line-height:1.45}#poolEnd .btn{width:100%;margin-top:8px}#poolEnd #poolMore:disabled{opacity:.45;cursor:not-allowed}#poolEnd .psh{font-size:12.5px;color:#ffd166;margin:6px 0 4px}
+#stPoolMenu .pkind{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}#stPoolMenu .pkind button{border:0;border-radius:12px;padding:8px 2px;background:#1b2f38;color:#d8eef0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:system-ui}#stPoolMenu .pkind i{font-style:normal;font-size:20px}#stPoolMenu .pkind b{font-size:11.5px}#stPoolMenu .pkind small{font-size:10px;opacity:.7}#stPoolMenu .pkind button.on{background:linear-gradient(135deg,#ffd166,#f2994a);color:#2a1a04}#stPoolMenu .pksub{font-size:12.5px;opacity:.8;margin-bottom:12px;min-height:16px}
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -851,7 +852,8 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
   <ul><li>One coast road loops the whole island. Drive it to find surf spots close to each other.</li><li>Pull into a car park and press <kbd>E</kbd> to park up, grab your board and walk down to the water.</li><li>Wade in, paddle out and duck-dive the whitewash with <kbd>E</kbd>.</li><li>Some spots aren't on the map. Keep your eyes open for unmarked tracks.</li><li>We drive on the left here.</li></ul>
   <button class="btn gold" id="stIntroGo" type="button">Start the engine</button></div></div>
 <div id="stBoatMenu" hidden><div class="card"><h2>Driftwood Boat Hire</h2><p>The Reef is a slab a long way out past North Head. Take a boat, anchor clear of the break, jump in and paddle over. It's heavy and it snaps boards.</p><div class="bsh"></div><div class="bl"></div><button class="btn" id="stBoatNo" type="button">Not today</button></div></div>
-<div id="stPoolMenu" hidden><div class="card"><h2>Driftwood Wave Park</h2><p>Perfect machine waves, the same every time. Pick the lefts or the rights. Each session is 5 minutes or 7 waves, whichever comes first. Mates on the same side take turns: one surfer per wave.</p>
+<div id="stPoolMenu" hidden><div class="card"><h2>Driftwood Wave Park</h2><p>Perfect machine waves, the same every time. Pick a wave, then lefts or rights. Each session is 5 minutes or 7 waves, whichever comes first. Mates on the same side take turns: one surfer per wave.</p>
+<div class="pkind"></div><div class="pksub"></div>
 <div class="pside"><button type="button" data-s="l">⬅ Lefts</button><button type="button" data-s="r">Rights ➡</button></div>
 <div class="pqty"><button type="button" class="pm" aria-label="Fewer sessions">−</button><div class="pq"><b>1</b> <span>session</span><small>5 min or 7 waves</small></div><button type="button" class="pp" aria-label="More sessions">+</button></div>
 <div class="psh"></div><button class="btn primary" id="stPoolBuy" type="button">Buy · 100 🐚</button><button class="btn" id="stPoolNo" type="button">Not today</button></div></div>
@@ -2204,7 +2206,7 @@ function updateRide(dt){
   let dirX=1;if(G.cutT>0){G.cutT-=dt;const u=clamp(1-G.cutT,0,1);dirX=u>.25&&u<.75?-.6:1}
   if(G.snapCD>0)G.snapCD-=dt;if(G.cutCD>0)G.cutCD-=dt;
   const faceLen=pre.H*2.4+1;
-  G.x+=G.V*Math.cos(G.theta)*dirX*dt;G.s+=G.V*Math.sin(G.theta)*dt/faceLen;
+  G.x+=G.V*Math.cos(G.theta)*dirX*dt;if(SP.pool)G.x=Math.max(G.x,W.peak-14);G.s+=G.V*Math.sin(G.theta)*dt/faceLen;
   if(G.s<0){G.s=0;if(G.theta<0){G.theta=Math.max(G.theta,.15);G.V*=.985}}
   if(G.s>1){const vUp=G.V*Math.sin(G.theta);if(airNow&&G.theta>.05)launchAir(Math.max(vUp,Math.max(G.V,airSpeed())*.6),st);else{G.s=1;G.theta=Math.min(G.theta,-.25);G.om=Math.min(G.om,0)}}
   const p=riderWorld();
@@ -2246,7 +2248,7 @@ function bankBarrel(how){if(G.barrelT>=.3){G.tubeTotal=(G.tubeTotal||0)+G.barrel
 function launchAir(vUp,st){if(G.barrelT>=.3)bankBarrel('aired out');const f=facePos(wx(G.x),1);G.air={y:f.y+.1,vy:(vUp*.9+7.5)*Math.sqrt(st.air)*(1+.12*(CAMS-1)),vx:G.V*Math.cos(G.theta),spin:0,flip:0,grabT:0,supT:0,t:0,auto:0};G.om=0;G.airReady=0;G.barrelT=0;G.barrelPts=0;G.s=1;sfx('splash');
   const p=riderWorld();for(let i=0;i<60;i++)emit(p.x,p.y,p.z,rnd(-1,2),rnd(4,9),rnd(-2,2),rnd(.2,.5),.95,rnd(.5,1),.4,.2);{const r=faceFrame();fan(r,-.2,.8,.3,1.3,140,8,1.4,.4*CAMS,.9,1.1,.6);fan(r,0,.5,.2,1,40,4,2,1.3*CAMS,.35,1.5,1.6)}shake(.12)}
 function updateAir(dt,st){
-  const a=G.air;a.t+=dt;a.vy-=12*dt;a.y+=a.vy*dt;G.x+=a.vx*dt;
+  const a=G.air;a.t+=dt;a.vy-=12*dt;a.y+=a.vy*dt;G.x+=a.vx*dt;if(SP.pool)G.x=Math.max(G.x,W.peak-14);
   const spin=6.5*(.8+.2*st.air),flip=5.6;
   if(a.auto>0){const st2=Math.min(a.auto,11*dt);a.spin+=st2*G.dir;a.auto-=st2}
   if(keys['a'])a.spin+=spin*dt;if(keys['d'])a.spin-=spin*dt;if(keys['w'])a.flip+=flip*dt;if(keys['s'])a.flip-=flip*dt;
@@ -5309,12 +5311,12 @@ function storyDuckBuffer(){if(!G.story||!G.duckQ)return;if(G.duckQ<G.time){G.duc
 
 /* coming back in: paddle into the shallows (or pick "Ride it in" after a wave), hop off, walk up the beach to the gold marker and get back in the van */
 function storyNearVan(){return !!(G.story&&G.walk&&G.vanAt&&Math.hypot(G.px-G.vanAt.x,G.pz-G.vanAt.z)<3.2)}
-function storyPaddleIn(){if(!G.story||G.walk||G.washT>0||G.story.reef)return false;const depth=Math.max(0,-sandY(G.pz));
+function storyPaddleIn(){if(!G.story||G.walk||G.washT>0||G.story.reef||G.story.pool)return false;const depth=Math.max(0,-sandY(G.pz));
   if(depth<.2&&Math.cos(G.heading)>.2){G.walk=true;G.paddlingOut=false;G.pspeed=.8;G.prevRel=99;G.nearVan=false;sfx('splash');popup('Back on the sand. Walk up to the gold marker to get back in your van',null,false);return true}return false}
-function storyRideIn(){if(G.story&&G.story.reef){stBackToVan();return}$('summary').hidden=true;$('hint').hidden=false;const keep=G.vanAt;resetSession();G.vanAt=keep;let z=SHORE_Z-12;while(z<SHORE_Z+4&&-sandY(z)>.16)z+=.25;
+function storyRideIn(){if(G.story&&G.story.reef){stBackToVan();return}if(G.story&&G.story.pool){$('summary').hidden=true;$('hint').hidden=false;const k=G.vanAt;resetSession();G.vanAt=k;return}$('summary').hidden=true;$('hint').hidden=false;const keep=G.vanAt;resetSession();G.vanAt=keep;let z=SHORE_Z-12;while(z<SHORE_Z+4&&-sandY(z)>.16)z+=.25;
   G.px=clamp((surfer?surfer.root.position.x:ZONE.x),ZONE.x-40,ZONE.x+40);G.pz=z;G.heading=0;G.walk=true;G.paddlingOut=false;G.pspeed=0;G.nearVan=false;popup('You rode it in. Walk up to the gold marker to get back in your van',null,false)}
 function stSumStory(){let b=$('sumRideIn');if(!b){b=document.createElement('button');b.id='sumRideIn';b.type='button';b.className=$('sumNext').className;b.textContent='Ride it in to the beach';b.addEventListener('click',storyRideIn);$('sumNext').after(b);$('sumNext').dataset.t=$('sumNext').textContent}
-  b.hidden=!G.story;if(G.story)$('sumNext').textContent='Paddle back out';else if($('sumNext').dataset.t)$('sumNext').textContent=$('sumNext').dataset.t}
+  b.hidden=!G.story||!!G.story.pool;if(G.story)$('sumNext').textContent='Paddle back out';else if($('sumNext').dataset.t)$('sumNext').textContent=$('sumNext').dataset.t}
 // the gold marker over the car park, seen from out the back
 function stSurfTick(dt){envSurfTick(dt||0);if(!G.story){if(ST.beacon)ST.beacon.visible=false;if(ST.props)ST.props.visible=false;return}if(G.mode==='play'){stSurfProps();stSurfPropsTick(dt||0)}
   if(!ST.beacon){const g=new THREE.Group(),gold=new THREE.MeshBasicMaterial({color:'#ffc94a',transparent:true,opacity:.32,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide,toneMapped:false});
@@ -5840,13 +5842,20 @@ function stReefScene(on){if(on===REEFV.on)return;REEFV.on=on;
 /* ---------- Driftwood Wave Park: a wave pool on its own terrace past Boundary Road.
    Buy a session at the counter (100 shells = 5 minutes or 7 waves, whichever comes first; sessions stack), pick the left or
    the right, and every wave is the same perfect machine barrel. Mates on the same side share the waves and take turns. ---------- */
-const POOL_PRICE=100,POOL_MIN=5,POOL_WAVES=7,POOL={on:false,side:'r',n:1,t:0,max:0,n0:null,end:0,party:null};
+const POOL_PRICE=100,POOL_MIN=5,POOL_WAVES=7,POOL={on:false,side:'r',kind:'barrel',n:1,t:0,max:0,n0:null,end:0,party:null};
 const POOL_SPOTS={};
-function stPoolSpot(side){if(POOL_SPOTS[side])return POOL_SPOTS[side];const b=SPOTS.find(z=>z.id==='snapper')||SPOTS[0],L=side==='l';
-  const s={id:'st_pool_'+side,name:'Driftwood Wave Park',area:'Driftwood',pool:1,side,cp:ISL.pool};
-  s.sp=Object.assign({},b,{id:s.id,name:'Wave Park · '+(L?'Lefts':'Rights'),where:'Driftwood, Driftwood Island',ft:[5,5],pal:'tropical',scene:'town',temp:24,
-    desc:'Perfect machine waves, the same every time.',story:1,pool:1,dir:L?1:-1,kind:'barrel',curl:1,thick:.95,peel:11,tube:1,hold:1.25,stand:1.25,heavy:.45,spray:.35,slab:0,roll:0});
-  POOL_SPOTS[side]=s;return s}
+// the machine can make five kinds of wave; each is the same every time
+const POOL_KINDS={
+  barrel:{label:'Barrels',ico:'🌀',sub:'Stands up and throws a clean tube',ft:5,f:{kind:'barrel',curl:1,thick:.95,peel:11,tube:1,hold:1.25,stand:1.25,heavy:.45,spray:.35,slab:0,roll:0}},
+  roller:{label:'Rollers',ico:'🌊',sub:'Soft and long. Carve and cruise',ft:3,f:{kind:'roller',curl:.1,thick:.7,peel:9,tube:0,hold:0,stand:1.4,heavy:.15,spray:.1,slab:0,roll:1}},
+  wall:{label:'Walls',ico:'🏄',sub:'Long open faces for turns and airs',ft:4,f:{kind:'wall',curl:.72,thick:.9,peel:10,tube:0,hold:.6,stand:1.15,heavy:.3,spray:.3,slab:0,roll:0}},
+  slab:{label:'Slabs',ico:'💥',sub:'Heavy, hollow and fast. Commit!',ft:6,f:{kind:'slab',curl:1.2,thick:1.25,peel:12,tube:1,hold:1.1,stand:.6,heavy:.95,spray:.5,slab:1,roll:0}},
+  beach:{label:'Beachie',ico:'⚡',sub:'Short punchy peak, quick barrel',ft:4,f:{kind:'beach',curl:.9,thick:1,peel:10,tube:.6,hold:.8,stand:.8,heavy:.5,spray:.35,slab:0,roll:0}}};
+function stPoolSpot(side,kind){kind=POOL_KINDS[kind]?kind:'barrel';const key=side+'_'+kind;if(POOL_SPOTS[key])return POOL_SPOTS[key];const b=SPOTS.find(z=>z.id==='snapper')||SPOTS[0],L=side==='l',K=POOL_KINDS[kind];
+  const s={id:'st_pool_'+side+(kind==='barrel'?'':'_'+kind),name:'Driftwood Wave Park',area:'Driftwood',pool:1,side,kind,cp:ISL.pool};
+  s.sp=Object.assign({},b,{id:s.id,name:'Wave Park · '+K.label+' '+(L?'left':'right'),where:'Driftwood, Driftwood Island',ft:[K.ft,K.ft],pal:'tropical',scene:'town',temp:24,
+    desc:'Perfect machine waves, the same every time.',story:1,pool:1,dir:L?1:-1,len:330},K.f);
+  POOL_SPOTS[key]=s;return s}
 // ---- the venue on the island: car park, clubhouse with the ticket counter, the lagoon split by the wave machine pier
 function stPoolBuild(){const cp=ISL.pool;if(!cp||cp.grp||!ST.scene)return;const SC=ST.scene,G2=new THREE.Group();G2.position.set(cp.cx,cp.e,cp.cz);G2.rotation.y=Math.atan2(cp.nx,cp.nz);SC.add(G2);cp.grp=G2;
   const sy=Math.sin(G2.rotation.y),cy=Math.cos(G2.rotation.y),WX=(lx,lz)=>cp.cx+cy*lx+sy*lz,WZ=(lx,lz)=>cp.cz-sy*lx+cy*lz,yaw0=G2.rotation.y;
@@ -5881,6 +5890,19 @@ function stPoolBuild(){const cp=ISL.pool;if(!cp||cp.grp||!ST.scene)return;const 
   // palms along the lawn
   {const tr=stStd('#7a5a3a',.9),lf=stStd('#3f7a35',.8);for(const [x,z] of [[-XW-14,70],[-XW-14,100],[-XW-14,130],[XW+14,70],[XW+14,100],[XW+14,130],[cp.hw+10,-10],[-cp.hw-6,-12]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,9,7),tr);t.position.set(x,4.5,z);t.rotation.z=.06;G2.add(t);
     for(let k=0;k<7;k++){const l=new THREE.Mesh(new THREE.ConeGeometry(.6,4.2,4),lf);l.position.set(x+Math.cos(k)*1.4,8.8,z+Math.sin(k)*1.4);l.rotation.set(Math.sin(k)*1.1,0,Math.PI/2+Math.cos(k)*.4);G2.add(l)}stObstCircle(WX(x,z),WZ(x,z),.5)}}
+  // the remake: tiled waterline band, LED strips and flags on the pier, cabanas and loungers on the lawns, a rock waterfall, string lights and an entrance arch
+  {const sm=(ST.signMats=ST.signMats||[]),gmI=c=>{const m=new THREE.MeshStandardMaterial({color:'#222',emissive:c,emissiveIntensity:0,toneMapped:false});sm.push(m);return m};
+    for(const [w,d,x,z] of [[XW*2,.12,0,L1-.05],[.12,L1-L0,-XW+.05,(L0+L1)/2],[.12,L1-L0,XW-.05,(L0+L1)/2]])box(w,.35,d,x,WL+.12,z,'#16507a');
+    for(const sd of [-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.16,L1-L0+6),gmI('#3fe6e0'));l.position.set(sd*4.62,3.05,(L0+L1)/2);G2.add(l)}
+    const fc=['#e3524a','#ffd166','#3fd0d4','#ffffff','#6a5bff'];for(let z=L0+4,k=0;z<L1;z+=12,k++){box(.1,5,.1,0,3.7+2.5,z,'#d8dde1');const f=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.1),stStd(fc[k%5],.7,{side:THREE.DoubleSide}));f.position.set(0,8.6,z+.95);f.rotation.y=Math.PI/2;G2.add(f)}
+    const cur=new THREE.MeshStandardMaterial({color:'#fbf8f0',roughness:.9,side:THREE.DoubleSide});
+    for(const sx of [-1,1])for(let z=62,k=0;z<145;z+=20,k++){const x=sx*(XW+9);for(const [a,b] of [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]])box(.12,2.6,.12,x+a,1.3,z+b,'#e9e6dc');box(3,.18,3,x,2.65,z,'#f4efe2');box(2.4,.4,2,x,.2,z,'#ffffff');box(2.4,.18,.5,x,.5,z,fc[k%5]);
+      const c=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.4),cur);c.position.set(x-sx*1.32,1.35,z+1.3);G2.add(c);for(let j=0;j<2;j++){box(.7,.16,1.9,x+sx*(-3.4-j*1.6),.32,z+5,'#ffffff');box(.7,.5,.12,x+sx*(-3.4-j*1.6),.55,z+5.9,'#ffffff')}}
+    {const wxf=XW-12,wzf=L1+8,rk=['#6f6a62','#5d5952','#837d73','#4f4b45'],rr=seeded('wfall');for(let k=0;k<18;k++){const sc=1.6+rr()*3;P(new THREE.IcosahedronGeometry(1,0).scale(sc,sc*.8,sc),wxf+(rr()-.5)*18,rr()*5,wzf+(rr()-.5)*6,rk[k%4])}
+      const fall=new THREE.Mesh(new THREE.PlaneGeometry(5,5.5),new THREE.MeshStandardMaterial({color:'#eaffff',transparent:true,opacity:.75,roughness:.1,side:THREE.DoubleSide}));fall.position.set(wxf,WL+2.8,wzf-4);G2.add(fall);stObstCircle(WX(wxf,wzf),WZ(wxf,wzf),9)}
+    {const bm=gmI('#ffe6a8'),bg=new THREE.SphereGeometry(.12,6,4),n=60,im=new THREE.InstancedMesh(bg,bm,n),M=new THREE.Matrix4();for(let k=0;k<n;k++){const x=-XW+k*(XW*2/(n-1)),t=(k%8)/8;M.makeTranslation(x,5.6-Math.sin(t*Math.PI),L0-12);im.setMatrixAt(k,M)}G2.add(im);for(let x=-XW;x<=XW;x+=XW/4)box(.14,6,.14,x,3,L0-12,'#d8dde1')}
+    {const az=-cp.hd-1.5;for(const sd of [-1,1]){box(1.4,8,1.4,sd*11,4,az,'#e9e3d6');obBox(sd*11,az,.8,.8)}box(24,1.6,1.6,0,8.4,az,'#0f5e6e');const st=stShopSign('Driftwood Wave Park','#0f5e6e');
+      for(const ry of [0,Math.PI]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(20,1.5),new THREE.MeshStandardMaterial({map:st,emissive:'#ffffff',emissiveMap:st,emissiveIntensity:0}));sm.push(sg.material);sg.position.set(0,8.4,az+(ry?-.82:.82));sg.rotation.y=ry?Math.PI:0;G2.add(sg)}}}
   stPoolExtras(box,o=>G2.add(o),{x:62,y:0,z:44,f:-1,dj:1,truck:[28,30],umbrellas:[[XW+24,75,'#e3524a'],[XW+24,105,'#ffd166'],[XW+24,135,'#2f9c9a'],[-XW-24,75,'#2f9c9a'],[-XW-24,105,'#e3524a'],[-XW-24,135,'#ffd166']],guard:[14,L0-4],tag:'i'});obBox(62,44,5,3);obBox(28,30,4,1.5);
   const m=new THREE.Mesh(stMerge(parts,true),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7}));m.castShadow=m.receiveShadow=true;G2.add(m);
   // people watching from the deck, and a machine wave on each side that peels away from the pier, over and over
@@ -5899,20 +5921,22 @@ function stPoolPrompt(pr){if(!stAtPool()||ST.cine)return false;pr.innerHTML='';c
 function stPoolE(){if(!stAtPool())return false;if(Math.abs(ST.V.v)>=1.5){toast('🌊','Slow down first','Stop in the wave park car park, then press E.');return true}stPoolMenu(true);return true}
 function stPoolMenu(on){const el=$('stPoolMenu');el.hidden=!on;G.paused=!!on;if(!on)return;POOL.n=POOL.n||1;stPoolMenuDraw();sfx('tap')}
 function stPoolMenuDraw(){const el=$('stPoolMenu'),sh=save.shells||0,cost=POOL.n*POOL_PRICE;for(const b of el.querySelectorAll('.pside button'))b.classList.toggle('on',b.dataset.s===POOL.side);
+  {const kw=el.querySelector('.pkind');if(!kw.children.length)for(const [k,K] of Object.entries(POOL_KINDS)){const b=document.createElement('button');b.type='button';b.dataset.k=k;const i=document.createElement('i');i.textContent=K.ico;const t=document.createElement('b');t.textContent=K.label;const f=document.createElement('small');f.textContent=K.ft+' ft';b.append(i,t,f);b.addEventListener('click',()=>{POOL.kind=k;stPoolMenuDraw();sfx('tap')});kw.appendChild(b)}
+    for(const b of kw.children)b.classList.toggle('on',b.dataset.k===POOL.kind);el.querySelector('.pksub').textContent=POOL_KINDS[POOL.kind].sub}
   el.querySelector('.pq b').textContent=POOL.n;el.querySelector('.pq span').textContent=POOL.n>1?'sessions':'session';el.querySelector('.pq small').textContent=(POOL.n*POOL_MIN)+' min or '+(POOL.n*POOL_WAVES)+' waves';
   const buy=$('stPoolBuy');buy.textContent='Buy · '+cost+' 🐚';buy.disabled=sh<cost;el.querySelector('.psh').textContent=sh<cost?'You need '+(cost-sh)+' more shells (you have '+sh+')':'You have '+sh+' shells';
   el.querySelector('.pm').disabled=POOL.n<=1;el.querySelector('.pp').disabled=POOL.n>=4}
 function stPoolBuy(){const cost=POOL.n*POOL_PRICE;if((save.shells||0)<cost)return;save.shells-=cost;persist();if(typeof updateShellHud==='function')updateShellHud(true);sfx('shell');
   POOL.on=true;POOL.t=POOL.n*POOL_MIN*60;POOL.max=POOL.n*POOL_WAVES;POOL.n0=null;POOL.used=0;POOL.lastC=null;POOL.end=0;stPoolMenu(false);stGoSurfPool()}
-function stGoSurfPool(){const S=surfer,sp=stPoolSpot(POOL.side);sp.cp=ISL.pool;$('stFade').classList.add('on');setTimeout(()=>{if(S){if(S.root.parent)S.root.parent.remove(S.root);scene.add(S.root);S.root.visible=true;S.holder.visible=true;if(S.leash)S.leash.visible=true}
+function stGoSurfPool(){const S=surfer,sp=stPoolSpot(POOL.side,POOL.kind);sp.cp=ISL.pool;$('stFade').classList.add('on');setTimeout(()=>{if(S){if(S.root.parent)S.root.parent.remove(S.root);scene.add(S.root);S.root.visible=true;S.holder.visible=true;if(S.leash)S.leash.visible=true}
   ST.on=false;stAudioStop();camera.layers.disable(2);$('storyHud').hidden=true;G.story=sp;G.storyArrive=false;$('pHome').textContent='Back to the van';$('sumHome').textContent='Back to the van';
   if(ROOM.on&&ROOM.opt){POOL.party=ROOM.opt.party;ROOM.opt.party=false}// one surfer per wave in the pool: you take turns
   applySpot(sp.sp);envSurfApply();envSave();startGame();popup('Wave park session: '+(POOL.n*POOL_MIN)+' min or '+POOL.max+' waves. One surfer per wave, take turns',null,false);setTimeout(()=>$('stFade').classList.remove('on'),250)},350)}
 // ---- during the session: the clock, the wave count, and back to the van when it's over
-function stPoolTick(dt){const el=$('poolHud');if(!G.story||!G.story.pool||!POOL.on){if(el)el.hidden=true;return}if(G.mode!=='play')return;stPoolCrowdTick(G.time||0);if(CITY.mat)CITY.mat.emissiveIntensity=ENV.night>.3?.9:0;
+function stPoolTick(dt){const el=$('poolHud');if(!G.story||!G.story.pool||!POOL.on){if(el)el.hidden=true;return}if(G.mode!=='play')return;stPoolCrowdTick(G.time||0);stPoolSceneTick(G.time||0);stPoolBounds();if(CITY.mat)CITY.mat.emissiveIntensity=ENV.night>.3?.9:0;
   // only waves you actually ride count toward the session (machine waves you let go past don't)
   if(W.caught&&POOL.lastC!==W.num){POOL.lastC=W.num;POOL.used=(POOL.used||0)+1}const used=POOL.used||0;if(!G.paused||ROOM.on)POOL.t=Math.max(0,POOL.t-dt);
-  const m=Math.floor(POOL.t/60),s=Math.floor(POOL.t%60);if(el){el.hidden=false;el.innerHTML='';const b=document.createElement('b');b.textContent='🌊 '+(POOL.side==='l'?'Lefts':'Rights');const t=document.createElement('span');t.textContent=m+':'+String(s).padStart(2,'0');
+  const m=Math.floor(POOL.t/60),s=Math.floor(POOL.t%60);if(el){el.hidden=false;el.innerHTML='';const b=document.createElement('b');b.textContent=POOL_KINDS[POOL.kind].ico+' '+POOL_KINDS[POOL.kind].label+' · '+(POOL.side==='l'?'left':'right');const t=document.createElement('span');t.textContent=m+':'+String(s).padStart(2,'0');
     const w=document.createElement('small');w.textContent='Wave '+Math.min(used,POOL.max)+' of '+POOL.max;el.append(b,t,w);el.classList.toggle('low',POOL.t<30||POOL.max-used<=1)}
   const out=POOL.t<=0||(used>=POOL.max&&(W.state==='idle'||W.state==='done'));
   if(out&&!POOL.end&&G.phase==='paddle'&&!W.caught){POOL.end=1;stPoolEndShow(POOL.t<=0)}}
@@ -5925,6 +5949,9 @@ function stPoolEndShow(time){const el=$('poolEnd');if(!el){stPoolEnd();stBackToV
   el.hidden=false;if(!ROOM.on)G.paused=true;sfx('tap')}
 function stPoolMore(){if((save.shells||0)<POOL_PRICE)return;save.shells-=POOL_PRICE;persist();if(typeof updateShellHud==='function')updateShellHud(true);sfx('shell');
   const used=POOL.used||0;POOL.t=Math.max(0,POOL.t)+POOL_MIN*60;POOL.max=Math.max(POOL.max,used)+POOL_WAVES;POOL.end=0;$('poolEnd').hidden=true;G.paused=false;popup('Another session: '+POOL_MIN+' min or '+POOL_WAVES+' more waves',null,false)}
+// keep you in the lagoon: never up on the pier, the walls or the deck
+function stPoolBounds(){const B=POOLV.b;if(!B||!SP.pool)return;const a=B.D>0?B.pier+6.5:B.xa+4,b=B.D>0?B.xb-4:B.pier-6.5;
+  if(G.phase==='paddle'&&!G.walk){G.px=clamp(G.px,a,b);G.pz=Math.max(G.pz,B.za+5)}}
 function stPoolEnd(){POOL.on=false;{const pe=$('poolEnd');if(pe)pe.hidden=true}if(POOL.party!=null&&ROOM.opt){ROOM.opt.party=POOL.party;POOL.party=null}const el=$('poolHud');if(el)el.hidden=true}
 // ---- the pool in the surf scene: the beach and hills of the borrowed spot are put away, and the lagoon, pier and stands are built around the break
 const POOLV={hid:[],on:false,g:null,dir:0};
@@ -5934,38 +5961,90 @@ function stPoolScene(on){if(!on){if(POOLV.on){for(const o of POOLV.hid)o.visible
       if(c.isInstancedMesh){for(let i=0;i<c.count;i++){c.getMatrixAt(i,M);p.setFromMatrixPosition(M).applyMatrix4(c.matrixWorld);mz=Math.min(mz,p.z-8)}}else{bb.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld);mz=Math.min(mz,bb.min.z)}});return mz};
   for(const o of scene.children){if(!o.visible||o===POOLV.g||o===sky||o.isLight||o.isCamera)continue;const mz=minZ(o);if(isFinite(mz)&&mz>SHORE_Z-30){o.visible=false;POOLV.hid.push(o)}}
   if(POOLV.g&&POOLV.dir!==SP.dir){scene.remove(POOLV.g);POOLV.g=null}
-  if(!POOLV.g){const D=SP.dir||1,pk=ZONE.x-D*6,pier=pk-D*24,xa=Math.min(pier,pk+D*380),xb=Math.max(pier,pk+D*380),za=-150,zb=SHORE_Z+6,g=new THREE.Group(),parts=[],one=new THREE.Vector3(1,1,1);
-    const box=(w,h,d,x,y,z,c)=>parts.push({g:new THREE.BoxGeometry(w,h,d),m:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),one),c});
-    const Y=2.4,cx=(xa+xb)/2,cz=(za+zb)/2;
-    // concrete deck around the lagoon, lawn beyond, both covering the open sea
-    const deck=8,big=2600;for(const [w,d,x,z] of [[xb-xa+deck*2,deck,cx,za-deck/2],[xb-xa+deck*2,deck,cx,zb+deck/2],[deck,zb-za,xa-deck/2,cz],[deck,zb-za,xb+deck/2,cz]])box(w,.3,d,x,Y-.15,z,'#d9d3c7');
-    for(const [w,d,x,z] of [[big*2,big,cx,za-deck-big/2],[big*2,big,cx,zb+deck+big/2],[big,zb-za+deck*2,xa-deck-big/2,cz],[big,zb-za+deck*2,xb+deck+big/2,cz]])box(w,.2,d,x,Y-.25,z,'#5f8f47');
-    // inner walls down into the water
-    for(const [w,d,x,z] of [[xb-xa,.5,cx,za],[.5,zb-za,xa,cz],[.5,zb-za,xb,cz]])box(w,6,d,x,Y-3,z,'#c9c3b6');
-    // the pool's own beach at the front, sloping up out of the water
-    {const sg=new THREE.PlaneGeometry(xb-xa,26,1,1);sg.rotateX(-Math.PI/2+Math.atan2(Y+1.4,26));parts.push({g:sg,m:new THREE.Matrix4().makeTranslation(cx,(Y-1.4)/2,SHORE_Z-7),c:'#e8dcb8'})}
-    // the pier and wave machine
-    box(10,4.6,zb-za-4,pier,2.3,cz-2,'#3a4048');box(10.2,.6,zb-za-4,pier,4.3,cz-2,'#2f9c9a');box(11,.25,zb-za-2,pier,4.75,cz-2,'#d8dde1');
-    for(let z=za;z<zb-6;z+=7)box(.1,1.1,.1,pier+D*5.3,5.4,z,'#c8ced3');box(.08,.08,zb-za-4,pier+D*5.3,5.9,cz-2,'#c8ced3');
-    for(let z=za+10;z<zb-10;z+=16)box(.06,2,4,pier+D*5.05,2.2,z,'#1e2a33');
-    // grandstand and clubhouse behind the beach, light towers, flags
-    for(let k=0;k<6;k++)box(Math.min(220,xb-xa-40),.6,2,cx,Y+.3+k*.7,zb+12+k*2,'#cfc8b8');
-    box(70,10,22,cx+D*120,Y+5,zb+38,'#efe9dd');box(70.4,4,.3,cx+D*120,Y+6,zb+26.8,'#22323e');box(74,.6,26,cx+D*120,Y+10.3,zb+38,'#2b2f36');
-    const lamps=[];for(const x of [xa-6,cx,xb+6])for(const z of [za+20,cz,zb-10]){if(x===cx&&z!==zb-10)continue;box(.7,22,.7,x,Y+11,z,'#3a3d42');lamps.push([x,Y+22.3,z])}
-    const r=seeded('poolsurf');
-    // out past the far end of the lagoon: the wave machine hall, a tree line and more of the city, so you can see where the pool ends
-    box(xb-xa+16,9,14,cx,Y+4.5,za-deck-7,'#e4dfd4');box(xb-xa+16.4,1.2,.3,cx,Y+7.4,za-deck,'#2f9c9a');box(xb-xa+18,.5,16,cx,Y+9.2,za-deck-7,'#3a3f46');
-    for(let x=xa;x<=xb;x+=9){const h=6+r()*5;box(.5,h,.5,x,Y+9+h/2,za-deck-20-r()*8,'#6b5a48');box(4+r()*2,2.4,4+r()*2,x,Y+9+h,za-deck-20-r()*8,['#2f6b3a','#3d7a40','#4a8746'][Math.floor(r()*3)])}
-    // the same city you drove into, laid out around the lagoon
-    {const T=stCityPlace({vl:-1,xa,xb,zf:zb,zb:za,bd:-1,scale:1.7});for(const t of T)t.y0=Y-1;const tw=new THREE.Mesh(stTowerGeo(T),stCityMat());g.add(tw)}
-    stPoolExtras(box,o=>g.add(o),{x:cx-D*120,y:Y,z:zb+16,f:-1,dj:1,truck:[cx-D*70,zb+12],tag:'s'});
-    stPoolExtras(box,o=>g.add(o),{x:0,y:Y-.5,z:0,f:-1,umbrellas:[[pk+D*30,zb-3,'#e3524a'],[pk+D*60,zb-3,'#ffd166'],[pk+D*95,zb-3,'#2f9c9a'],[pk+D*140,zb-3,'#e3524a'],[pk+D*190,zb-3,'#ffd166']],guard:[pk+D*45,zb-3]});
-    const mesh=new THREE.Mesh(stMerge(parts,true),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));mesh.receiveShadow=true;g.add(mesh);
-    const lm=new THREE.MeshBasicMaterial({color:'#fff6dc'});for(const p of lamps){const h=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,.8),lm);h.position.set(p[0],p[1],p[2]);h.lookAt(pk,0,ZONE.z);g.add(h)}
-    const sgm=new THREE.Mesh(new THREE.PlaneGeometry(22,3),new THREE.MeshBasicMaterial({map:stShopSign('Driftwood Wave Park','#0f5e6e')}));sgm.position.set(pier+D*5.25,3.4,ZONE.z-30);sgm.rotation.y=D>0?Math.PI/2:-Math.PI/2;g.add(sgm);
-    for(let k=0;k<16;k++){const p=lifePerson(seeded('ps'+k),k%4===0);p.position.set(cx-60+k*8,Y+.6+(k%3)*.7,zb+13+(k%3)*2);p.rotation.y=Math.PI;g.add(p)}
+  if(!POOLV.g){const g=stPoolSceneBuild(SP.dir||1);
     POOLV.g=g;POOLV.dir=SP.dir;scene.add(g)}
   POOLV.g.visible=true}
+/* ---------- the lagoon you surf: a tiled basin (floor, walls, waterline band) so a duck dive shows the pool and nothing else, a sand beach,
+   the wave machine pier with LED strips and flags, sail-shaded grandstand, cabanas and loungers, a rock waterfall, palms, string lights,
+   the clubhouse and the same city skyline you drove into ---------- */
+const POOLTX={};
+function stPoolTx(){if(POOLTX.tile)return POOLTX;
+  POOLTX.tile=stTex(256,256,(c,w,h)=>{c.fillStyle='#e9f3f2';c.fillRect(0,0,w,h);const r=seeded('tile');for(let y=0;y<8;y++)for(let x=0;x<8;x++){c.fillStyle=`hsl(185,${30+r()*15}%,${86+r()*8}%)`;c.fillRect(x*32+1.5,y*32+1.5,29,29)}},true);
+  POOLTX.floor=stTex(256,256,(c,w,h)=>{c.fillStyle='#bfe7e6';c.fillRect(0,0,w,h);const r=seeded('floor');for(let y=0;y<8;y++)for(let x=0;x<8;x++){c.fillStyle=`hsl(182,${45+r()*15}%,${70+r()*10}%)`;c.fillRect(x*32+1,y*32+1,30,30)}c.fillStyle='#1d6f8a';c.fillRect(0,124,w,8)},true);
+  // the wall: white tiles, a deep-blue band at the waterline and a row of small mosaic squares, dark coping shadow at the top
+  POOLTX.wall=stTex(256,512,(c,w,h)=>{c.fillStyle='#dfe9ea';c.fillRect(0,0,w,h);const r=seeded('wall');for(let y=0;y<16;y++)for(let x=0;x<8;x++){c.fillStyle=`hsl(186,${18+r()*10}%,${88+r()*7}%)`;c.fillRect(x*32+1.5,y*32+1.5,29,29)}
+    const b=h*(1-.62);c.fillStyle='#16507a';c.fillRect(0,b-26,w,40);for(let x=0;x<w;x+=16){c.fillStyle=['#2f9c9a','#3fd0d4','#1a7fa8','#ffd166'][(x/16)%4];c.fillRect(x+2,b-22,12,12)}c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,w,10)},true);
+  POOLTX.pavers=stTex(256,256,(c,w,h)=>{c.fillStyle='#cfc6b6';c.fillRect(0,0,w,h);const r=seeded('pav');for(let y=0;y<4;y++)for(let x=0;x<2;x++){c.fillStyle=`hsl(38,${14+r()*8}%,${76+r()*8}%)`;c.fillRect(x*128+(y%2)*64+2,y*64+2,124,60)}},true);
+  POOLTX.sand=stTex(256,256,(c,w,h)=>{c.fillStyle='#ecdcb2';c.fillRect(0,0,w,h);const r=seeded('sand');for(let k=0;k<2600;k++){c.fillStyle=r()<.5?'rgba(160,130,80,.18)':'rgba(255,255,255,.25)';c.fillRect(r()*w,r()*h,1.5,1.5)}},true);
+  POOLTX.grass=stTex(256,256,(c,w,h)=>{c.fillStyle='#5e9446';c.fillRect(0,0,w,h);const r=seeded('gr');for(let k=0;k<3000;k++){c.fillStyle=r()<.5?'rgba(40,80,30,.25)':'rgba(150,200,110,.22)';c.fillRect(r()*w,r()*h,1,3)}for(let x=0;x<w;x+=64){c.fillStyle='rgba(255,255,255,.05)';c.fillRect(x,0,32,h)}},true);
+  return POOLTX}
+// a flat textured quad: w along x, d along z, uv repeats every 'rep' metres
+function stPQuad(g,mat,w,d,x,y,z,rep,ry,rx){const geo=new THREE.PlaneGeometry(w,d);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/rep,uv.getY(i)*d/rep);geo.rotateX(rx==null?-Math.PI/2:rx);if(ry)geo.rotateY(ry);const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.receiveShadow=true;g.add(m);return m}
+function stPoolSceneBuild(D){const T=stPoolTx(),pk=ZONE.x-D*6,pier=pk-D*24,xa=Math.min(pier,pk+D*380),xb=Math.max(pier,pk+D*380),za=-150,zb=SHORE_Z+6,g=new THREE.Group(),parts=[],one=new THREE.Vector3(1,1,1),q0=new THREE.Quaternion(),e=new THREE.Euler();
+  const box=(w,h,d,x,y,z,c,ry)=>{let q=q0;if(ry){e.set(0,ry,0);q=new THREE.Quaternion().setFromEuler(e)}parts.push({g:new THREE.BoxGeometry(w,h,d),m:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,one),c})};
+  const put=(geo,x,y,z,c,rx,ry,rz,s)=>{e.set(rx||0,ry||0,rz||0);parts.push({g:geo,m:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(e),s?new THREE.Vector3(s,s,s):one),c})};
+  POOLV.flags=[];const Y=2.4,FL=-4,cx=(xa+xb)/2,cz=(za+zb)/2,W=xb-xa,glow=POOLV.glow=[],r=seeded('poolsurf'),inX=x=>x>xa+4&&x<xb-4;
+  const gm=(col,k)=>{const m=new THREE.MeshStandardMaterial({color:'#111',emissive:col,emissiveIntensity:k||1,toneMapped:false});m.userData.k=k||1;glow.push(m);return m};
+  // the basin: tiled floor, a sand beach ramping up out of the water, tiled walls from the floor to the deck
+  const fl=new THREE.MeshStandardMaterial({map:T.floor,roughness:.5});stPQuad(g,fl,W,SHORE_Z-26-za,cx,FL,(za+SHORE_Z-26)/2,8);
+  {const z0=SHORE_Z-26,z1=zb,len=z1-z0,ang=Math.atan2(Y-.35-FL,len),geo=new THREE.PlaneGeometry(W,Math.hypot(len,Y-.35-FL));const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*W/10,uv.getY(i)*len/10);geo.rotateX(-Math.PI/2+ang);
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:T.sand,roughness:.95}));m.position.set(cx,(FL+Y-.35)/2,(z0+z1)/2);m.receiveShadow=true;g.add(m)}
+  const wl=new THREE.MeshStandardMaterial({map:T.wall,roughness:.35});const WH=Y-FL;
+  const wall=(len,x,z,ry)=>{const geo=new THREE.PlaneGeometry(len,WH);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*len/8);geo.rotateY(ry);const m=new THREE.Mesh(geo,wl);m.position.set(x,FL+WH/2,z);g.add(m)};
+  wall(W,cx,za,0);wall(zb-za,xa,cz,Math.PI/2);wall(zb-za,xb,cz,-Math.PI/2);
+  for(const [w,d,x,z] of [[W+1.2,.8,cx,za-.4],[.8,zb-za,xa-.4,cz],[.8,zb-za,xb+.4,cz]])box(w,.35,d,x,Y+.05,z,'#f1ede4');
+  // deck pavers around the lagoon, lawns beyond (they cover the open sea on every side)
+  const pv=new THREE.MeshStandardMaterial({map:T.pavers,roughness:.85}),gr=new THREE.MeshStandardMaterial({map:T.grass,roughness:.95}),DK=16,big=2600;
+  stPQuad(g,pv,W+DK*2,DK,cx,Y,za-.8-DK/2,4);stPQuad(g,pv,DK,zb-za+20,xa-.8-DK/2,Y,cz+10,4);stPQuad(g,pv,DK,zb-za+20,xb+.8+DK/2,Y,cz+10,4);stPQuad(g,pv,W+DK*2+1.6,22,cx,Y,zb+11,4);
+  stPQuad(g,gr,big*2,big,cx,Y-.05,za-DK-big/2,12);stPQuad(g,gr,big*2,big,cx,Y-.05,zb+22+big/2,12);stPQuad(g,gr,big,zb-za+DK+30,xa-DK-big/2,Y-.05,cz,12);stPQuad(g,gr,big,zb-za+DK+30,xb+DK+big/2,Y-.05,cz,12);
+  // the wave machine pier: dark housing with glass slats, an LED strip each side, a walkway with glass balustrades, flags all the way out
+  const PL=zb-za-2,pz0=cz-1;box(10,Y-FL+2.2,PL,pier,(FL+Y+2.2)/2,pz0,'#2a3038');box(10.3,.45,PL,pier,Y+2.4,pz0,'#e9edf0');
+  for(let z=za+6;z<zb-6;z+=4)box(.08,Y+1.6,1.6,pier+D*5.04,(Y+1.6)/2+.2,z,'#1a2a34');
+  for(const s of [-1,1]){const led=new THREE.Mesh(new THREE.BoxGeometry(.12,.18,PL),gm('#3fe6e0',1.4));led.position.set(pier+s*5.08,Y+1.9,pz0);g.add(led);
+    const gl=new THREE.Mesh(new THREE.BoxGeometry(.05,1,PL),new THREE.MeshStandardMaterial({color:'#bfe9f0',transparent:true,opacity:.28,roughness:.05,metalness:.2}));gl.position.set(pier+s*4.9,Y+3.1,pz0);g.add(gl)}
+  for(const s of [-1,1])box(.08,.08,PL,pier+s*4.9,Y+3.62,pz0,'#c8ced3');
+  {const fc=['#e3524a','#ffd166','#3fd0d4','#ffffff','#6a5bff'];for(let z=za+12,k=0;z<zb-8;z+=18,k++){box(.12,7,.12,pier+D*4.6,Y+2.6+3.5,z,'#d8dde1');const f=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.3),stStd(fc[k%5],.7,{side:THREE.DoubleSide}));f.position.set(pier+D*4.6,Y+9.3,z+1.15);f.rotation.y=Math.PI/2;f.userData.ph=k;g.add(f);(POOLV.flags=POOLV.flags||[]).push(f)}}
+  // the wave control tower at the beach end of the pier, and the big sign on top
+  {const tz=zb-6;box(11,9,9,pier,Y+2.6+4.5,tz,'#eef1f2');box(11.2,3.2,.2,pier,Y+8.4,tz-4.6,'#173a4a');box(.2,3.2,9.2,pier+D*5.6,Y+8.4,tz,'#173a4a');box(12.5,.5,10.5,pier,Y+11.4,tz,'#2b2f36');
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(10,1.6),new THREE.MeshStandardMaterial({map:stShopSign('Wave Control','#0f5e6e'),emissive:'#ffffff',emissiveMap:stShopSign('Wave Control','#0f5e6e'),emissiveIntensity:.25}));sg.material.userData.k=.9;glow.push(sg.material);sg.position.set(pier,Y+12.6,tz-4.4);sg.rotation.y=Math.PI;g.add(sg)}
+  // DRIFTWOOD WAVE PARK in big letters on the machine hall across the far end
+  {box(W+30,10,16,cx,Y+5,za-DK-9,'#e8e3d8');box(W+31,1.2,.3,cx,Y+8,za-DK-.9,'#2f9c9a');box(W+33,.6,18,cx,Y+10.3,za-DK-9,'#33383f');
+    const tex=stTex(1024,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#ffffff';let fs=92;c.font='italic 900 '+fs+'px system-ui';while(c.measureText('DRIFTWOOD WAVE PARK').width>w-40&&fs>30){fs-=4;c.font='italic 900 '+fs+'px system-ui'}c.textAlign='center';c.fillText('DRIFTWOOD WAVE PARK',w/2,64+fs*.36)});
+    const lm=new THREE.MeshStandardMaterial({map:tex,transparent:true,emissive:'#7ff6f0',emissiveMap:tex,emissiveIntensity:.15,roughness:.4,depthWrite:false});lm.userData.k=1.6;glow.push(lm);const L=new THREE.Mesh(new THREE.PlaneGeometry(90,11),lm);L.position.set(cx,Y+17,za-DK-1.5);g.add(L);
+    for(let x=xa;x<=xb;x+=9){const h=6+r()*5,zz=za-DK-24-r()*8;box(.5,h,.5,x,Y+h/2,zz,'#6b5a48');box(4+r()*2,2.4,4+r()*2,x,Y+h,zz,['#2f6b3a','#3d7a40','#4a8746'][Math.floor(r()*3)])}}
+  // a rock waterfall tumbling into the far corner, away from the waves
+  {const wxf=D>0?xb-14:xa+14,wzf=za+12,rk=['#6f6a62','#5d5952','#837d73','#4f4b45'];for(let k=0;k<26;k++){const s=2+r()*4;put(new THREE.IcosahedronGeometry(1,0).scale(s,s*.8,s),wxf+(r()-.5)*24,Y-1+r()*7,wzf-8+(r()-.5)*8,rk[k%4],r(),r()*3,r())}
+    const fm=new THREE.MeshStandardMaterial({color:'#eaffff',transparent:true,opacity:.75,roughness:.1,emissive:'#bff',emissiveIntensity:.15,side:THREE.DoubleSide});const fall=new THREE.Mesh(new THREE.PlaneGeometry(7,9),fm);fall.position.set(wxf,Y+1.5,wzf-2.5);g.add(fall);POOLV.fall=fall;
+    const foam=new THREE.Mesh(new THREE.CircleGeometry(6,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#f4fbff',transparent:true,opacity:.7}));foam.position.set(wxf,.05,wzf+1);g.add(foam);
+    for(let k=0;k<6;k++){const h=7+r()*5,x=wxf+(r()-.5)*30,z=wzf-14-r()*6;box(.4,h,.4,x,Y+5+h/2,z,'#6b5440');for(let j=0;j<6;j++)put(new THREE.ConeGeometry(.5,3.6,4),x+Math.cos(j)*1.2,Y+5+h,z+Math.sin(j)*1.2,'#3f7a35',Math.sin(j)*1.1,0,Math.PI/2+Math.cos(j)*.4)}}
+  // the beach: palms, cabanas with curtains, loungers in rows, a board rack, the lifeguard tower and umbrellas
+  {const by=Y-.35;for(let x=xa+12;x<xb-8;x+=22){const h=8+r()*3,z=zb+3+r()*2,lean=(r()-.5)*.2;put(new THREE.CylinderGeometry(.2,.32,h,7),x,by+h/2,z,'#7a5a3a',0,0,lean);for(let j=0;j<8;j++)put(new THREE.ConeGeometry(.55,4.4,4),x+Math.cos(j*.8)*1.5-lean*h/2,by+h,z+Math.sin(j*.8)*1.5,j%2?'#3f7a35':'#4c8a3c',Math.sin(j*.8)*1.1,0,Math.PI/2+Math.cos(j*.8)*.4)}
+    const cur=new THREE.MeshStandardMaterial({color:'#fbf8f0',roughness:.9,side:THREE.DoubleSide,transparent:true,opacity:.92});
+    for(let x=pk+D*28,k=0;k<10;x+=D*24,k++){if(!inX(x))continue;const z=zb-1;for(const [a,b] of [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]])box(.12,2.6,.12,x+a,by+1.3,z+b,'#e9e6dc');box(3,.18,3,x,by+2.65,z,'#f4efe2');box(2.4,.4,2,x,by+.2,z,'#ffffff');box(2.4,.18,.5,x,by+.5,z+.8,['#2f9c9a','#e3524a','#ffd166'][k%3]);
+      for(const s of [-1,1]){const c=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.4),cur);c.position.set(x+s*1.3,by+1.35,z+1.32);g.add(c)}
+      for(let j=0;j<3;j++){const lx=x+D*(5+j*2.2);box(.7,.16,1.9,lx,by+.32,z-3.2,'#ffffff');box(.7,.5,.12,lx,by+.55,z-2.3,'#ffffff',0);box(.08,.3,1.7,lx,by+.15,z-3.2,'#b0b4b8')}}
+    {const rx=pk+D*16,rz=zb+1;box(4.4,.12,.4,rx,by+1.6,rz,'#7a5c3e');box(4.4,.12,.4,rx,by+.6,rz,'#7a5c3e');for(const s of [-2.1,2.1])box(.12,1.9,.6,rx+s,by+.95,rz,'#7a5c3e');for(let k=0;k<6;k++)box(.5,2.1,.08,rx-1.6+k*.64,by+1.2,rz-.25,['#ffd166','#e3524a','#3fd0d4','#ffffff','#6a5bff','#2f9c9a'][k],0)}}
+  // string lights along the beach between the palms
+  {const bm=gm('#ffe6a8',1.2),bg=new THREE.SphereGeometry(.13,6,4),n=Math.floor((W-20)/2.4),im=new THREE.InstancedMesh(bg,bm,n),M=new THREE.Matrix4();for(let k=0;k<n;k++){const x=xa+10+k*2.4,t=(k%9)/9;M.makeTranslation(x,Y+6.2-Math.sin(t*Math.PI)*1.2,zb+4);im.setMatrixAt(k,M)}g.add(im)}
+  // grandstand with teal and white seats under white sail shades
+  {const gx=cx+D*40,GW=Math.min(200,W-60);for(let k=0;k<7;k++){box(GW,.55,2.2,gx,Y+.3+k*.75,zb+24+k*2.2,'#d9d3c6');for(let s=-GW/2+1;s<GW/2;s+=1.1)box(.7,.35,.6,gx+s,Y+.75+k*.75,zb+23.6+k*2.2,(k+Math.floor(s/6))%2?'#2f9c9a':'#f4f2ea')}
+    const sail=new THREE.MeshStandardMaterial({color:'#ffffff',side:THREE.DoubleSide,roughness:.6});for(let k=0;k<5;k++){const sx=gx-GW/2+GW*(k+.5)/5,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([sx-GW/10,Y+13,zb+40, sx+GW/10,Y+11,zb+40, sx,Y+9,zb+20],3));geo.computeVertexNormals();g.add(new THREE.Mesh(geo,sail));box(.3,13,.3,sx-GW/10,Y+6.5,zb+40,'#d8dde1');box(.3,11,.3,sx+GW/10,Y+5.5,zb+40,'#d8dde1')}
+    for(let k=0;k<26;k++){const p=lifePerson(seeded('gs'+k),k%5===0),row=k%7;p.position.set(gx-GW/2+8+((k*37)%(GW-16)),Y+.55+row*.75,zb+23.4+row*2.2);p.rotation.y=Math.PI;g.add(p)}}
+  // clubhouse with a glass front and a rooftop bar
+  {const hx=cx-D*110,hz=zb+44;box(70,10,22,hx,Y+5,hz,'#efe9dd');box(74,.6,26,hx,Y+10.3,hz,'#2b2f36');const wg=new THREE.Mesh(new THREE.BoxGeometry(68,6,.2),gm('#ffe2a8',.6));wg.position.set(hx,Y+4.6,hz-11.1);g.add(wg);
+    for(let k=0;k<12;k++)box(.3,7,.3,hx-33+k*6,Y+4.5,hz-11.3,'#8a6a48');for(let k=0;k<8;k++)put(new THREE.CylinderGeometry(1.4,1.4,.1,10),hx-28+k*8,Y+11.6,hz-4,'#f4f2ea');for(let k=0;k<8;k++){const u=new THREE.Mesh(new THREE.ConeGeometry(1.8,.7,8),stStd(k%2?'#e3524a':'#ffffff',.7));u.position.set(hx-28+k*8,Y+13.6,hz-4);g.add(u);box(.08,2.1,.08,hx-28+k*8,Y+12.6,hz-4,'#e9e6dc')}
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(26,3.4),new THREE.MeshStandardMaterial({map:stShopSign('Driftwood Wave Park','#0f5e6e'),emissive:'#ffffff',emissiveMap:stShopSign('Driftwood Wave Park','#0f5e6e'),emissiveIntensity:.2}));sg.material.userData.k=.9;glow.push(sg.material);sg.position.set(hx,Y+8.4,hz-11.3);sg.rotation.y=Math.PI;g.add(sg)}
+  // light towers
+  {const lm=gm('#fff6dc',1.5);for(const x of [xa-8,cx,xb+8])for(const z of [za+20,cz,zb+8]){if(x===cx&&z!==zb+8)continue;box(.7,24,.7,x,Y+12,z,'#3a3d42');const h=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.3,.8),lm);h.position.set(x,Y+24.3,z);h.lookAt(pk,0,ZONE.z);g.add(h)}}
+  // the same city you drove into, laid out around the lagoon
+  {const TT=stCityPlace({vl:-1,xa,xb,zf:zb,zb:za,bd:-1,scale:1.7});for(const t of TT)t.y0=Y-1;g.add(new THREE.Mesh(stTowerGeo(TT),stCityMat()))}
+  stPoolExtras(box,o=>g.add(o),{x:cx-D*150,y:Y,z:zb+18,f:-1,dj:1,truck:[cx-D*60,zb+14],tag:'s'});
+  stPoolExtras(box,o=>g.add(o),{x:0,y:Y-.35,z:0,f:-1,umbrellas:[[pk+D*40,zb-6,'#e3524a'],[pk+D*88,zb-6,'#ffd166'],[pk+D*136,zb-6,'#2f9c9a'],[pk+D*184,zb-6,'#e3524a'],[pk+D*232,zb-6,'#ffd166']].filter(u=>inX(u[0])),guard:[pk+D*64,zb-4]});
+  for(let k=0;k<14;k++){const p=lifePerson(seeded('pb'+k),k%3===0),x=pk+D*(20+k*15);if(!inX(x))continue;p.position.set(x,Y-.35,zb-2-(k%3)*1.5);p.rotation.y=Math.PI;g.add(p)}
+  const mesh=new THREE.Mesh(stMerge(parts,true),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}));mesh.receiveShadow=true;g.add(mesh);
+  POOLV.b={xa,xb,za,zb,pier,pk,D};return g}
+function stPoolSceneTick(t){if(!POOLV.on||!POOLV.g)return;const n=ENV.night||0;for(const m of POOLV.glow||[])m.emissiveIntensity=(m.userData.k||1)*(.15+.85*smooth(.15,.5,n));for(const f of POOLV.flags||[])f.rotation.y=Math.PI/2+Math.sin(t*3+f.userData.ph)*.25;if(POOLV.fall&&POOLV.fall.material.map==null)POOLV.fall.material.opacity=.65+.1*Math.sin(t*9)}
+
 /* ---------- the city around the wave park: one layout of towers, built on the island around the venue AND around the lagoon when you
    surf it, so what you see from the water is the city you drove into ---------- */
 const CITY={list:null,mat:null,djs:[]};
