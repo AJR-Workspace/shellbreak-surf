@@ -1933,6 +1933,53 @@ const G={mode:'menu',phase:'paddle',paused:false,px:0,pz:-16,heading:0,pspeed:0,
   camPos:new THREE.Vector3(),camLook:new THREE.Vector3(),menuYaw:0,lookBack:0,missFlag:false,caughtInside:false};
 const MENU_POS=new THREE.Vector3(40,0,SHORE_Z+9);MENU_POS.y=sandY(MENU_POS.z);
 
+/* ================= Tow-in: on giant days a jet ski whips you into waves too big and fast to paddle into ================= */
+const TOW={on:false,st:'',t:0,x:0,z:0,h:0,v:0,lat:0,m:null,rope:null,wake:0,said:0};
+function towAvail(){return G.mode==='play'&&!G.story&&!(SP&&SP.pool)&&!ROOM.on&&((SP.ft&&SP.ft[0]>=18)||SPH>=12)}
+function towBuild(){const g=new THREE.Group(),hm=new THREE.MeshStandardMaterial({color:'#f2f4f2',roughness:.35}),am=new THREE.MeshStandardMaterial({color:'#18a4b8',roughness:.4}),dm=new THREE.MeshStandardMaterial({color:'#20262c',roughness:.7});
+  const hs=new THREE.Shape();hs.moveTo(-1.5,-.5);hs.lineTo(.9,-.5);hs.quadraticCurveTo(1.75,-.3,1.6,0);hs.quadraticCurveTo(1.75,.3,.9,.5);hs.lineTo(-1.5,.5);hs.lineTo(-1.5,-.5);
+  const hull=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:.42,bevelEnabled:true,bevelSize:.08,bevelThickness:.1,bevelSegments:2}),hm);hull.rotation.x=-Math.PI/2;hull.position.y=-.1;g.add(hull);
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(2.6,.12,1.08),am);stripe.position.set(-.05,.12,0);g.add(stripe);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(1.1,.2,.42),dm);seat.position.set(-.55,.5,0);g.add(seat);
+  const cowl=new THREE.Mesh(new THREE.BoxGeometry(.7,.35,.8),am);cowl.position.set(.55,.45,0);cowl.rotation.z=-.25;g.add(cowl);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.8,6),dm);bar.rotation.x=Math.PI/2;bar.position.set(.25,.78,0);g.add(bar);
+  const sled=new THREE.Mesh(new THREE.BoxGeometry(1.5,.1,1.05),new THREE.MeshStandardMaterial({color:'#ffd166',roughness:.5}));sled.position.set(-2.35,0,0);g.add(sled);// rescue sled for pick-ups
+  const drv=new THREE.Group(),sk=new THREE.MeshStandardMaterial({color:'#c99a74',roughness:.7}),vest=new THREE.MeshStandardMaterial({color:'#ff6a3d',roughness:.6});
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.75,.2,.42),dm);leg.position.set(.05,.6,0);drv.add(leg);
+  const tor=new THREE.Mesh(new THREE.BoxGeometry(.32,.62,.44),vest);tor.position.set(-.2,1.0,0);tor.rotation.z=-.35;drv.add(tor);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),new THREE.MeshStandardMaterial({color:'#2b2f36',roughness:.4}));hd.position.set(-.05,1.42,0);drv.add(hd);
+  for(const sd of [1,-1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.55,.1,.1),sk);a.position.set(.08,1.05,sd*.25);a.rotation.z=-.5;drv.add(a)}
+  drv.position.x=-.4;g.add(drv);g.visible=false;scene.add(g);TOW.m=g;
+  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(10*3),3));TOW.rope=new THREE.Line(rg,new THREE.LineBasicMaterial({color:'#ffcf3a'}));TOW.rope.frustumCulled=false;TOW.rope.visible=false;scene.add(TOW.rope)}
+function towStart(){if(!towAvail()||G.phase!=='paddle'||G.walk)return;if(!TOW.m)towBuild();if(TOW.on){towStop();return}TOW.on=true;TOW.st='come';TOW.t=0;TOW.lat=0;const a=rnd(-1,1);TOW.x=G.px+Math.sin(a)*30;TOW.z=G.pz-24;TOW.h=0;TOW.v=8;
+  popup('🚤 Tow-in: the jet ski is coming to get you. J to let go of tow-in mode',null,false);sfx('tap')}
+function towStop(){TOW.on=false;TOW.st='';if(TOW.m)TOW.m.visible=false;if(TOW.rope)TOW.rope.visible=false;G.pspeed=0}
+function towDrive(tx,tz,vmax,dt){const dx=tx-TOW.x,dz=tz-TOW.z,d=Math.hypot(dx,dz),want=Math.atan2(dx,dz);let dh=((want-TOW.h+Math.PI)%TAU+TAU)%TAU-Math.PI;TOW.h+=clamp(dh,-1.6*dt,1.6*dt);
+  const v=Math.min(vmax,d*1.2);TOW.v=lerp(TOW.v,v,1-Math.exp(-dt*1.5));TOW.x+=Math.sin(TOW.h)*TOW.v*dt;TOW.z+=Math.cos(TOW.h)*TOW.v*dt;return d}
+function towHolder(rope){const fx=Math.sin(TOW.h),fz=Math.cos(TOW.h);const tx=TOW.x-fx*rope+fz*TOW.lat,tz=TOW.z-fz*rope-fx*TOW.lat;const k=TOW.st==='whip'?1:1-Math.exp(-(G.dt||.016)*5);G.px=lerp(G.px,tx,k);G.pz=lerp(G.pz,tz,k);G.heading=TOW.h}
+function towTick(dt){if(!TOW.on)return false;if(G.phase!=='paddle'||G.walk||!towAvail()){if(G.phase!=='ride')towStop();return false}
+  TOW.t+=dt;G.pspeed=0;TOW.ok=false;
+  if(G.caughtInside){TOW.st='come'}
+  if(TOW.st==='come'){const d=towDrive(G.px,G.pz,15,dt);if(d<4.5){TOW.st=G.paddlingOut||Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)>ZONE.r?'ret':'hold';TOW.t=0;popup(TOW.st==='ret'?'On the sled! Heading back out':'Grab the rope! A and D to swing wide',null,false)}return false}
+  if(TOW.st==='ret'){towDrive(ZONE.x,ZONE.z-12,13,dt);TOW.rope_len=2.6;G.paddlingOut=false;if(Math.hypot(TOW.x-ZONE.x,TOW.z-(ZONE.z-12))<6){TOW.st='hold';TOW.t=0}return true}
+  const L=(G.dir>0?keys['a']:keys['d'])?1:(G.dir>0?keys['d']:keys['a'])?-1:0;TOW.lat=clamp(TOW.lat+(keys['a']?-1:keys['d']?1:0)*4*dt,-5,5);
+  if(TOW.st==='hold'){const a=TOW.t*.22,cx=ZONE.x+Math.sin(a)*14,cz=ZONE.z-26+Math.cos(a)*7;towDrive(cx,cz,6,dt);TOW.rope_len=9;
+    const behind=W.crestZ<G.pz-6&&W.crestZ>G.pz-75;if(W.state==='approach'&&behind&&W.crestZ>-70){TOW.st='whip';TOW.t=0;popup('Here it comes! Hang on…',null,false)}return true}
+  if(TOW.st==='whip'){const lead=lerp(12,1.2,smooth(0,4,TOW.t)),pk=W.peak+(SP.dir||G.dir||1)*-6,tz=W.crestZ+9+lead;TOW.x=lerp(TOW.x,pk,1-Math.exp(-dt*.8));TOW.z=lerp(TOW.z,tz,1-Math.exp(-dt*2.5));{const dh=((Math.atan2(pk-TOW.x,6)-TOW.h+Math.PI)%TAU+TAU)%TAU-Math.PI;TOW.h+=dh*Math.min(1,dt*3)}TOW.v=W.speed+4;TOW.rope_len=9;// race in just ahead of the wave and slingshot you onto it
+    const rel=G.pz-W.crestZ,ok=rel>.6&&rel<7*WSF&&(W.state==='approach'||W.state==='breaking');
+    TOW.ok=ok;if(ok&&(keys[' ']||keys['w'])){TOW.rel=true;return true}
+    if(rel<-1.5||W.state==='idle'){TOW.st='hold';TOW.t=0;popup('Missed that one. Circling back out',null,true)}
+    if(rel>9*WSF&&TOW.t>6){TOW.st='hold';TOW.t=0}return true}
+  if(TOW.st==='away'){towDrive(TOW.x+Math.sin(TOW.h)*30,TOW.z-40,14,dt);return false}
+  return false}
+function towRelease(){TOW.st='away';TOW.t=0;$('duckBadge').hidden=true;G.heading=0;startRide();G.V=Math.max(G.V,maxSpeed()*.82);trick('Tow-in',250,2,'whipped in by the jet ski');sfx('splash')}
+function towFrame(dt){if(!TOW.m)return;const show=TOW.on&&G.mode==='play'&&!(TOW.st==='away'&&TOW.t>6);TOW.m.visible=show;
+  if(TOW.st==='away'){TOW.t+=dt;towDrive(TOW.x+Math.sin(TOW.h)*30,TOW.z-40,14,dt);if(G.phase==='paddle'&&TOW.t>1)TOW.st='come'}
+  if(!show){TOW.rope.visible=false;return}
+  const y=heightAt(TOW.x,TOW.z),ya=heightAt(TOW.x+Math.sin(TOW.h)*1.5,TOW.z+Math.cos(TOW.h)*1.5);TOW.m.position.set(TOW.x,y+.12,TOW.z);TOW.m.rotation.order='YZX';TOW.m.rotation.set(0,TOW.h-Math.PI/2,Math.atan2(ya-y,1.5)+.05*Math.min(1,TOW.v/12));
+  if(TOW.v>3&&Math.random()<dt*TOW.v*5){const bx=TOW.x-Math.sin(TOW.h)*1.6,bz=TOW.z-Math.cos(TOW.h)*1.6;emit(bx+rnd(-.3,.3),y+.2,bz+rnd(-.3,.3),-Math.sin(TOW.h)*TOW.v*.3+rnd(-1,1),rnd(1.5,3.5),-Math.cos(TOW.h)*TOW.v*.3+rnd(-1,1),rnd(.25,.6),.8,rnd(.6,1.1),.6,.9)}
+  const roped=TOW.on&&(TOW.st==='hold'||TOW.st==='whip')&&G.phase==='paddle';TOW.rope.visible=roped;if(roped&&surfer){const a=new THREE.Vector3(TOW.x-Math.sin(TOW.h)*1.4,y+.55,TOW.z-Math.cos(TOW.h)*1.4),b=new THREE.Vector3();surfer.arms[1].el.getWorldPosition(b);
+    const P=TOW.rope.geometry.attributes.position;for(let i=0;i<10;i++){const u=i/9;P.setXYZ(i,lerp(a.x,b.x,u),lerp(a.y,b.y,u)-Math.sin(Math.PI*u)*.25,lerp(a.z,b.z,u))}P.needsUpdate=true}}
 const ZONE={x:15,z:-16,r:21};// takeoff zone: a generous circle so waves are easy to get into
 const zoneGrp=new THREE.Group();scene.add(zoneGrp);
 const zoneRing=new THREE.Mesh(new THREE.RingGeometry(ZONE.r-.5,ZONE.r+.5,96).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.5,depthWrite:false,fog:false}));
@@ -1948,7 +1995,7 @@ function updateZone(){const show=G.mode==='play'&&G.phase==='paddle';zoneGrp.vis
   const y=idleSwell(ZONE.x,ZONE.z);zoneRing.position.y=y+.08;zoneFill.position.y=y+.07;
   for(const g of buoys){const u=g.userData,h=heightAt(u.x,u.z);g.position.set(u.x,h,u.z);g.rotation.set(Math.sin(G.time*1.3+u.ph)*.12,u.ph,Math.cos(G.time*1.1+u.ph)*.12)}}
 function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)||!!G.story}
-function resetSession(){G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.duckDv=0;G.duckRoll=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
+function resetSession(){if(TOW.on&&!towAvail())towStop();else if(TOW.on){TOW.st='come';TOW.t=0;TOW.x=ZONE.x+rnd(-20,20);TOW.z=ZONE.z-30}G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.duckDv=0;G.duckRoll=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
   if(G.story&&G.storyArrive){G.storyArrive=false;G.walk=true;G.paddlingOut=false;const sc=SCENE[SP.scene]||{};const PK=typeof stPark==='function'&&stPark();if(PK){G.px=PK.x-2.4;G.pz=PK.vz-1.5}else{G.px=ZONE.x+rnd(-6,6);G.pz=SHORE_Z+Math.max(5,Math.min(14,(sc.beach||20)-3))}G.heading=Math.PI;G.vanAt={x:G.px,z:G.pz};setTimeout(()=>{if(G.walk)popup('Walk down to the water (W). Wade in to jump on your board',null,false)},700)}else if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;G.lastHit=-1;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(240,300);// a rogue wave turns up about every 5 minutes, slotted into a set
@@ -1995,6 +2042,7 @@ window.addEventListener('keydown',e=>{
     if(k==='enter'&&(ROOM.on||amDev())&&$('summary').hidden&&!G.paused){e.preventDefault();openChat();return}
     if(k==='enter'&&!$('summary').hidden){nextWave();return}
     if(e.repeat)return;keys[k]=true;if(G.paused)return;
+    if(k==='j'&&!G.paused){if(TOW.on)towStop();else if(towAvail())towStart();else popup('Tow-in is for giant days: Jaws, Mavericks, Nazaré or any big swell',null,true);return}
     if(k==='t'){const show=$('trickList').classList.contains('off');setTricks(show);try{localStorage.setItem('shellbreak.tl',show?'1':'0')}catch(_){}}
     if(k==='shift'&&G.air&&!G.air.auto){G.air.auto=TAU;flashTrick('360')}
     if(G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT){
@@ -2283,9 +2331,9 @@ function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.pr
   if(G.duckT>0){popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);G.duckRoll=1;shake(.18);{const u0=Math.min(.9,1-G.duckT/(G.duckLen||1.25));G.duckT=Math.max(G.duckT,1.15);G.duckLen=G.duckT/(1-u0)}G.pspeed=Math.max(G.pspeed,2.8);return}// pop up out the back with the wave already behind you
   if(white){G.washT=1.1;G.washV=W.speed*.75+1;G.pspeed=0;popup('Washed in! Press E to duck-dive',null,true);burst(G.px,y+.6,G.pz,0,5,3,120,5,1);shake(.3);sfx('wipe')}
   else if(p.H>1.2){G.overT=.9;if(!keys['w']){G.washT=.6;G.washV=3}else popup('Paddled over it',null,false)}}
-function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);return}storyDuckBuffer();
+function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);return}G.towing=TOW.on&&towTick(dt);storyDuckBuffer();
   if(G.paddlingOut&&Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r){G.paddlingOut=false;popup("You're out the back. Catch one!",null,false)}
-  {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.classList.toggle('soon',w===3);b.innerHTML=w===2?'Too late to duck':w===3?'Wave coming! Get ready to press <kbd>E</kbd>':'Press <kbd>E</kbd> to duck-dive now!'}
+  {const w=duckWindow(),b=$('duckBadge');b.hidden=!w;b.classList.toggle('late',w===2);b.classList.toggle('soon',w===3);b.innerHTML=w===2?'Too late to duck':w===3?'Wave coming! Get ready to press <kbd>E</kbd>':'Press <kbd>E</kbd> to duck-dive now!';if(G.towing){b.hidden=!(TOW.st==='whip');b.classList.remove('late','soon');b.innerHTML=TOW.ok?'Let go! Press <kbd>Space</kbd>':'Hang on… the ski is whipping you in';if(!TOW.ok)b.classList.add('soon')}}
   if(G.duckT>0)G.duckT-=dt;{const tg=G.duckT>0?1:0,was=G.duckDv||0;G.duckDv=tg>was?Math.min(1,was+dt*2.4):Math.max(0,was-dt*1.5);G.duckVel=G.duckDv-was;if(!G.duckDv)G.duckRoll=0}if(G.overT>0)G.overT-=dt;
   if(G.washT>0){G.washT-=dt;G.pz+=G.washV*dt;G.washV*=1-1.5*dt;G.pz=clamp(G.pz,-60,SHORE_Z-8);waveHits(dt);
     if(W.state==='done'&&!W.caught){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:(SP.pool?7:rnd(12,17))}}
@@ -2295,7 +2343,7 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);re
   const zoneIn=Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r+3;G.inZone=zoneIn;
   const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6)*(G.padK||1):0;G.pspeed+=(target-G.pspeed)*Math.min(1,(keys['w']?1.1:.7)*dt);
   G.px+=Math.sin(G.heading)*G.pspeed*dt;G.pz+=Math.cos(G.heading)*G.pspeed*dt;
-  G.pz=clamp(G.pz,-60,G.story?SHORE_Z+2:SHORE_Z-8);G.px=clamp(G.px,-50,330);if(storyPaddleIn())return;
+  G.pz=clamp(G.pz,-60,G.story?SHORE_Z+2:SHORE_Z-8);G.px=clamp(G.px,-50,330);if(G.towing){towHolder(TOW.rope_len||9);G.pspeed=0;if(TOW.rel){TOW.rel=false;towRelease();return}}if(storyPaddleIn())return;
   if(W.state==='idle'){if(roomWaves()){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
   if(W.state==='approach'){
     const rel=G.pz-W.crestZ;
@@ -2394,7 +2442,9 @@ function placeSurfer(){
     const ahead=heightAt(G.px+Math.sin(G.heading),G.pz+Math.cos(G.heading));
     S.root.quaternion.identity();S.root.rotation.order='YXZ';S.root.rotation.set(-Math.atan2(ahead-y,1)*.8,G.heading,0);
     const paddling=keys['w']||G.pspeed>.6||G.paddlingOut;
-    if(G.washT>0){poseSurfer(S,'wipe',1.6-G.washT);S.root.position.y=y-.2}
+    if(TOW.on&&(TOW.st==='hold'||TOW.st==='whip')){poseSurfer(S,'stand',G.time,{crouch:.55+.15*Math.sin(G.time*2.1),lean:clamp(TOW.lat*.08,-.4,.4),tilt:0,twist:-.25,fwd:.1,sway:Math.sin(G.time*1.7)*.05,arm:0,air:0});S.arms[1].sh.rotation.set(-1.45,0,.15);S.arms[1].el.rotation.x=-.1;S.root.position.y=y+.06}
+    else if(TOW.on&&TOW.st==='ret'){poseSurfer(S,'sit',G.time,{})}
+    else if(G.washT>0){poseSurfer(S,'wipe',1.6-G.washT);S.root.position.y=y-.2}
     else{{const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0||G.duckT>0;// steady even strokes; dig in a bit faster as a wave reaches you
       G.padRate=lerp(G.padRate||1,keys['w']?(wave?1.45:1):.75,1-Math.exp(-(G.dt||.016)*2));G.padPh=(G.padPh||0)+(G.dt||.016)*3*G.padRate}
       poseSurfer(S,paddling||G.duckT>0||G.duckDv>0?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null,duck:G.duckT>0?1-G.duckT/(G.duckLen||1.25):G.duckDv>0?.97:null});
@@ -2594,13 +2644,13 @@ $('hfAbout').addEventListener('click',()=>toast('🏄','Hang 10','An original br
 $('hfPrivacy').addEventListener('click',()=>toast('🔒','Privacy','Progress saves in this browser. Signing in stores only a username and your scores online.'));
 $('hfCredits').addEventListener('click',()=>toast('🎨','Credits','Made for the Robertson crew. Built with three.js.'));
 
-function showMenus(){sessRestore();if(G.story&&G.mode==='play'){stBackToVan();return}if(G.mode==='story'||ST.on)stLeave();$('uwTint').style.opacity=0;if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
+function showMenus(){sessRestore();if(TOW.on)towStop();if(G.story&&G.mode==='play'){stBackToVan();return}if(G.mode==='story'||ST.on)stLeave();$('uwTint').style.opacity=0;if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
 const SESS={on:0,env:null};
 function sessRestore(){if(!SESS.on)return;SESS.on=0;Object.assign(ENV,SESS.env);SESS.env=null;try{envSurfRestore();applySpot(SP)}catch(e){console.warn(e)}}
 function sessApply(){sessRestore();if(G.story||!save.sess||save.sess==='day'||(TW&&TW.on==='night'))return;SESS.env={tod:ENV.tod,wx:ENV.wx,cl:ENV.cl,rain:ENV.rain};ENV.tod=save.sess==='dawn'?6.55:18.85;ENV.wx='sun';ENV.cl=save.sess==='dawn'?.15:.32;ENV.rain=0;SESS.on=1;SL.whIn=rnd(20,40);try{envSurfApply()}catch(e){console.warn(e)}}
-function startGame(){initAudio();setTimeout(sessApply,0);clearTimeout(G.kindTip);G.kindTip=setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle'&&!G.walk){const K=KD();popup(K.label+': '+K.tip,null,false)}},4000);let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
+function startGame(){initAudio();setTimeout(()=>{if(towAvail()&&G.phase==='paddle'&&!TOW.on)popup('Giant day! Press J to get towed in by the jet ski',null,false)},7000);setTimeout(sessApply,0);clearTimeout(G.kindTip);G.kindTip=setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle'&&!G.walk){const K=KD();popup(K.label+': '+K.tip,null,false)}},4000);let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
   {const c=coldness(),k=dayKey()+SP.id;if(c.cold<=.8&&c.hot<=1){if(save.suitBonus!==k){save.suitBonus=k;setTimeout(()=>{addShells(5);toast('🌡️','Right suit for '+c.temp+'°C water','+5 shells for dressing for the day')},1200)}}
    else toast(c.cold>.8?'🥶':'🥵','Water '+c.temp+'°C today','Wear '+suitFor(c.temp)+' (Locker) for a small shell bonus. No worries if not.')}
   rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
@@ -6560,7 +6610,7 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
   if(!(G.mode==='play'&&G.paused)){
     G.time+=dt;updateWaveTime(dt);
     if(G.mode==='play'){if(RP.on)replayStep(dt);else if(G.phase==='paddle')updatePaddle(dt);else{if(REC.rideAt!==G.rideAt)recStart();updateRide(dt);recTick(dt)}}else updateMenuWaves();
-    placeSurfer();if(surfer)updateLeash(surfer);updateSea(dt);updateSealife(dt);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
+    placeSurfer();if(surfer)updateLeash(surfer);updateSea(dt);updateSealife(dt);towFrame(dt);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
     {const br=W.state==='breaking'||W.state==='done';if(br)waterUniforms.uCrest.value=W.crestZ;waterUniforms.uLace.value=0}// foam lace only on water the broken wave has already rolled over
