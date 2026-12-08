@@ -80,6 +80,7 @@ body.artOn #game{background:transparent}
 #comboBox{top:calc(14px + env(safe-area-inset-top,0px));left:calc(50% + 92px);display:grid;justify-items:start;gap:2px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);animation:retPop .25s cubic-bezier(.2,1.5,.4,1)}
 @keyframes retPop{from{transform:scale(.6);opacity:0}}
 #comboBox b{font-family:var(--display);font-weight:400;font-size:34px;line-height:1;color:#ffd166}
+#comboBox.bump b{animation:cbBump .3s}@keyframes cbBump{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 #comboBox small{font-weight:900;font-size:12px;letter-spacing:.04em}
 #comboBox .cbar{display:block;width:90px;height:5px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden}#comboBox .cbar i{display:block;height:100%;background:#ffd166}
 #coach{bottom:calc(74px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:12px 20px;font-weight:800;font-size:17px;text-align:center;max-width:min(620px,calc(100vw - 32px));pointer-events:auto;display:flex;align-items:center;gap:14px}
@@ -1055,7 +1056,8 @@ const LOCKER={
     {id:'egg',name:'Mid-length egg',price:50,desc:'7\'2" rounded egg. Glides and trims',stats:{speed:1.08,turn:.8,air:.6,pump:.95,grip:1.05}},
     {id:'gun',name:'Pipe gun',price:120,desc:'7\'6" pintail. Top speed in big barrels',stats:{speed:1.25,turn:.82,air:.75,pump:.9,grip:1.25}},
     {id:'biggun',name:'Big-wave gun',price:200,desc:'9\'6" for Jaws and Mavericks. Huge paddle speed',stats:{speed:1.35,turn:.68,air:.4,pump:.75,grip:1.35,paddle:1.18}},
-    {id:'longboard',name:'Longboard',price:60,desc:'9\'2" single fin log. Smooth and steady',stats:{speed:1.05,turn:.72,air:.55,pump:.85,grip:1.1,paddle:1.15}}]},
+    {id:'longboard',name:'Longboard',price:60,desc:'9\'2" single fin log. Smooth and steady',stats:{speed:1.05,turn:.72,air:.55,pump:.85,grip:1.1,paddle:1.15}},
+    {id:'bodyboard',name:'Bodyboard',price:45,desc:'42" sponge, fins on your feet. Ride lying down, sits deep in the barrel',stats:{speed:.9,turn:1.25,air:.6,pump:1.2,grip:1.25,paddle:1.05}}]},
    {key:'tail',label:'Tail',items:[
     {id:'tlStock',name:"Shaper's pick",desc:'The tail this shape usually comes with'},
     {id:'tlSquash',name:'Squash',price:10,desc:'All-round: pivots and drives',mod:{turn:1.02}},
@@ -1622,11 +1624,11 @@ function waveSpray(dt,cx){
 
 /* ================= Surfer & board ================= */
 const BOARD_DIM={shortboard:{len:1.85,wid:.5,nose:1.25,tail:.32,swallow:0,tl:'tlSquash',fins:'fsThruster'},groveler:{len:1.63,wid:.55,nose:1.8,tail:.38,swallow:0,tl:'tlSquash',fins:'fsThruster'},fish:{len:1.68,wid:.56,nose:1.5,tail:.42,swallow:1,tl:'tlSwallow',fins:'fsTwin'},quad:{len:1.76,wid:.52,nose:1.35,tail:.34,swallow:0,tl:'tlSquash',fins:'fsQuad'},
- skypin:{len:1.75,wid:.48,nose:1.15,tail:.2,swallow:0,tl:'tlRound',fins:'fsThruster'},stepup:{len:1.98,wid:.49,nose:1.0,tail:.18,swallow:0,tl:'tlRound',fins:'fsThruster'},egg:{len:2.18,wid:.55,nose:2.2,tail:.26,swallow:0,tl:'tlRound',fins:'fsSingle'},gun:{len:2.29,wid:.5,nose:0.85,tail:.14,swallow:0,tl:'tlPin',fins:'fsThruster'},biggun:{len:2.9,wid:.53,nose:0.75,tail:.1,swallow:0,tl:'tlPin',fins:'fsThruster'},longboard:{len:2.8,wid:.6,nose:2.8,tail:.4,swallow:0,tl:'tlSquash',fins:'fsSingle'}};
+ skypin:{len:1.75,wid:.48,nose:1.15,tail:.2,swallow:0,tl:'tlRound',fins:'fsThruster'},stepup:{len:1.98,wid:.49,nose:1.0,tail:.18,swallow:0,tl:'tlRound',fins:'fsThruster'},egg:{len:2.18,wid:.55,nose:2.2,tail:.26,swallow:0,tl:'tlRound',fins:'fsSingle'},gun:{len:2.29,wid:.5,nose:0.85,tail:.14,swallow:0,tl:'tlPin',fins:'fsThruster'},biggun:{len:2.9,wid:.53,nose:0.75,tail:.1,swallow:0,tl:'tlPin',fins:'fsThruster'},longboard:{len:2.8,wid:.6,nose:2.8,tail:.4,swallow:0,tl:'tlSquash',fins:'fsSingle'},bodyboard:{len:1.07,wid:.56,nose:3.2,tail:.46,swallow:0,tl:'tlSquash',fins:'fsNone'}};
 const TAIL_DIM={tlSquash:{tail:.32,swallow:0},tlRound:{tail:.2,swallow:0,round:1},tlPin:{tail:.09,swallow:0},tlSwallow:{tail:.42,swallow:1},tlDiamond:{tail:.24,swallow:0,diamond:1}};
 // a board's real outline: its shape, with the tail you picked (or the one it comes with)
 function boardDim(eq){const d=Object.assign({},BOARD_DIM[eq.shape]||BOARD_DIM.shortboard),tl=(eq.tail&&eq.tail!=='tlStock'&&TAIL_DIM[eq.tail])?eq.tail:d.tl;
-  const t=TAIL_DIM[tl];d.swallow=t.swallow;d.round=t.round||0;d.diamond=t.diamond||0;if(tl!==d.tl)d.tail=t.tail*(d.wid/.5);d.finSet=(eq.finSet&&eq.finSet!=='fsStock'&&ITEM[eq.finSet])?eq.finSet:d.fins;return d}
+  const t=TAIL_DIM[tl];d.swallow=t.swallow;d.round=t.round||0;d.diamond=t.diamond||0;if(tl!==d.tl)d.tail=t.tail*(d.wid/.5);d.finSet=(eq.finSet&&eq.finSet!=='fsStock'&&ITEM[eq.finSet])?eq.finSet:d.fins;if(eq.shape==='bodyboard')d.finSet='fsNone';return d}
 // ---- painted boards: each painting has an id; its picture is kept here (yours from your save, friends' sent over the room)
 const PAINTS={},PAINT_IMG={};
 function paintImg(id){if(!id||!PAINTS[id])return null;let im=PAINT_IMG[id];if(im)return im.complete&&im.naturalWidth?im:null;
@@ -1745,7 +1747,7 @@ function buildSurfer(eq){
     const P=finGeo.attributes.position,cols=new Float32Array(P.count*3),blk=new THREE.Color('#111214'),blu=new THREE.Color('#1f8bff'),tmp=new THREE.Color();
     for(let i=0;i<P.count;i++){const k=clamp((.0-P.getY(i))/.06,0,1);tmp.copy(blk).lerp(blu,k);cols[i*3]=tmp.r;cols[i*3+1]=tmp.g;cols[i*3+2]=tmp.b}
     finGeo.setAttribute('color',new THREE.BufferAttribute(cols,3));finMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.3})}
-  const tz0=-dim.len/2,FS={fsThruster:[[0,.14,1],[.13,.3,.85],[-.13,.3,.85]],fsTwin:[[.15,.24,1.05],[-.15,.24,1.05]],fsQuad:[[.15,.32,.85],[-.15,.32,.85],[.12,.16,.78],[-.12,.16,.78]],fsSingle:[[0,.2,dim.len>2.4?1.7:1.4]]}[dim.finSet]||[[0,.14,1],[.13,.3,.85],[-.13,.3,.85]];
+  const tz0=-dim.len/2,FS={fsThruster:[[0,.14,1],[.13,.3,.85],[-.13,.3,.85]],fsTwin:[[.15,.24,1.05],[-.15,.24,1.05]],fsQuad:[[.15,.32,.85],[-.15,.32,.85],[.12,.16,.78],[-.12,.16,.78]],fsSingle:[[0,.2,dim.len>2.4?1.7:1.4]],fsNone:[]}[dim.finSet]||[[0,.14,1],[.13,.3,.85],[-.13,.3,.85]];
   for(const [fx0,fzo,sc] of FS){const fx=fx0*(dim.wid/.5),fz=tz0+fzo;if(dim.swallow&&fx===0&&fzo<.17)continue;const fin=new THREE.Mesh(finGeo,finMat);fin.scale.setScalar(sc);fin.position.set(fx,-.08,fz);board.add(fin)}
   {const pm=new THREE.MeshStandardMaterial({color:'#24272c',roughness:.95}),tz=-dim.len/2;
     const pad=new THREE.Mesh(new THREE.BoxGeometry(dim.wid*.62,.01,.36),pm);pad.position.set(0,.072,tz+.25);pad.rotation.x=-.08;board.add(pad);
@@ -1888,6 +1890,9 @@ function poseSurfer(S,mode,t,o={}){
       else{const k=(u-.58)/.42;th=TAU+Math.PI*k;el=-.2-1.35*Math.sin(Math.PI*k);ab=.2+.75*Math.sin(Math.PI*k)}
       a.sh.rotation.set(th,0,sd*ab);a.el.rotation.x=el}
     for(const [i,l] of legs.entries()){l.hp.rotation.z=(i?-1:1)*.05;l.hp.rotation.x=-.1;l.kn.rotation.x=.1+Math.sin(ph*2+i*Math.PI)*.05}// legs rest together along the deck, feet just off the tail
+    if(o.prone){const ln=o.lean||0,kk=o.kick||0;body.rotation.y=ln*.3;body.rotation.z=-ln*.25;spine.rotation.x=-.2-.15*kk;neck.rotation.x=-1.2;neck.rotation.y=ln*.2;neck.rotation.z=0;// bodyboarding: hands on the nose corners, chest up, fins kicking behind
+      for(const [i,a] of arms.entries()){const sd=i?1:-1;a.sh.rotation.set(-1.32+sd*ln*.12,0,sd*.38);a.el.rotation.x=-.95}
+      for(const [i,l] of legs.entries()){const f=Math.sin(t*7.5+i*Math.PI)*(.08+.22*kk);l.hp.rotation.x=-.08+f;l.kn.rotation.x=.4+f*1.2;l.hp.rotation.z=(i?-1:1)*.1}}
     if(o.duck!=null){const u=o.duck,push=smooth(0,.22,u)*(1-smooth(.78,.98,u)),kick=smooth(.18,.4,u)*(1-smooth(.75,.95,u));
       // duck dive: arms straighten to drive the nose down, then a knee pushes the tail under while the other leg floats up behind, then you glide out the back
       body.position.y+=.22*push;spine.rotation.x=-.25*push;neck.rotation.x=-1.05-.35*push;body.rotation.y=0;
@@ -1905,6 +1910,9 @@ function poseSurfer(S,mode,t,o={}){
       hips.position.y-=.08*u;hips.position.x-=.3*u;
       for(const [i,l] of legs.entries()){const front=i===1;l.hp.rotation.z+=(i?-1:1)*(front?.42:-.12)*u;l.hp.rotation.x+=(front?-.05:-.3)*u;l.kn.rotation.x+=(front?.1:.45)*u;l.ft.rotation.x=(front?-.05:-.5)*u}
       spine.rotation.x+=.35*u;neck.rotation.x-=.3*u;for(const [i,a] of arms.entries()){const sgn=i?1:-1;a.sh.rotation.z=lerp(a.sh.rotation.z,sgn*.75,u);a.sh.rotation.x=lerp(a.sh.rotation.x,-1.1,u);a.el.rotation.x=lerp(a.el.rotation.x,-.35,u)}}
+    if(o.nose){const u=o.nose;hips.position.x-=.82*u;hips.position.y=lerp(hips.position.y,.94,u);// noseriding: walked up the longboard, feet together and toes over the nose
+      for(const [i,l] of legs.entries()){l.hp.rotation.z=lerp(l.hp.rotation.z,(i?-1:1)*.1,u);l.hp.rotation.x=lerp(l.hp.rotation.x,-.18,u);l.kn.rotation.x=lerp(l.kn.rotation.x,.3,u)}
+      spine.rotation.x=lerp(spine.rotation.x,.08,u);neck.rotation.x=lerp(neck.rotation.x,-.1,u);for(const [i,a] of arms.entries()){const sgn=i?1:-1;a.sh.rotation.z=lerp(a.sh.rotation.z,sgn*1.25,u);a.sh.rotation.x=lerp(a.sh.rotation.x,.4,u);a.el.rotation.x=lerp(a.el.rotation.x,-.15,u)}}
     if(o.air){const up=o.air;for(const [i,a] of arms.entries()){const sgn=i?1:-1;a.sh.rotation.z=sgn*(1.35+up*.3);a.el.rotation.x=-.25}}
     if(mode==='grab'){arms[1].sh.rotation.set(-1.25,0,.3);arms[1].el.rotation.x=-.2;spine.rotation.x=1.0}
     if(mode==='super'){body.rotation.x=.9;body.rotation.z=.45;for(const [i,a] of arms.entries())a.sh.rotation.z=(i?1:-1)*(1.5+Math.sin(1.8)*.6)}
@@ -2046,7 +2054,7 @@ function doCutback(){if(G.cutT>0||G.cutCD>0)return;if(G.V<8){popup('Need more sp
 const vA=new THREE.Vector3(),vB=new THREE.Vector3(),vC=new THREE.Vector3(),vR=new THREE.Vector3(),mtx=new THREE.Matrix4(),qAir=new THREE.Quaternion(),eAir=new THREE.Euler();
 const wx=x=>W.peak+G.dir*(x-W.peak);// rider physics run in a right-going frame; this maps them onto the chosen side of the peak
 function riderWorld(){const f=facePos(wx(G.x),G.s);return{x:wx(G.x),y:f.y,z:W.crestZ+f.z,f}}
-function startRide(){$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.duckDv=0;G.duckRoll=0;G.washT=0;
+function startRide(){G.nose=0;G.noseT=0;G.h5=G.h10=0;{const sh=save.eq.shape;if((sh==='longboard'||sh==='bodyboard')&&!G['tip_'+sh]){G['tip_'+sh]=1;setTimeout(()=>{if(G.phase==='ride')popup(sh==='longboard'?'Longboard: hold W to walk to the nose. Hang Ten!':'Bodyboard: kick with W, and you can sit deep in the barrel',null,false)},900)}}$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.duckDv=0;G.duckRoll=0;G.washT=0;
   G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
   G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6*(SP.run||1);W.peak=G.px-G.dir*9;W.px=W.peak;W.owner=myId;
@@ -2195,6 +2203,12 @@ function updateRide(dt){
       G.slideT=(G.slideT||0)+dt;if(G.slideT>.6&&!G.slideDone&&G.slip>.55&&!(G.snapT>0)&&G.snapCD<.3){G.slideDone=1;trick('Tail slide',120,0,'pushed the rail past its grip')}}
     else{G.slideT=0;if(G.slip<.01)G.slideDone=0}}
   const crouch=keys[' ']?1:0,stall=keys['s']?1:0;
+  if(save.eq.shape==='longboard'){const want=keys['w']&&G.s>.2&&G.s<.92&&Math.abs(G.om)<1.4&&!(G.snapT>0)&&!(G.cutT>0);G.nose=clamp((G.nose||0)+(want?1.3:-2.2)*dt,0,1);// longboard: hold W to cross-step up to the nose
+    if(G.nose>.05){G.om*=1-Math.min(.9,G.nose*3*dt);G.V=Math.min(maxSpeed(),Math.max(3,G.V+(G.nose>.8&&d>-1&&d<16?1.1:-.4)*dt));
+      if(G.nose>.9){G.noseT=(G.noseT||0)+dt;if(G.noseT>1.2&&!G.h5){G.h5=1;trick('Hang Five',300,2,'five toes over the nose')}if(G.noseT>2.8&&!G.h10){G.h10=1;trick('Hang Ten',900,6,'all ten toes over the nose')}}else G.noseT=0}
+    else{G.noseT=0;G.h5=G.h10=0}
+    if(G.nose>.8&&d<-3)wipeout('Caught on the nose! Let go of W to walk back before the whitewater reaches you.')}
+  if(save.eq.shape==='bodyboard'&&keys['w']&&!G.air)G.V=Math.min(maxSpeed(),G.V+.9*dt*(G.V<9?1:.4));// bodyboard: kick your fins (W) for a little extra speed
   if(up&&G.s<.3&&G.V>6&&G.theta>.2)G.V+=1.4*dt*st.pump;// bottom turn drives speed back up the face
   const push=1.8*Math.exp(-Math.pow((d-5)/14,2))+0.2-0.8*smooth(28,55,d)+4.5*smooth(3,-4,d);// whitewater shoves you forward so you can recover
   if(G.V>=airSpeed())G.airReady=3.5;else G.airReady=Math.max(0,G.airReady-dt);const airNow=G.airReady>0&&airSpot();G.airNow=airNow;
@@ -2226,7 +2240,7 @@ function updateRide(dt){
     G.barrelT+=dt;G.barrelPts+=dt*(crouch?2:1);if(crouch)G.lipT=Math.max(0,G.lipT-dt);else if(d<-3)G.lipT+=dt;else G.lipT=Math.max(0,G.lipT-dt*.5);
     if(Math.floor(G.barrelT)!==Math.floor(G.barrelT-dt)){G.score+=crouch?250:150;$('rideScore').textContent=G.score.toLocaleString();flashTrick('barrel')}
     G.deepT=(G.deepT||0)+(crouch?dt:0);
-    if(G.lipT>2.4/KD().close&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
+    if(G.lipT>2.4/KD().close*(save.eq.shape==='bodyboard'?1.6:1)&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
     G.spitT-=dt;if(G.spitT<=0&&G.barrelT>.7){G.spitT=rnd(1.4,2.2)/clamp(SP.heavy||.7,.6,1.3);spit()}
   }else{bankBarrel();G.spitT=1;G.lipT=Math.max(0,G.lipT-dt)}
   if(KD().soft&&d<-4&&!G.air){G.V=Math.max(4,G.V-dt*1.6);if(Math.random()<dt*20){const q=riderWorld();burst(q.x,q.y+.3,q.z+.4,0,1.5,1,6,1.2,.6)}}// a soft roller: the foam just pushes you along
@@ -2422,8 +2436,9 @@ function placeSurfer(){
   if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,tPop=D-(G.wipeBig?1.25:.95);// the board pops up and floats first, then you surface and climb back on
     if(T>D-.42)poseSurfer(S,'paddle',G.time,{ph:0});else{poseSurfer(S,'wipe',T);if(T>tPop){const u=smooth(tPop,tPop+.35,T),hS=heightAt(S.root.position.x,S.root.position.z);S.holder.position.y=lerp(S.holder.position.y,hS-S.root.position.y+.05,u);S.holder.rotation.x*=1-u;S.holder.rotation.z*=1-u;if(!G.popSp&&u>.5){G.popSp=1;if(!G.snapDone){const q=S.root.position;burst(q.x,hS,q.z,0,2.5,0,24,1.5,.7)}}}}
     S.holder.visible=!G.snapDone;updatePieces(G.dt||.016)}else{S.holder.visible=true;if(PIECES.length)updatePieces(0)}
-  if(G.wipeT){}else if(G.air&&(keys[' ']||keys['q']))poseSurfer(S,keys['q']?'super':'grab',G.time,{crouch:.8});
-  else poseSurfer(S,'stand',G.time,{crouch:BD.c,tuck:clamp(BD.k,0,1),lean:steer*.6,tilt:BD.t,twist:BD.w,fwd:BD.f,sway:BD.s+Math.sin(G.time*2.3)*.04,arm:BD.a,air:G.air?clamp((G.air.vy||0)*.12,-1,1):0});
+  if(G.wipeT){}else if(save.eq.shape==='bodyboard')poseSurfer(S,'paddle',G.time,{prone:1,lean:steer,kick:G.air?0:clamp(1-G.V/12,0,1)+(keys['w']?.6:0)});
+  else if(G.air&&(keys[' ']||keys['q']))poseSurfer(S,keys['q']?'super':'grab',G.time,{crouch:.8});
+  else poseSurfer(S,'stand',G.time,{crouch:BD.c,tuck:clamp(BD.k,0,1),lean:steer*.6,tilt:BD.t,twist:BD.w,fwd:BD.f,sway:BD.s+Math.sin(G.time*2.3)*.04,arm:BD.a,air:G.air?clamp((G.air.vy||0)*.12,-1,1):0,nose:G.nose||0});
 }
 const want=new THREE.Vector3(),look=new THREE.Vector3();
 let viewShift=0;
@@ -2631,7 +2646,7 @@ function swatch(it){
     const L=d.len,Wd=d.wid,sx=88/2.9,sy=sx*1.6,N=40,hw=t=>{const a=Math.sin(Math.PI*Math.min(1,Math.max(0,t)));const tm=1-smooth(0,d.round?.22:.35,t);let w=Wd/2*Math.max(Math.pow(a,t>.5?1/d.nose:.55),d.tail*tm+.02);if(d.round&&t<.06)w*=Math.sqrt(Math.max(0,1-Math.pow(1-t/.06,2)))*.8+.2;if(d.diamond&&t<.05)w*=.55+.45*t/.05;return w};
     const x0=50-L*sx/2;let top='',bot='';for(let k=0;k<=N;k++){const t=k/N,x=(x0+t*L*sx).toFixed(1),w=hw(t)*sy;top+=` L${x} ${(20-w).toFixed(1)}`;bot=` L${x} ${(20+w).toFixed(1)}`+bot}
     const notch=d.swallow?` L${(x0+.12*sx).toFixed(1)} 20`:'';const path=`M${x0.toFixed(1)} 20${top.replace(/^ L[^L]*/,'')}${bot}${notch}Z`;
-    const fin={fsThruster:[[.14,0],[.3,.13],[.3,-.13]],fsTwin:[[.24,.15],[.24,-.15]],fsQuad:[[.32,.15],[.32,-.15],[.16,.12],[.16,-.12]],fsSingle:[[.2,0]]}[d.finSet]||[];
+    const fin={fsThruster:[[.14,0],[.3,.13],[.3,-.13]],fsTwin:[[.24,.15],[.24,-.15]],fsQuad:[[.32,.15],[.32,-.15],[.16,.12],[.16,-.12]],fsSingle:[[.2,0]],fsNone:[]}[d.finSet]||[];
     const fins=fin.map(([z,x])=>`<rect x='${(x0+z*sx-2).toFixed(1)}' y='${(20+x*sy*(Wd/.5)-.8).toFixed(1)}' width='4' height='1.6' rx='.8' fill='#1d2228'/>`).join('');
     const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'><path d='${path}' fill='${dk}' stroke='rgba(0,0,0,.35)' stroke-width='.6'/><line x1='${x0+2}' y1='20' x2='${x0+L*sx-2}' y2='20' stroke='rgba(120,90,60,.45)' stroke-width='.5'/>${fins}</svg>`;
     return `background:rgba(255,255,255,.06) url('data:image/svg+xml,${encodeURIComponent(svg).replace(/\'/g,"%27")}') center/contain no-repeat`}
@@ -6600,13 +6615,14 @@ function retGoalHud(force){const b=$('goalBox');if(!b)return;const on=G.mode==='
 
 /* ---------- combo meter: chain tricks within 3.5 seconds for a bonus; a wipeout loses the chain ---------- */
 const COMBO_WIN=3.5;
-function retComboAdd(name,pts){const c=RT.combo,n=name.toLowerCase();if(n==='takeoff'||/^rode it|^combo/.test(n)||pts<=0)return;
-  if(G.time-c.t>COMBO_WIN){retComboCash();c.n=0;c.pts=0}c.n++;c.pts+=pts;c.t=G.time;retComboHud()}
-function retComboBonus(){const c=RT.combo;return c.n>=3?Math.min(2500,Math.round(c.pts*.12*(c.n-1))):0}
-function retComboCash(){const c=RT.combo,b=retComboBonus(),n=c.n;c.n=0;c.pts=0;retComboHud();if(b>0&&G.phase==='ride'&&!G.wipeT){_retTrick('Combo ×'+n,b,Math.min(10,n),n+' tricks chained together');retEv('combos')}}
-function retComboLose(){const c=RT.combo;if(c.n>=3)popup('Combo lost!',null,true);c.n=0;c.pts=0;retComboHud()}
-function retComboHud(){const b=$('comboBox');if(!b)return;const c=RT.combo,on=G.mode==='play'&&G.phase==='ride'&&c.n>=2&&G.time-c.t<=COMBO_WIN;b.hidden=!on;if(!on)return;
-  b.querySelector('b').textContent='×'+c.n;b.querySelector('small').textContent=c.n>=3?'+'+retComboBonus().toLocaleString():'1 more to start a combo';b.querySelector('i').style.width=(100*(1-(G.time-c.t)/COMBO_WIN)).toFixed(0)+'%'}
+function comboMult(n){return Math.min(4,1+.5*Math.max(0,n-1))}// 1st trick ×1, 2nd ×1.5, 3rd ×2 ... up to ×4; repeating the same trick keeps the chain alive but doesn't raise it
+function retComboAdd(name,pts){const c=RT.combo,n=name.toLowerCase().replace(/[0-9.]+s?$/,'').trim();if(n==='takeoff'||/^rode it|^combo/.test(n)||pts<=0)return;
+  if(G.time-c.t>COMBO_WIN){retComboCash();c.n=0;c.pts=0;c.bank=0;c.last=''}if(n!==c.last||!c.n)c.n++;c.last=n;const m=comboMult(c.n);c.pts+=pts;c.bank=(c.bank||0)+Math.round(pts*(m-1));c.t=G.time;retComboHud();if(m>1){const b=$('comboBox');if(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}}}
+function retComboBonus(){const c=RT.combo;return c.n>=2?Math.min(8000,c.bank||0):0}
+function retComboCash(){const c=RT.combo,b=retComboBonus(),n=c.n;c.n=0;c.pts=0;c.bank=0;c.last='';retComboHud();if(b>0&&G.phase==='ride'&&!G.wipeT){_retTrick('Combo ×'+comboMult(n),b,Math.min(10,n),n+' tricks chained together');retEv('combos')}}
+function retComboLose(){const c=RT.combo;if(c.n>=2&&c.bank>0)popup('Combo lost! −'+c.bank.toLocaleString(),null,true);c.n=0;c.pts=0;c.bank=0;c.last='';retComboHud()}
+function retComboHud(){const b=$('comboBox');if(!b)return;const c=RT.combo,on=G.mode==='play'&&G.phase==='ride'&&c.n>=1&&G.time-c.t<=COMBO_WIN;b.hidden=!on;if(!on)return;
+  b.querySelector('b').textContent='×'+comboMult(c.n);b.querySelector('small').textContent='+'+retComboBonus().toLocaleString()+' · next ×'+comboMult(c.n+1);b.querySelector('i').style.width=(100*(1-(G.time-c.t)/COMBO_WIN)).toFixed(0)+'%'}
 
 /* ---------- rank ladder: career points for every ride, a next-rank bar after every ride ---------- */
 function retRideCp(score,complete){if(score<=0)return 0;return Math.max(1,Math.min(12,Math.round(score/700)))+(complete?2:0)}
