@@ -7142,9 +7142,9 @@ islRangeH=function(x,z){const wx=x+120*(vnoise(x*.0024+11,z*.0024)-.5),wz=z+120*
     const prof=.12*p+.88*Math.pow(p,2.3);
     // flutes: a coordinate along the range (round the ends, by angle) gives gullies that run straight down the faces
     const l=Math.sqrt(l2),along=u0<0?Math.atan2(dz,dx)*dd:u0>1?Math.atan2(dz,dx)*dd:u0*l;
-    const fl=lushFlute(along/34,dd*.004+k*3.1),fl2=lushFlute(along/11.5+fl*1.3,dd*.011+7);
+    const fl=lushFlute(along/40,dd*.003+k*3.1);
     const depth=Math.sin(Math.PI*clamp((p-.08)/.92,0,1));
-    const hh=H*prof*(.62+.48*rg)-H*depth*(.075*fl+.025*fl2)*smooth(.15,.45,p);
+    const hh=H*prof*(.62+.48*rg)-H*depth*.08*fl*smooth(.15,.45,p);
     best=Math.max(best,hh)}}
   return best};
 /* ---------- terrain colour: emerald grass, jungle floors, mossy green faces (not bare rock) on the mountains, mown verges along the roads ---------- */
@@ -7190,18 +7190,14 @@ stTerrDetail=function(mat,key){const prev=mat.onBeforeCompile;mat.customProgramC
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTdP;varying vec3 vTdN;varying float vJ;uniform vec3 uLSun;float lzCanopy;vec3 lzBump;'+TERDET_GLSL+LUSH_GLSL)
    .replace('#include <color_fragment>',`#include <color_fragment>
     {vec3 P=vTdP,N0=normalize(vTdN);float dist=length(cameraPosition-P);
-     vec3 c0=diffuseColor.rgb;diffuseColor.rgb=mix(tdDetail(c0,P,N0,dist),c0*(.86+.28*tdF(P*.05)),smoothstep(30.,110.,P.y));
+     vec3 c0=diffuseColor.rgb;diffuseColor.rgb=mix(tdDetail(c0,P,N0,dist),c0*(.82+.3*tdF(P*.035))*(.93+.1*tdN(P*.4)),max(smoothstep(30.,110.,P.y),.75*smoothstep(.12,.3,1.-N0.y)));
      float st=1.-clamp(N0.y,0.,1.);
      // flutes: fine vertical grooves on the steep green faces, following the slope
-     vec2 dn=normalize(N0.xz+1e-4);vec2 tg=vec2(-dn.y,dn.x);float al=dot(P.xz,tg);
-     float fA=abs(sin(al*.19+tdN(vec3(al*.03,P.y*.012,1.))*5.)),fB=abs(sin(al*.61+fA*2.+P.y*.02));
-     float fk=smoothstep(.22,.5,st)*smoothstep(40.,140.,P.y)*(1.-smoothstep(1400.,5200.,dist)*.6);float fine=1.-smoothstep(250.,900.,dist);
-     float gro=(1.-pow(fA,.5))*mix(1.,.7,fine)+(1.-pow(fB,.5))*.3*fine;fk*=1.-smoothstep(1800.,4000.,dist)*.5;
-     lzBump=vec3(tg.x,0.,tg.y)*(cos(al*.19)*sign(sin(al*.19)))*fk*.55*(1.-smoothstep(500.,1600.,dist));
-     diffuseColor.rgb*=mix(1.,.62+.55*(1.-gro),fk);
+     // (the gullies are in the shape of the land itself now, so nothing here slides about as the detail tiles stream in)
+     lzBump=vec3(0.);
      // canopy: two sizes of crowns, lit on the sun side, dark between, a few flowering or lime-green crowns
      lzCanopy=vJ*smoothstep(.0,.35,vJ);
-     if(lzCanopy>.001){float sc=mix(.11,.07,smoothstep(150.,2500.,dist));vec2 q=P.xz*sc+vec2(P.y*.04*st);
+     if(lzCanopy>.001){vec2 q=P.xz*.09;
        vec3 c1=lzCrown(q),c2=lzCrown(q*2.3+7.);float dome=max(c1.x,c2.x*.8);float id=c1.y;
        float lit=clamp(dot(normalize(vec3(-uLSun.x,0.,-uLSun.z)),vec3(0.))+.5,0.,1.);
        vec3 g1=vec3(.012,.075,.010),g2=vec3(.028,.13,.014),g3=vec3(.08,.24,.02),g4=vec3(.006,.05,.016);
@@ -7266,7 +7262,7 @@ function lushPalmGeo(fr,lean,lo){const H=11,parts=[],rs=seeded('lpalm'+fr);lean=
   const top=[lean,H,0];
   for(let f=0;f<fr;f++){const ang=f/fr*TAU+(rs()-.5)*.35,old=f%4===0&&rs()<.6,up=old?-.55:.25-(f%3)*.25,L=4.2+rs()*1.2,ca=Math.cos(ang),sa=Math.sin(ang);
     const pt=t=>{const r=t*L,dy=up*r-.075*r*r*(old?1.6:1);return [top[0]+ca*r*Math.cos(Math.atan(up)*.3),top[1]+dy,top[2]+sa*r]};
-    const g=old?[.36,.34,.14]:[.10+rs()*.05,.26+rs()*.08,.06];const gd=[g[0]*.7,g[1]*.75,g[2]*.7];
+    const g=old?[.42,.48,.2]:[.24+rs()*.08,.5+rs()*.1,.14];const gd=[g[0]*.9,g[1]*.92,g[2]*.9];
     const N=lo?5:12;for(let i=1;i<=N;i++){const t0=(i-1)/N,t1=i/N,a=pt(.08+t0*.92),b=pt(.08+t1*.92),w=(.95*Math.pow(Math.sin(Math.PI*(.15+t1*.8)),.6)+.15),droop=.35+.25*t1;
       for(const sd of [-1,1]){const tip=[(a[0]+b[0])/2+(-sa*sd)*w*.95+ca*w*.35,(a[1]+b[1])/2-droop*w,(a[2]+b[2])/2+(ca*sd)*w*.95+sa*w*.35];tri(a,b,tip,sd>0?g:gd)}}
     // rachis
