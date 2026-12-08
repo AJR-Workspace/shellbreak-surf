@@ -305,6 +305,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #spotPanel .rpGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
 #spotPanel .rpGrid b{display:block;font-size:13.5px}
 .facts{display:flex;gap:6px;flex-wrap:wrap}
+.sessRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}.sessRow small{flex-basis:100%;font-size:11px;opacity:.75}.sessB{font:inherit;font-size:12px;font-weight:800;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;cursor:pointer}.sessB.on{background:#ffd166;color:#1d2b36;border-color:#ffd166}
 .facts span{font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.12)}
 
 /* modal screens */
@@ -2593,10 +2594,13 @@ $('hfAbout').addEventListener('click',()=>toast('🏄','Hang 10','An original br
 $('hfPrivacy').addEventListener('click',()=>toast('🔒','Privacy','Progress saves in this browser. Signing in stores only a username and your scores online.'));
 $('hfCredits').addEventListener('click',()=>toast('🎨','Credits','Made for the Robertson crew. Built with three.js.'));
 
-function showMenus(){if(G.story&&G.mode==='play'){stBackToVan();return}if(G.mode==='story'||ST.on)stLeave();$('uwTint').style.opacity=0;if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
+function showMenus(){sessRestore();if(G.story&&G.mode==='play'){stBackToVan();return}if(G.mode==='story'||ST.on)stLeave();$('uwTint').style.opacity=0;if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
-function startGame(){initAudio();clearTimeout(G.kindTip);G.kindTip=setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle'&&!G.walk){const K=KD();popup(K.label+': '+K.tip,null,false)}},4000);let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
+const SESS={on:0,env:null};
+function sessRestore(){if(!SESS.on)return;SESS.on=0;Object.assign(ENV,SESS.env);SESS.env=null;try{envSurfRestore();applySpot(SP)}catch(e){console.warn(e)}}
+function sessApply(){sessRestore();if(G.story||!save.sess||save.sess==='day'||(TW&&TW.on==='night'))return;SESS.env={tod:ENV.tod,wx:ENV.wx,cl:ENV.cl,rain:ENV.rain};ENV.tod=save.sess==='dawn'?6.55:18.85;ENV.wx='sun';ENV.cl=save.sess==='dawn'?.15:.32;ENV.rain=0;SESS.on=1;SL.whIn=rnd(20,40);try{envSurfApply()}catch(e){console.warn(e)}}
+function startGame(){initAudio();setTimeout(sessApply,0);clearTimeout(G.kindTip);G.kindTip=setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle'&&!G.walk){const K=KD();popup(K.label+': '+K.tip,null,false)}},4000);let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
   {const c=coldness(),k=dayKey()+SP.id;if(c.cold<=.8&&c.hot<=1){if(save.suitBonus!==k){save.suitBonus=k;setTimeout(()=>{addShells(5);toast('🌡️','Right suit for '+c.temp+'°C water','+5 shells for dressing for the day')},1200)}}
    else toast(c.cold>.8?'🥶':'🥵','Water '+c.temp+'°C today','Wear '+suitFor(c.temp)+' (Locker) for a small shell bonus. No worries if not.')}
   rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
@@ -2840,6 +2844,7 @@ function renderSpotPanel(){const s=SPOTS.find(z=>z.id===selSpot);const p=$('spot
   p.querySelector('.rpStars').textContent='★'.repeat(r.stars)+'☆'.repeat(5-r.stars)+'  '+r.label;
   const grid=p.querySelector('.rpGrid');for(const [k,v] of [['Wind',r.wind],['Swell period',r.period+' s'],['Tide',r.tide],['Water',r.temp+'°C · '+Math.round(r.temp*9/5+32)+'°F · wear '+suitFor(r.temp)]]){const d=document.createElement('div');const a=document.createElement('span');a.className='lbl';a.textContent=k;const b=document.createElement('b');b.textContent=v;d.append(a,b);grid.appendChild(d)}
   const f=p.querySelector('.facts');{const sp=document.createElement('span');sp.textContent=KD(s).label;sp.style.background='rgba(120,230,255,.28)';f.appendChild(sp)}for(const t of s.facts){const sp=document.createElement('span');sp.textContent=t;f.appendChild(sp)}
+  {const row=document.createElement('div');row.className='sessRow';const cur=save.sess||'day';for(const [k,ico,lb] of [['dawn','🌅','Sunrise'],['day','☀️','Midday'],['dusk','🌇','Sunset']]){const b=document.createElement('button');b.type='button';b.className='sessB'+(cur===k?' on':'');b.textContent=ico+' '+lb;b.addEventListener('click',()=>{save.sess=k;persist();sfx('tap');renderSpotPanel()});row.appendChild(b)}const tip=document.createElement('small');tip.textContent=cur==='dawn'?'Golden light, and whales breach out the back':cur==='dusk'?'Orange sky and a low sun on the water':'Bright midday sun';row.appendChild(tip);p.appendChild(row)}
   const bst=save.best[s.id]||0;if(bst){const q=document.createElement('span');q.className='lbl';q.textContent='Your best here: '+bst.toLocaleString();p.appendChild(q)}
   {const fc=document.createElement('div');fc.className='fcast';const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];for(let o=0;o<5;o++){const rr=surfReport(s,o),d=new Date();d.setDate(d.getDate()+o);const c=document.createElement('div');const a=document.createElement('span');a.className='lbl';a.textContent=o?days[d.getDay()]:'Today';const v=document.createElement('b');v.textContent=rr.hi+'ft';v.style.height=(10+Math.min(26,rr.hi/s.ft[1]*26))+'px';c.append(v,a);fc.appendChild(c)}p.insertBefore(fc,p.querySelector('.rpGrid'))}
   const b=document.createElement('button');b.type='button';b.className='btn gold';
@@ -3833,6 +3838,58 @@ const SEA=(()=>{const fs=new THREE.Shape();fs.moveTo(.32,0);fs.quadraticCurveTo(
     for(const sd of[-1,1]){const pf=new THREE.Mesh(new THREE.ShapeGeometry(ps),fm);pf.rotation.x=sd*1.1;pf.position.set(.45,-.12,sd*.22);body.add(pf)}}
   body.visible=false;scene.add(body);
   return{body,school,fish,groups,jm,jump:null,jumpIn:rnd(8,20),fin,shark:null,sharkIn:rnd(300,480),mx:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),sv:new THREE.Vector3()}})();
+/* ================= Sea life: a dolphin pod that swims and leaps beside you, and humpbacks breaching out the back at sunrise ================= */
+function seaLathe(pr,c1,c2){const g=new THREE.LatheGeometry(pr.map(p=>new THREE.Vector2(p[0],p[1])),18);g.rotateZ(-Math.PI/2);const pos=g.attributes.position,col=new Float32Array(pos.count*3),A=new THREE.Color(c1),B=new THREE.Color(c2),c=new THREE.Color();
+  let r=0;for(const p of pr)r=Math.max(r,p[0]);for(let i=0;i<pos.count;i++){c.copy(A).lerp(B,smooth(.1*r,-.45*r,pos.getY(i)));col.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();return g}
+function seaShape(pts){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i+=2)sh.quadraticCurveTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);return new THREE.ShapeGeometry(sh)}
+function makeDolphin(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.05}),fm=new THREE.MeshStandardMaterial({color:'#5d6b78',roughness:.4,side:THREE.DoubleSide});
+  g.add(new THREE.Mesh(seaLathe([[0,1.22],[.035,1.18],[.06,1.04],[.09,.98],[.2,.86],[.27,.55],[.28,.2],[.24,-.2],[.17,-.6],[.09,-.95],[.05,-1.12],[0,-1.18]],'#5d6b78','#dfe4e8'),m));
+  const df=new THREE.Mesh(seaShape([[.22,0],[.05,.05],[-.12,.36],[-.12,.18],[-.28,0]]),fm);df.position.set(0,.24,0);g.add(df);
+  const fl=new THREE.Mesh(seaShape([[0,0],[-.15,.12],[-.3,.36],[-.24,.12],[-.36,0],[-.24,-.12],[-.3,-.36],[-.15,-.12],[0,0]]),fm);fl.rotation.x=-Math.PI/2;fl.position.set(-1.12,0,0);g.add(fl);g.userData.fl=fl;
+  for(const sd of [1,-1]){const pf=new THREE.Mesh(seaShape([[.1,0],[0,-.02],[-.16,-.24],[-.08,-.06],[-.12,0]]),fm);pf.rotation.x=sd>0?-.5:-Math.PI+.5;pf.position.set(.55,-.12,sd*.2);g.add(pf)}
+  g.rotation.order='YZX';g.visible=false;scene.add(g);return g}
+function makeWhale(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),fm=new THREE.MeshStandardMaterial({color:'#2c333b',roughness:.6,side:THREE.DoubleSide}),wm=new THREE.MeshStandardMaterial({color:'#e8ecee',roughness:.6,side:THREE.DoubleSide});
+  g.add(new THREE.Mesh(seaLathe([[0,6.6],[.9,6.4],[1.5,5.6],[1.85,4],[1.9,2],[1.7,0],[1.3,-2],[.8,-4],[.38,-5.6],[.2,-6.3],[0,-6.5]],'#2c333b','#cfd6da'),m));
+  for(let i=0;i<9;i++){const gr=new THREE.Mesh(new THREE.TorusGeometry(1.5-i*.05,.03,4,24,Math.PI*.7),wm);gr.rotation.set(Math.PI/2,0,Math.PI*1.15);gr.position.set(5-i*.45,-.55,0);gr.scale.set(1,.75,1);g.add(gr)}// throat grooves
+  const fk=new THREE.Mesh(seaShape([[0,0],[-.8,.6],[-1.5,2.1],[-1.0,.7],[-1.7,0],[-1.0,-.7],[-1.5,-2.1],[-.8,-.6],[0,0]]),fm);fk.rotation.x=-Math.PI/2;fk.position.set(-6.3,0,0);g.add(fk);
+  for(const sd of [1,-1]){const pf=new THREE.Mesh(seaShape([[.5,0],[0,-.3],[-1.2,-4.4],[-.4,-1.4],[-.5,0]]),wm);pf.rotation.x=sd>0?-.35:-Math.PI+.35;pf.position.set(3.2,-.7,sd*1.4);g.add(pf)}
+  const df=new THREE.Mesh(seaShape([[.4,0],[0,.1],[-.5,.5],[-.4,.15],[-.8,0]]),fm);df.position.set(-3.3,1.2,0);g.add(df);
+  g.rotation.order='YZX';g.visible=false;scene.add(g);return g}
+const SL={dol:null,pod:[],podT:0,podIn:rnd(45,90),podOn:false,podDur:0,podPaid:0,wh:null,whT:-1,whIn:rnd(20,40),whPaid:0,whx:0,whz:0,whs:1,whyaw:0};
+function isDawn(){return (typeof SESS!=='undefined'&&SESS.on&&save.sess==='dawn')||(G.story&&typeof ENV!=='undefined'&&ENV.tod>5.4&&ENV.tod<8.2)}
+function updateSealife(dt){const on=G.mode==='play'&&!RP.on&&!(SP&&SP.pool);
+  if(!SL.dol){for(let i=0;i<4;i++)SL.pod.push({m:makeDolphin(),ph:rnd(0,TAU),ox:0,oz:0,y:-2,wasUp:false,sp:rnd(.9,1.15)});SL.dol=1;SL.wh=makeWhale()}
+  if(!on){for(const d of SL.pod)d.m.visible=false;SL.wh.visible=false;return}
+  const ride=G.phase==='ride'&&!G.wipeT,rw=ride?riderWorld():null,px=ride?rw.x:G.px,pz=ride?rw.z:G.pz;
+  // ---- dolphin pod ----
+  SL.podIn-=dt;if(!SL.podOn&&SL.podIn<0&&!G.walk){SL.podOn=true;SL.podT=0;SL.podDur=rnd(24,36);const side=Math.random()<.5?-1:1;SL.pod.forEach((d,i)=>{d.ox=side*(4.5+i*1.6+rnd(-.5,.5));d.oz=rnd(-3,3)-i*1.2;d.ph=rnd(0,TAU);d.x=px+d.ox*3;d.z=pz+d.oz-8});
+    if(!SL.podPaid){SL.podPaid=1;setTimeout(()=>{popup('🐬 A pod of dolphins is swimming with you!',null,false);addShells(3)},800)}else popup('🐬 Dolphins!',null,false)}
+  if(SL.podOn){SL.podT+=dt;const leaving=SL.podT>SL.podDur;if(SL.podT>SL.podDur+9){SL.podOn=false;SL.podIn=rnd(80,150);for(const d of SL.pod)d.m.visible=false}
+    for(const [i,d] of SL.pod.entries()){if(i===3&&SL.podDur<28){d.m.visible=false;continue}
+      let tx,tz,yaw;
+      if(ride){const dir=G.dir||1,along=d.oz*1.6+dir*(3+i*2.2)+Math.sin(G.time*.4+i)*1.5;tx=rw.x+along;const f=facePos(tx,.48+.1*Math.sin(G.time*.7+i));tz=W.crestZ+f.z+(i%2?.8:-.4);yaw=dir>0?0:Math.PI}
+      else{const h=G.heading,fx=Math.sin(h),fz=Math.cos(h),rx=fz,rz=-fx,o=d.ox*(leaving?1+.5*(SL.podT-SL.podDur):1);tx=px+rx*o+fx*(d.oz+2.5+Math.sin(G.time*.5+i)*1.2);tz=pz+rz*o+fz*(d.oz+2.5+Math.sin(G.time*.5+i)*1.2);yaw=Math.atan2(-(tz-(d.z||tz)),(tx-(d.x||tx))+1e-4);if(Math.hypot(tx-(d.x||tx),tz-(d.z||tz))<.02)yaw=Math.atan2(-fz,fx)}
+      const k=1-Math.exp(-dt*(ride?6:2.2));d.x=d.x==null?tx:lerp(d.x,tx,k);d.z=d.z==null?tz:lerp(d.z,tz,k);
+      d.ph+=dt*2.3*d.sp*(ride?1.25:1);const sn=Math.sin(d.ph),surf=heightAt(d.x,d.z),dive=leaving?Math.min(3,(SL.podT-SL.podDur)*.5):0;
+      const y=surf-.5-dive+(sn>0?1.15*sn*(ride?1.2:1):.35*sn);const up=y>surf;
+      if(up!==d.wasUp){burst(d.x,surf,d.z,0,1.6,0,up?14:22,1.1,.45);d.wasUp=up}
+      if(up&&Math.random()<dt*25)emit(d.x-Math.cos(yaw)*1.1,y-.1,d.z+Math.sin(yaw)*1.1,0,-1.5,0,rnd(.08,.16),.7,.5,.5,.1);
+      const m=d.m;m.visible=y>surf-2.4;m.position.set(d.x,y,d.z);m.rotation.y=yaw+(ride?0:Math.sin(G.time*.6+i)*.08);m.rotation.z=(sn>0?.55*Math.cos(d.ph):.25*Math.cos(d.ph));m.rotation.x=Math.sin(G.time*1.7+i)*.12;
+      m.userData.fl.rotation.y=Math.sin(d.ph*3)*.35}}
+  // ---- humpback breaching out the back at sunrise ----
+  if(isDawn()&&SL.whT<0){SL.whIn-=dt;if(SL.whIn<0){SL.whT=0;SL.whIn=rnd(70,130);const ang=rnd(-.5,.5);SL.whx=px+Math.sin(ang)*rnd(40,90);SL.whz=pz-rnd(85,115);SL.whyaw=rnd(0,TAU);SL.whs=rnd(1.3,1.6)}}
+  const wh=SL.wh;if(SL.whT>=0){SL.whT+=dt;const t=SL.whT-3,X=SL.whx,Z=SL.whz,sc=SL.whs;// 3 s of blowing first, then the breach
+    if(t<0){wh.visible=false;if(Math.random()<dt*(t>-1.2?60:8))emit(X+rnd(-.4,.4),.5,Z+rnd(-.4,.4),rnd(-.6,.6),rnd(6,10),rnd(-.6,.6),rnd(1.2,2.4),.75,rnd(1.2,2),1.2,1.6);
+      if(t>-.1&&!SL.whSaid){SL.whSaid=1;popup('🐋 Whale breaching out the back!',null,false);if(!SL.whPaid){SL.whPaid=1;addShells(5)}}}
+    else if(t<6.5){wh.visible=true;let y,pit,roll;
+      if(t<1.6){const u=t/1.6,e=1-Math.pow(1-u,2);y=-13+19*e;pit=1.25;roll=.6*u}
+      else if(t<3.4){const u=(t-1.6)/1.8;y=6-9*u*u;pit=lerp(1.25,-.15,smooth(0,1,u));roll=lerp(.6,1.9,u)}
+      else{const u=(t-3.4)/3.1;y=-3-10*u;pit=-.15-.3*u;roll=1.9+.3*u}
+      wh.scale.setScalar(sc);wh.position.set(X,y*sc,Z);wh.rotation.y=SL.whyaw;wh.rotation.z=pit;wh.rotation.x=roll;
+      if(t<1.6&&Math.random()<dt*40)emit(X+rnd(-2,2),.3,Z+rnd(-2,2),rnd(-2,2),rnd(4,9),rnd(-2,2),rnd(1.5,3),.85,rnd(1,1.6),.6,1.2);// water sheeting off as it rises
+      if(t>3.25&&!SL.whSplash){SL.whSplash=1;for(let k=0;k<5;k++)burst(X+rnd(-5,5)*sc,0,Z+rnd(-5,5)*sc,0,9,0,90,7,3.2);shake(.08);sfx('splash')}}
+    else{wh.visible=false;SL.whT=-1;SL.whSaid=0;SL.whSplash=0}}
+}
 function updateSea(dt){if(PIECES.length&&(!G.wipeT||G.mode!=='play'))updatePieces(0);const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=on;if(!on){S.fin.visible=false;S.jm.visible=false;S.body.visible=false;return}
   const cx=G.phase==='ride'?wx(G.x):G.px,cz=G.phase==='ride'?riderWorld().z:G.pz;
   for(const g of S.groups){g.t-=dt;const far=Math.hypot(g.x-cx,g.z-cz)>45;if(far||g.t<0&&Math.random()<.01){if(far){const a=rnd(0,TAU),r=rnd(8,28);g.x=cx+Math.cos(a)*r;g.z=cz+Math.sin(a)*r}g.h+=rnd(-1.2,1.2);g.t=rnd(3,8)}
@@ -6503,7 +6560,7 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
   if(!(G.mode==='play'&&G.paused)){
     G.time+=dt;updateWaveTime(dt);
     if(G.mode==='play'){if(RP.on)replayStep(dt);else if(G.phase==='paddle')updatePaddle(dt);else{if(REC.rideAt!==G.rideAt)recStart();updateRide(dt);recTick(dt)}}else updateMenuWaves();
-    placeSurfer();if(surfer)updateLeash(surfer);updateSea(dt);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
+    placeSurfer();if(surfer)updateLeash(surfer);updateSea(dt);updateSealife(dt);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
     {const br=W.state==='breaking'||W.state==='done';if(br)waterUniforms.uCrest.value=W.crestZ;waterUniforms.uLace.value=0}// foam lace only on water the broken wave has already rolled over
