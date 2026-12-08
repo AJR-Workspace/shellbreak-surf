@@ -863,7 +863,7 @@ body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #s
   <div class="sh" id="stSpeed"><b id="stSpd">0</b><small id="stUnit">km/h</small><i id="stGearI">D1</i></div>
   <div class="sh" id="stPrompt" hidden></div>
   <div class="sh" id="stCop" hidden>🚔 Pulled over by Island Patrol <b>12s</b><span></span></div>
-  <div class="sh" id="stHelp"><kbd>W</kbd>go <kbd>S</kbd>brake / reverse <kbd>A</kbd><kbd>D</kbd>steer <kbd>Space</kbd>handbrake<br><kbd>E</kbd>park and surf <kbd>H</kbd>horn <kbd>L</kbd>lights <kbd>V</kbd>camera <kbd>C</kbd>look back · drag to look around<br><kbd>Esc</kbd>pause <kbd>Tab</kbd>phone: swell, map, keys · keep left!</div>
+  <div class="sh" id="stHelp"><kbd>W</kbd>go <kbd>S</kbd>brake / reverse <kbd>A</kbd><kbd>D</kbd>steer <kbd>Space</kbd>handbrake<br><kbd>E</kbd>park and surf <kbd>H</kbd>horn <kbd>L</kbd>lights <kbd>R</kbd>back on road <kbd>V</kbd>camera <kbd>C</kbd>look back · drag to look around<br><kbd>Esc</kbd>pause <kbd>Tab</kbd>phone: swell, map, keys · keep left!</div>
   <div id="stTp" hidden><div class="tpcard" role="dialog" aria-label="Go to"><button type="button" class="tpx" aria-label="Close">✕</button><div class="tpi"></div><div class="tpn"></div><div class="tps"></div><button type="button" class="tpgo">✨ Teleport <span class="tpcost"><b>100</b> 🐚</span></button><button type="button" class="tpdrive">🚐 Drive there</button><div class="tpnote"></div></div></div>  <div class="sh" id="stPhone" hidden><div class="pnotch"></div><div class="ptop"><span>Driftwood</span><button type="button" class="pclose" aria-label="Close phone">✕</button></div><div class="ptabs"><button type="button" data-t="swell">🌊 Swell</button><button type="button" data-t="map">🗺️ Map</button><button type="button" data-t="keys">⌨️ Keys</button></div><div class="pbody"></div><div class="pfoot">Tab closes · ← → switch apps · 1–9 pick</div></div>
   <div class="sh" id="stBanner" style="background:none;box-shadow:none;backdrop-filter:none"><b></b><span></span></div>
 </div>
@@ -4128,7 +4128,16 @@ function islFixOverlaps(){const rank=R=>R.kind==='town'?0:R===ISL.R0?1:R.kind===
   for(let pass=0;pass<2;pass++)for(const B of ISL.roads){const rb=rank(B),tgt=new Float32Array(B.N),wt=new Float32Array(B.N);let any=false;
     for(let i=0;i<B.N;i++){const A=islNearAll(B.P[2*i],B.P[2*i+1]);let bw=0,be=0;for(let k=0;k<A.n;k++){const q=A[k],R=q.r;if(R===B)continue;const ra=rank(R);if(ra>rb||(ra===rb&&R.id>B.id))continue;
         const D=R.hw+B.hw+5,w=1-smooth(D,D+40,Math.abs(q.d));if(w>bw&&Math.abs(q.e-B.E[i])>.15){bw=w;be=q.e}}if(bw>0){tgt[i]=be;wt[i]=bw;any=true}}
-    if(any)for(let i=0;i<B.N;i++)if(wt[i]>0)B.E[i]=lerp(B.E[i],tgt[i],wt[i])}}
+    if(any)for(let i=0;i<B.N;i++)if(wt[i]>0)B.E[i]=lerp(B.E[i],tgt[i],wt[i])}
+  islGradeLimit(rank)}
+// no sudden steps in a road's surface: where a road meets a flatter one (town grid, the coast road) the old blend could drop it metres in one stride and launch the van.
+// Points that sit on a higher-ranked road stay put; everything else is clamped to a 20% grade from both directions and then eased so the ramp is smooth.
+function islGradeLimit(rank){const G=.2;for(const B of ISL.roads){if(!B.P||B.kind==='town'||B.N<3)continue;const rb=rank(B),N=B.N,E=B.E,lock=new Uint8Array(N),ds=new Float32Array(N);
+    for(let i=0;i<N;i++){if(i<N-1)ds[i]=Math.hypot(B.P[2*i+2]-B.P[2*i],B.P[2*i+3]-B.P[2*i+1])||1;const A=islNearAll(B.P[2*i],B.P[2*i+1]);for(let k=0;k<A.n;k++){const q=A[k],R=q.r;if(R===B)continue;const ra=rank(R);if(ra>rb||(ra===rb&&R.id>B.id))continue;if(Math.abs(q.d)<R.hw+B.hw*.5){lock[i]=1;break}}}
+    const bad=()=>{for(let i=0;i<N-1;i++)if(Math.abs(E[i+1]-E[i])>G*ds[i]+.02)return true;return false};if(!bad())continue;const E0=Float32Array.from(E);
+    for(let it=0;it<4;it++){for(let i=1;i<N;i++)if(!lock[i])E[i]=clamp(E[i],E[i-1]-G*ds[i-1],E[i-1]+G*ds[i-1]);for(let i=N-2;i>=0;i--)if(!lock[i])E[i]=clamp(E[i],E[i+1]-G*ds[i],E[i+1]+G*ds[i])}
+    // ease the changed stretch (a few passes of neighbour averaging, never touching locked points)
+    for(let it=0;it<6;it++)for(let i=1;i<N-1;i++)if(!lock[i]&&Math.abs(E[i]-E0[i])>.01)E[i]=(E[i-1]+E[i]*2+E[i+1])/4}}
 // nearest point on any road centre line: the road, arc length s, signed offset d (+ toward the sea on the coast road) and the road height e
 const islQ={r:null,i:0,s:0,d:0,e:0,tx:0,tz:1};
 // every road near a point, each with its own closest point (so a road with sparse points next to a busy one is never missed)
@@ -4152,7 +4161,10 @@ function islH(x,z){let h=islN(x,z);const A=islNearAll(x,z),ord=[];for(let k=0;k<
 // what the wheels sit on: a road, a car park, or the ground
 function islSurf(x,z){const q=islNear(x,z);if(q&&Math.abs(q.d)<q.r.hw)return q.e+.04*(1-Math.abs(q.d)/q.r.hw);
   for(const cp of ISL.cps)if(islCPout(x,z,cp)<=0)return cp.e
-  return typeof TER!=='undefined'&&TER.fine.size?stGroundY(x,z):islH(x,z)}
+  if(typeof TER==='undefined'||!TER.fine.size)return islH(x,z);
+  // just off the edge the coarse terrain mesh can sit a step above or below the tarmac: ride the exact shoulder there and ease onto the mesh, so there is never a kerb to get stuck on
+  const od=q?Math.abs(q.d)-q.r.hw:99;if(od<7){const hx=islH(x,z);return od<3.5?hx:lerp(hx,stGroundY(x,z),smooth(3.5,7,od))}
+  return stGroundY(x,z)}
 function stTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 function noiseFill(g,w,h,base,amt,sp){g.fillStyle=base;g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const v=(Math.random()-.5)*amt+(Math.random()<(sp||0)?-amt:0);d[i]+=v;d[i+1]+=v;d[i+2]+=v}g.putImageData(id,0,0)}
 
@@ -5302,7 +5314,7 @@ function stDrive(dt){const V=ST.V,cine=!!ST.cine,VS=stVS();
   const noIn=cine||G.paused,thr=!noIn&&!ST.lock&&(keys['w']||keys['arrowup'])?1:0,brk=!noIn&&(keys['s']||keys['arrowdown'])?1:0,hb=!noIn&&keys[' '],stl=noIn?0:((keys['a']||keys['arrowleft'])?1:0)-((keys['d']||keys['arrowright'])?1:0);if(G.paused&&!cine&&Math.abs(V.v)>.1)V.v-=Math.sign(V.v)*Math.min(Math.abs(V.v),2.5*dt);
   const maxSt=.5/(1+Math.abs(V.v)*.13);V.steer+=clamp(stl*maxSt-V.steer,-(stl?.9:1.4)*dt,(stl?.9:1.4)*dt);
   let a=0;if(thr){if(V.v<-.3)a=7;else a=VS.acc*Math.pow(Math.max(0,1-V.v/VS.vt),.5)}// tops out around 170 km/h on a long straight
-  if(brk){if(V.v>.25)a-=7.5;else if(V.v>-6.95&&(V.stopT>.15||V.v<-.2))a-=4.2*Math.pow(Math.max(0,1+V.v/7.2),.5);else if(V.v<=.25&&V.v>=-.25)V.v=0}
+  if(brk){if(V.v>.25)a-=7.5*VS.brk;else if(V.v>-6.95&&(V.stopT>.15||V.v<-.2))a-=4.2*Math.pow(Math.max(0,1+V.v/7.2),.5);else if(V.v<=.25&&V.v>=-.25)V.v=0}
   V.stopT=Math.abs(V.v)<.3?(V.stopT||0)+dt:0;if(cine)a-=Math.sign(V.v)*6;
   if(hb)a-=Math.sign(V.v)*Math.min(6,Math.abs(V.v)/dt);
   const q=islNear(V.x,V.z),inPad=ISL.cps.some(cp=>islCPout(V.x,V.z,cp)<.5),onRoad=q&&Math.abs(q.d)<q.r.hw+.5;ST.onRoad=q?q.r:null;
@@ -5310,17 +5322,23 @@ function stDrive(dt){const V=ST.V,cine=!!ST.cine,VS=stVS();
   // rolling drag by surface, and gravity on slopes (the old camper struggles up steep paddocks; past ~35 degrees the tyres just spin)
   const SD={road:0,pad:0,dirt:.35,gravel:.45,grass:.75,sand:2.1,water:4.5}[ST.surface]||0;
   if(Math.abs(V.v)>.05)a-=Math.sign(V.v)*(.16+.00085*V.v*V.v+SD*VS.off+(ST.surface==='water'?V.v*V.v*.02:0));
-  if(!V.air){const sl=Math.sin(V.pitch||0);a-=9.8*sl*(onRoad?.55:.9);if(sl>.58&&V.v>-1)a-=4}
+  if(!V.air){const sl=Math.sin(V.pitch||0);a-=9.8*sl*(onRoad?.55:.6/VS.climb);if(sl>.82&&V.v>-1)a-=3/VS.climb}
   if(V.air)a=0;
   const v0=V.v;V.v+=a*dt;if(v0>0&&V.v<0&&!thr)V.v=0;if(v0<0&&V.v>0&&!brk)V.v=0;if(!thr&&!brk&&Math.abs(V.v)<.08)V.v=0;
   if(V.v>VS.cap)V.v=VS.cap;V.acc=lerp(V.acc,(V.v-v0)/Math.max(dt,1e-3),1-Math.exp(-dt*6));
   const yr=V.air?0:V.v/VS.wb*Math.tan(V.steer)*(ST.surface==='sand'||ST.surface==='water'?.8:1);V.yaw+=yr*dt;V.lat=lerp(V.lat,V.v*yr,1-Math.exp(-dt*5));
   const nx=V.x+Math.sin(V.yaw)*V.v*dt,nz=V.z+Math.cos(V.yaw)*V.v*dt;
   // drive anywhere: only real things stop you. Walls, trunks, poles and boulders; water deeper than the doors; the guard rails give way
-  const wd=stWaterDepth(nx,nz),hit=Math.abs(V.v)>.01?stVanHit(nx,nz,V.yaw):null;
-  if(hit||wd>1.05){if(Math.abs(V.v)>2.5&&ST.t-V.lastHit>.6){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.bump=Math.min(1,Math.abs(V.v)*.05);if(Math.abs(V.v)>9)G.shake=Math.min(.6,Math.abs(V.v)*.02)}
-    if(wd>1.05&&!hit&&ST.t-(V.wetT||0)>6){V.wetT=ST.t;toast('🌊','Too deep for the van','Back out with S before the engine floods')}V.v*=hit?-.15:0}
-  else{V.x=nx;V.z=nz;if(Math.abs(V.v)>2.5){const rh=stVanHit(nx,nz,V.yaw,true);if(rh&&ST.t-(V.railT||0)>1.2){V.railT=ST.t;stThud(Math.min(1,Math.abs(V.v)/12+.3));V.v*=.62;V.bump=.8;G.shake=Math.min(.5,Math.abs(V.v)*.02);toast('💥','Through the guard rail','That one is going on your insurance')}}}
+  let wd=stWaterDepth(nx,nz),hit=Math.abs(V.v)>.01?stVanHit(nx,nz,V.yaw):null;
+  // already wedged against something (or in deep water)? always let the van move away from it, never trap it
+  if(hit&&stVanHit(V.x,V.z,V.yaw)&&Math.hypot(nx-hit.x,nz-hit.z)>Math.hypot(V.x-hit.x,V.z-hit.z))hit=null;
+  if(wd>VS.wade&&wd<=stWaterDepth(V.x,V.z)+.01)wd=0;
+  if(hit||wd>VS.wade){if(Math.abs(V.v)>2.5&&ST.t-V.lastHit>.6){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.bump=Math.min(1,Math.abs(V.v)*.05);if(Math.abs(V.v)>9)G.shake=Math.min(.6,Math.abs(V.v)*.02)}
+    if(wd>VS.wade&&!hit&&ST.t-(V.wetT||0)>6){V.wetT=ST.t;toast('🌊','Too deep for the van','Back out with S before the engine floods')}V.v*=hit?-.15:0}
+  else{V.x=nx;V.z=nz;if(Math.abs(V.v)>2.5){const rh=stVanHit(nx,nz,V.yaw,true);if(rh&&ST.t-(V.railT||0)>1.2){V.railT=ST.t;stThud(Math.min(1,Math.abs(V.v)/12+.3));V.v*=VS.rail;V.bump=.8;G.shake=Math.min(.5,Math.abs(V.v)*.02);toast('💥','Through the guard rail','That one is going on your insurance')}}}
+  // stuck watch: throttle on but going nowhere (a cliff face, a gully, wedged in scrub) -> offer R to get back on the road
+  if(!cine&&(thr||brk)&&Math.abs(V.v)<.7)V.stuckT=(V.stuckT||0)+dt;else V.stuckT=Math.max(0,(V.stuckT||0)-dt*2);
+  if(V.stuckT>2.2&&ST.t-(V.stuckMsg||-99)>25){V.stuckMsg=ST.t;toast('🛟','Stuck?','Press R to get back on the nearest road')}
   // auto box
   const wr=Math.abs(V.v)/.37,rpmFor=g=>850+wr*ST_GEARS[g-1]*4.1*60/TAU*.6;
   if(V.gear<4&&rpmFor(V.gear)>(thr?3900:2600))V.gear++;else if(V.gear>1&&rpmFor(V.gear)<1500)V.gear--;if(V.v<1)V.gear=1;
@@ -5332,7 +5350,8 @@ function stPoseVan(dt,snap){const V=ST.V,van=ST.van,ud=van.userData,s=Math.sin(V
   const ty=(fl+fr+rl+rr)/4,tp=Math.atan2((fl+fr)-(rl+rr),2*2.9),tr=Math.atan2((fl+rl)-(fr+rr),2*1.76);
   if(snap){V.y=ty;V.vy=0;V.pitch=tp;V.roll=tr;V.air=false}else{const k=1-Math.exp(-dt*14);
     // airborne off a crest or a cliff: fall under gravity and land with a thump
-    if(V.air||ty<V.y-.7){if(!V.air){V.air=true;V.vy=Math.min(V.vy,0)}V.vy-=9.8*dt;V.y+=V.vy*dt;if(V.y<=ty){const imp=-V.vy;V.y=ty;V.vy=0;V.air=false;if(imp>3.5){stThud(Math.min(1,imp/14));V.bump=Math.min(1,imp*.08);G.shake=Math.min(.8,imp*.04);V.v*=imp>12?.4:.85}}}
+    // tarmac keeps the tyres planted over normal crests and dips; only real drops launch you
+    const tar=stTarD(V.x,V.z)<.3;if(V.air||ty<V.y-(tar?1.8:.7)){if(!V.air){V.air=true;V.vy=Math.min(V.vy,0)}V.vy-=9.8*dt;V.y+=V.vy*dt;if(V.y<=ty){const imp=-V.vy;V.y=ty;V.vy=0;V.air=false;if(imp>3.5){stThud(Math.min(1,imp/14));V.bump=Math.min(1,imp*.08);G.shake=Math.min(.8,imp*.04);if(imp>(tar?7:5))V.v*=imp>12?.45:.88}}}
     else{V.vy+=((ty-V.y)*160-V.vy*18)*dt;V.y+=V.vy*dt;if(ty>V.y+.6)V.y=ty}
     V.pitch=lerp(V.pitch,tp-clamp(V.acc,-8,6)*.006,k);V.roll=lerp(V.roll,tr+clamp(V.lat,-9,9)*.011,k)}
   van.position.set(V.x,V.y+(V.bump?(Math.random()-.5)*V.bump*.05:0),V.z);van.rotation.set(-V.pitch,V.yaw,V.roll,'YXZ');
@@ -5479,11 +5498,17 @@ function storyTick(dt){ST.t+=dt;if(ROOM.on)stRoomTick(dt);if(!G.paused||ROOM.on)
   ST.water.position.set(camera.position.x,0,camera.position.z);ST.sky.position.copy(camera.position);
   const P=ST.van.position;ST.sun.position.copy(P).addScaledVector(SUN_DIR,150);ST.sun.target.position.copy(P);ST.sun.target.updateMatrixWorld();
   stAudioTick();stHud()}
+// R: tow back to the nearest road, facing the way you were heading
+function stRescue(){if(ST.cine||G.walk||ST.boat||ST.lock||GAR_OPEN())return;const V=ST.V;let q=islNear(V.x,V.z),best=null;
+  if(q)best={r:q.r,i:q.i};else{let bd=1e18;for(const R of ISL.roads){if(!R.P)continue;for(let i=0;i<R.N-1;i++){const dx=R.P[2*i]-V.x,dz=R.P[2*i+1]-V.z,dd=dx*dx+dz*dz;if(dd<bd){bd=dd;best={r:R,i}}}}}
+  if(!best)return;const R=best.r,i=Math.min(best.i,R.N-2),x=R.P[2*i],z=R.P[2*i+1],tx=R.P[2*i+2]-x,tz=R.P[2*i+3]-z,l=Math.hypot(tx,tz)||1,fw=Math.sin(V.yaw)*tx+Math.cos(V.yaw)*tz>=0?1:-1;
+  const f=$('stFade');f&&f.classList.add('on');setTimeout(()=>{V.x=x;V.z=z;V.yaw=Math.atan2(tx*fw/l,tz*fw/l);V.v=0;V.steer=0;V.stuckT=0;stPoseVan(0,true);f&&f.classList.remove('on');toast('🛻','Back on the road',R.name||'Nearest road')},300)}
+const GAR_OPEN=()=>{const g=$('stGarage');return !!(g&&!g.hidden)};
 function storyKey(e){const k=e.key.toLowerCase();if(k==='escape'){if(!$('stIntro').hidden){$('stIntroGo').click();return}setPaused(!G.paused);return}
   if(G.paused||e.repeat){if(!e.repeat)keys[k]=true;return}keys[k]=true;
   if(!$('stIntro').hidden){if(k==='enter'||k===' '){e.preventDefault();$('stIntroGo').click()}return}
   if(stPhoneKey(k))return;
-  if(k==='e'||k==='enter')stTryPark();else if(k==='v'){ST.view=ST.view==='cab'?'chase':'cab';ST.camPos.set(0,0,0)}else if(k==='h')stHorn();else if(k==='l')stLights();else if(k==='tab'){e.preventDefault();stPhoneOpen()}}
+  if(k==='e'||k==='enter')stTryPark();else if(k==='v'){ST.view=ST.view==='cab'?'chase':'cab';ST.camPos.set(0,0,0)}else if(k==='h')stHorn();else if(k==='r')stRescue();else if(k==='l')stLights();else if(k==='tab'){e.preventDefault();stPhoneOpen()}}
 // drag to look around the cab (mouse or touch)
 canvas.addEventListener('pointerdown',e=>{if(G.mode!=='story')return;ST.look.drag={x:e.clientX,y:e.clientY,yaw:ST.look.yaw,pitch:ST.look.pitch};canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{const d=ST.look.drag;if(!d||G.mode!=='story')return;ST.look.yaw=clamp(d.yaw-(e.clientX-d.x)*.006,-2.6,2.6);ST.look.pitch=clamp(d.pitch-(e.clientY-d.y)*.004,-.6,.5)});
@@ -6332,7 +6357,7 @@ function stPoolCrowdTick(t){for(const d of CITY.djs){if(!d.p.parent||!d.p.parent
    only real things stop it: houses and shops, tree trunks, poles, big boulders, deep water and slopes too steep to climb.
    Guard rails can be smashed through. Grass, flowers, pebbles, bushes and sticks stream in around you so the ground is never bare. ---------- */
 // obstacles live in a 24 m grid: circles (trunks, poles, rocks) as flat x,z,r runs, boxes (buildings) as oriented rectangles
-function stObstReset(){ST.obC=new Map();ST.obB=new Map();ST.obR=new Map()}
+function stObstReset(){ST.tarC=null;ST.obC=new Map();ST.obB=new Map();ST.obR=new Map()}
 const stOK=(gx,gz)=>gx*100000+gz;
 function stObstCircle(x,z,r,rail){if(!ST.obC)stObstReset();const M=rail?ST.obR:ST.obC,k=stOK(Math.floor(x/24),Math.floor(z/24));let L=M.get(k);if(!L)M.set(k,L=[]);L.push(x,z,r)}
 function stObstBox(x,z,yaw,hx,hz){if(!ST.obC)stObstReset();const b={x,z,c:Math.cos(yaw),s:Math.sin(yaw),hx,hz},R=Math.hypot(hx,hz);
@@ -6340,9 +6365,12 @@ function stObstBox(x,z,yaw,hx,hz){if(!ST.obC)stObstReset();const b={x,z,c:Math.c
 // does a circle of radius r at x,z touch anything solid? returns the thing's centre, or null
 function stObstHit(x,z,r,rail){if(!ST.obC)return null;const gx=Math.floor(x/24),gz=Math.floor(z/24);
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=stOK(gx+a,gz+b);
-    const L=(rail?ST.obR:ST.obC).get(k);if(L)for(let i=0;i<L.length;i+=3){const dx=x-L[i],dz=z-L[i+1],rr=r+L[i+2];if(dx*dx+dz*dz<rr*rr)return{x:L[i],z:L[i+1]}}
-    if(rail)continue;const B=ST.obB.get(k);if(B)for(const o of B){const dx=x-o.x,dz=z-o.z,lx=o.c*dx-o.s*dz,lz=o.s*dx+o.c*dz;if(Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r)return{x:o.x,z:o.z}}}
+    const L=(rail?ST.obR:ST.obC).get(k);if(L)for(let i=0;i<L.length;i+=3){const dx=x-L[i],dz=z-L[i+1];let R0=L[i+2];if(dx*dx+dz*dz>(r+R0)*(r+R0))continue;if(!rail){const td=stTarD(L[i],L[i+1]);if(td<.4)continue;if(R0>.8&&td<R0+.3)R0=Math.max(.3,td-.3)}const rr=r+R0;if(dx*dx+dz*dz<rr*rr)return{x:L[i],z:L[i+1]}}
+    if(rail)continue;const B=ST.obB.get(k);if(B)for(const o of B){const dx=x-o.x,dz=z-o.z,lx=o.c*dx-o.s*dz,lz=o.s*dx+o.c*dz;if(Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r&&!stOnTar(o.x,o.z))return{x:o.x,z:o.z}}}
   return null}
+// nothing solid ever stands on the asphalt itself: a tree, pole or prop whose centre landed on a road lane is ignored, so roads never stop you dead (guard rails sit just off the edge and still count)
+function stTarD(x,z){const k=Math.round(x*8)+'|'+Math.round(z*8),C=ST.tarC||(ST.tarC=new Map());let v=C.get(k);if(v===undefined){const A=islNearAll(x,z);v=99;for(let j=0;j<A.n;j++)v=Math.min(v,Math.abs(A[j].d)-A[j].r.hw);if(C.size>40000)C.clear();C.set(k,v)}return v}
+function stOnTar(x,z,rail){return !rail&&stTarD(x,z)<.4}
 // the van as three overlapping circles down its length
 function stVanHit(x,z,yaw,rail){const s=Math.sin(yaw),c=Math.cos(yaw);for(const o of [-1.45,0,1.45]){const h=stObstHit(x+s*o,z+c*o,rail?.9:1.02,rail);if(h)return h}return null}
 // what the wheels are on, away from the bitumen
@@ -6580,79 +6608,98 @@ function stBeachWalkTick(dt){for(const w of FILL.walkers){if(!w.p.visible)contin
 function stFillTick(dt){try{stFaunaTick(dt);stBeachWalkTick(dt)}catch(e){if(!FILL.err){FILL.err=1;console.warn(e)}}}
 window.__story.FILL=FILL;window.__story.islCoastR=islCoastR;
 
-/* ---------- Salty Spanner Garage: buy new vehicles, pick which one you drive, upgrade it and paint it.
-   Every vehicle drives differently (speed, pick-up, off-road grip). Chapter rewards are free; anything can also be bought here. ---------- */
+/* ---------- Salty Spanner Garage: three rugged surf 4WDs (plus the camper you start with), each built up with deep upgrades instead of a big lineup.
+   Ids keep the chapter contract: 'ute' (chapter 3), 'wagon' (chapter 5), '4x4' (chapter 7). Old vehicles from the first garage are converted or refunded. ---------- */
 const VEH={
-  van:{name:'Campervan',sub:'Your old camper. Sleeps two, carries six boards',price:0,acc:4.2,vt:52,cap:47.22,off:1,wb:2.9,eye:1.6,eyeZ:1.24,pa:'#5fb8a6',pb:'#f1e9d2'},
-  ute:{name:'Beach Ute',sub:'Boards in the tray, sand in everything',price:1500,ch:3,acc:5,vt:56,cap:50,off:.85,wb:3.1,eye:1.38,eyeZ:-.1,pa:'#e8c33a',pb:'#e8c33a'},
-  wagon:{name:'Surf Wagon',sub:'Long roof, long boards, long road trips',price:2500,ch:5,acc:4.9,vt:58,cap:51.4,off:.9,wb:2.8,eye:1.3,eyeZ:-.1,pa:'#2f6f8b',pb:'#f4f1e8'},
-  buggy:{name:'Dune Buggy',sub:'Open top, big tyres. Flies over the sand',price:3500,neu:1,acc:6.2,vt:52,cap:45,off:.22,wb:2.5,eye:1.25,eyeZ:-.25,pa:'#ff6b4a',pb:'#2b2e33'},
-  '4x4':{name:'Trail 4x4',sub:'Snorkel, bull bar, goes anywhere',price:4000,ch:7,acc:4.7,vt:50,cap:45,off:.32,wb:2.85,eye:1.78,eyeZ:.45,pa:'#4d6a3a',pb:'#e8e0c8'},
-  rv:{name:'Big Rig Motorhome',sub:'A house on wheels. Slow, but the bed is huge',price:5000,neu:1,acc:3.3,vt:46,cap:40,off:1.25,wb:4,eye:2.05,eyeZ:2.55,pa:'#f4f1e8',pb:'#c8553d'},
-  hotrod:{name:'Hot Rod',sub:'Chrome blower, fat rear tyres, no boot',price:6000,ch:9,acc:7.2,vt:68,cap:61,off:1.35,wb:2.7,eye:1.12,eyeZ:-.55,pa:'#b8101c',pb:'#ffb02e'}};
-const VEH_ORDER=['van','ute','wagon','buggy','4x4','rv','hotrod'];
-const UPG={eng:{name:'Engine tune',ico:'🔧',sub:'More pick-up and a higher top speed',cost:[300,600,1000]},tyre:{name:'All-terrain tyres',ico:'🛞',sub:'Less drag on sand, grass and dirt',cost:[250,500]},
-  lift:{name:'Lift kit',ico:'⬆️',sub:'Sits higher, bigger wheels',cost:[200,400]},bar:{name:'Light bar',ico:'💡',sub:'Roof spotlights that come on with L',cost:[200]},rack:{name:'Roof racks + boards',ico:'🏄',sub:'Carry your quiver on the roof',cost:[150]}};
-const VPAINTS=['#5fb8a6','#f1e9d2','#ffffff','#1d1f22','#b8101c','#ff6b4a','#ffb02e','#e8c33a','#7bd389','#4d6a3a','#2f6f8b','#3fb6e0','#1d2f5c','#b9a7ff','#f28fb0','#8a5a3a','#c9ced3','#6b6f74'];
+  van:{name:'Campervan',sub:'Your old camper. Sleeps two, carries six boards',price:0,acc:4.2,vt:52,cap:47.22,off:1,wb:2.9,eye:1.6,eyeZ:1.24,pa:'#5fb8a6',pb:'#f1e9d2',barZ:1.9},
+  ute:{name:'Sandpiper Tray Ute',ty:'sute',sub:'Single cab, steel tray, boards ride high on the tray rack',price:1500,ch:3,acc:5.1,vt:56,cap:50,off:.62,wb:3.2,eye:1.78,eyeZ:.62,pa:'#e9e4d6',pb:'#e9e4d6',rk:[1.98,-1.35,2.4],barZ:.55},
+  wagon:{name:'Drifter Troop Wagon',ty:'troop',sub:'Tall, tough and roomy. Pop-top roof, ladder and a full roof rack',price:3000,ch:5,acc:4.6,vt:54,cap:48.5,off:.52,wb:2.98,eye:1.86,eyeZ:.95,pa:'#c8553d',pb:'#f4f1e8',rk:[2.26,-.4,3.8],barZ:1.25},
+  '4x4':{name:'Coastrunner Dual-Cab',ty:'dcab',sub:'Dual-cab tray back with a mesh canopy box, snorkel and bull bar. Built for surf trips',price:4500,ch:7,acc:4.9,vt:55,cap:49.5,off:.42,wb:3.18,eye:1.84,eyeZ:.62,pa:'#c9b48a',pb:'#c9b48a',rk:[2.06,-.75,4.1],barZ:.95,stock:{snork:1,bull:1,rack:1}}};
+const VEH_ORDER=['van','ute','wagon','4x4'];
+const vty=id=>(VEH[id]&&VEH[id].ty)||id;
+const UPG={
+  eng:{name:'Motor',ico:'🔧',sub:'Tuned, then rebuilt, then a big-block swap: more pick-up and top speed every level',cost:[300,600,1000,1600,2500]},
+  turbo:{name:'Turbo',ico:'🌀',sub:'Hard shove out of corners and up hills',cost:[800,1600]},
+  tyre:{name:'Tyres',ico:'🛞',sub:'All-terrains, then mud terrains, then fat sand tyres: less drag off the road',cost:[250,500,900],lv:['Road','All-terrain','Mud terrain','Sand monsters']},
+  lift:{name:'Suspension lift',ico:'⬆️',sub:'Sits higher on bigger wheels, climbs steeper banks',cost:[300,600,1000]},
+  brake:{name:'Brakes',ico:'🛑',sub:'Bigger discs, stops shorter',cost:[250,500]},
+  snork:{name:'Snorkel',ico:'🤿',sub:'Wade through deeper creeks and lagoons',cost:[400]},
+  bull:{name:'Bull bar',ico:'🛡️',sub:'Steel bar up front: punches through guard rails and scrub with less slowdown',cost:[350]},
+  bar:{name:'Light bar',ico:'💡',sub:'Roof spotlights that come on with L',cost:[200]},
+  rack:{name:'Roof rack + boards',ico:'🏄',sub:'Carry your quiver up top',cost:[150]}};
+const VPAINTS=['#c9b48a','#e9e4d6','#ffffff','#1d1f22','#b8101c','#c8553d','#ff6b4a','#ffb02e','#e8c33a','#7bd389','#4d6a3a','#5fb8a6','#2f6f8b','#3fb6e0','#1d2f5c','#8a5a3a','#c9ced3','#6b6f74'];
 const PAINT_COST=150;
-function stGar(){save.story=save.story||{};const s=save.story;if(!Array.isArray(s.cars))s.cars=['van'];if(!s.car||!s.cars.includes(s.car))s.car='van';s.mods=s.mods||{};for(const id of s.cars){const v=VEH[id];if(!v)continue;const m=s.mods[id]||(s.mods[id]={}),d={eng:0,tyre:0,lift:0,bar:0,rack:id==='van'?1:0,pa:v.pa,pb:v.pb};for(const k in d)if(m[k]==null)m[k]=d[k]}return s}// fills gaps in place: the same objects every call
-// the live driving numbers for the vehicle you're in (with its upgrades)
-function stVS(){const s=stGar(),v=VEH[s.car]||VEH.van,m=s.mods[s.car]||{};const e=m.eng||0;return {id:s.car,acc:v.acc*(1+.1*e),vt:v.vt*(1+.05*e),cap:Math.min(68,v.cap*(1+.05*e)),off:v.off*Math.pow(.72,m.tyre||0),wb:v.wb,dy:v.eye-1.6+(m.lift||0)*.09,dz:v.eyeZ-1.24,len:s.car==='van'?4.9:CAR_TYPES[s.car].L}}
-CAR_TYPES['4x4']={L:4.7,W:1.95,wb:2.85,r:.44,belt:1.25,top:1.98,pts:[[-2.35,.6,.08],[2.25,.6,.1],[2.36,.86,.1],[2.3,1.18,.08],[1.3,1.26,.05],[.92,1.95,.1],[-2.2,1.98,.1],[-2.35,1.86,.08],[-2.38,.7,.08]]};
-CAR_TYPES.hotrod={L:4.3,W:1.82,wb:2.7,r:.36,belt:.86,top:1.32,pts:[[-2.1,.32,.06],[2.2,.34,.08],[2.26,.6,.1],[2.1,.82,.08],[.2,.9,.04],[-.35,1.3,.12],[-1.35,1.32,.12],[-1.75,.96,.06],[-2.1,.86,.06],[-2.15,.46,.06]]};
-CAR_TYPES.buggy={L:3.7,W:1.7,wb:2.5,r:.42,belt:.8,top:.9,pts:[[-1.75,.42,.05],[1.8,.42,.05],[1.95,.7,.06],[1.25,.86,.04],[-1.5,.88,.04],[-1.78,.66,.05]]};
-CAR_TYPES.rv={L:7.1,W:2.3,wb:4,r:.42,belt:1.2,top:2.9,pts:[[-3.5,.48,.1],[3.3,.48,.12],[3.52,.78,.14],[3.46,1.36,.1],[3.02,2.1,.12],[2.62,2.34,.12],[2.62,2.86,.14],[-3.5,2.92,.14],[-3.56,.56,.1]]};
-// the outside of a vehicle (no cab): body, wheels, lights and its own bits and pieces
-function stVehBody(id,pa,pb,m){const T=CAR_TYPES[id],g=new THREE.Group(),chrome=stStd('#d8dde2',.22,{metalness:.9}),dark=stStd('#1b1d20',.6),ud={};m=m||{};
+// old garage vehicles: the buggy, motorhome and hot rod are gone, so their price comes back as shells (the hot rod was the chapter 9 reward)
+const VEH_GONE={buggy:3500,rv:5000,hotrod:3000};
+function stVehMigrate(s){let back=0;for(const id of Object.keys(VEH_GONE)){const i=s.cars.indexOf(id);if(i>=0){s.cars.splice(i,1);back+=VEH_GONE[id];if(s.mods)delete s.mods[id]}}
+  if(back){save.shells=(save.shells||0)+back;setTimeout(()=>{try{toast('🔁','Garage lineup changed','Your old ride was traded in: +'+back+' shells for upgrades');if(typeof updateShellHud==='function')updateShellHud(true)}catch(_){}},1500)}
+  try{if(typeof STCH!=='undefined'&&!STCH._veh){STCH._veh=1;for(const C of STCH){const R=C.rw;if(!R||!R.car)continue;if(VEH_GONE[R.car]){R.sh=(R.sh||0)+VEH_GONE[R.car];delete R.car;delete R.carName}else if(VEH[R.car])R.carName='the '+VEH[R.car].name}}}catch(_){}
+  return back}
+function stGar(){save.story=save.story||{};const s=save.story;if(!Array.isArray(s.cars))s.cars=['van'];if(s.cars.some(id=>VEH_GONE[id])||!s.vm3){s.vm3=1;if(stVehMigrate(s))persist()}if(!s.car||!s.cars.includes(s.car)||!VEH[s.car])s.car='van';s.mods=s.mods||{};
+  for(const id of s.cars){const v=VEH[id];if(!v)continue;const m=s.mods[id]||(s.mods[id]={}),d=Object.assign({eng:0,turbo:0,tyre:0,lift:0,brake:0,snork:0,bull:0,bar:0,rack:id==='van'?1:0,pa:v.pa,pb:v.pb},v.stock||{});for(const k in d)if(m[k]==null)m[k]=d[k]}return s}// fills gaps in place: the same objects every call
+// driving numbers for a vehicle with a set of upgrades (also used for the garage stat bars)
+function stVSof(id,m){const v=VEH[id]||VEH.van;m=m||{};const e=m.eng||0,t=m.turbo||0;
+  return {id,acc:v.acc*(1+.09*e)*(1+.12*t),vt:v.vt*(1+.05*e+.03*t),cap:Math.min(70,v.cap*(1+.045*e+.02*t)),off:v.off*Math.pow(.74,m.tyre||0)*Math.pow(.92,m.lift||0),wb:v.wb,
+    brk:1+.25*(m.brake||0),wade:m.snork?1.55:1.05,rail:m.bull?.86:.62,climb:1+.12*(m.lift||0),dy:v.eye-1.6+(m.lift||0)*.09,dz:v.eyeZ-1.24,len:id==='van'?4.9:CAR_TYPES[vty(id)].L}}
+function stVS(){const s=stGar();return stVSof(s.car,s.mods[s.car])}
+// the three 4WDs: side profiles (z forward, y up). The utes' profile is the cab only; trays and canopies are built on
+CAR_TYPES.sute={L:5.1,W:1.9,wb:3.2,r:.44,belt:1.28,top:1.96,pts:[[-.02,.62,.06],[2.45,.62,.08],[2.58,.9,.1],[2.5,1.22,.08],[1.42,1.3,.05],[.9,1.98,.08],[.05,2.0,.08],[-.02,1.9,.06],[-.04,.68,.06]]};
+CAR_TYPES.dcab={L:5.3,W:1.96,wb:3.18,r:.46,belt:1.3,top:1.98,pts:[[-.85,.62,.06],[2.52,.62,.08],[2.66,.92,.1],[2.58,1.24,.08],[1.5,1.32,.05],[.98,2.0,.08],[-.76,2.03,.08],[-.83,1.92,.06],[-.86,.68,.06]]};
+CAR_TYPES.troop={L:5.0,W:1.92,wb:2.98,r:.45,belt:1.3,top:2.02,pts:[[-2.45,.6,.06],[2.3,.6,.08],[2.43,.9,.1],[2.36,1.22,.08],[1.42,1.3,.05],[1.02,2.06,.08],[-2.4,2.1,.08],[-2.48,1.96,.06],[-2.5,.68,.06]]};
+// perforated steel panel for the canopy box sides
+function stMeshTex(){if(stMeshTex.t)return stMeshTex.t;stMeshTex.t=stTex(128,128,(c,w,h)=>{c.fillStyle='#2a2c2f';c.fillRect(0,0,w,h);c.fillStyle='#0c0d0e';for(let y=4;y<h;y+=8)for(let x=(y/8%2)*4+4;x<w;x+=8){c.beginPath();c.arc(x,y,2.4,0,TAU);c.fill()}},true);stMeshTex.t.repeat.set(4,2);return stMeshTex.t}
+// the outside of a vehicle (no cab): body, wheels, lights and its own bits; upgrades show (bull bar, snorkel, lift, tyres)
+function stVehBody(id,pa,pb,m){const ty=vty(id),T=CAR_TYPES[ty],g=new THREE.Group(),chrome=stStd('#d8dde2',.22,{metalness:.9}),dark=stStd('#1b1d20',.6),blk=stStd('#16171a',.45,{metalness:.5}),ud={};m=m||{};
   const body=new THREE.Mesh(stBodyGeo(T.pts,T.W,.07),stPaint(pa,pb,T.belt,T.top,'#15191e',.8));body.castShadow=true;body.receiveShadow=true;g.add(body);ud.body=body;
-  const fz=T.pts[2][0],rz=T.pts[T.pts.length-1][0],hl=stStd('#fff6dc',.2,{emissive:'#fff1c8',emissiveIntensity:.3}),tl=stStd('#b0101a',.3,{emissive:'#600006',emissiveIntensity:.4});ud.hlM=hl;
-  for(const sx of [-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.06,18),hl);h.rotation.x=Math.PI/2;h.position.set(sx*(T.W/2-.32),T.pts[2][1]+.02,fz+.03);g.add(h);
-    const t=new THREE.Mesh(new THREE.BoxGeometry(.28,.14,.05),tl);t.position.set(sx*(T.W/2-.28),T.pts[T.pts.length-2][1]-.12,rz-.03);g.add(t);ud['tl'+sx]=t}
-  const bp=id==='hotrod'?chrome:stStd('#2a2c30',.7);for(const z of [fz+.04,rz-.05]){const b=new THREE.Mesh(new THREE.BoxGeometry(T.W-.05,.16,.14),bp);b.position.set(0,T.pts[0][1]+.1,z);g.add(b)}
+  const fz=T.pts[2][0],hl=stStd('#fff6dc',.2,{emissive:'#fff1c8',emissiveIntensity:.3}),tl=stStd('#b0101a',.3,{emissive:'#600006',emissiveIntensity:.4});ud.hlM=hl;
   const add=(geo,mat,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;g.add(o);return o};
-  const glass=new THREE.MeshPhysicalMaterial({color:'#10161b',roughness:.05,metalness:.1,transparent:true,opacity:.8,clearcoat:1});
-  if(id==='4x4'){// bull bar, snorkel, spare on the back, wide flares
-    for(const sx of [-.55,.55])add(new THREE.CylinderGeometry(.04,.04,.75,8),chrome,sx,.95,fz+.18);add(new THREE.CylinderGeometry(.04,.04,1.3,8),chrome,0,1.3,fz+.18,0,0,Math.PI/2);add(new THREE.CylinderGeometry(.04,.04,1.6,8),chrome,0,.78,fz+.2,0,0,Math.PI/2);
-    add(new THREE.CylinderGeometry(.06,.06,1.3,8),dark,-T.W/2-.05,1.45,1.2);add(new THREE.BoxGeometry(.14,.12,.2),dark,-T.W/2-.05,2.1,1.25);
-    add(new THREE.CylinderGeometry(.42,.42,.26,20),dark,0,1.2,rz-.18,Math.PI/2);for(const sx of [-1,1])for(const z of [T.wb/2,-T.wb/2])add(new THREE.BoxGeometry(.12,.12,1.1),dark,sx*(T.W/2+.02),T.r*2+.05,z)}
-  if(id==='hotrod'){// chrome blower through the bonnet, side pipes, fat rear tyres, flames from the secondary colour
-    add(new THREE.BoxGeometry(.5,.26,.7),chrome,0,1.02,1.25);add(new THREE.BoxGeometry(.56,.08,.3),dark,0,1.18,1.35);for(const sx of [-.12,.12])add(new THREE.CylinderGeometry(.08,.08,.2,10),chrome,sx,1.3,1.35);
-    for(const sx of [-1,1]){add(new THREE.CylinderGeometry(.06,.06,2.2,10),chrome,sx*(T.W/2+.08),.42,.1,Math.PI/2);for(let k=0;k<4;k++)add(new THREE.CylinderGeometry(.035,.035,.3,6),chrome,sx*(T.W/2-.02),.6,.8-k*.12,0,0,sx*1.2)}
-    const fl=stStd(pb,.35,{metalness:.2});for(const sx of [-1,1])for(let k=0;k<5;k++){const f=add(new THREE.ConeGeometry(.12,.9-k*.1,4),fl,sx*(T.W/2+.012),.72+((k%2)*.06),1.7-k*.42,0,0,-Math.PI/2);f.scale.set(1,1,.08);f.rotation.y=sx*Math.PI/2}}
-  if(id==='buggy'){// roll cage, seats, exposed engine and a spare on the back
-    const cage=stStd('#2b2e33',.4,{metalness:.6}),tube=(a,b)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length(),o=add(new THREE.CylinderGeometry(.045,.045,L,8),cage,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
-    const V3=(x,y,z)=>new THREE.Vector3(x,y,z);for(const sx of [-.72,.72]){tube(V3(sx,.86,.9),V3(sx*.85,1.75,.15));tube(V3(sx*.85,1.75,.15),V3(sx*.85,1.75,-.9));tube(V3(sx*.85,1.75,-.9),V3(sx,.88,-1.4))}tube(V3(-.62,1.75,.15),V3(.62,1.75,.15));tube(V3(-.62,1.75,-.9),V3(.62,1.75,-.9));tube(V3(-.62,1.75,-.9),V3(.62,1.75,.15));
-    const seat=stStd('#1d1f22',.8);for(const sx of [-.38,.38]){add(new THREE.BoxGeometry(.5,.12,.5),seat,sx,.95,-.35);add(new THREE.BoxGeometry(.5,.7,.12),seat,sx,1.25,-.62,-.15)}
-    add(new THREE.BoxGeometry(.8,.45,.6),stStd('#5a5e62',.4,{metalness:.6}),0,1.0,-1.35);for(const sx of [-.2,.2])add(new THREE.CylinderGeometry(.06,.06,.5,8),chrome,sx,1.05,-1.75,Math.PI/2);
-    add(new THREE.CylinderGeometry(.38,.38,.26,20),dark,0,1.45,-1.55,Math.PI/2);ud.open=1}
-  if(id==='rv'){// windows, door, awning, the over-cab bed window, bike rack and the roof air-con
-    for(const sx of [-1,1]){for(const z of [1.0,-.6,-2.3])add(new THREE.PlaneGeometry(.9,.6),glass,sx*(T.W/2+.005),1.85,z,0,sx*Math.PI/2);add(new THREE.PlaneGeometry(.75,.6),glass,sx*(T.W/2+.005),1.65,2.7,0,sx*Math.PI/2);
-      const st=add(new THREE.BoxGeometry(.012,.12,6.6),stStd(pb,.5),sx*(T.W/2+.008),1.25,-.1);st.castShadow=false}
-    add(new THREE.PlaneGeometry(1.9,.7),glass,0,1.75,3.3,-.6);add(new THREE.PlaneGeometry(1.6,.35),glass,0,2.6,2.63);add(new THREE.BoxGeometry(.05,1.9,.75),stStd('#e9e6dc',.6),T.W/2+.02,1.4,-1.5);
-    add(new THREE.BoxGeometry(.18,.16,4.2),stStd('#c9ced3',.4),T.W/2+.1,2.7,-.6);add(new THREE.BoxGeometry(.9,.3,.7),stStd('#e9e6dc',.6),0,3.05,-1.2);
-    for(let k=0;k<2;k++)add(new THREE.TorusGeometry(.32,.03,6,16),dark,-.3+k*.6,1.0,rz-.25,0,Math.PI/2)}
-  if(id==='ute'||id==='wagon'||id==='hotrod'||id==='4x4'){const ws=id==='ute'?[.62,1.62,1.3,1.05]:null;if(ws)add(new THREE.PlaneGeometry(1.5,.55),glass,0,1.36,.98,-1.0)}
-  if(id==='ute'){// tray with a board in it
-    add(new THREE.BoxGeometry(T.W-.1,.05,1.95),dark,0,1.06,-1.55);const b=stBoardMesh(2.0,'#f6f2e6');b.position.set(.2,1.12,-1.5);b.rotation.z=.08;g.add(b)}
-  // wheels on pivots like the van so they steer and roll
-  const wheels=[],r=T.r*(1+.12*(m.lift||0));for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const pv=new THREE.Group(),w=stWheel(id==='hotrod'&&sz<0?r*1.15:r,id==='buggy'||id==='4x4'?.32:id==='hotrod'&&sz<0?.36:.24);pv.position.set(sx*(T.W/2-.1),r,sz*T.wb/2);pv.add(w);g.add(pv);wheels.push({pv,w,front:sz>0})}ud.wheels=wheels;ud.T=T;
+  const paint=stStd(pa,.42,{metalness:.2}),trim=stStd(pb,.5,{metalness:.15}),rz=ty==='troop'?T.pts[T.pts.length-1][0]:-T.L/2+.05,W=T.W;
+  // round headlights in a black grille, tail lights at the very back
+  add(new THREE.BoxGeometry(W-.5,.34,.05),blk,0,1.02,fz+.02);for(const sx of [-1,1]){const h=add(new THREE.CylinderGeometry(.13,.13,.06,18),hl,sx*(W/2-.3),1.02,fz+.04,Math.PI/2);h.castShadow=false;
+    const t=add(new THREE.BoxGeometry(.16,.3,.05),tl,sx*(W/2-.12),1.0,rz-.03);ud['tl'+sx]=t;add(new THREE.BoxGeometry(.36,.02,.4),blk,sx*(W/2-.15),.98,fz-.25)}
+  add(new THREE.BoxGeometry(W+.06,.2,.18),blk,0,.72,fz+.06);add(new THREE.BoxGeometry(W,.18,.14),blk,0,.72,rz-.04);
+  // wheel arch flares and side steps
+  for(const sx of [-1,1]){for(const z of [T.wb/2,-T.wb/2]){const f=add(new THREE.CylinderGeometry(T.r+.12,T.r+.12,.14,16,1,true,0,Math.PI),blk,sx*(W/2+.02),T.r*1.05+(m.lift||0)*.09,z,0,0,Math.PI/2);f.rotation.set(Math.PI/2,0,Math.PI/2);f.rotation.order='ZXY';f.scale.set(1,1,1)}
+    add(new THREE.BoxGeometry(.22,.05,ty==='troop'?1.6:1.5),blk,sx*(W/2+.08),.55,ty==='sute'?.95:ty==='troop'?.3:.35)}
+  if(ty==='sute'){// steel tray with dropsides and a board rack: headboard + two hoops; the boards lie across the hoops
+    add(new THREE.BoxGeometry(W+.04,.1,2.45),stStd('#9aa0a6',.4,{metalness:.7}),0,1.08,-1.32);for(const sx of [-1,1])add(new THREE.BoxGeometry(.05,.32,2.45),stStd('#b9bec4',.35,{metalness:.7}),sx*(W/2+.02),1.28,-1.32);add(new THREE.BoxGeometry(W+.04,.32,.05),stStd('#b9bec4',.35,{metalness:.7}),0,1.28,-2.55);
+    add(new THREE.BoxGeometry(W+.04,.06,.24),dark,0,.95,-1.32);const tube=stStd('#2b2e33',.4,{metalness:.6});for(const z of [-.12,-2.45]){for(const sx of [-.85,.85])add(new THREE.CylinderGeometry(.035,.035,.8,8),tube,sx,1.62,z);add(new THREE.CylinderGeometry(.035,.035,1.72,8),tube,0,2.0,z,0,0,Math.PI/2)}
+    add(new THREE.BoxGeometry(W-.1,.5,.04),tube,0,1.55,-.1);for(const sx of [-.85,.85])add(new THREE.CylinderGeometry(.03,.03,2.33,8),tube,sx,2.0,-1.28,Math.PI/2);add(new THREE.BoxGeometry(.5,.36,.5),dark,-.55,1.32,-2.2)}
+  if(ty==='dcab'){// alloy tray, under-tray boxes, and the canopy box: painted frame, perforated mesh sides, a jerry can on the back
+    add(new THREE.BoxGeometry(W+.06,.1,1.82),stStd('#2a2c2f',.5,{metalness:.5}),0,1.1,-1.76);add(new THREE.BoxGeometry(W-.1,.36,1.6),dark,0,.86,-1.76);
+    const meshM=new THREE.MeshStandardMaterial({map:stMeshTex(),roughness:.6,metalness:.4}),fr=paint,cz=-1.72,ch=.86,cw=W+.02,cl=1.76;
+    add(new THREE.BoxGeometry(cw-.06,ch-.04,cl-.06),stStd('#141518',.8),0,1.15+ch/2,cz);for(const sx of [-1,1]){const p=add(new THREE.PlaneGeometry(cl*.72,ch*.66),meshM,sx*(cw/2+.002),1.15+ch/2,cz+.1,0,sx*Math.PI/2);p.castShadow=false}
+    for(const [w,h,d,x,y,z] of [[cw,.08,cl,0,1.15+ch,cz],[cw,.08,.08,0,1.15,cz+cl/2],[cw,.08,.08,0,1.15,cz-cl/2],[.08,ch,.08,cw/2,1.15+ch/2,cz+cl/2],[.08,ch,.08,-cw/2,1.15+ch/2,cz+cl/2],[.08,ch,.08,cw/2,1.15+ch/2,cz-cl/2],[.08,ch,.08,-cw/2,1.15+ch/2,cz-cl/2],[.08,ch,.08,cw/2,1.15+ch/2,cz-.38],[.08,ch,.08,-cw/2,1.15+ch/2,cz-.38],[cw,.06,.06,0,1.15+ch*.5,cz-cl/2]])add(new THREE.BoxGeometry(w,h,d),fr,x,y,z);
+    for(const sx of [-1,1])add(new THREE.BoxGeometry(.05,ch*.62,.42),meshM,sx*(cw/2+.004),1.15+ch/2,cz-cl/2+.24);
+    const jc=add(new THREE.BoxGeometry(.18,.42,.32),stStd('#3a5a2a',.6),W/2-.25,1.4,rz-.05);jc.castShadow=true}
+  if(ty==='troop'){// pop-top roof, rear ladder, spare wheel on the back door, side windows down the back
+    add(new THREE.BoxGeometry(W-.24,.22,2.8),trim,0,2.2,-.95);add(new THREE.BoxGeometry(W-.3,.04,2.7),stStd('#2b2e33',.8),0,2.09,-.95);
+    const tube=stStd('#2b2e33',.4,{metalness:.6});for(const sx of [-.3,.3])add(new THREE.CylinderGeometry(.025,.025,1.5,8),tube,sx,1.45,rz-.06);for(let k=0;k<6;k++)add(new THREE.CylinderGeometry(.02,.02,.6,6),tube,0,.85+k*.24,rz-.06,0,0,Math.PI/2);
+    const sp=stWheel(.42,.26);sp.rotation.y=Math.PI/2;sp.position.set(.55,1.3,rz-.2);g.add(sp);for(const sx of [-1,1])for(const z of [-.4,-1.5])add(new THREE.PlaneGeometry(.8,.5),stStd('#15191e',.1,{metalness:.3}),sx*(W/2+.004),1.7,z,0,sx*Math.PI/2)}
+  // bull bar and snorkel are upgrades (the dual-cab comes with both)
+  if(m.bull){const bb=blk;add(new THREE.BoxGeometry(W+.12,.22,.18),bb,0,.78,fz+.2);for(const sx of [-.62,-.22,.22,.62])add(new THREE.CylinderGeometry(.045,.045,.62,8),bb,sx,1.05,fz+.22);add(new THREE.CylinderGeometry(.045,.045,W-.1,8),bb,0,1.36,fz+.2,0,0,Math.PI/2);
+    for(const sx of [-1,1])add(new THREE.CylinderGeometry(.045,.045,.5,8),bb,sx*(W/2-.05),1.1,fz+.1,.5,0,0)}
+  if(m.snork){const sn=blk,x=W/2+.05,z0=fz-.55;add(new THREE.CylinderGeometry(.065,.065,.5,10),sn,x,1.18,z0);add(new THREE.CylinderGeometry(.06,.06,.95,10),sn,x-.03,1.72,z0-.28,-.62,0,0);add(new THREE.BoxGeometry(.17,.15,.24),sn,x-.05,2.12,z0-.52)}
+  // wheels on pivots like the van so they steer and roll; black alloys, fatter tyres with the tyre upgrades
+  const wheels=[],r=T.r*(1+.1*(m.lift||0)),wd=.27+.04*(m.tyre||0),blkRim=stStd('#18191b',.35,{metalness:.6});for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const pv=new THREE.Group(),w=stWheel(r,wd);w.traverse(o=>{if(o.isMesh&&o.material===stMats.rim)o.material=blkRim});pv.position.set(sx*(W/2-.08),r,sz*T.wb/2);pv.add(w);g.add(pv);wheels.push({pv,w,front:sz>0})}ud.wheels=wheels;ud.T=T;
   return {g,ud}}
-// optional add-ons shared by every vehicle: roof racks with boards and a light bar
-function stVehAddons(g,ud,id,m,top,len){if(m.rack&&id!=='buggy'){const rk=stStd('#2b2e33',.5,{metalness:.6});for(const sx of [-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,len*.8),rk);r.position.set(sx*.7,top+.12,0);g.add(r)}
-    if(id!=='van'){const b1=stBoardMesh(Math.min(2.6,len*.6),'#f6f2e6');b1.position.set(.3,top+.2,0);const b2=stBoardMesh(1.85,(ITEM[save.eq.deck]&&ITEM[save.eq.deck].col)||'#3fb6e0');b2.position.set(-.32,top+.2,.1);b2.rotation.y=Math.PI;g.add(b1,b2)}}
-  if(m.bar){const bar=new THREE.Group();bar.position.set(0,top+.18,id==='van'?1.9:id==='rv'?2.7:.6);const base=new THREE.Mesh(new THREE.BoxGeometry(1.4,.12,.14),stStd('#1b1d20',.5));bar.add(base);const lm=stStd('#fff8e6',.1,{emissive:'#fff1c8',emissiveIntensity:.1});
+// add-ons: roof rack with boards and a light bar; placed per vehicle (VEH.rk = [top, centre z, length])
+function stVehAddons(g,ud,id,m,top,len,z0){if(m.rack){const rk=stStd('#2b2e33',.5,{metalness:.6});for(const sx of [-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,len*.92),rk);r.position.set(sx*.72,top+.1,z0||0);g.add(r)}
+    if(id!=='van'){for(let k=0;k<5;k++){const c=new THREE.Mesh(new THREE.BoxGeometry(1.5,.04,.05),rk);c.position.set(0,top+.08,(z0||0)-len*.42+k*len*.21);g.add(c)}
+      const b1=stBoardMesh(Math.min(2.6,len*.66),'#f6f2e6');b1.position.set(.32,top+.18,z0||0);const b2=stBoardMesh(Math.min(2.0,len*.5),(ITEM[save.eq.deck]&&ITEM[save.eq.deck].col)||'#3fb6e0');b2.position.set(-.34,top+.18,(z0||0)+.1);b2.rotation.y=Math.PI;g.add(b1,b2)}}
+  if(m.bar){const bar=new THREE.Group();bar.position.set(0,top+.2,(VEH[id]||VEH.van).barZ||.6);const base=new THREE.Mesh(new THREE.BoxGeometry(1.4,.12,.14),stStd('#1b1d20',.5));bar.add(base);const lm=stStd('#fff8e6',.1,{emissive:'#fff1c8',emissiveIntensity:.1});
     for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.CircleGeometry(.07,14),lm);l.position.set(-.55+k*.22,0,.075);bar.add(l)}g.add(bar);ud.barM=lm}}
 // build the vehicle you drive (player) or a mate's vehicle (no cab)
 function stVehicle(id,player,mods){id=VEH[id]?id:'van';const m=mods||{};let g,ud;
   if(id==='van'){g=stVan(player);ud=g.userData;try{ud.body.material=stPaint(m.pa||VEH.van.pa,m.pb||VEH.van.pb,1.12,9,null,.9)}catch(_){}
-    if(!m.rack&&mods){g.children.filter(o=>o.position.y>2.05&&o!==ud.cab).forEach(o=>o.visible=false)}stVehAddons(g,ud,id,Object.assign({},m,{rack:0}),2.0,4.6)}
+    if(!m.rack&&mods){g.children.filter(o=>o.position.y>2.05&&o!==ud.cab).forEach(o=>o.visible=false)}stVehAddons(g,ud,id,Object.assign({},m,{rack:0}),2.0,4.6,0)}
   else{const B=stVehBody(id,m.pa||VEH[id].pa,m.pb||VEH[id].pb,m);g=B.g;ud=B.ud;
     // the driver's seat comes from the camper's cab, moved to where this vehicle's driver sits; hidden door and gate keep the get-out animation happy
     if(player){const tmp={};stCab(g,tmp);const V=VEH[id];tmp.cab.position.set(0,V.eye-1.6+(m.lift||0)*.09,V.eyeZ-1.24);Object.assign(ud,tmp);if(ud.open&&tmp.cab){/* open buggy: no roof lining */}}
     const door=new THREE.Group(),gate=new THREE.Group();g.add(door,gate);ud.door=door;ud.gate=gate;ud.doorPanel=new THREE.Object3D();ud.gatePanel=new THREE.Object3D();ud.spare=new THREE.Group();g.add(ud.spare);
-    ud.boardTop=new THREE.Object3D();stVehAddons(g,ud,id,m,ud.T.top,ud.T.L)}
+    ud.boardTop=new THREE.Object3D();const rk=VEH[id].rk;stVehAddons(g,ud,id,m,rk[0],rk[2],rk[1])}
   if(m.lift&&id==='van'){for(const w of ud.wheels){w.w.scale.setScalar(1+.12*m.lift);w.pv.position.y=.37*(1+.12*m.lift)}}
-  if(m.lift){const dy=.09*m.lift;for(const o of g.children)if(!ud.wheels.some(w=>w.pv===o))o.position.y+=dy}
+  if(m.lift){const dy=.09*m.lift;for(const o of g.children)if(!ud.wheels.some(w=>w.pv===o))o.position.y+=dy;if(id!=='van')for(const w of ud.wheels)w.pv.position.y+=dy*.2}
   ud.vid=id;g.userData=ud;return g}
 function stVehMods(id){const s=stGar();return s.mods[id]||{}}
 // swap the vehicle you're in, keeping where you are on the road
@@ -6684,7 +6731,7 @@ function stGarageBuild(){const cp=ISL.garage;if(!cp||cp.grp||!ST.scene)return;co
   // the showroom: every vehicle you don't own yet sits in a bay with a price board
   cp.show=[];stGarageShowroom()}
 function stGarageShowroom(){const cp=ISL.garage;if(!cp||!cp.grp)return;for(const o of cp.show||[])cp.grp.remove(o);cp.show=[];const s=stGar(),list=VEH_ORDER.filter(id=>id!=='van');
-  list.forEach((id,k)=>{const x=-cp.hw+4+k*((cp.hw*2-8)/(list.length-1)),own=s.cars.includes(id),v=stVehicle(id,false,{pa:VEH[id].pa,pb:VEH[id].pb});v.position.set(x,0,-cp.hd+5.5);v.rotation.y=Math.PI*.15;if(!cp.obDone){const sy=Math.sin(cp.grp.rotation.y),cy=Math.cos(cp.grp.rotation.y),lx=x,lz=-cp.hd+5.5;stObstBox(cp.cx+cy*lx+sy*lz,cp.cz-sy*lx+cy*lz,cp.grp.rotation.y+Math.PI*.15,CAR_TYPES[id].W/2+.1,CAR_TYPES[id].L/2+.1)}v.traverse(o=>{if(o.isMesh)o.castShadow=true});cp.grp.add(v);cp.show.push(v);
+  list.forEach((id,k)=>{const x=-cp.hw*.62+k*((cp.hw*1.24)/(list.length-1)),own=s.cars.includes(id),v=stVehicle(id,false,Object.assign({pa:VEH[id].pa,pb:VEH[id].pb,rack:1,bar:1,lift:1,tyre:1},VEH[id].stock||{}));v.position.set(x,0,-cp.hd+5.5);v.rotation.y=Math.PI*.15;if(!cp.obDone){const sy=Math.sin(cp.grp.rotation.y),cy=Math.cos(cp.grp.rotation.y),lx=x,lz=-cp.hd+5.5;stObstBox(cp.cx+cy*lx+sy*lz,cp.cz-sy*lx+cy*lz,cp.grp.rotation.y+Math.PI*.15,CAR_TYPES[vty(id)].W/2+.1,CAR_TYPES[vty(id)].L/2+.1)}v.traverse(o=>{if(o.isMesh)o.castShadow=true});cp.grp.add(v);cp.show.push(v);
     const t=stTex(256,128,(c,w,h)=>{c.fillStyle=own?'#2f8f6a':'#f4f1e8';c.fillRect(0,0,w,h);c.fillStyle=own?'#fff':'#1d1f22';c.font='800 34px system-ui';c.textAlign='center';c.fillText(VEH[id].name,w/2,48);c.font='700 40px system-ui';c.fillStyle=own?'#fff':'#c8553d';c.fillText(own?'OWNED':VEH[id].price+' shells',w/2,100)});
     const b=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshStandardMaterial({map:t,roughness:.7}));b.position.set(x,1.1,-cp.hd+2.4);b.rotation.y=Math.PI;cp.grp.add(b);cp.show.push(b);
     const pst=new THREE.Mesh(new THREE.BoxGeometry(.08,1.1,.08),stStd('#3a3f46',.6));pst.position.set(x,.55,-cp.hd+2.45);cp.grp.add(pst);cp.show.push(pst)});cp.obDone=1}
@@ -6702,23 +6749,23 @@ function stGarageDraw(){const el=stGarageEl(),s=stGar(),body=el.querySelector('.
   const chName=id=>VEH[id].ch?'Chapter '+VEH[id].ch+' reward':'';
   if(GAR.tab==='veh'){for(const id of VEH_ORDER){const V=VEH[id],own=s.cars.includes(id),row=mk('div','grow'+(s.car===id?' sel':''));const info=mk('div','ginfo');const nm=mk('b',null,V.name);if(V.neu){const n=mk('i','gnew','NEW');nm.appendChild(n)}info.append(nm,mk('small',null,V.sub));
       const bars=mk('div','gbars');const bar=(lab,val)=>{const r=mk('span','gbar');r.append(mk('em',null,lab));const t=mk('u');const f=mk('s');f.style.width=Math.round(clamp(val,0,1)*100)+'%';t.appendChild(f);r.appendChild(t);bars.appendChild(r)};
-      bar('Speed',(V.cap-38)/26);bar('Pick-up',(V.acc-3)/4.4);bar('Off-road',1-(V.off-.2)/1.2);info.appendChild(bars);row.appendChild(info);
-      const btn=mk('button','btn'+(own?'':' gold'));if(s.car===id){btn.textContent='Driving';btn.disabled=true}else if(own){btn.textContent='Drive this';btn.onclick=()=>{s.car=id;stGar();persist();stSwapVehicle();stGarageDraw();toast('🔑','You\'re in the '+V.name,'Your old ride stays at the garage')}}
+      const X=stVSof(id,own?s.mods[id]:VEH[id].stock);bar('Speed',(X.cap-38)/32);bar('Pick-up',(X.acc-3)/7);bar('Off-road',1-(X.off-.08)/1.1);info.appendChild(bars);row.appendChild(info);
+      const btn=mk('button','btn'+(own?'':' gold'));if(s.car===id){btn.textContent='Driving';btn.disabled=true}else if(own){btn.textContent='Drive this';btn.onclick=()=>{s.car=id;stGar();persist();stSwapVehicle();stGarageDraw();toast('🔑','You\'re in the '+V.name,'Your other rides stay at the garage, upgrades and all')}}
       else{btn.textContent='Buy · '+V.price+' 🐚';btn.disabled=sh<V.price;btn.onclick=()=>{if(!stGarSpend(V.price))return;s.cars.push(id);s.car=id;stGar();persist();stSwapVehicle();stGarageShowroom();stGarageDraw();toast('🎉','New wheels: '+V.name,'It\'s yours. Upgrade and paint it here any time')}
         if(V.ch)row.appendChild(mk('small','gch','or free as the '+chName(id)))}
       row.appendChild(btn);body.appendChild(row)}}
-  else if(GAR.tab==='upg'){const m=s.mods[s.car];body.appendChild(mk('p','gwho','Upgrading your '+VEH[s.car].name));for(const [k,U] of Object.entries(UPG)){if(k==='rack'&&s.car==='buggy')continue;const lv=m[k]||0,max=U.cost.length,row=mk('div','grow');const info=mk('div','ginfo');info.append(mk('b',null,U.ico+' '+U.name),mk('small',null,U.sub));
+  else if(GAR.tab==='upg'){const m=s.mods[s.car];body.appendChild(mk('p','gwho','Upgrading your '+VEH[s.car].name));for(const [k,U] of Object.entries(UPG)){if(s.car==='van'&&(k==='snork'||k==='bull'))continue;const lv=m[k]||0,max=U.cost.length,row=mk('div','grow');const info=mk('div','ginfo');info.append(mk('b',null,U.ico+' '+U.name+(U.lv?' · '+U.lv[lv]:'')),mk('small',null,U.sub));
       const pips=mk('div','gpips');for(let i=0;i<max;i++)pips.appendChild(mk('i',i<lv?'on':''));info.appendChild(pips);row.appendChild(info);const btn=mk('button','btn'+(lv<max?' gold':''));
       if(lv>=max){btn.textContent=max>1?'Maxed':'Fitted';btn.disabled=true}else{const c=U.cost[lv];btn.textContent=(lv?'Level '+(lv+1):'Fit')+' · '+c+' 🐚';btn.disabled=sh<c;btn.onclick=()=>{if(!stGarSpend(c))return;m[k]=lv+1;persist();stSwapVehicle();stGarageDraw();toast(U.ico,U.name+(max>1?' level '+(lv+1):' fitted'),VEH[s.car].name)}}
       row.appendChild(btn);body.appendChild(row)}}
   else{const m=s.mods[s.car];if(!GAR.prev)GAR.prev=[m.pa,m.pb];body.appendChild(mk('p','gwho','Painting your '+VEH[s.car].name+'. Tap colours to try them on (free), then apply.'));
-    for(const [key,lab] of [['pa','Body'],['pb',s.car==='hotrod'?'Flames':'Roof and trim']]){body.appendChild(mk('div','glab',lab));const sw=mk('div','gsw');for(const c of VPAINTS){const b=mk('button');b.style.background=c;b.classList.toggle('on',m[key]===c);b.setAttribute('aria-label',lab+' '+c);b.onclick=()=>{m[key]=c;stSwapVehicle();stGarageDraw()};sw.appendChild(b)}body.appendChild(sw)}
+    for(const [key,lab] of [['pa','Body'],['pb',s.car==='van'?'Roof and trim':s.car==='wagon'?'Pop-top and trim':'Roof (two-tone)']]){body.appendChild(mk('div','glab',lab));const sw=mk('div','gsw');for(const c of VPAINTS){const b=mk('button');b.style.background=c;b.classList.toggle('on',m[key]===c);b.setAttribute('aria-label',lab+' '+c);b.onclick=()=>{m[key]=c;stSwapVehicle();stGarageDraw()};sw.appendChild(b)}body.appendChild(sw)}
     const changed=GAR.prev[0]!==m.pa||GAR.prev[1]!==m.pb,ap=mk('button','btn gold');ap.textContent=changed?'Apply paint · '+PAINT_COST+' 🐚':'Pick new colours to repaint';ap.disabled=!changed||sh<PAINT_COST;
     ap.onclick=()=>{if(!stGarSpend(PAINT_COST))return;GAR.prev=null;persist();stGarageDraw();toast('🎨','Fresh paint','Looking sharp')};body.appendChild(ap)}}
 // prompt when you roll into the yard, and the light bar glowing with the headlights
 function stGarageTick(dt){const cp=ISL.garage;if(cp&&!cp.grp)stGarageBuild();const ud=ST.van&&ST.van.userData;if(ud&&ud.barM)ud.barM.emissiveIntensity=ENV.lights?3:.1}
-function stGaragePrompt(pr){if(!stAtGarage()||ST.cine)return false;pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(ST.V.v)<1.5?' Salty Spanner Garage: vehicles, upgrades and paint':' Stop in the yard to visit the garage');const sm=document.createElement('small');sm.textContent='Buy new vehicles · engine, tyres, lift kit, light bar · paint jobs';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(ST.V.v)>=1.5);return true}
-window.__story.VEH=VEH;window.__story.stGar=stGar;window.__story.stGarageMenu=stGarageMenu;window.__story.stSwapVehicle=stSwapVehicle;window.__story.stVS=stVS;
+function stGaragePrompt(pr){if(!stAtGarage()||ST.cine)return false;pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(ST.V.v)<1.5?' Salty Spanner Garage: vehicles, upgrades and paint':' Stop in the yard to visit the garage');const sm=document.createElement('small');sm.textContent='Three surf 4WDs · deep upgrades · paint';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(ST.V.v)>=1.5);return true}
+window.__story.VEH=VEH;window.__story.stGar=stGar;window.__story.stGarageMenu=stGarageMenu;window.__story.stSwapVehicle=stSwapVehicle;window.__story.stVS=stVS;window.__story.stVSof=stVSof;Object.assign(window.__story,{stVanHit,islSurf,stGroundY,stObstHit,stDrive,stPoseVan,stWaterDepth,islNearAll,stRescue,key:(k,v)=>{keys[k]=v}});
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
