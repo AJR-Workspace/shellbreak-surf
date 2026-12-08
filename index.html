@@ -616,7 +616,28 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #poolHud[hidden]{display:none}#poolHud b{font-size:13px}#poolHud span{font:700 20px system-ui;font-variant-numeric:tabular-nums}#poolHud small{opacity:.75;font-size:12px}#poolHud.low span{color:#ffb347}
 
 #poolEnd{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,12,20,.55);backdrop-filter:blur(4px);font-family:system-ui,sans-serif;color:#fff;pointer-events:auto}#poolEnd[hidden]{display:none}#poolEnd .card{width:min(420px,calc(100vw - 32px));background:linear-gradient(160deg,#10303a,#0c1a22);border-radius:22px;padding:24px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center}#poolEnd h2{margin:0 0 6px;font:400 28px var(--display);font-style:italic}#poolEnd p{margin:0 0 14px;opacity:.82;font-size:13.5px;line-height:1.45}#poolEnd .btn{width:100%;margin-top:8px}#poolEnd #poolMore:disabled{opacity:.45;cursor:not-allowed}#poolEnd .psh{font-size:12.5px;color:#ffd166;margin:6px 0 4px}
-#stPoolMenu .pkind{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}#stPoolMenu .pkind button{border:0;border-radius:12px;padding:8px 2px;background:#1b2f38;color:#d8eef0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:system-ui}#stPoolMenu .pkind i{font-style:normal;font-size:20px}#stPoolMenu .pkind b{font-size:11.5px}#stPoolMenu .pkind small{font-size:10px;opacity:.7}#stPoolMenu .pkind button.on{background:linear-gradient(135deg,#ffd166,#f2994a);color:#2a1a04}#stPoolMenu .pksub{font-size:12.5px;opacity:.8;margin-bottom:12px;min-height:16px}
+#stPoolMenu .pkind{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}#stPoolMenu .pkind button{border:0;border-radius:12px;padding:8px 2px;background:#1b2f38;color:#d8eef0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:system-ui}#stPoolMenu .pkind i{font-style:normal;font-size:20px}#stPoolMenu .pkind b{font-size:11.5px}#stPoolMenu .pkind small{font-size:10px;opacity:.7}#stPoolMenu .pkind button.on{background:linear-gradient(135deg,#ffd166,#f2994a);color:#2a1a04}#stPoolMenu .pksub{font-size:12.5px;opacity:.8;margin-bottom:12px;min-height:16px}
+
+#stPoolMenu .pbuild{margin:4px 0 12px;background:#0f222a;border-radius:14px;padding:10px 12px;text-align:left}#stPoolMenu .pbuild[hidden]{display:none}
+#stPoolMenu .prow{display:grid;grid-template-columns:78px 1fr 104px;align-items:center;gap:8px;font-size:12.5px;margin:4px 0}#stPoolMenu .prow b{font-size:12px;color:#7fe6e8;text-align:right}#stPoolMenu .prow input{width:100%;accent-color:#3fd0d4}
+#stPoolMenu .pprev{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px;background:#0b1a20}
+@media (max-width:520px){#stPoolMenu .pkind{grid-template-columns:repeat(3,1fr)}}
+
+#stGarage{position:fixed;inset:0;z-index:30;display:grid;place-items:center end;padding-right:20px;background:linear-gradient(90deg,transparent 40%,rgba(4,12,20,.45));font-family:system-ui,sans-serif;color:#fff;pointer-events:auto}#stGarage[hidden]{display:none}
+#stGarage .card{width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:linear-gradient(160deg,#2a1d18,#16120f);border-radius:22px;padding:22px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#stGarage h2{margin:0 0 10px;font:400 28px var(--display);font-style:italic;text-align:center}
+#stGarage .gtabs{display:flex;gap:6px;margin-bottom:12px}#stGarage .gtabs button{flex:1;border:0;border-radius:12px;padding:10px 4px;font:700 14px system-ui;background:#3a2a22;color:#f2e6da;cursor:pointer}#stGarage .gtabs button.on{background:linear-gradient(135deg,#ff9a5a,#c8553d);color:#2a120a}
+#stGarage .grow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#2a201b;margin-bottom:8px;flex-wrap:wrap}#stGarage .grow.sel{outline:2px solid #ffb02e}
+#stGarage .ginfo{flex:1;min-width:180px}#stGarage .ginfo b{display:block;font-size:15px}#stGarage .ginfo small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+#stGarage .gnew{font-style:normal;font-size:10px;background:#7bd389;color:#0d2a14;border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+#stGarage .gbars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#stGarage .gbar em{font-style:normal;font-size:10.5px;opacity:.7;display:block}#stGarage .gbar u{display:block;height:5px;border-radius:3px;background:#4a3a30;overflow:hidden}#stGarage .gbar s{display:block;height:100%;background:#ffb02e}
+#stGarage .grow .btn{width:auto;min-width:130px;margin:0}#stGarage .grow .btn:disabled{opacity:.5;cursor:not-allowed}#stGarage .gch{width:100%;font-size:11px;opacity:.6;order:3}
+#stGarage .gpips{display:flex;gap:4px;margin-top:6px}#stGarage .gpips i{width:22px;height:6px;border-radius:3px;background:#4a3a30}#stGarage .gpips i.on{background:#7bd389}
+#stGarage .gwho{margin:0 0 10px;font-size:13px;opacity:.85}#stGarage .glab{font-size:12px;opacity:.7;margin:8px 0 4px}
+#stGarage .gsw{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}#stGarage .gsw button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}#stGarage .gsw button.on{border-color:#ffb02e;box-shadow:0 0 0 3px rgba(255,176,46,.4)}
+#stGarage .gbody>.btn{width:100%;margin-top:12px}#stGarage .gsh{font-size:12.5px;color:#ffd166;margin:8px 0 4px;text-align:center}#stGarage #stGarClose{width:100%;margin-top:6px}
+@media (max-width:760px){#stGarage{place-items:end center;padding:0 0 12px}#stGarage .card{max-height:62vh}#stGarage .gsw{grid-template-columns:repeat(9,1fr);gap:4px}}
+body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #stHelp{display:none!important}
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -4040,7 +4061,7 @@ function islBuild(){ISL.roads=[];const N=ISL.N;LAKE.e=null;for(const T of TOWNS)
   // every street runs the full width of the grid and ends on the boundary road that rings the town: no dead ends
   for(const [v,nm] of [[-100,'Shell Street'],[100,'Reef Street'],[-195,'Palm Avenue'],[195,'Bluff Street'],[-290,'Banyan Road'],[290,'Coral Road']])mk(T(-TOWN.hu,v),T(TOWN.hu,v),nm,TOWN);
   for(const [u,nm] of [[-380,'Saltbush Lane'],[-300,'Pandanus Street'],[-210,'Mill Street'],[-105,'Bay Parade'],[0,'Market Street'],[105,'Hill Street'],[210,'Dune Street'],[300,'Lighthouse Road'],[380,'Seaview Lane']])mk(T(u,-TOWN.hv),T(u,TOWN.hv),nm,TOWN);
-  mk(T(-TOWN.hu,-TOWN.hv),T(TOWN.hu,-TOWN.hv),'Boundary Road',TOWN);{const T0=TOWN,v=-TOWN.hv-22,cx=T0.cx+T0.nx*v,cz=T0.cz+T0.nz*v,tx=T0.tx,tz=T0.tz,nx=tz,nz=-tx;ISL.pool={spot:null,poi:{kind:'pool',name:'Driftwood Wave Park',sub:'Perfect machine waves · 100 shells a session'},cx,cz,tx,tz,nx,nz,hw:26,hd:16,track:0,sec:false,e:T0.e,bays:[]};ISL.cps.push(ISL.pool)}mk(T(-TOWN.hu,TOWN.hv),T(TOWN.hu,TOWN.hv),'Ridge Parade',TOWN);mk(T(-TOWN.hu,-TOWN.hv),T(-TOWN.hu,TOWN.hv),'West Terrace',TOWN);mk(T(TOWN.hu,-TOWN.hv),T(TOWN.hu,TOWN.hv),'East Terrace',TOWN);
+  mk(T(-TOWN.hu,-TOWN.hv),T(TOWN.hu,-TOWN.hv),'Boundary Road',TOWN);{const T0=TOWN,v=-TOWN.hv-22,cx=T0.cx+T0.nx*v,cz=T0.cz+T0.nz*v,tx=T0.tx,tz=T0.tz,nx=tz,nz=-tx;ISL.pool={spot:null,poi:{kind:'pool',name:'Driftwood Wave Park',sub:'Perfect machine waves · 100 shells a session'},cx,cz,tx,tz,nx,nz,hw:26,hd:16,track:0,sec:false,e:T0.e,bays:[]};ISL.cps.push(ISL.pool)}mk(T(-TOWN.hu,TOWN.hv),T(TOWN.hu,TOWN.hv),'Ridge Parade',TOWN);{const T0=TOWN,v=TOWN.hv+24,u=-TOWN.hu*.45,cx=T0.cx+T0.tx*u+T0.nx*v,cz=T0.cz+T0.tz*u+T0.nz*v,tx=-T0.tx,tz=-T0.tz,nx=tz,nz=-tx;ISL.garage={spot:null,poi:{kind:'garage',name:'Salty Spanner Garage',sub:'Buy cars · upgrades · paint'},cx,cz,tx,tz,nx,nz,hw:24,hd:14,track:0,sec:false,e:T0.e,bays:[]};ISL.cps.push(ISL.garage)}mk(T(-TOWN.hu,-TOWN.hv),T(-TOWN.hu,TOWN.hv),'West Terrace',TOWN);mk(T(TOWN.hu,-TOWN.hv),T(TOWN.hu,TOWN.hv),'East Terrace',TOWN);
   // Eastside: a smaller grid up in the East Hills
   const High=mk(ET(-EAST.hu,0),ET(EAST.hu,0),'High Street',EAST);ISL.high=High;
   for(const [v,nm] of [[-80,'Banksia Street'],[80,'Wattle Street'],[-165,'Ridge Street'],[165,'Gully Street']])mk(ET(-EAST.hu,v),ET(EAST.hu,v),nm,EAST);
@@ -5266,7 +5287,7 @@ function storyStart(){if(G.mode!=='menu')return;
     let spot=STORY_SPOTS.find(s=>s.id===sv.spot)||STORY_SPOTS[0];ST.slot=0;if(ROOM.on){spot=STORY_SPOTS.find(s=>s.id==='st_point')||spot;ST.slot=Math.max(0,roomMembers().findIndex(m=>m.id===myId))}
     stEnter(spot,!sv.intro&&!ROOM.on);ST.slot=0;if(ROOM.on)toast('🚐','Road trip!','Everyone starts at Gull Point. Press Tab for your phone map')}catch(e){console.error(e);toast('🚐','Story mode could not load','Try reloading the page.')}ld.hidden=true},40)}
 function stEnter(spot,intro){if(!ENV.loaded){ENV.loaded=true;envLoad()}ENV.envT=99;G.mode='story';ST.on=true;G.paused=false;G.walk=false;showOnly(null);$('pause').hidden=true;$('summary').hidden=true;$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=true;$('chat').hidden=true;$('storyHud').hidden=false;
-  stPalette();if(ST.van){ST.scene.remove(ST.van)}ST.van=stVan(true);ST.scene.add(ST.van);stPlaceVan(spot);ST.view='cab';ST.look.yaw=0;ST.look.pitch=0;ST.cine=null;
+  stPalette();if(ST.van){ST.scene.remove(ST.van)}{const gs=stGar();ST.van=stVehicle(gs.car,true,gs.mods[gs.car])}ST.scene.add(ST.van);stPlaceVan(spot);ST.view='cab';ST.look.yaw=0;ST.look.pitch=0;ST.cine=null;
   camera.layers.enable(2);viewShift=0;camera.clearViewOffset();ST.camPos.set(0,0,0);stTrafficInit();stAudioStart();ST.helpT=0;$('stHelp').classList.remove('fade');
   $('pHome').textContent='Leave story mode';save.story=Object.assign(save.story||{},{spot:spot.id});persist();
   $('stIntro').hidden=!intro;if(intro)$('stIntroGo').focus({preventScroll:true});else stBanner(spot.name,spot.area+' · park up here to surf');
@@ -5277,10 +5298,10 @@ function stLeave(){stRoomBye();if(ST.boat){ST.scene.remove(ST.boat.m);ST.boat=nu
 function stBanner(a,b){const el=$('stBanner');el.querySelector('b').textContent=a;el.querySelector('span').textContent=b;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
 /* driving model: an old 2.4 litre camper with a 4-speed auto. Not quick, rolls a bit in the corners. Keep left. */
 const ST_GEARS=[3.4,2.0,1.35,1.0];
-function stDrive(dt){const V=ST.V,cine=!!ST.cine;
+function stDrive(dt){const V=ST.V,cine=!!ST.cine,VS=stVS();
   const noIn=cine||G.paused,thr=!noIn&&!ST.lock&&(keys['w']||keys['arrowup'])?1:0,brk=!noIn&&(keys['s']||keys['arrowdown'])?1:0,hb=!noIn&&keys[' '],stl=noIn?0:((keys['a']||keys['arrowleft'])?1:0)-((keys['d']||keys['arrowright'])?1:0);if(G.paused&&!cine&&Math.abs(V.v)>.1)V.v-=Math.sign(V.v)*Math.min(Math.abs(V.v),2.5*dt);
   const maxSt=.5/(1+Math.abs(V.v)*.13);V.steer+=clamp(stl*maxSt-V.steer,-(stl?.9:1.4)*dt,(stl?.9:1.4)*dt);
-  let a=0;if(thr){if(V.v<-.3)a=7;else a=4.2*Math.pow(Math.max(0,1-V.v/52),.5)}// tops out around 170 km/h on a long straight
+  let a=0;if(thr){if(V.v<-.3)a=7;else a=VS.acc*Math.pow(Math.max(0,1-V.v/VS.vt),.5)}// tops out around 170 km/h on a long straight
   if(brk){if(V.v>.25)a-=7.5;else if(V.v>-6.95&&(V.stopT>.15||V.v<-.2))a-=4.2*Math.pow(Math.max(0,1+V.v/7.2),.5);else if(V.v<=.25&&V.v>=-.25)V.v=0}
   V.stopT=Math.abs(V.v)<.3?(V.stopT||0)+dt:0;if(cine)a-=Math.sign(V.v)*6;
   if(hb)a-=Math.sign(V.v)*Math.min(6,Math.abs(V.v)/dt);
@@ -5288,12 +5309,12 @@ function stDrive(dt){const V=ST.V,cine=!!ST.cine;
   ST.surface=onRoad?(q.r.kind==='dirt'?'dirt':'road'):inPad?'pad':stSurfAt(V.x,V.z);
   // rolling drag by surface, and gravity on slopes (the old camper struggles up steep paddocks; past ~35 degrees the tyres just spin)
   const SD={road:0,pad:0,dirt:.35,gravel:.45,grass:.75,sand:2.1,water:4.5}[ST.surface]||0;
-  if(Math.abs(V.v)>.05)a-=Math.sign(V.v)*(.16+.00085*V.v*V.v+SD+(ST.surface==='water'?V.v*V.v*.02:0));
+  if(Math.abs(V.v)>.05)a-=Math.sign(V.v)*(.16+.00085*V.v*V.v+SD*VS.off+(ST.surface==='water'?V.v*V.v*.02:0));
   if(!V.air){const sl=Math.sin(V.pitch||0);a-=9.8*sl*(onRoad?.55:.9);if(sl>.58&&V.v>-1)a-=4}
   if(V.air)a=0;
   const v0=V.v;V.v+=a*dt;if(v0>0&&V.v<0&&!thr)V.v=0;if(v0<0&&V.v>0&&!brk)V.v=0;if(!thr&&!brk&&Math.abs(V.v)<.08)V.v=0;
-  if(V.v>47.22)V.v=47.22;V.acc=lerp(V.acc,(V.v-v0)/Math.max(dt,1e-3),1-Math.exp(-dt*6));
-  const yr=V.air?0:V.v/2.9*Math.tan(V.steer)*(ST.surface==='sand'||ST.surface==='water'?.8:1);V.yaw+=yr*dt;V.lat=lerp(V.lat,V.v*yr,1-Math.exp(-dt*5));
+  if(V.v>VS.cap)V.v=VS.cap;V.acc=lerp(V.acc,(V.v-v0)/Math.max(dt,1e-3),1-Math.exp(-dt*6));
+  const yr=V.air?0:V.v/VS.wb*Math.tan(V.steer)*(ST.surface==='sand'||ST.surface==='water'?.8:1);V.yaw+=yr*dt;V.lat=lerp(V.lat,V.v*yr,1-Math.exp(-dt*5));
   const nx=V.x+Math.sin(V.yaw)*V.v*dt,nz=V.z+Math.cos(V.yaw)*V.v*dt;
   // drive anywhere: only real things stop you. Walls, trunks, poles and boulders; water deeper than the doors; the guard rails give way
   const wd=stWaterDepth(nx,nz),hit=Math.abs(V.v)>.01?stVanHit(nx,nz,V.yaw):null;
@@ -5361,14 +5382,14 @@ function stCamera(dt){const V=ST.V,van=ST.van;van.updateMatrixWorld(true);
   if(ST.view==='cab'){const L=ST.look;if(!L.drag){const back=keys['c']?Math.PI*.82:0;L.yaw=lerp(L.yaw,back,1-Math.exp(-dt*(keys['c']?6:2.2)));L.pitch=lerp(L.pitch,0,1-Math.exp(-dt*2.2))}
     // your head lags the van a touch: leans out in corners, nods under braking, jiggles on rough ground
     ST.eyeLag.x=lerp(ST.eyeLag.x,clamp(-V.lat*.006,-.06,.06),1-Math.exp(-dt*6));ST.eyeLag.z=lerp(ST.eyeLag.z,clamp(-V.acc*.006,-.05,.05),1-Math.exp(-dt*6));
-    stE.set(-.45+ST.eyeLag.x,1.6+(V.bump?(Math.random()-.5)*V.bump*.04:0),1.24+ST.eyeLag.z);van.localToWorld(stE);
+    {const VS=stVS();stE.set(-.45+ST.eyeLag.x,1.6+VS.dy+(V.bump?(Math.random()-.5)*V.bump*.04:0),1.24+VS.dz+ST.eyeLag.z)}van.localToWorld(stE);
     stF.set(Math.sin(L.yaw)*Math.cos(L.pitch),Math.sin(L.pitch)-.1,Math.cos(L.yaw)*Math.cos(L.pitch)).normalize();stQ.setFromRotationMatrix(van.matrixWorld);stF.applyQuaternion(stQ);
     stU.set(0,1,0).applyQuaternion(stQ).lerp(new THREE.Vector3(0,1,0),.55).normalize();
     camera.position.copy(stE);if(G.shake>0){const k=G.shake*.4;camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k);G.shake=Math.max(0,G.shake-dt*1.2)}
     camera.up.copy(stU);camera.lookAt(stE.x+stF.x,stE.y+stF.y,stE.z+stF.z);camera.up.set(0,1,0);
     const fov=(window.innerWidth<window.innerHeight?84:72);if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,1-Math.exp(-dt*4));camera.updateProjectionMatrix()}}
   else{const f=new THREE.Vector3(Math.sin(V.yaw),0,Math.cos(V.yaw)),L=ST.look,a=L.yaw+(keys['c']?Math.PI:0),fx=Math.sin(V.yaw+a),fz=Math.cos(V.yaw+a);
-    const want=new THREE.Vector3(V.x-fx*9.5,V.y+3.6+Math.max(0,L.pitch)*6,V.z-fz*9.5),look=new THREE.Vector3(V.x+f.x*3,V.y+1.3,V.z+f.z*3);
+    const VL=stVS().len/4.9,go=ST.garOff||0,want=new THREE.Vector3(V.x-fx*9.5*VL,V.y+3.6*Math.sqrt(VL)+Math.max(0,L.pitch)*6,V.z-fz*9.5*VL),fk=go?0:3,look=new THREE.Vector3(V.x+f.x*fk-fz*go,V.y+1.1,V.z+f.z*fk+fx*go);
     {const gy=islH(want.x,want.z)+1.2;if(want.y<gy)want.y=gy}
     if(ST.camPos.lengthSq()===0){ST.camPos.copy(want);ST.camLook.copy(look)}ST.camPos.lerp(want,1-Math.exp(-dt*4));ST.camLook.lerp(look,1-Math.exp(-dt*7));camera.position.copy(ST.camPos);camera.lookAt(ST.camLook);if(ST.freeCam){const C=ST.freeCam;camera.position.set(C.p[0],C.p[1],C.p[2]);camera.lookAt(C.l[0],C.l[1],C.l[2])}
     const fov=window.innerWidth<window.innerHeight?74:60;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,1-Math.exp(-dt*4));camera.updateProjectionMatrix()}}
@@ -5426,11 +5447,11 @@ function stHud(){const V=ST.V,nx=stNext(),boat=ST.boat&&ST.boat.on;if(!boat){$('
   if(here&&here.secret&&!stFound(here)){save.story=Object.assign(save.story||{},{found:((save.story||{}).found||[]).concat(here.id)});persist();addShells(25);toast('🤫','Secret spot found: '+here.name,'It\'s on your map now. Keep it to yourself! +25 shells');sfx('shell')}
   if(here&&here!==ST.here){ST.here=here;stBanner(here.name,here.area);save.story=Object.assign(save.story||{},{spot:here.id});persist()}if(!here&&ST.here){const q=islNear(V.x,V.z);if(Math.hypot(V.x-ST.here.cp.cx,V.z-ST.here.cp.cz)>160)ST.here=null}
   {let at=null;for(const lk of ISL.cps)if(lk.poi&&islCPout(V.x,V.z,lk)<3){at=lk;break}if(at&&ST.atLook!==at)stBanner(at.poi.name,at.poi.sub);ST.atLook=at}
-  const pr=$('stPrompt');if(here&&!ST.cine){const rp=surfReport(here.sp);pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(V.v)<1.5?' Park up and go surfing at '+here.name:' Stop in the car park to surf '+here.name);const sm=document.createElement('small');sm.textContent='Today '+rp.lo+'–'+rp.hi+' ft · '+rp.wind+' · water '+here.temp+'°C';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(V.v)>=1.5)}else if(!boat&&!stHarbourPrompt(pr)&&!stPoolPrompt(pr))pr.hidden=true;
+  const pr=$('stPrompt');if(here&&!ST.cine){const rp=surfReport(here.sp);pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(V.v)<1.5?' Park up and go surfing at '+here.name:' Stop in the car park to surf '+here.name);const sm=document.createElement('small');sm.textContent='Today '+rp.lo+'–'+rp.hi+' ft · '+rp.wind+' · water '+here.temp+'°C';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(V.v)>=1.5)}else if(!boat&&!stHarbourPrompt(pr)&&!stPoolPrompt(pr)&&!stGaragePrompt(pr))pr.hidden=true;
   if((ST.frame%6)===0){const c=$('stMap').getContext('2d');stDrawMap(c,220,220,1)}
   ST.helpT+=G.dt||.016;if(ST.helpT>16)$('stHelp').classList.add('fade')}
 /* park up: engine off, door opens, you hop out, grab your board from the back and head down the track to the beach */
-function stTryPark(){const V=ST.V,h=ST.here;if(!ST.cine&&(stHarbourE()||stPoolE()))return;if(!h||ST.cine)return;if(Math.abs(V.v)>=1.5){toast('🚐','Slow down first','Stop in the car park, then press E.');return}
+function stTryPark(){const V=ST.V,h=ST.here;if(!ST.cine&&(stHarbourE()||stPoolE()||stGarageE()))return;if(!h||ST.cine)return;if(Math.abs(V.v)>=1.5){toast('🚐','Slow down first','Stop in the car park, then press E.');return}
   V.v=0;ST.cine={t:0,spot:h,fade:false};$('stPrompt').hidden=true;if(surfer){if(surfer.root.parent)surfer.root.parent.remove(surfer.root);ST.scene.add(surfer.root);surfer.holder.visible=false;if(surfer.menuProps)surfer.menuProps.visible=false}sfx('land')}
 const stCW=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 function stCine(dt){const C=ST.cine;C.t+=dt;const van=ST.van,ud=van.userData,t=C.t,cp=C.spot.cp;
@@ -5452,7 +5473,7 @@ function stGoSurf(spot){const S=surfer;if(S){ST.scene.remove(S.root);scene.add(S
   applySpot(spot.sp);stParkClear();envSurfApply();envSave();startGame();setTimeout(()=>$('stFade').classList.remove('on'),250)}
 function stBackToVan(){const spot=G.story;$('summary').hidden=true;$('pause').hidden=true;G.paused=false;$('hint').hidden=true;$('duckBadge').hidden=true;$('stFade').classList.add('on');
   setTimeout(()=>{G.story=null;G.walk=false;W.state='idle';stEnter(spot,false);if(spot&&spot.reef)stBoatResume();$('stFade').classList.remove('on')},350)}
-function storyTick(dt){ST.t+=dt;if(ROOM.on)stRoomTick(dt);if(!G.paused||ROOM.on)lifeTick(dt);stTerrTick(TER.fine.size===0);stVegTick(dt);stFillTick(dt);try{ndTick(dt)}catch(e){console.warn(e)}stDustTick(dt);if(ISL.harbour&&!ISL.harbour.grp)stHarbourBuild();if(ISL.pool&&!ISL.pool.grp)stPoolBuild();stPoolTickWorld(dt);const boat=ST.boat&&ST.boat.on,live=!G.paused||ROOM.on;if(live&&$('stIntro').hidden){if(boat){if(!G.paused)stBoatTick(dt)}else stDrive(dt);stTraffic(dt);if(ST.cine)stCine(dt)}stWakeTick(dt);
+function storyTick(dt){ST.t+=dt;if(ROOM.on)stRoomTick(dt);if(!G.paused||ROOM.on)lifeTick(dt);stTerrTick(TER.fine.size===0);stVegTick(dt);stFillTick(dt);try{ndTick(dt)}catch(e){console.warn(e)}stDustTick(dt);if(ISL.harbour&&!ISL.harbour.grp)stHarbourBuild();if(ISL.pool&&!ISL.pool.grp)stPoolBuild();stGarageTick(dt);stPoolTickWorld(dt);const boat=ST.boat&&ST.boat.on,live=!G.paused||ROOM.on;if(live&&$('stIntro').hidden){if(boat){if(!G.paused)stBoatTick(dt)}else stDrive(dt);stTraffic(dt);if(ST.cine)stCine(dt)}stWakeTick(dt);
   ST.waterU.uT.value+=dt;ST.waveMat.uniforms.uT.value=ST.waterU.uT.value;skyMat.uniforms.uTime.value+=dt;
   if(boat)stBoatCam(dt);else stCamera(dt);envStoryTick(dt);stLightsTick();stFallTick(dt);if(!G.paused&&$('stIntro').hidden)stPoliceTick(dt);stUpdateWaves(ST.t,camera.position.x,camera.position.z);if(ST.van.userData.cab.visible)stCabTick(dt);else ST.frame++;
   ST.water.position.set(camera.position.x,0,camera.position.z);ST.sky.position.copy(camera.position);
@@ -5537,8 +5558,9 @@ function stVerCheck(){for(const m of roomMembers()){if(m.id===myId||stVerWarned[
   if(v<STORY_VER)toast('🔄',(m.name||'Your mate')+' has an older version','Ask them to refresh the page (Cmd+Shift+R) so you can see each other on the island');else toast('🔄','A newer version is out','Refresh the page (Cmd+Shift+R) to drive with '+(m.name||'your mate'))}}
 function stRoomVan(m){if(!m||!m.id||m.id===myId||!ROOM.on)return;const P=ROOM.peers[m.id];if(!P)return;let M=ST.mates[m.id];const fin=v=>typeof v==='number'&&isFinite(v);if(!fin(m.x)||!fin(m.z)||!fin(m.y))return;
   if(m.off){if(M)M.off=true;return}
-  if(!M){if(!ST.built||!ST.scene)return;const van=stVan(false),col=P.col||'#ff6b57';try{van.userData.body.material=stPaint(col,'#f1e9d2',1.12,9,null,.9)}catch(_){}ST.scene.add(van);const label=nameSprite(P.name||'Mate',col);label.scale.multiplyScalar(1.6);ST.scene.add(label);
-    M=ST.mates[m.id]={id:m.id,van,label,cur:{x:m.x,y:m.y,z:m.z,yaw:m.yaw||0,pitch:0,roll:0},k:m,last:0,name:P.name||'Mate',col};
+  if(M&&m.car&&M.car!==m.car&&VEH[m.car]){ST.scene.remove(M.van);M.van=stVehicle(m.car,false,{pa:m.pa,pb:m.pb,rack:1});ST.scene.add(M.van);M.car=m.car}
+  if(!M){if(!ST.built||!ST.scene)return;const col=P.col||'#ff6b57',car=VEH[m.car]?m.car:'van',van=stVehicle(car,false,{pa:m.pa||col,pb:m.pb||'#f1e9d2',rack:1});ST.scene.add(van);const label=nameSprite(P.name||'Mate',col);label.scale.multiplyScalar(1.6);ST.scene.add(label);
+    M=ST.mates[m.id]={id:m.id,car,van,label,cur:{x:m.x,y:m.y,z:m.z,yaw:m.yaw||0,pitch:0,roll:0},k:m,last:0,name:P.name||'Mate',col};
     if(G.mode==='story')toast('🚐',M.name+' is on the island',stMateWhere(m))}
   const O=M.k;M.k=m;M.last=Date.now();M.off=false;M.v=fin(m.v)?m.v:0}
 function stMateWhere(m){const q=islNear(m.x,m.z);if(q&&q.r&&q.r.name)return 'Driving on '+q.r.name;let best=null,bd=1e9;for(const s of STORY_SPOTS){const d=Math.hypot(m.x-s.cp.cx,m.z-s.cp.cz);if(d<bd){bd=d;best=s}}return best?'Near '+best.name:'On the road'}
@@ -5546,7 +5568,7 @@ function stRoomDrop(id){const M=ST.mates[id];if(!M)return;if(M.boat)ST.scene.rem
 function stRoomSync(){for(const id in ST.mates)if(!ROOM.peers[id])stRoomDrop(id)}
 function stRoomTick(dt){const V=ST.V;
   // send my van: often while moving, slowly while parked
-  const bt=ST.boat&&ST.boat.on?ST.boat:null;stMateSendT-=dt;if(stMateSendT<=0){stMateSendT=Math.abs(V.v)>.5||(bt&&Math.abs(bt.v)>.3)?.1:.8;const f2=v=>Math.round(v*100)/100,msg={x:f2(V.x),y:f2(V.y),z:f2(V.z),yaw:f2(V.yaw),v:f2(V.v),st:f2(V.steer),p:f2(V.pitch||0),r:f2(V.roll||0),L:ENV.lights?1:0};
+  const bt=ST.boat&&ST.boat.on?ST.boat:null;stMateSendT-=dt;if(stMateSendT<=0){stMateSendT=Math.abs(V.v)>.5||(bt&&Math.abs(bt.v)>.3)?.1:.8;const f2=v=>Math.round(v*100)/100,msg={x:f2(V.x),y:f2(V.y),z:f2(V.z),yaw:f2(V.yaw),v:f2(V.v),st:f2(V.steer),p:f2(V.pitch||0),r:f2(V.roll||0),L:ENV.lights?1:0};{const gs=stGar(),gm=gs.mods[gs.car]||{};msg.car=gs.car;msg.pa=gm.pa;msg.pb=gm.pb}
     // out on a boat: the van stays parked at the harbour and the boat goes with it
     if(bt){msg.v=0;msg.b=bt.B.id;msg.bx=f2(bt.x);msg.bz=f2(bt.z);msg.by=f2(bt.yaw);msg.bv=f2(bt.v);msg.bs=f2(bt.steer||0);msg.ba=bt.anchored?1:0}roomSend('sv',msg)}
   stMateTrackT-=dt;if(stMateTrackT<=0&&ROOM.me&&ROOM.ch){stMateTrackT=4;stVerCheck();ROOM.me.sv=bt?{x:Math.round(bt.x),z:Math.round(bt.z),yaw:+bt.yaw.toFixed(2),b:bt.B.id}:{x:Math.round(V.x),z:Math.round(V.z),yaw:+V.yaw.toFixed(2)};roomTrack()}
@@ -5610,7 +5632,7 @@ function stDestTick(){const d=ST.dest;if(!d)return;const V=ST.V,dd=Math.hypot(d.
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#stPhone .ptabs button');if(b){ST.phoneTab=b.dataset.t;stPhoneRender()}const x=e.target.closest&&e.target.closest('#stPhone .pclose');if(x)stPhoneOpen(false)});
 
 // map pop-up: pay 100 shells to jump straight there (you and the van), or set it as where you're driving
-const ST_TP=100,TP_ICO={pool:'🌊',spot:'🏄',town:'🏘️',harbour:'⚓',reef:'🪸',lookout:'🔭',falls:'💧',lake:'🏞️'};
+const ST_TP=100,TP_ICO={pool:'🌊',garage:'🔧',spot:'🏄',town:'🏘️',harbour:'⚓',reef:'🪸',lookout:'🔭',falls:'💧',lake:'🏞️'};
 function stTpOpen(d){const el=$('stTp');if(!d){el.hidden=true;return}const V=ST.V,sh=save.shells||0,dist=Math.hypot(d.x-V.x,d.z-V.z),boat=ST.boat&&ST.boat.on,can=d.kind!=='reef'&&!boat&&dist>80;
   el.querySelector('.tpi').textContent=TP_ICO[d.kind]||'📍';el.querySelector('.tpn').textContent=d.name;el.querySelector('.tps').textContent=(d.sub||'')+(d.sub?' · ':'')+stDistTxt(dist)+' away';
   const go=el.querySelector('.tpgo'),note=el.querySelector('.tpnote');go.disabled=!can||sh<ST_TP;go.querySelector('b').textContent=ST_TP;
@@ -6034,7 +6056,7 @@ function stReefScene(on){if(on===REEFV.on)return;REEFV.on=on;
 /* ---------- Driftwood Wave Park: a wave pool on its own terrace past Boundary Road.
    Buy a session at the counter (100 shells = 5 minutes or 7 waves, whichever comes first; sessions stack), pick the left or
    the right, and every wave is the same perfect machine barrel. Mates on the same side share the waves and take turns. ---------- */
-const POOL_PRICE=100,POOL_MIN=5,POOL_WAVES=7,POOL={on:false,side:'r',kind:'barrel',n:1,t:0,max:0,n0:null,end:0,party:null};
+const POOL_PRICE=100,POOL_PRICE_CUSTOM=250,POOL_MIN=5,POOL_WAVES=7,POOL={on:false,side:'r',kind:'barrel',n:1,t:0,max:0,n0:null,end:0,party:null};
 const POOL_SPOTS={};
 // the machine can make five kinds of wave; each is the same every time
 const POOL_KINDS={
@@ -6042,12 +6064,18 @@ const POOL_KINDS={
   roller:{label:'Rollers',ico:'🌊',sub:'Soft and long. Carve and cruise',ft:3,f:{kind:'roller',curl:.1,thick:.7,peel:9,tube:0,hold:0,stand:1.4,heavy:.15,spray:.1,slab:0,roll:1}},
   wall:{label:'Walls',ico:'🏄',sub:'Long open faces for turns and airs',ft:4,f:{kind:'wall',curl:.72,thick:.9,peel:10,tube:0,hold:.6,stand:1.15,heavy:.3,spray:.3,slab:0,roll:0}},
   slab:{label:'Slabs',ico:'💥',sub:'Heavy, hollow and fast. Commit!',ft:6,f:{kind:'slab',curl:1.2,thick:1.25,peel:12,tube:1,hold:1.1,stand:.6,heavy:.95,spray:.5,slab:1,roll:0}},
-  beach:{label:'Beachie',ico:'⚡',sub:'Short punchy peak, quick barrel',ft:4,f:{kind:'beach',curl:.9,thick:1,peel:10,tube:.6,hold:.8,stand:.8,heavy:.5,spray:.35,slab:0,roll:0}}};
-function stPoolSpot(side,kind){kind=POOL_KINDS[kind]?kind:'barrel';const key=side+'_'+kind;if(POOL_SPOTS[key])return POOL_SPOTS[key];const b=SPOTS.find(z=>z.id==='snapper')||SPOTS[0],L=side==='l',K=POOL_KINDS[kind];
+  beach:{label:'Beachie',ico:'⚡',sub:'Short punchy peak, quick barrel',ft:4,f:{kind:'beach',curl:.9,thick:1,peel:10,tube:.6,hold:.8,stand:.8,heavy:.5,spray:.35,slab:0,roll:0}},
+  custom:{label:'Build',ico:'🛠️',sub:'Design your own wave: size, shape and speed. '+250+' shells a session',ft:5,custom:1,f:null}};
+// the custom wave: three dials (size in feet, shape from mellow to hollow, speed of the peel) turned into the wave engine's fields
+function stPoolPrice(){return POOL.kind==='custom'?POOL_PRICE_CUSTOM:POOL_PRICE}
+function stPoolCustom(){save.story=save.story||{};const c=save.story.pc=Object.assign({ft:5,h:.6,p:.5},save.story.pc||{});c.ft=clamp(Math.round(c.ft),2,10);c.h=clamp(c.h,0,1);c.p=clamp(c.p,0,1);return c}
+function stPoolCustomF(c){const h=c.h;return {kind:h<.2?'roller':h<.45?'wall':h<.85?'barrel':'slab',curl:.1+1.1*h,thick:.7+.55*h,peel:8+6*c.p,tube:h>.55?1:h>.35?.6:0,hold:1.3*h,stand:1.4-.8*h,heavy:.15+.8*h,spray:.1+.4*h,slab:h>.85?1:0,roll:h<.2?1:0}}
+function stPoolCustomName(c){return c.ft+' ft '+(c.h<.2?'roller':c.h<.45?'wall':c.h<.85?'barrel':'slab')+', '+(c.p<.33?'slow':c.p<.66?'medium':'fast')+' peel'}
+function stPoolSpot(side,kind){kind=POOL_KINDS[kind]?kind:'barrel';const key=side+'_'+kind;if(POOL_SPOTS[key]&&kind!=='custom')return POOL_SPOTS[key];const b=SPOTS.find(z=>z.id==='snapper')||SPOTS[0],L=side==='l',K0=POOL_KINDS[kind],cu=kind==='custom'?stPoolCustom():null,K=cu?Object.assign({},K0,{label:'Custom',ft:cu.ft,f:stPoolCustomF(cu)}):K0;
   const s={id:'st_pool_'+side+(kind==='barrel'?'':'_'+kind),name:'Driftwood Wave Park',area:'Driftwood',pool:1,side,kind,cp:ISL.pool};
   s.sp=Object.assign({},b,{id:s.id,name:'Wave Park · '+K.label+' '+(L?'left':'right'),where:'Driftwood, Driftwood Island',ft:[K.ft,K.ft],pal:'tropical',scene:'town',temp:24,
     desc:'Perfect machine waves, the same every time.',story:1,pool:1,dir:L?1:-1,len:330},K.f);
-  POOL_SPOTS[key]=s;return s}
+  if(cu)s.sp.name='Wave Park · Custom '+stPoolCustomName(cu)+' '+(L?'left':'right');POOL_SPOTS[key]=s;return s}
 // ---- the venue on the island: car park, clubhouse with the ticket counter, the lagoon split by the wave machine pier
 function stPoolBuild(){const cp=ISL.pool;if(!cp||cp.grp||!ST.scene)return;const SC=ST.scene,G2=new THREE.Group();G2.position.set(cp.cx,cp.e,cp.cz);G2.rotation.y=Math.atan2(cp.nx,cp.nz);SC.add(G2);cp.grp=G2;
   const sy=Math.sin(G2.rotation.y),cy=Math.cos(G2.rotation.y),WX=(lx,lz)=>cp.cx+cy*lx+sy*lz,WZ=(lx,lz)=>cp.cz-sy*lx+cy*lz,yaw0=G2.rotation.y;
@@ -6109,16 +6137,27 @@ function stPoolTickWorld(dt){const cp=ISL.pool;if(!cp||!cp.waves||!ST.V)return;c
 // ---- arriving, the counter and the session menu
 function stAtPool(){const cp=ISL.pool;if(!cp||ST.boat)return false;return islCPout(ST.V.x,ST.V.z,cp)<1.5}
 function stPoolPrompt(pr){if(!stAtPool()||ST.cine)return false;pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(ST.V.v)<1.5?' Wave park: buy a session':' Stop in the car park to buy a session');
-  const sm=document.createElement('small');sm.textContent=POOL_PRICE+' 🐚 for '+POOL_MIN+' min or '+POOL_WAVES+' perfect waves · lefts or rights';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(ST.V.v)>=1.5);return true}
+  const sm=document.createElement('small');sm.textContent=POOL_PRICE+' 🐚 for '+POOL_MIN+' min or '+POOL_WAVES+' perfect waves · build your own wave '+POOL_PRICE_CUSTOM+' 🐚';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(ST.V.v)>=1.5);return true}
 function stPoolE(){if(!stAtPool())return false;if(Math.abs(ST.V.v)>=1.5){toast('🌊','Slow down first','Stop in the wave park car park, then press E.');return true}stPoolMenu(true);return true}
 function stPoolMenu(on){const el=$('stPoolMenu');el.hidden=!on;G.paused=!!on;if(!on)return;POOL.n=POOL.n||1;stPoolMenuDraw();sfx('tap')}
-function stPoolMenuDraw(){const el=$('stPoolMenu'),sh=save.shells||0,cost=POOL.n*POOL_PRICE;for(const b of el.querySelectorAll('.pside button'))b.classList.toggle('on',b.dataset.s===POOL.side);
+function stPoolMenuDraw(){const el=$('stPoolMenu'),sh=save.shells||0,cost=POOL.n*stPoolPrice();stPoolBuilderDraw(el);for(const b of el.querySelectorAll('.pside button'))b.classList.toggle('on',b.dataset.s===POOL.side);
   {const kw=el.querySelector('.pkind');if(!kw.children.length)for(const [k,K] of Object.entries(POOL_KINDS)){const b=document.createElement('button');b.type='button';b.dataset.k=k;const i=document.createElement('i');i.textContent=K.ico;const t=document.createElement('b');t.textContent=K.label;const f=document.createElement('small');f.textContent=K.ft+' ft';b.append(i,t,f);b.addEventListener('click',()=>{POOL.kind=k;stPoolMenuDraw();sfx('tap')});kw.appendChild(b)}
     for(const b of kw.children)b.classList.toggle('on',b.dataset.k===POOL.kind);el.querySelector('.pksub').textContent=POOL_KINDS[POOL.kind].sub}
   el.querySelector('.pq b').textContent=POOL.n;el.querySelector('.pq span').textContent=POOL.n>1?'sessions':'session';el.querySelector('.pq small').textContent=(POOL.n*POOL_MIN)+' min or '+(POOL.n*POOL_WAVES)+' waves';
   const buy=$('stPoolBuy');buy.textContent='Buy · '+cost+' 🐚';buy.disabled=sh<cost;el.querySelector('.psh').textContent=sh<cost?'You need '+(cost-sh)+' more shells (you have '+sh+')':'You have '+sh+' shells';
   el.querySelector('.pm').disabled=POOL.n<=1;el.querySelector('.pp').disabled=POOL.n>=4}
-function stPoolBuy(){const cost=POOL.n*POOL_PRICE;if((save.shells||0)<cost)return;save.shells-=cost;persist();if(typeof updateShellHud==='function')updateShellHud(true);sfx('shell');
+function stPoolBuilderDraw(el){let bp=el.querySelector('.pbuild');if(!bp){bp=document.createElement('div');bp.className='pbuild';el.querySelector('.pksub').after(bp);
+    const row=(key,lab,min,max,step,fmt)=>{const r=document.createElement('label');r.className='prow';const t=document.createElement('span');t.textContent=lab;const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.dataset.k=key;const v=document.createElement('b');r.append(t,i,v);
+      i.addEventListener('input',()=>{const c=stPoolCustom();c[key]=+i.value;persist();stPoolBuilderDraw(el)});r.fmt=fmt;return r};
+    bp.append(row('ft','Size',2,10,1,c=>c.ft+' ft'),row('h','Shape',0,1,.01,c=>c.h<.2?'Mellow roller':c.h<.45?'Open wall':c.h<.85?'Hollow barrel':'Heavy slab'),row('p','Peel speed',0,1,.01,c=>c.p<.33?'Slow':c.p<.66?'Medium':'Fast'));
+    const pv=document.createElement('canvas');pv.width=360;pv.height=90;pv.className='pprev';bp.appendChild(pv)}
+  bp.hidden=POOL.kind!=='custom';if(bp.hidden)return;const c=stPoolCustom();for(const r of bp.querySelectorAll('.prow')){const i=r.querySelector('input');if(document.activeElement!==i)i.value=c[i.dataset.k];r.querySelector('b').textContent=r.fmt(c)}
+  // a little side-on sketch of the wave you're building
+  const cv=bp.querySelector('.pprev'),g=cv.getContext('2d'),W2=cv.width,H2=cv.height;g.clearRect(0,0,W2,H2);const gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,'#3fd0d4');gr.addColorStop(1,'#0b6f8f');
+  const hh=10+c.ft*7,lip=c.h,base=H2-8;g.fillStyle=gr;g.beginPath();g.moveTo(0,base);for(let x=0;x<=W2;x+=4){const u=x/W2,face=Math.exp(-Math.pow((u-.55)/(.16+.12*(1-lip)),2));g.lineTo(x,base-hh*face)}g.lineTo(W2,H2);g.lineTo(0,H2);g.fill();
+  const px=W2*.55+(.16+.12*(1-lip))*W2*.6,py=base-hh*.95;g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(W2*.55,base-hh);g.quadraticCurveTo(px+lip*30,py-lip*6,px+lip*26,base-hh*(1-lip*.9));g.stroke();
+  g.fillStyle='rgba(255,255,255,.85)';g.font='600 12px system-ui';g.fillText(stPoolCustomName(c),8,16);g.fillText('Peel '+'›'.repeat(1+Math.round(c.p*4)),W2-80,16)}
+function stPoolBuy(){const cost=POOL.n*stPoolPrice();if((save.shells||0)<cost)return;save.shells-=cost;persist();if(typeof updateShellHud==='function')updateShellHud(true);sfx('shell');
   POOL.on=true;POOL.t=POOL.n*POOL_MIN*60;POOL.max=POOL.n*POOL_WAVES;POOL.n0=null;POOL.used=0;POOL.lastC=null;POOL.end=0;stPoolMenu(false);stGoSurfPool()}
 function stGoSurfPool(){const S=surfer,sp=stPoolSpot(POOL.side,POOL.kind);sp.cp=ISL.pool;$('stFade').classList.add('on');setTimeout(()=>{if(S){if(S.root.parent)S.root.parent.remove(S.root);scene.add(S.root);S.root.visible=true;S.holder.visible=true;if(S.leash)S.leash.visible=true}
   ST.on=false;stAudioStop();camera.layers.disable(2);$('storyHud').hidden=true;G.story=sp;G.storyArrive=false;$('pHome').textContent='Back to the van';$('sumHome').textContent='Back to the van';
@@ -6128,7 +6167,7 @@ function stGoSurfPool(){const S=surfer,sp=stPoolSpot(POOL.side,POOL.kind);sp.cp=
 function stPoolTick(dt){const el=$('poolHud');if(!G.story||!G.story.pool||!POOL.on){if(el)el.hidden=true;return}if(G.mode!=='play')return;stPoolCrowdTick(G.time||0);stPoolSceneTick(G.time||0);stPoolBounds();if(CITY.mat)CITY.mat.emissiveIntensity=ENV.night>.3?.9:0;
   // only waves you actually ride count toward the session (machine waves you let go past don't)
   if(W.caught&&POOL.lastC!==W.num){POOL.lastC=W.num;POOL.used=(POOL.used||0)+1}const used=POOL.used||0;if(!G.paused||ROOM.on)POOL.t=Math.max(0,POOL.t-dt);
-  const m=Math.floor(POOL.t/60),s=Math.floor(POOL.t%60);if(el){el.hidden=false;el.innerHTML='';const b=document.createElement('b');b.textContent=POOL_KINDS[POOL.kind].ico+' '+POOL_KINDS[POOL.kind].label+' · '+(POOL.side==='l'?'left':'right');const t=document.createElement('span');t.textContent=m+':'+String(s).padStart(2,'0');
+  const m=Math.floor(POOL.t/60),s=Math.floor(POOL.t%60);if(el){el.hidden=false;el.innerHTML='';const b=document.createElement('b');b.textContent=POOL_KINDS[POOL.kind].ico+' '+(POOL.kind==='custom'?'Custom '+stPoolCustomName(stPoolCustom()):POOL_KINDS[POOL.kind].label)+' · '+(POOL.side==='l'?'left':'right');const t=document.createElement('span');t.textContent=m+':'+String(s).padStart(2,'0');
     const w=document.createElement('small');w.textContent='Wave '+Math.min(used,POOL.max)+' of '+POOL.max;el.append(b,t,w);el.classList.toggle('low',POOL.t<30||POOL.max-used<=1)}
   const out=POOL.t<=0||(used>=POOL.max&&(W.state==='idle'||W.state==='done'));
   if(out&&!POOL.end&&G.phase==='paddle'&&!W.caught){POOL.end=1;stPoolEndShow(POOL.t<=0)}}
@@ -6137,9 +6176,9 @@ function stPoolEndShow(time){const el=$('poolEnd');if(!el){stPoolEnd();stBackToV
   if(!el.dataset.w){el.dataset.w=1;$('poolMore').addEventListener('click',stPoolMore);$('poolLeave').addEventListener('click',()=>{el.hidden=true;G.paused=false;stPoolEnd();stBackToVan()})}
   el.querySelector('h2').textContent=time?'Session time ran out':'That was your last wave';const sh=save.shells||0;
   el.querySelector('p').textContent='Keep going with another session ('+POOL_MIN+' min or '+POOL_WAVES+' waves, same side), or head back to the van.';
-  const b=$('poolMore');b.textContent='Another session · '+POOL_PRICE+' 🐚';b.disabled=sh<POOL_PRICE;el.querySelector('.psh').textContent=sh<POOL_PRICE?'You need '+(POOL_PRICE-sh)+' more shells (you have '+sh+')':'You have '+sh+' shells';
+  const PP=stPoolPrice(),b=$('poolMore');b.textContent='Another session · '+PP+' 🐚';b.disabled=sh<PP;el.querySelector('.psh').textContent=sh<PP?'You need '+(PP-sh)+' more shells (you have '+sh+')':'You have '+sh+' shells';
   el.hidden=false;if(!ROOM.on)G.paused=true;sfx('tap')}
-function stPoolMore(){if((save.shells||0)<POOL_PRICE)return;save.shells-=POOL_PRICE;persist();if(typeof updateShellHud==='function')updateShellHud(true);sfx('shell');
+function stPoolMore(){const PP=stPoolPrice();if((save.shells||0)<PP)return;save.shells-=PP;persist();if(typeof updateShellHud==='function')updateShellHud(true);sfx('shell');
   const used=POOL.used||0;POOL.t=Math.max(0,POOL.t)+POOL_MIN*60;POOL.max=Math.max(POOL.max,used)+POOL_WAVES;POOL.end=0;$('poolEnd').hidden=true;G.paused=false;popup('Another session: '+POOL_MIN+' min or '+POOL_WAVES+' more waves',null,false)}
 // keep you in the lagoon: never up on the pier, the walls or the deck
 function stPoolBounds(){const B=POOLV.b;if(!B||!SP.pool)return;const a=B.D>0?B.pier+6.5:B.xa+4,b=B.D>0?B.xb-4:B.pier-6.5;
@@ -6540,6 +6579,146 @@ function stBeachWalkTick(dt){for(const w of FILL.walkers){if(!w.p.visible)contin
   w.p.position.set(x,Math.max(.1,islH(x,z)),z);w.p.rotation.y=Math.atan2((B[0]-A[0])*w.dir,(B[1]-A[1])*w.dir);w.ph+=dt*6;lifeWalk(w.p,w.ph,.45)}}
 function stFillTick(dt){try{stFaunaTick(dt);stBeachWalkTick(dt)}catch(e){if(!FILL.err){FILL.err=1;console.warn(e)}}}
 window.__story.FILL=FILL;window.__story.islCoastR=islCoastR;
+
+/* ---------- Salty Spanner Garage: buy new vehicles, pick which one you drive, upgrade it and paint it.
+   Every vehicle drives differently (speed, pick-up, off-road grip). Chapter rewards are free; anything can also be bought here. ---------- */
+const VEH={
+  van:{name:'Campervan',sub:'Your old camper. Sleeps two, carries six boards',price:0,acc:4.2,vt:52,cap:47.22,off:1,wb:2.9,eye:1.6,eyeZ:1.24,pa:'#5fb8a6',pb:'#f1e9d2'},
+  ute:{name:'Beach Ute',sub:'Boards in the tray, sand in everything',price:1500,ch:3,acc:5,vt:56,cap:50,off:.85,wb:3.1,eye:1.38,eyeZ:-.1,pa:'#e8c33a',pb:'#e8c33a'},
+  wagon:{name:'Surf Wagon',sub:'Long roof, long boards, long road trips',price:2500,ch:5,acc:4.9,vt:58,cap:51.4,off:.9,wb:2.8,eye:1.3,eyeZ:-.1,pa:'#2f6f8b',pb:'#f4f1e8'},
+  buggy:{name:'Dune Buggy',sub:'Open top, big tyres. Flies over the sand',price:3500,neu:1,acc:6.2,vt:52,cap:45,off:.22,wb:2.5,eye:1.25,eyeZ:-.25,pa:'#ff6b4a',pb:'#2b2e33'},
+  '4x4':{name:'Trail 4x4',sub:'Snorkel, bull bar, goes anywhere',price:4000,ch:7,acc:4.7,vt:50,cap:45,off:.32,wb:2.85,eye:1.78,eyeZ:.45,pa:'#4d6a3a',pb:'#e8e0c8'},
+  rv:{name:'Big Rig Motorhome',sub:'A house on wheels. Slow, but the bed is huge',price:5000,neu:1,acc:3.3,vt:46,cap:40,off:1.25,wb:4,eye:2.05,eyeZ:2.55,pa:'#f4f1e8',pb:'#c8553d'},
+  hotrod:{name:'Hot Rod',sub:'Chrome blower, fat rear tyres, no boot',price:6000,ch:9,acc:7.2,vt:68,cap:61,off:1.35,wb:2.7,eye:1.12,eyeZ:-.55,pa:'#b8101c',pb:'#ffb02e'}};
+const VEH_ORDER=['van','ute','wagon','buggy','4x4','rv','hotrod'];
+const UPG={eng:{name:'Engine tune',ico:'🔧',sub:'More pick-up and a higher top speed',cost:[300,600,1000]},tyre:{name:'All-terrain tyres',ico:'🛞',sub:'Less drag on sand, grass and dirt',cost:[250,500]},
+  lift:{name:'Lift kit',ico:'⬆️',sub:'Sits higher, bigger wheels',cost:[200,400]},bar:{name:'Light bar',ico:'💡',sub:'Roof spotlights that come on with L',cost:[200]},rack:{name:'Roof racks + boards',ico:'🏄',sub:'Carry your quiver on the roof',cost:[150]}};
+const VPAINTS=['#5fb8a6','#f1e9d2','#ffffff','#1d1f22','#b8101c','#ff6b4a','#ffb02e','#e8c33a','#7bd389','#4d6a3a','#2f6f8b','#3fb6e0','#1d2f5c','#b9a7ff','#f28fb0','#8a5a3a','#c9ced3','#6b6f74'];
+const PAINT_COST=150;
+function stGar(){save.story=save.story||{};const s=save.story;if(!Array.isArray(s.cars))s.cars=['van'];if(!s.car||!s.cars.includes(s.car))s.car='van';s.mods=s.mods||{};for(const id of s.cars){const v=VEH[id];if(!v)continue;const m=s.mods[id]||(s.mods[id]={}),d={eng:0,tyre:0,lift:0,bar:0,rack:id==='van'?1:0,pa:v.pa,pb:v.pb};for(const k in d)if(m[k]==null)m[k]=d[k]}return s}// fills gaps in place: the same objects every call
+// the live driving numbers for the vehicle you're in (with its upgrades)
+function stVS(){const s=stGar(),v=VEH[s.car]||VEH.van,m=s.mods[s.car]||{};const e=m.eng||0;return {id:s.car,acc:v.acc*(1+.1*e),vt:v.vt*(1+.05*e),cap:Math.min(68,v.cap*(1+.05*e)),off:v.off*Math.pow(.72,m.tyre||0),wb:v.wb,dy:v.eye-1.6+(m.lift||0)*.09,dz:v.eyeZ-1.24,len:s.car==='van'?4.9:CAR_TYPES[s.car].L}}
+CAR_TYPES['4x4']={L:4.7,W:1.95,wb:2.85,r:.44,belt:1.25,top:1.98,pts:[[-2.35,.6,.08],[2.25,.6,.1],[2.36,.86,.1],[2.3,1.18,.08],[1.3,1.26,.05],[.92,1.95,.1],[-2.2,1.98,.1],[-2.35,1.86,.08],[-2.38,.7,.08]]};
+CAR_TYPES.hotrod={L:4.3,W:1.82,wb:2.7,r:.36,belt:.86,top:1.32,pts:[[-2.1,.32,.06],[2.2,.34,.08],[2.26,.6,.1],[2.1,.82,.08],[.2,.9,.04],[-.35,1.3,.12],[-1.35,1.32,.12],[-1.75,.96,.06],[-2.1,.86,.06],[-2.15,.46,.06]]};
+CAR_TYPES.buggy={L:3.7,W:1.7,wb:2.5,r:.42,belt:.8,top:.9,pts:[[-1.75,.42,.05],[1.8,.42,.05],[1.95,.7,.06],[1.25,.86,.04],[-1.5,.88,.04],[-1.78,.66,.05]]};
+CAR_TYPES.rv={L:7.1,W:2.3,wb:4,r:.42,belt:1.2,top:2.9,pts:[[-3.5,.48,.1],[3.3,.48,.12],[3.52,.78,.14],[3.46,1.36,.1],[3.02,2.1,.12],[2.62,2.34,.12],[2.62,2.86,.14],[-3.5,2.92,.14],[-3.56,.56,.1]]};
+// the outside of a vehicle (no cab): body, wheels, lights and its own bits and pieces
+function stVehBody(id,pa,pb,m){const T=CAR_TYPES[id],g=new THREE.Group(),chrome=stStd('#d8dde2',.22,{metalness:.9}),dark=stStd('#1b1d20',.6),ud={};m=m||{};
+  const body=new THREE.Mesh(stBodyGeo(T.pts,T.W,.07),stPaint(pa,pb,T.belt,T.top,'#15191e',.8));body.castShadow=true;body.receiveShadow=true;g.add(body);ud.body=body;
+  const fz=T.pts[2][0],rz=T.pts[T.pts.length-1][0],hl=stStd('#fff6dc',.2,{emissive:'#fff1c8',emissiveIntensity:.3}),tl=stStd('#b0101a',.3,{emissive:'#600006',emissiveIntensity:.4});ud.hlM=hl;
+  for(const sx of [-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.06,18),hl);h.rotation.x=Math.PI/2;h.position.set(sx*(T.W/2-.32),T.pts[2][1]+.02,fz+.03);g.add(h);
+    const t=new THREE.Mesh(new THREE.BoxGeometry(.28,.14,.05),tl);t.position.set(sx*(T.W/2-.28),T.pts[T.pts.length-2][1]-.12,rz-.03);g.add(t);ud['tl'+sx]=t}
+  const bp=id==='hotrod'?chrome:stStd('#2a2c30',.7);for(const z of [fz+.04,rz-.05]){const b=new THREE.Mesh(new THREE.BoxGeometry(T.W-.05,.16,.14),bp);b.position.set(0,T.pts[0][1]+.1,z);g.add(b)}
+  const add=(geo,mat,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;g.add(o);return o};
+  const glass=new THREE.MeshPhysicalMaterial({color:'#10161b',roughness:.05,metalness:.1,transparent:true,opacity:.8,clearcoat:1});
+  if(id==='4x4'){// bull bar, snorkel, spare on the back, wide flares
+    for(const sx of [-.55,.55])add(new THREE.CylinderGeometry(.04,.04,.75,8),chrome,sx,.95,fz+.18);add(new THREE.CylinderGeometry(.04,.04,1.3,8),chrome,0,1.3,fz+.18,0,0,Math.PI/2);add(new THREE.CylinderGeometry(.04,.04,1.6,8),chrome,0,.78,fz+.2,0,0,Math.PI/2);
+    add(new THREE.CylinderGeometry(.06,.06,1.3,8),dark,-T.W/2-.05,1.45,1.2);add(new THREE.BoxGeometry(.14,.12,.2),dark,-T.W/2-.05,2.1,1.25);
+    add(new THREE.CylinderGeometry(.42,.42,.26,20),dark,0,1.2,rz-.18,Math.PI/2);for(const sx of [-1,1])for(const z of [T.wb/2,-T.wb/2])add(new THREE.BoxGeometry(.12,.12,1.1),dark,sx*(T.W/2+.02),T.r*2+.05,z)}
+  if(id==='hotrod'){// chrome blower through the bonnet, side pipes, fat rear tyres, flames from the secondary colour
+    add(new THREE.BoxGeometry(.5,.26,.7),chrome,0,1.02,1.25);add(new THREE.BoxGeometry(.56,.08,.3),dark,0,1.18,1.35);for(const sx of [-.12,.12])add(new THREE.CylinderGeometry(.08,.08,.2,10),chrome,sx,1.3,1.35);
+    for(const sx of [-1,1]){add(new THREE.CylinderGeometry(.06,.06,2.2,10),chrome,sx*(T.W/2+.08),.42,.1,Math.PI/2);for(let k=0;k<4;k++)add(new THREE.CylinderGeometry(.035,.035,.3,6),chrome,sx*(T.W/2-.02),.6,.8-k*.12,0,0,sx*1.2)}
+    const fl=stStd(pb,.35,{metalness:.2});for(const sx of [-1,1])for(let k=0;k<5;k++){const f=add(new THREE.ConeGeometry(.12,.9-k*.1,4),fl,sx*(T.W/2+.012),.72+((k%2)*.06),1.7-k*.42,0,0,-Math.PI/2);f.scale.set(1,1,.08);f.rotation.y=sx*Math.PI/2}}
+  if(id==='buggy'){// roll cage, seats, exposed engine and a spare on the back
+    const cage=stStd('#2b2e33',.4,{metalness:.6}),tube=(a,b)=>{const d=new THREE.Vector3().subVectors(b,a),L=d.length(),o=add(new THREE.CylinderGeometry(.045,.045,L,8),cage,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
+    const V3=(x,y,z)=>new THREE.Vector3(x,y,z);for(const sx of [-.72,.72]){tube(V3(sx,.86,.9),V3(sx*.85,1.75,.15));tube(V3(sx*.85,1.75,.15),V3(sx*.85,1.75,-.9));tube(V3(sx*.85,1.75,-.9),V3(sx,.88,-1.4))}tube(V3(-.62,1.75,.15),V3(.62,1.75,.15));tube(V3(-.62,1.75,-.9),V3(.62,1.75,-.9));tube(V3(-.62,1.75,-.9),V3(.62,1.75,.15));
+    const seat=stStd('#1d1f22',.8);for(const sx of [-.38,.38]){add(new THREE.BoxGeometry(.5,.12,.5),seat,sx,.95,-.35);add(new THREE.BoxGeometry(.5,.7,.12),seat,sx,1.25,-.62,-.15)}
+    add(new THREE.BoxGeometry(.8,.45,.6),stStd('#5a5e62',.4,{metalness:.6}),0,1.0,-1.35);for(const sx of [-.2,.2])add(new THREE.CylinderGeometry(.06,.06,.5,8),chrome,sx,1.05,-1.75,Math.PI/2);
+    add(new THREE.CylinderGeometry(.38,.38,.26,20),dark,0,1.45,-1.55,Math.PI/2);ud.open=1}
+  if(id==='rv'){// windows, door, awning, the over-cab bed window, bike rack and the roof air-con
+    for(const sx of [-1,1]){for(const z of [1.0,-.6,-2.3])add(new THREE.PlaneGeometry(.9,.6),glass,sx*(T.W/2+.005),1.85,z,0,sx*Math.PI/2);add(new THREE.PlaneGeometry(.75,.6),glass,sx*(T.W/2+.005),1.65,2.7,0,sx*Math.PI/2);
+      const st=add(new THREE.BoxGeometry(.012,.12,6.6),stStd(pb,.5),sx*(T.W/2+.008),1.25,-.1);st.castShadow=false}
+    add(new THREE.PlaneGeometry(1.9,.7),glass,0,1.75,3.3,-.6);add(new THREE.PlaneGeometry(1.6,.35),glass,0,2.6,2.63);add(new THREE.BoxGeometry(.05,1.9,.75),stStd('#e9e6dc',.6),T.W/2+.02,1.4,-1.5);
+    add(new THREE.BoxGeometry(.18,.16,4.2),stStd('#c9ced3',.4),T.W/2+.1,2.7,-.6);add(new THREE.BoxGeometry(.9,.3,.7),stStd('#e9e6dc',.6),0,3.05,-1.2);
+    for(let k=0;k<2;k++)add(new THREE.TorusGeometry(.32,.03,6,16),dark,-.3+k*.6,1.0,rz-.25,0,Math.PI/2)}
+  if(id==='ute'||id==='wagon'||id==='hotrod'||id==='4x4'){const ws=id==='ute'?[.62,1.62,1.3,1.05]:null;if(ws)add(new THREE.PlaneGeometry(1.5,.55),glass,0,1.36,.98,-1.0)}
+  if(id==='ute'){// tray with a board in it
+    add(new THREE.BoxGeometry(T.W-.1,.05,1.95),dark,0,1.06,-1.55);const b=stBoardMesh(2.0,'#f6f2e6');b.position.set(.2,1.12,-1.5);b.rotation.z=.08;g.add(b)}
+  // wheels on pivots like the van so they steer and roll
+  const wheels=[],r=T.r*(1+.12*(m.lift||0));for(const [sx,sz] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const pv=new THREE.Group(),w=stWheel(id==='hotrod'&&sz<0?r*1.15:r,id==='buggy'||id==='4x4'?.32:id==='hotrod'&&sz<0?.36:.24);pv.position.set(sx*(T.W/2-.1),r,sz*T.wb/2);pv.add(w);g.add(pv);wheels.push({pv,w,front:sz>0})}ud.wheels=wheels;ud.T=T;
+  return {g,ud}}
+// optional add-ons shared by every vehicle: roof racks with boards and a light bar
+function stVehAddons(g,ud,id,m,top,len){if(m.rack&&id!=='buggy'){const rk=stStd('#2b2e33',.5,{metalness:.6});for(const sx of [-1,1]){const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,len*.8),rk);r.position.set(sx*.7,top+.12,0);g.add(r)}
+    if(id!=='van'){const b1=stBoardMesh(Math.min(2.6,len*.6),'#f6f2e6');b1.position.set(.3,top+.2,0);const b2=stBoardMesh(1.85,(ITEM[save.eq.deck]&&ITEM[save.eq.deck].col)||'#3fb6e0');b2.position.set(-.32,top+.2,.1);b2.rotation.y=Math.PI;g.add(b1,b2)}}
+  if(m.bar){const bar=new THREE.Group();bar.position.set(0,top+.18,id==='van'?1.9:id==='rv'?2.7:.6);const base=new THREE.Mesh(new THREE.BoxGeometry(1.4,.12,.14),stStd('#1b1d20',.5));bar.add(base);const lm=stStd('#fff8e6',.1,{emissive:'#fff1c8',emissiveIntensity:.1});
+    for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.CircleGeometry(.07,14),lm);l.position.set(-.55+k*.22,0,.075);bar.add(l)}g.add(bar);ud.barM=lm}}
+// build the vehicle you drive (player) or a mate's vehicle (no cab)
+function stVehicle(id,player,mods){id=VEH[id]?id:'van';const m=mods||{};let g,ud;
+  if(id==='van'){g=stVan(player);ud=g.userData;try{ud.body.material=stPaint(m.pa||VEH.van.pa,m.pb||VEH.van.pb,1.12,9,null,.9)}catch(_){}
+    if(!m.rack&&mods){g.children.filter(o=>o.position.y>2.05&&o!==ud.cab).forEach(o=>o.visible=false)}stVehAddons(g,ud,id,Object.assign({},m,{rack:0}),2.0,4.6)}
+  else{const B=stVehBody(id,m.pa||VEH[id].pa,m.pb||VEH[id].pb,m);g=B.g;ud=B.ud;
+    // the driver's seat comes from the camper's cab, moved to where this vehicle's driver sits; hidden door and gate keep the get-out animation happy
+    if(player){const tmp={};stCab(g,tmp);const V=VEH[id];tmp.cab.position.set(0,V.eye-1.6+(m.lift||0)*.09,V.eyeZ-1.24);Object.assign(ud,tmp);if(ud.open&&tmp.cab){/* open buggy: no roof lining */}}
+    const door=new THREE.Group(),gate=new THREE.Group();g.add(door,gate);ud.door=door;ud.gate=gate;ud.doorPanel=new THREE.Object3D();ud.gatePanel=new THREE.Object3D();ud.spare=new THREE.Group();g.add(ud.spare);
+    ud.boardTop=new THREE.Object3D();stVehAddons(g,ud,id,m,ud.T.top,ud.T.L)}
+  if(m.lift&&id==='van'){for(const w of ud.wheels){w.w.scale.setScalar(1+.12*m.lift);w.pv.position.y=.37*(1+.12*m.lift)}}
+  if(m.lift){const dy=.09*m.lift;for(const o of g.children)if(!ud.wheels.some(w=>w.pv===o))o.position.y+=dy}
+  ud.vid=id;g.userData=ud;return g}
+function stVehMods(id){const s=stGar();return s.mods[id]||{}}
+// swap the vehicle you're in, keeping where you are on the road
+function stSwapVehicle(){if(!ST.scene)return;const s=stGar();if(ST.van)ST.scene.remove(ST.van);ST.van=stVehicle(s.car,true,s.mods[s.car]);ST.scene.add(ST.van);stPoseVan(0,true)}
+// ---- the garage on the edge of Driftwood: workshop with a hoist, a showroom yard with every vehicle for sale
+function stGarageBuild(){const cp=ISL.garage;if(!cp||cp.grp||!ST.scene)return;const SC=ST.scene,G2=new THREE.Group();G2.position.set(cp.cx,cp.e,cp.cz);G2.rotation.y=Math.atan2(cp.nx,cp.nz);SC.add(G2);cp.grp=G2;
+  const yaw0=G2.rotation.y,sy=Math.sin(yaw0),cy=Math.cos(yaw0),WX=(lx,lz)=>cp.cx+cy*lx+sy*lz,WZ=(lx,lz)=>cp.cz-sy*lx+cy*lz,ob=(lx,lz,hx,hz)=>stObstBox(WX(lx,lz),WZ(lx,lz),yaw0,hx,hz);
+  const parts=[],P=(g,c,x,y,z,ry)=>{parts.push({g,c,m:new THREE.Matrix4().makeRotationY(ry||0).setPosition(x,y,z)})},box=(w,h,d,x,y,z,c,ry)=>P(new THREE.BoxGeometry(w,h,d),c,x,y,z,ry);
+  const pad=new THREE.Mesh(new THREE.PlaneGeometry(cp.hw*2,cp.hd*2).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:stPadTex(cp.hw,cp.hd),roughness:.9}));pad.position.y=.03;pad.receiveShadow=true;G2.add(pad);
+  // concrete apron and the workshop: brick base, corrugated iron walls, three roller doors (one open with a car on the hoist)
+  box(cp.hw*2,.06,12,0,.03,cp.hd+6,'#c9c4b8');const WZ0=cp.hd+12,BW=30,BD=16,BH=7;
+  box(BW,1.2,BD,0,.6,WZ0+BD/2,'#9a5a44');box(BW,BH-1.2,BD,0,1.2+(BH-1.2)/2,WZ0+BD/2,'#c9ced3');box(BW+1,.3,BD+1,0,BH+.15,WZ0+BD/2,'#8a8f94');
+  for(let x=-BW/2;x<=BW/2;x+=.5)box(.06,BH-1.2,.06,x,1.2+(BH-1.2)/2,WZ0-.03,'#b9bec4');ob(0,WZ0+BD/2,BW/2+.3,BD/2+.3);
+  for(const k of [-1,0,1]){const dx=k*9.4;if(k===0){box(5,4.6,.1,dx,2.3,WZ0+.05,'#1d1f22');}else{box(5,4.6,.12,dx,2.3,WZ0-.08,'#e9e6dc');for(let y=.3;y<4.6;y+=.25)box(5,.03,.02,dx,y,WZ0-.15,'#b9b4a8')}box(5.4,.3,.3,dx,4.75,WZ0-.15,'#c8553d')}
+  // inside the open bay: hoist posts, a car up on it, a tool wall, tyres, an oil drum
+  for(const sx of [-1.6,1.6])box(.3,4,.3,sx,2,WZ0+4,'#e8c33a');box(3.6,.15,.4,0,2.2,WZ0+3,'#e8c33a');box(3.6,.15,.4,0,2.2,WZ0+5.5,'#e8c33a');
+  const lift=stCar('hatch','#3fb6e0');lift.position.set(WX(0,WZ0+4.3),cp.e+2.3,WZ(0,WZ0+4.3));lift.rotation.y=yaw0;SC.add(lift);
+  box(8,2.4,.1,0,2.4,WZ0+BD-.3,'#8a6a4a');for(let k=0;k<14;k++)box(.1,.6+Math.random()*.4,.05,-3.5+k*.5,2.6,WZ0+BD-.38,['#c8202a','#3a3f46','#e8c33a','#2f6f8b'][k%4]);
+  for(let k=0;k<6;k++)P(new THREE.TorusGeometry(.38,.16,8,16).rotateX(Math.PI/2),'#1a1a1a',4.2,.16+k*.32,WZ0+6);P(new THREE.CylinderGeometry(.3,.3,.9,12),'#2f6f8b',-4,.45,WZ0+8);
+  // sign on the roof, a tyre-shop banner, the office with a window and a bench, two old bowsers out front
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(14,2.2),new THREE.MeshStandardMaterial({map:stShopSign('Salty Spanner Garage','#c8553d'),roughness:.6,emissive:'#ffffff',emissiveIntensity:0}));sign.position.set(0,BH+1.5,WZ0-.2);sign.rotation.y=Math.PI;G2.add(sign);(ST.signMats=ST.signMats||[]).push(sign.material);
+  box(14.4,2.4,.15,0,BH+1.5,WZ0-.05,'#2b2e33');for(const sx of [-6,6])box(.2,1.6,.2,sx,BH+.6,WZ0+.1,'#2b2e33');
+  box(6,3.2,5,BW/2+3.2,1.6,WZ0+2.6,'#efe6d2');box(6.4,.3,5.4,BW/2+3.2,3.35,WZ0+2.6,'#c8553d');box(3.4,1.4,.06,BW/2+3.2,1.8,WZ0+.08,'#2a3540');box(1.8,.08,.5,BW/2+3.2,.5,WZ0-.5,'#8a6a4a');ob(BW/2+3.2,WZ0+2.6,3.2,2.7);
+  for(const sx of [-cp.hw+3,-cp.hw+5.5]){box(.9,1.9,.6,sx,.95,cp.hd+3,'#c8202a');box(.92,.4,.62,sx,1.75,cp.hd+3,'#f4f1e8');P(new THREE.SphereGeometry(.28,10,8),'#f4f1e8',sx,2.2,cp.hd+3);ob(sx,cp.hd+3,.5,.4)}
+  // flag bunting over the showroom yard
+  for(let k=0;k<26;k++){const x=-cp.hw+1+k*((cp.hw*2-2)/25);P(new THREE.ConeGeometry(.22,.45,3).rotateX(Math.PI),['#c8202a','#ffd23a','#2f6f8b','#ffffff'][k%4],x,4.2-Math.sin(k/25*Math.PI)*.6,-cp.hd+1)}
+  for(const sx of [-cp.hw+.5,cp.hw-.5])box(.15,4.6,.15,sx,2.3,-cp.hd+1,'#e9e6dc');
+  const mesh=new THREE.Mesh(stMerge(parts,true),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));mesh.castShadow=true;mesh.receiveShadow=true;G2.add(mesh);
+  // the showroom: every vehicle you don't own yet sits in a bay with a price board
+  cp.show=[];stGarageShowroom()}
+function stGarageShowroom(){const cp=ISL.garage;if(!cp||!cp.grp)return;for(const o of cp.show||[])cp.grp.remove(o);cp.show=[];const s=stGar(),list=VEH_ORDER.filter(id=>id!=='van');
+  list.forEach((id,k)=>{const x=-cp.hw+4+k*((cp.hw*2-8)/(list.length-1)),own=s.cars.includes(id),v=stVehicle(id,false,{pa:VEH[id].pa,pb:VEH[id].pb});v.position.set(x,0,-cp.hd+5.5);v.rotation.y=Math.PI*.15;if(!cp.obDone){const sy=Math.sin(cp.grp.rotation.y),cy=Math.cos(cp.grp.rotation.y),lx=x,lz=-cp.hd+5.5;stObstBox(cp.cx+cy*lx+sy*lz,cp.cz-sy*lx+cy*lz,cp.grp.rotation.y+Math.PI*.15,CAR_TYPES[id].W/2+.1,CAR_TYPES[id].L/2+.1)}v.traverse(o=>{if(o.isMesh)o.castShadow=true});cp.grp.add(v);cp.show.push(v);
+    const t=stTex(256,128,(c,w,h)=>{c.fillStyle=own?'#2f8f6a':'#f4f1e8';c.fillRect(0,0,w,h);c.fillStyle=own?'#fff':'#1d1f22';c.font='800 34px system-ui';c.textAlign='center';c.fillText(VEH[id].name,w/2,48);c.font='700 40px system-ui';c.fillStyle=own?'#fff':'#c8553d';c.fillText(own?'OWNED':VEH[id].price+' shells',w/2,100)});
+    const b=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshStandardMaterial({map:t,roughness:.7}));b.position.set(x,1.1,-cp.hd+2.4);b.rotation.y=Math.PI;cp.grp.add(b);cp.show.push(b);
+    const pst=new THREE.Mesh(new THREE.BoxGeometry(.08,1.1,.08),stStd('#3a3f46',.6));pst.position.set(x,.55,-cp.hd+2.45);cp.grp.add(pst);cp.show.push(pst)});cp.obDone=1}
+function stAtGarage(){const cp=ISL.garage;if(!cp||ST.boat)return false;return islCPout(ST.V.x,ST.V.z,cp)<1.5}
+function stGarageE(){if(!stAtGarage())return false;if(Math.abs(ST.V.v)>=1.5){toast('🔧','Slow down first','Stop in the garage yard, then press E.');return true}stGarageMenu(true);return true}
+// ---- the counter: three tabs (vehicles, upgrades, paint). Paint previews free on your vehicle and is only charged when you apply it
+const GAR={tab:'veh',prev:null,view:null};
+function stGarageEl(){let el=$('stGarage');if(el)return el;el=document.createElement('div');el.id='stGarage';el.hidden=true;el.innerHTML='<div class="card"><h2>Salty Spanner Garage</h2><div class="gtabs"><button data-t="veh">🚙 Vehicles</button><button data-t="upg">🔧 Upgrades</button><button data-t="paint">🎨 Paint</button></div><div class="gbody"></div><div class="gsh"></div><button class="btn" id="stGarClose" type="button">Done</button></div>';
+  document.body.appendChild(el);for(const b of el.querySelectorAll('.gtabs button'))b.addEventListener('click',()=>{stGarPaintRevert();GAR.tab=b.dataset.t;stGarageDraw();sfx('tap')});el.querySelector('#stGarClose').addEventListener('click',()=>stGarageMenu(false));return el}
+function stGarageMenu(on){const el=stGarageEl();el.hidden=!on;G.paused=!!on;if(on){GAR.view=ST.view;ST.view='chase';ST.look.yaw=2.5;ST.garOff=window.innerWidth>760?2.6:0;$('stPrompt').hidden=true;ST.camPos.set(0,0,0);stGarageDraw();sfx('tap')}else{stGarPaintRevert();ST.look.yaw=0;ST.garOff=0;if(GAR.view){ST.view=GAR.view;ST.camPos.set(0,0,0)}GAR.view=null}}
+function stGarPaintRevert(){if(GAR.prev){const s=stGar(),m=s.mods[s.car];m.pa=GAR.prev[0];m.pb=GAR.prev[1];GAR.prev=null;stSwapVehicle()}}
+function stGarSpend(n){if((save.shells||0)<n){toast('🐚','Not enough shells','You need '+(n-(save.shells||0))+' more');return false}save.shells-=n;persist();try{if(typeof updateShellHud==='function')updateShellHud(true);sfx('shell')}catch(e){console.warn(e)}return true}
+function stGarageDraw(){const el=stGarageEl(),s=stGar(),body=el.querySelector('.gbody'),sh=save.shells||0;body.innerHTML='';for(const b of el.querySelectorAll('.gtabs button'))b.classList.toggle('on',b.dataset.t===GAR.tab);
+  el.querySelector('.gsh').textContent='You have '+sh+' shells';const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const chName=id=>VEH[id].ch?'Chapter '+VEH[id].ch+' reward':'';
+  if(GAR.tab==='veh'){for(const id of VEH_ORDER){const V=VEH[id],own=s.cars.includes(id),row=mk('div','grow'+(s.car===id?' sel':''));const info=mk('div','ginfo');const nm=mk('b',null,V.name);if(V.neu){const n=mk('i','gnew','NEW');nm.appendChild(n)}info.append(nm,mk('small',null,V.sub));
+      const bars=mk('div','gbars');const bar=(lab,val)=>{const r=mk('span','gbar');r.append(mk('em',null,lab));const t=mk('u');const f=mk('s');f.style.width=Math.round(clamp(val,0,1)*100)+'%';t.appendChild(f);r.appendChild(t);bars.appendChild(r)};
+      bar('Speed',(V.cap-38)/26);bar('Pick-up',(V.acc-3)/4.4);bar('Off-road',1-(V.off-.2)/1.2);info.appendChild(bars);row.appendChild(info);
+      const btn=mk('button','btn'+(own?'':' gold'));if(s.car===id){btn.textContent='Driving';btn.disabled=true}else if(own){btn.textContent='Drive this';btn.onclick=()=>{s.car=id;stGar();persist();stSwapVehicle();stGarageDraw();toast('🔑','You\'re in the '+V.name,'Your old ride stays at the garage')}}
+      else{btn.textContent='Buy · '+V.price+' 🐚';btn.disabled=sh<V.price;btn.onclick=()=>{if(!stGarSpend(V.price))return;s.cars.push(id);s.car=id;stGar();persist();stSwapVehicle();stGarageShowroom();stGarageDraw();toast('🎉','New wheels: '+V.name,'It\'s yours. Upgrade and paint it here any time')}
+        if(V.ch)row.appendChild(mk('small','gch','or free as the '+chName(id)))}
+      row.appendChild(btn);body.appendChild(row)}}
+  else if(GAR.tab==='upg'){const m=s.mods[s.car];body.appendChild(mk('p','gwho','Upgrading your '+VEH[s.car].name));for(const [k,U] of Object.entries(UPG)){if(k==='rack'&&s.car==='buggy')continue;const lv=m[k]||0,max=U.cost.length,row=mk('div','grow');const info=mk('div','ginfo');info.append(mk('b',null,U.ico+' '+U.name),mk('small',null,U.sub));
+      const pips=mk('div','gpips');for(let i=0;i<max;i++)pips.appendChild(mk('i',i<lv?'on':''));info.appendChild(pips);row.appendChild(info);const btn=mk('button','btn'+(lv<max?' gold':''));
+      if(lv>=max){btn.textContent=max>1?'Maxed':'Fitted';btn.disabled=true}else{const c=U.cost[lv];btn.textContent=(lv?'Level '+(lv+1):'Fit')+' · '+c+' 🐚';btn.disabled=sh<c;btn.onclick=()=>{if(!stGarSpend(c))return;m[k]=lv+1;persist();stSwapVehicle();stGarageDraw();toast(U.ico,U.name+(max>1?' level '+(lv+1):' fitted'),VEH[s.car].name)}}
+      row.appendChild(btn);body.appendChild(row)}}
+  else{const m=s.mods[s.car];if(!GAR.prev)GAR.prev=[m.pa,m.pb];body.appendChild(mk('p','gwho','Painting your '+VEH[s.car].name+'. Tap colours to try them on (free), then apply.'));
+    for(const [key,lab] of [['pa','Body'],['pb',s.car==='hotrod'?'Flames':'Roof and trim']]){body.appendChild(mk('div','glab',lab));const sw=mk('div','gsw');for(const c of VPAINTS){const b=mk('button');b.style.background=c;b.classList.toggle('on',m[key]===c);b.setAttribute('aria-label',lab+' '+c);b.onclick=()=>{m[key]=c;stSwapVehicle();stGarageDraw()};sw.appendChild(b)}body.appendChild(sw)}
+    const changed=GAR.prev[0]!==m.pa||GAR.prev[1]!==m.pb,ap=mk('button','btn gold');ap.textContent=changed?'Apply paint · '+PAINT_COST+' 🐚':'Pick new colours to repaint';ap.disabled=!changed||sh<PAINT_COST;
+    ap.onclick=()=>{if(!stGarSpend(PAINT_COST))return;GAR.prev=null;persist();stGarageDraw();toast('🎨','Fresh paint','Looking sharp')};body.appendChild(ap)}}
+// prompt when you roll into the yard, and the light bar glowing with the headlights
+function stGarageTick(dt){const cp=ISL.garage;if(cp&&!cp.grp)stGarageBuild();const ud=ST.van&&ST.van.userData;if(ud&&ud.barM)ud.barM.emissiveIntensity=ENV.lights?3:.1}
+function stGaragePrompt(pr){if(!stAtGarage()||ST.cine)return false;pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(ST.V.v)<1.5?' Salty Spanner Garage: vehicles, upgrades and paint':' Stop in the yard to visit the garage');const sm=document.createElement('small');sm.textContent='Buy new vehicles · engine, tyres, lift kit, light bar · paint jobs';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(ST.V.v)>=1.5);return true}
+window.__story.VEH=VEH;window.__story.stGar=stGar;window.__story.stGarageMenu=stGarageMenu;window.__story.stSwapVehicle=stSwapVehicle;window.__story.stVS=stVS;
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
