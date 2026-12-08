@@ -1158,10 +1158,10 @@ const POST=(()=>{if(!GFX.post)return null;
   const blur=new THREE.ShaderMaterial({uniforms:{tD:{value:null},uDir:{value:new THREE.Vector2()}},vertexShader:VS,depthTest:false,depthWrite:false,
     fragmentShader:`uniform sampler2D tD;uniform vec2 uDir;varying vec2 vU;void main(){vec3 c=texture2D(tD,vU).rgb*.227;
       c+=(texture2D(tD,vU+uDir*1.385).rgb+texture2D(tD,vU-uDir*1.385).rgb)*.316;c+=(texture2D(tD,vU+uDir*3.231).rgb+texture2D(tD,vU-uDir*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}`});
-  const comp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},uB:{value:.4},uVig:{value:.26},uT:{value:0}},vertexShader:VS,depthTest:false,depthWrite:false,
-    fragmentShader:`uniform sampler2D tS,tB;uniform float uB,uVig,uT;varying vec2 vU;
+  const comp=new THREE.ShaderMaterial({uniforms:{tS:{value:null},tB:{value:null},uB:{value:.4},uVig:{value:.26},uT:{value:0},uSat:{value:1},uCon:{value:0},uWarm:{value:0}},vertexShader:VS,depthTest:false,depthWrite:false,
+    fragmentShader:`uniform sampler2D tS,tB;uniform float uB,uVig,uT,uSat,uCon,uWarm;varying vec2 vU;
     void main(){vec3 c=texture2D(tS,vU).rgb+texture2D(tB,vU).rgb*uB;
-      float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.08);c*=vec3(1.02,1.,.97);
+      float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.08*uSat);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),uCon);c*=mix(vec3(1.02,1.,.97),vec3(1.07,1.,.9),uWarm);
       vec2 d=vU-.5;c*=1.-uVig*smoothstep(.25,.85,length(d*vec2(1.25,1.)));
       c+=(fract(sin(dot(vU*1000.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;
       gl_FragColor=vec4(clamp(c,0.,1.),1.);
@@ -1169,7 +1169,7 @@ const POST=(()=>{if(!GFX.post)return null;
     }`});
   comp.toneMapped=false;// the scene is already tone mapped when drawn into the target (r149 tone maps every pass)
   const pass=(m,tgt)=>{quad.material=m;renderer.setRenderTarget(tgt);renderer.render(scn,cam)};
-  return{main,a,b,size(w,h){main.setSize(w,h);const q=Math.max(1,w>>2),r=Math.max(1,h>>2);a.setSize(q,r);b.setSize(q,r);this.q=q;this.r=r},
+  return{main,a,b,comp,size(w,h){main.setSize(w,h);const q=Math.max(1,w>>2),r=Math.max(1,h>>2);a.setSize(q,r);b.setSize(q,r);this.q=q;this.r=r},
     render(t,scn){renderer.setRenderTarget(main);renderer.render(scn||scene,camera);
       bright.uniforms.tD.value=main.texture;pass(bright,a);
       for(const k of [1,2.2]){blur.uniforms.tD.value=a.texture;blur.uniforms.uDir.value.set(k/this.q,0);pass(blur,b);blur.uniforms.tD.value=b.texture;blur.uniforms.uDir.value.set(0,k/this.r);pass(blur,a)}
@@ -7126,6 +7126,322 @@ stchState();
 if(!$('chapHud')){const h=document.createElement('div');h.id='chapHud';h.className='card';h.hidden=true;document.body.appendChild(h)}
 window.__stch={STCH,stchState,stchEv,stchCheck,stchTarget,stchHud};
 /*/RET-JS*/
+/*LUSH-JS*/
+/* ================= Lush island: a tropical makeover for Driftwood Island =================
+   Steep fluted emerald ridges with mist on the tops, jungle canopy over the hills, palm-lined roads with flowers,
+   a richer sky (deep blue days, teal-to-peach sunrises and sunsets with lit clouds), clear air so the mountains read
+   from the coast, a calm green lake with reflections and a tropical colour grade. Story mode only. */
+const LUSH={on:true,t:0,sky:null,mist:null,road:null,lake:null};
+/* ---------- mountains: sharp crests, steep upper faces and deep vertical flutes (gullies) running down every flank ---------- */
+const lushFlute=(s,v)=>{// ridged pattern across the slope: sharp spurs between rounded gullies
+  const a=Math.abs(Math.sin(s+1.7*vnoise(s*.31,v)));return 1-Math.pow(a,.6)};
+islRangeH=function(x,z){const wx=x+120*(vnoise(x*.0024+11,z*.0024)-.5),wz=z+120*(vnoise(x*.0024,z*.0024+7)-.5);let best=0;
+  for(const G of RANGES){const P=G.xy;for(let k=0;k<P.length-1;k++){const ax=P[k][0],az=P[k][1],sx=P[k+1][0]-ax,sz=P[k+1][1]-az,l2=sx*sx+sz*sz,u0=((wx-ax)*sx+(wz-az)*sz)/l2,u=clamp(u0,0,1),dx=wx-ax-sx*u,dz=wz-az-sz*u,dd=Math.sqrt(dx*dx+dz*dz),w=G.w*(.8+.4*vnoise(x*.004,z*.004));if(dd>=w)continue;
+    const H=lerp(P[k][2],P[k+1][2],u)*1.08,p=1-dd/w,rg=islRidge(x*.0034,z*.0034,4);
+    // concave profile: a gentle apron, then the pali rises steeply to a knife-edge crest
+    const prof=.12*p+.88*Math.pow(p,2.3);
+    // flutes: a coordinate along the range (round the ends, by angle) gives gullies that run straight down the faces
+    const l=Math.sqrt(l2),along=u0<0?Math.atan2(dz,dx)*dd:u0>1?Math.atan2(dz,dx)*dd:u0*l;
+    const fl=lushFlute(along/34,dd*.004+k*3.1),fl2=lushFlute(along/11.5+fl*1.3,dd*.011+7);
+    const depth=Math.sin(Math.PI*clamp((p-.08)/.92,0,1));
+    const hh=H*prof*(.62+.48*rg)-H*depth*(.075*fl+.025*fl2)*smooth(.15,.45,p);
+    best=Math.max(best,hh)}}
+  return best};
+/* ---------- terrain colour: emerald grass, jungle floors, mossy green faces (not bare rock) on the mountains, mown verges along the roads ---------- */
+const lushL=h=>new THREE.Color(h).convertSRGBToLinear();
+const lushC={grass:lushL('#3a7d26'),lime:lushL('#5e9a34'),lush:lushL('#2e7d22'),forest:lushL('#1c5a1c'),moss:lushL('#2f7a2a'),mossD:lushL('#1a4d20'),
+  lawn:lushL('#58a830'),sand:new THREE.Color('#ecdcb2'),wet:new THREE.Color('#c4ad80'),rock:lushL('#6d6a5e'),red:lushL('#8a5a3c'),dirt:lushL('#8a6e4c'),sea:lushL('#d2c08e')};
+const lushTmp=new THREE.Color();
+stTerrColor=function(x,z,h,ny,out){const c=out,r=Math.hypot(x,z),th=Math.atan2(z,x),d=islCoastR(th)-r,sl=1-ny;
+  if(h<.15){c.copy(lushC.sea).lerp(lushC.wet,smooth(-2,.1,h));return c}
+  c.copy(lushC.grass).lerp(lushC.lime,clamp(vfbm(x*.01,z*.01,3)*1.7-.6,0,1)*.7).lerp(lushC.lush,clamp(vfbm(x*.05+9,z*.05,2)*1.8-.7,0,1)*.6).lerp(lushC.lush,clamp(vfbm(x*.004+4,z*.004,3)*2-.7,0,1)*.8);
+  const fz=clamp(vfbm(x*.0035+21,z*.0035,3)*2.4-.9,0,1);c.lerp(lushC.forest,fz*.6+smooth(40,260,h)*.35);if(ISL.fall)c.lerp(lushC.forest,smooth(900,300,Math.hypot(x-ISL.fall.x,z-ISL.fall.z))*.6);
+  const beach=smooth(34,14,d)*smooth(4.5,2.5,h);c.lerp(lushC.sand,beach);if(h<.5)c.lerp(lushC.wet,smooth(.5,.15,h));
+  // steep ground: low down near the sea and in road cuttings it's red-brown rock; up in the ranges the faces are draped in moss and fern
+  const rk=smooth(.2,.5,sl)*(1-beach*.7);if(rk>0){const mtn=smooth(30,120,h)*smooth(60,260,d);
+    lushTmp.copy(lushC.rock).lerp(lushC.red,.35+.35*Math.sin(h*.42+vfbm(x*.02,z*.02,2)*6));const mg=lushTmp.clone().lerp(lushC.moss,1).lerp(lushC.mossD,clamp(vfbm(x*.03+5,z*.03,2)*1.6-.3,0,1));lushTmp.lerp(mg,mtn*.92);c.lerp(lushTmp,rk)}
+  const q=islNear(x,z);if(q){const dr=Math.abs(q.d),hw=q.r.hw;if(q.r.kind==='dirt'){if(dr<hw+5)c.lerp(lushC.red,smooth(hw+5,hw+1.4,dr)*.75)}
+    else if(q.r.kind!=='town'&&dr<hw+10){c.lerp(lushC.lawn,smooth(hw+10,hw+6,dr)*smooth(hw+.6,hw+1.6,dr)*.85*(1-rk));if(dr<hw+1.6)c.lerp(lushC.dirt,.3)}}
+  const v=.93+.14*vhash(x*.37,z*.53);c.r*=v;c.g*=v;c.b*=v;return c};
+/* jungle mask per terrain vertex: where the canopy covers the ground (the shader draws the tree crowns) */
+function lushJungle(x,z,h,sl){if(h<1.5)return 0;const r=Math.hypot(x,z),d=islCoastR(Math.atan2(z,x))-r;if(d<26)return 0;
+  let j=smooth(.4,.62,vfbm(x*.0022+3,z*.0022,4))*.9+smooth(25,180,h)*.75+smooth(.3,.7,vfbm(x*.009+9,z*.009,3))*.25;
+  if(ISL.fall)j+=smooth(1300,400,Math.hypot(x-ISL.fall.x,z-ISL.fall.z));
+  j*=smooth(26,70,d);const q=islNear(x,z);if(q)j*=smooth(q.r.hw+6,q.r.hw+26,Math.abs(q.d));
+  if(islTownW(x,z)>.01)j*=1-smooth(.01,.2,islTownW(x,z));for(const f of (ISL.farms||[]))if(Math.abs(f.x-x)<400&&Math.abs(f.z-z)<400&&stFarmIn(f,x,z,8)){j=0;break}
+  if(LAKE.e!=null){const dl=Math.hypot(x-LAKE.x,z-LAKE.z)-islLakeR(x,z);j*=smooth(4,30,dl)}
+  for(const cp of ISL.cps)if(Math.abs(cp.cx-x)<300&&Math.abs(cp.cz-z)<300&&islCPout(x,z,cp)<20){j=0;break}
+  return clamp(j,0,1)*(1-smooth(.85,1.4,sl)*.25)}
+const _lushTerrGeo=stTerrGeo;
+stTerrGeo=function(x0,z0,size,segs,skirt){const g=_lushTerrGeo(x0,z0,size,segs,skirt),P=g.attributes.position,N=g.attributes.normal,n=P.count,a=new Float32Array(n);
+  for(let k=0;k<n;k++)a[k]=lushJungle(P.getX(k),P.getZ(k),P.getY(k),1-N.getY(k));g.setAttribute('aJ',new THREE.BufferAttribute(a,1));return g};
+/* shader: jungle canopy (round sunlit crowns, dark gaps, the odd flowering tree), flutes on the steep faces, mist-blue aerial perspective */
+const LUSH_GLSL=`
+float lzH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 lzH2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+// crowns: nearest cell point (F1) with a jittered radius; returns height of the dome and cell id
+vec3 lzCrown(vec2 p){vec2 i=floor(p),f=fract(p);float best=9.;vec2 id=vec2(0.);float rr=1.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=lzH2(i+g);vec2 r=g+o*.85-f;float s=.55+.45*lzH(i+g+3.1);float d=dot(r,r)/(s*s);if(d<best){best=d;id=i+g;rr=s;}}
+  return vec3(max(0.,1.-best),lzH(id),rr);}
+`;
+stTerrDetail=function(mat,key){const prev=mat.onBeforeCompile;mat.customProgramCacheKey=()=>'lush-'+key;mat.onBeforeCompile=(sh,rd)=>{if(prev)prev(sh,rd);
+  sh.uniforms.uLSun=LUSH.uSun;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vTdP;varying vec3 vTdN;attribute float aJ;varying float vJ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTdP=(modelMatrix*vec4(position,1.)).xyz;vTdN=normalize(mat3(modelMatrix)*normal);vJ=aJ;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vTdP;varying vec3 vTdN;varying float vJ;uniform vec3 uLSun;float lzCanopy;vec3 lzBump;'+TERDET_GLSL+LUSH_GLSL)
+   .replace('#include <color_fragment>',`#include <color_fragment>
+    {vec3 P=vTdP,N0=normalize(vTdN);float dist=length(cameraPosition-P);
+     vec3 c0=diffuseColor.rgb;diffuseColor.rgb=mix(tdDetail(c0,P,N0,dist),c0*(.86+.28*tdF(P*.05)),smoothstep(30.,110.,P.y));
+     float st=1.-clamp(N0.y,0.,1.);
+     // flutes: fine vertical grooves on the steep green faces, following the slope
+     vec2 dn=normalize(N0.xz+1e-4);vec2 tg=vec2(-dn.y,dn.x);float al=dot(P.xz,tg);
+     float fA=abs(sin(al*.19+tdN(vec3(al*.03,P.y*.012,1.))*5.)),fB=abs(sin(al*.61+fA*2.+P.y*.02));
+     float fk=smoothstep(.22,.5,st)*smoothstep(40.,140.,P.y)*(1.-smoothstep(1400.,5200.,dist)*.6);float fine=1.-smoothstep(250.,900.,dist);
+     float gro=(1.-pow(fA,.5))*mix(1.,.7,fine)+(1.-pow(fB,.5))*.3*fine;fk*=1.-smoothstep(1800.,4000.,dist)*.5;
+     lzBump=vec3(tg.x,0.,tg.y)*(cos(al*.19)*sign(sin(al*.19)))*fk*.55*(1.-smoothstep(500.,1600.,dist));
+     diffuseColor.rgb*=mix(1.,.62+.55*(1.-gro),fk);
+     // canopy: two sizes of crowns, lit on the sun side, dark between, a few flowering or lime-green crowns
+     lzCanopy=vJ*smoothstep(.0,.35,vJ);
+     if(lzCanopy>.001){float sc=mix(.11,.07,smoothstep(150.,2500.,dist));vec2 q=P.xz*sc+vec2(P.y*.04*st);
+       vec3 c1=lzCrown(q),c2=lzCrown(q*2.3+7.);float dome=max(c1.x,c2.x*.8);float id=c1.y;
+       float lit=clamp(dot(normalize(vec3(-uLSun.x,0.,-uLSun.z)),vec3(0.))+.5,0.,1.);
+       vec3 g1=vec3(.012,.075,.010),g2=vec3(.028,.13,.014),g3=vec3(.08,.24,.02),g4=vec3(.006,.05,.016);
+       vec3 cc=id<.3?g1:id<.62?g2:id<.9?g4:g3;
+       float fl=step(.985,c2.y)*step(.3,c2.x)*smoothstep(260.,40.,P.y);cc=mix(cc,c2.y>.992?vec3(.6,.02,.14):vec3(.55,.05,.2),fl*.8);
+       vec3 can=cc*(.22+.95*dome)*(.85+.3*tdN(P*.4));
+       float fade=smoothstep(5000.,14000.,dist);can=mix(can,mix(g1,g2,.5)*.85,fade);
+       float nearF=smoothstep(90.,320.,dist);vec3 floorC=mix(g4,g1,tdN(P*.25))*(.7+.5*tdN(P*1.7));can=mix(floorC,can,nearF);
+       diffuseColor.rgb=mix(diffuseColor.rgb,can,lzCanopy*(1.-smoothstep(.6,.95,st)*.3));
+       vec2 gq=vec2(lzCrown(q+vec2(.05,0.)).x-c1.x,lzCrown(q+vec2(0.,.05)).x-c1.x);
+       lzBump+=vec3(-gq.x,0.,-gq.y)*6.*lzCanopy*(1.-fade)*nearF;}
+    }`)
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(lzBump,0.)).xyz);')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.8,lzCanopy);')};mat.needsUpdate=true};
+LUSH.uSun={value:new THREE.Vector3(0,1,0)};
+/* ---------- sky: deep blue overhead, bright haze on the horizon, puffy cumulus lit by the sun (pink and gold at the ends of the day) ---------- */
+{const K=ENV_KEYS,S=(i,sky,hor,fog,sun)=>{K[i][1].set(sky);K[i][2].set(hor);K[i][3].set(fog);if(sun)K[i][4].set(sun)};
+ S(2,'#24406e','#f2a07a','#9a8a9a','#ff9a5a');S(3,'#4f9cc4','#ffcf9a','#e8cfb6','#ffb47a');S(4,'#2f86d8','#cfe8f4','#b9d6e8');S(5,'#1f78d6','#c4e2f2','#b4d2e6','#fff4e2');
+ S(6,'#2a80d4','#d6eaf2','#bcd6e4','#ffe9c8');S(7,'#3f93c6','#ffc98e','#e6c9a8','#ffb066');S(8,'#2f6aa6','#ff9a66','#c09080','#ff7e46');}
+LUSH.skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+  uniforms:Object.assign({},skyMat.uniforms,{uSunC:{value:new THREE.Color(1,1,1)},uGold:{value:0},uNight:{value:0},uRain:{value:0}}),
+  vertexShader:`varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}`,
+  fragmentShader:`uniform vec3 uSky,uHor,uSunDir,uCl,uGlow,uDisc,uSunC;uniform float uTime,uCloud,uStar,uGold,uNight,uRain;varying vec3 vD;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*n(p);p=p*2.03+vec2(1.3,7.1);a*=.5;}return v;}
+  float cum(vec2 p,float cov){vec2 w=vec2(fbm(p*.6+3.),fbm(p*.6+9.));float d=fbm(p+w*.9);return smoothstep(.58-cov,.80-cov*.6,d);}
+  void main(){vec3 d=normalize(vD);float y=max(d.y,0.);
+   float s=max(dot(d,uSunDir),0.);
+   // sky gradient: zenith -> mid -> horizon haze, with a teal band at golden hour and a warm glow round the sun
+   vec3 mid=mix(uSky,uHor,.45);float hb=mix(.18,.07,uGold);vec3 c=mix(uHor,mid,smoothstep(0.,hb,y));c=mix(c,uSky,smoothstep(hb*.6,mix(.75,.42,uGold),y));
+   vec3 teal=vec3(.10,.42,.55);c=mix(c,teal*(1.-uNight),uGold*smoothstep(.1,.5,y)*(1.-pow(s,3.)*.8)*.75);
+   c+=uGlow*pow(s,6.)*(.25+.55*uGold)+uSunC*pow(s,1.6)*.12*uGold*smoothstep(.45,0.,y)+uDisc*pow(s,1400.)*5.;
+   // cumulus on a plane, plus high streaky cirrus
+   vec2 cp=d.xz/(d.y+.09)*1.1+vec2(uTime*.0035,uTime*.001);float cov=uCloud*.45+.06;
+   float cl=cum(cp,cov)*smoothstep(.0,.14,d.y);vec2 sd=normalize(uSunDir.xz+1e-4)*.06;float cs=cum(cp+sd,cov);
+   float lit=clamp(1.-(cs-cl)*1.8,0.,1.)*.6+.4*smoothstep(.0,1.,1.-cs);
+   vec3 base=mix(uHor*.72+vec3(.04),vec3(.55,.58,.66),.35)*(1.-uRain*.4);vec3 top=mix(uCl,uSunC*1.25,.35+.55*uGold);
+   vec3 ccol=mix(base,top,lit);ccol+=uSunC*pow(s,10.)*.6*(1.-cl);ccol=mix(ccol,vec3(.08,.1,.16),uNight*.7);
+   float ci=smoothstep(.55,.85,fbm(vec2(cp.x*.35,cp.y*2.2)+fbm(cp*.3)*1.6))*smoothstep(.05,.35,d.y)*(.5+.5*uGold)*(1.-uRain);
+   c=mix(c,mix(uCl,uSunC*1.3,.5+.4*uGold),ci*.35*(1.-uNight*.8));
+   if(uStar>0.){vec3 q=floor(d*420.);float r=fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);c+=vec3(.9,.95,1.)*smoothstep(.9962,1.,r)*uStar*smoothstep(.02,.2,d.y)*(.65+.35*sin(uTime*2.3+r*800.))*(1.-cl);}
+   c=mix(c,ccol,cl*.92);
+   if(d.y<0.)c=uHor;
+   gl_FragColor=vec4(c,1.);
+   #include <tonemapping_fragment>
+   #include <encodings_fragment>
+  }`});
+
+/* ---------- vegetation: deep saturated greens, tropical shapes (monkeypod umbrellas, coconut palms with real leaflets), hibiscus and bougainvillea ---------- */
+const LUSH_VEG_GLSL=`vec3 lzVeg(vec3 c){c=pow(max(c,vec3(0.)),vec3(1.75));float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,1.25),vec3(0.));if(c.g>c.r&&c.g>c.b)c*=vec3(.78,.95,.78);return c;}`;
+const _lushSway=vegSway;
+vegSway=function(mat,key,amt){_lushSway(mat,key,amt);const prev=mat.onBeforeCompile;mat.customProgramCacheKey=()=>'lushveg-'+key;
+  mat.onBeforeCompile=(sh,rd)=>{prev(sh,rd);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+LUSH_VEG_GLSL).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=lzVeg(diffuseColor.rgb);')};mat.needsUpdate=true};
+// a coconut palm: ringed curving trunk, a crown of drooping fronds made of individual leaflets, a bunch of nuts
+function lushPalmGeo(fr,lean,lo){const H=11,parts=[],rs=seeded('lpalm'+fr);lean=lean==null?2.2:lean;
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(lean*.12,H*.35,0),new THREE.Vector3(lean*.5,H*.7,0),new THREE.Vector3(lean,H,0)]);
+  const trunk=new THREE.TubeGeometry(curve,lo?5:10,.24,lo?4:6,false),TP=trunk.attributes.position,tc=new Float32Array(TP.count*3);
+  for(let i=0;i<TP.count;i++){const y=TP.getY(i),ring=.5+.5*Math.sin(y*5.2),b=.62+.18*ring;const k=1+.06*ring+.25*Math.max(0,1-y/1.2);TP.setX(i,(TP.getX(i)-curve.getPoint(clamp(y/H,0,1)).x)*k+curve.getPoint(clamp(y/H,0,1)).x);TP.setZ(i,TP.getZ(i)*k);tc[i*3]=.42*b;tc[i*3+1]=.34*b;tc[i*3+2]=.25*b}
+  trunk.computeVertexNormals();const tn=trunk.toNonIndexed();
+  const P=[],C=[],tri=(a,b,c,col)=>{P.push(...a,...b,...c);for(let k=0;k<3;k++)C.push(col[0],col[1],col[2])};
+  const top=[lean,H,0];
+  for(let f=0;f<fr;f++){const ang=f/fr*TAU+(rs()-.5)*.35,old=f%4===0&&rs()<.6,up=old?-.55:.25-(f%3)*.25,L=4.2+rs()*1.2,ca=Math.cos(ang),sa=Math.sin(ang);
+    const pt=t=>{const r=t*L,dy=up*r-.075*r*r*(old?1.6:1);return [top[0]+ca*r*Math.cos(Math.atan(up)*.3),top[1]+dy,top[2]+sa*r]};
+    const g=old?[.36,.34,.14]:[.10+rs()*.05,.26+rs()*.08,.06];const gd=[g[0]*.7,g[1]*.75,g[2]*.7];
+    const N=lo?5:12;for(let i=1;i<=N;i++){const t0=(i-1)/N,t1=i/N,a=pt(.08+t0*.92),b=pt(.08+t1*.92),w=(.95*Math.pow(Math.sin(Math.PI*(.15+t1*.8)),.6)+.15),droop=.35+.25*t1;
+      for(const sd of [-1,1]){const tip=[(a[0]+b[0])/2+(-sa*sd)*w*.95+ca*w*.35,(a[1]+b[1])/2-droop*w,(a[2]+b[2])/2+(ca*sd)*w*.95+sa*w*.35];tri(a,b,tip,sd>0?g:gd)}}
+    // rachis
+    const a=pt(.0),b=pt(1);tri([a[0],a[1]+.04,a[2]],[b[0],b[1],b[2]],[a[0],a[1]-.06,a[2]],[.35,.32,.15])}
+  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));fg.computeVertexNormals();
+  // tilt leaf normals up so the crown is lit from the sky rather than black underneath
+  const FN=fg.attributes.normal;for(let i=0;i<FN.count;i++){const ny=FN.getY(i);FN.setXYZ(i,FN.getX(i)*.5,Math.abs(ny)*.8+.45,FN.getZ(i)*.5)}fg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  const nuts=[];for(let k=0;k<(lo?0:4);k++){const co=new THREE.IcosahedronGeometry(.2,0).toNonIndexed();co.translate(lean+Math.cos(k*1.7)*.28,H-.45-(k%2)*.15,Math.sin(k*1.7)*.28);co.userData.col=[.32,.28,.08];nuts.push(co)}
+  const m1=mergeGeoms([Object.assign(tn,{userData:{col:null}}),...nuts]);// trunk keeps its own banding
+  {const col=m1.attributes.color.array,tcol=tn.attributes.position.count;const TI=trunk.index?trunk.index.array:null;for(let i=0;i<tcol;i++){const src=TI?TI[i]:i;col[i*3]=tc[src*3];col[i*3+1]=tc[src*3+1];col[i*3+2]=tc[src*3+2]}}
+  const out=new THREE.BufferGeometry(),n1=m1.attributes.position.count,n2=fg.attributes.position.count,pos=new Float32Array((n1+n2)*3),nor=new Float32Array((n1+n2)*3),col=new Float32Array((n1+n2)*3);
+  pos.set(m1.attributes.position.array);pos.set(fg.attributes.position.array,n1*3);nor.set(m1.attributes.normal.array);nor.set(fg.attributes.normal.array,n1*3);col.set(m1.attributes.color.array);col.set(fg.attributes.color.array,n1*3);
+  out.setAttribute('position',new THREE.BufferAttribute(pos,3));out.setAttribute('normal',new THREE.BufferAttribute(nor,3));out.setAttribute('color',new THREE.BufferAttribute(col,3));return out}
+VEG.palmG=lushPalmGeo(15);
+const _lushVegGeos=vegGeos;
+vegGeos=function(){if(VEG.geo&&VEG.geo.lush)return VEG.geo;VEG.geo=null;const G=_lushVegGeos();
+  const lf=[.42,.75,.38],lf2=[.36,.66,.34],bark=[.36,.3,.24];
+  // monkeypod / rain tree: a short thick trunk, spreading limbs and a broad flat umbrella canopy
+  const limbs=[0,1,2,3].map(k=>{const b=new THREE.CylinderGeometry(.08,.16,3.2,5);b.scale(1,.8,1);b.rotateZ(.55);b.rotateY(k*1.6+.3);b.translate(Math.cos(k*1.6+.3)*.75,4.3,-Math.sin(k*1.6+.3)*.75);b.userData.col=bark;return b});
+  const crown=[vegLobe(2.3,0,5.6,0,1,61,lf,.42)];for(let k=0;k<7;k++){const a=k/7*TAU,r=2.4+(k%2)*.5;crown.push(vegLobe(1.6+(k%3)*.25,Math.cos(a)*r,4.75+(k%2)*.35,Math.sin(a)*r,1,62+k,k%2?lf:lf2,.55))}
+  G.gum=[mergeGeoms([vegCyl(.2,.36,4.4,0,bark,7),...crown]),mergeGeoms([vegCyl(.2,.36,3.4,0,bark,4),vegLobe(3.6,0,5.4,0,0,61,lf,.38)])];
+  // jungle broadleaf: taller, more lobes, darker underneath
+  const bl=[vegCyl(.1,.2,3.4,0,bark,6)];for(let k=0;k<6;k++){const a=k/6*TAU+.4,r=.9;bl.push(vegLobe(1-.1*(k%2),Math.cos(a)*r,3.4+(k%3)*.35,Math.sin(a)*r,1,70+k,k%2?lf:lf2,.85))}bl.push(vegLobe(1.1,0,4.3,0,1,79,lf,.9));
+  G.broad=[mergeGeoms(bl),G.broad[1]];
+  // hibiscus: a dense dark bush starred with big pink and red flowers
+  const hb=[vegLobe(.9,0,.85,0,1,81,[.16,.34,.14],.85),vegLobe(.7,.55,.75,.25,1,82,[.14,.3,.12],.8),vegLobe(.65,-.5,.8,-.25,1,83,[.18,.36,.15],.8)],rsh=seeded('hib');
+  for(let k=0;k<16;k++){const a=rsh()*TAU,e=rsh()*1.1,r=.85,f=new THREE.IcosahedronGeometry(.13+rsh()*.06,0);f.scale(1,.55,1);f.translate(Math.cos(a)*Math.cos(e)*r*.95,.85+Math.sin(e)*r*.75,Math.sin(a)*Math.cos(e)*r*.95);f.userData.col=k%3?[1,.22,.5]:[.95,.08,.12];hb.push(f)}
+  G.wattle=[mergeGeoms(hb),null];
+  // bougainvillea: a sprawling mound with masses of magenta bracts through the leaves
+  const bg=[vegLobe(.95,0,.8,0,1,91,[.16,.33,.13],.75),vegLobe(.75,.6,.7,.3,1,92,[.78,.13,.5],.7),vegLobe(.7,-.5,.85,-.3,1,93,[.72,.1,.44],.75),vegLobe(.55,.1,1.3,-.1,1,94,[.84,.2,.55],.7),vegLobe(.6,-.2,.6,.6,1,95,[.15,.31,.12],.7)];
+  G.brush=[mergeGeoms(bg),null];
+  // banyan / fig: a thick buttressed trunk, a few aerial roots and a huge low dome, no bare limbs poking out
+  const fg=[vegCyl(.3,.6,3.2,0,bark,8),...[0,1,2,3,4].map(k=>{const b=new THREE.BoxGeometry(.2,1.2,1.3);b.translate(0,.55,.65);b.rotateY(k*1.26);b.userData.col=[.34,.29,.24];return b}),
+    ...[0,1,2,3,4,5].map(k=>{const r=new THREE.CylinderGeometry(.04,.06,3.6,4);r.translate(Math.cos(k)*1.8,1.8,Math.sin(k)*1.8);r.userData.col=[.33,.28,.22];return r})];
+  fg.push(vegLobe(1.9,0,4.4,0,1,21,lf,.62));for(let k=0;k<7;k++){const a=k/7*TAU+.3;fg.push(vegLobe(1.35+(k%2)*.2,Math.cos(a)*1.9,3.9+(k%3)*.3,Math.sin(a)*1.9,1,22+k,k%2?lf:lf2,.6))}
+  G.fig=[mergeGeoms(fg),G.fig[1]];
+  G.lush=1;VEG.geo=G;return G};
+
+/* ---------- mist: soft cloud banks hanging on the high ridges, lit gold at the ends of the day, thicker when it's cloudy ---------- */
+function lushBuildMist(SC){if(LUSH.mist){SC.remove(LUSH.mist)}const rs=seeded('lmist'),pos=[],sz=[],sd=[];
+  for(const R of RANGES){const P=R.xy;for(let k=0;k<P.length-1;k++){const ax=P[k][0],az=P[k][1],sx=P[k+1][0]-ax,sz2=P[k+1][1]-az,l=Math.hypot(sx,sz2);
+    for(let d=0;d<l;d+=70+rs()*60){const u=d/l,off=(rs()-.5)*R.w*.35,nx=-sz2/l,nz=sx/l,x=ax+sx*u+nx*off,z=az+sz2*u+nz*off,h=islH(x,z),H=lerp(P[k][2],P[k+1][2],u);if(h<H*.45)continue;
+      pos.push(x,h+lerp(-30,70,rs())+H*.08,z);sz.push(160+rs()*260);sd.push(rs()*100)}}}
+  const n=pos.length/3,g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(pos),3));g.setAttribute('iS',new THREE.InstancedBufferAttribute(new Float32Array(sz),1));g.setAttribute('iD',new THREE.InstancedBufferAttribute(new Float32Array(sd),1));g.instanceCount=n;
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,
+    uniforms:{uT:{value:0},uOp:{value:.5},uLit:{value:new THREE.Color(1,1,1)},uShd:{value:new THREE.Color(.6,.65,.7)},uSun:LUSH.uSun,uFogC:{value:new THREE.Color()},uFF:{value:12000}},
+    vertexShader:`attribute vec3 iP;attribute float iS,iD;varying vec2 vU;varying float vD,vS,vF;uniform float uT;
+      void main(){vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+        vec3 c=iP+vec3(sin(uT*.02+iD)*30.,sin(uT*.05+iD*1.7)*6.,cos(uT*.017+iD)*30.);float s=iS*(1.+.08*sin(uT*.1+iD));vec3 w=c+(R*position.x+U*position.y*.55)*s;
+        vU=position.xy;vS=iD;float d=length(cameraPosition-c);vD=smoothstep(60.,420.,d);vF=smoothstep(0.,1.,d/12000.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+    fragmentShader:`uniform float uT,uOp,uFF;uniform vec3 uLit,uShd,uSun,uFogC;varying vec2 vU;varying float vD,vS,vF;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.1+1.3;a*=.5;}return v;}
+      void main(){float r=length(vU);float b=fbm(vU*1.6+vec2(vS,uT*.01));float a=smoothstep(1.,.25,r+.35*(b-.5)*2.);a*=smoothstep(.25,.65,b+.2);
+        float top=clamp(.5+vU.y*.6+(b-.5),0.,1.);vec3 c=mix(uShd,uLit,top);c=mix(c,uFogC,vF*.7);
+        gl_FragColor=vec4(c,a*uOp*vD);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }`});
+  const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=2;mesh.userData.lushKeep=1;SC.add(mesh);LUSH.mist=mesh}
+/* ---------- roadside planting: palms lining the roads, hibiscus and bougainvillea, ti plants and big-leaf taro along the verges, coconut groves behind the beaches ---------- */
+function lushPlantGeos(){if(LUSH.pg)return LUSH.pg;const G={};
+  G.palm=VEG.palmG;G.palmLo=lushPalmGeo(7,2.0,1);
+  {const lo=G.palmLo;}
+  // elephant-ear taro: a clump of big heart-shaped leaves on long stalks
+  const ee=[];const rs=seeded('ear');for(let k=0;k<9;k++){const a=k/9*TAU+rs()*.4,L=.8+rs()*.6,st=new THREE.CylinderGeometry(.025,.04,L,4);st.translate(0,L/2,0);st.rotateZ(.35+rs()*.3);st.rotateY(a);st.userData.col=[.45,.62,.3];ee.push(st);
+    const lf=new THREE.CircleGeometry(.55+rs()*.3,9);const P=lf.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);P.setXYZ(i,x*.8,y+(y>0?Math.abs(x)*.5:0),-(x*x)*.25)}lf.rotateX(-1.0);lf.translate(0,.1,.55);lf.rotateY(a+Math.PI/2);const tip=Math.sin(.35)*L;lf.translate(Math.cos(a)*tip*.9,L*.9,-Math.sin(a)*tip*.9);lf.userData.col=k%2?[.36,.66,.25]:[.3,.58,.22];ee.push(lf)}
+  G.ear=mergeGeoms(ee);
+  // ti plant: slim canes topped with fans of glossy strap leaves (green or deep red)
+  const ti=(red)=>{const p=[];for(let c=0;c<3;c++){const h=1.1+c*.35,cx=(c-1)*.18,cn=new THREE.CylinderGeometry(.03,.04,h,4);cn.translate(cx,h/2,0);cn.userData.col=[.4,.32,.25];p.push(cn);
+    for(let k=0;k<9;k++){const l=new THREE.PlaneGeometry(.16,.9,1,3),P=l.attributes.position;for(let i=0;i<P.count;i++){const v=(P.getY(i)+.45)/.9;P.setXYZ(i,P.getX(i)*Math.sin(Math.PI*Math.min(1,v*1.1)),v*.85,-v*v*.35)}l.rotateX(-.5-(k%3)*.25);l.rotateY(k/9*TAU+c);l.translate(cx,h,0);l.userData.col=red?(k%2?[.55,.08,.14]:[.42,.06,.12]):(k%2?[.3,.6,.2]:[.25,.5,.18]);p.push(l)}}return mergeGeoms(p)};
+  G.ti=ti(false);G.tiR=ti(true);
+  const vg=vegGeos();G.hib=vg.wattle[0];G.bou=vg.brush[0];G.shrub=vg.shrub[0];
+  LUSH.pg=G;return G}
+function lushBuildPlants(SC){if(LUSH.road){for(const c of LUSH.road.chunks)for(const m of c.ms)SC.remove(m);for(const m of LUSH.road.far)SC.remove(m)}const G=lushPlantGeos(),CH=400,NC=Math.ceil(ISL.half*2/CH),B=new Map(),rs=seeded('lroad');let NP=0;
+  const put=(kind,x,y,z,s,ry,tilt)=>{const k=Math.floor((x+ISL.half)/CH)+Math.floor((z+ISL.half)/CH)*NC;let b=B.get(k);if(!b)B.set(k,b={});(b[kind]=b[kind]||[]).push([x,y,z,s,ry,tilt||0])};
+  LUSH.dbg={road:0,town:0,cp:0,near:0,other:0};const okAt=(x,z,pad,road)=>{if(islTownW(x,z)>.01){LUSH.dbg.town++;return false}for(const cp of ISL.cps)if(Math.abs(cp.cx-x)<400&&Math.abs(cp.cz-z)<400&&islCPout(x,z,cp)<pad+3)return false;
+    if(LAKE.e!=null&&Math.hypot(x-LAKE.x,z-LAKE.z)<islLakeR(x,z)+2)return false;for(const f of (ISL.farms||[]))if(Math.abs(f.x-x)<400&&Math.abs(f.z-z)<400&&stFarmIn(f,x,z,pad))return false;
+    const q=islNear(x,z);if(!q)return true;if(road&&q.r!==road){LUSH.dbg.other++;return false}if(Math.abs(q.d)-q.r.hw<=pad){LUSH.dbg.near++;return false}return true};
+  // along the roads
+  for(const r of ISL.roads){if(r.kind==='town')continue;const N=r.N,S=r.S,dirt=r.kind==='dirt';let next=rs()*20,nextF=rs()*8;
+    for(let i=1;i<N;i++){const s0=S[i];if(s0<next&&s0<nextF)continue;const x=r.P[i*2],z=r.P[i*2+1],tx=r.T[i*2],tz=r.T[i*2+1],nx=-tz,nz=tx;
+      const grove=vfbm(x*.004+2,z*.004,2);// stretches of avenue, stretches of open verge
+      if(s0>=next){next=s0+(grove>.3?13+rs()*5:40+rs()*30);if(!dirt||rs()<.5)for(const sd of [-1,1]){if(rs()<.08)continue;const o=r.hw+(dirt?3.5:6)+rs()*2.5,px=x+nx*o*sd,pz=z+nz*o*sd;if(!okAt(px,pz,4.5,r))continue;const h=islH(px,pz);if(h<1.3||Math.abs(h-r.E[Math.min(i,r.E.length-1)])>4)continue;
+        put('palm',px,h-.2,pz,.8+rs()*.45,rs()*TAU,(rs()-.5)*.16);stObstCircle(px,pz,.35);NP++;LUSH.dbg.road++}}
+      if(s0>=nextF){nextF=s0+5+rs()*9;const sd=rs()<.5?-1:1,o=r.hw+3+rs()*5,px=x+nx*o*sd+tx*(rs()-.5)*4,pz=z+nz*o*sd+tz*(rs()-.5)*4;if(!okAt(px,pz,2.2,r))continue;const h=islH(px,pz);if(h<1.3)continue;
+        const u=rs(),kind=u<.28?'hib':u<.46?'bou':u<.62?'ear':u<.74?'ti':u<.82?'tiR':'shrub';put(kind,px,h-.08,pz,kind==='ear'?1+rs()*.7:kind==='hib'||kind==='bou'?.8+rs()*.7:.8+rs()*.5,rs()*TAU);
+        if(kind==='hib'||kind==='bou'||kind==='ear')for(let j=0;j<2;j++){const qx=px+(rs()-.5)*3.5,qz=pz+(rs()-.5)*3.5;if(okAt(qx,qz,2,r))put(rs()<.5?kind:'shrub',qx,islH(qx,qz)-.08,qz,.6+rs()*.6,rs()*TAU)}}}}
+  // coconut groves on the flat ground behind the beaches
+  for(let k=0;k<9000;k++){const th=k/9000*TAU+rs()*.0006,rc=islCoastR(th),g=vfbm(Math.cos(th)*rc*.004,Math.sin(th)*rc*.004+5,2);if(g<.42||rs()<.35)continue;
+    const r=rc-18-rs()*rs()*90,x=Math.cos(th)*r,z=Math.sin(th)*r,h=islH(x,z);if(h<1.6||h>16)continue;const sl=Math.abs(islH(x+3,z)-h)+Math.abs(islH(x,z+3)-h);if(sl>2.4)continue;if(!okAt(x,z,5))continue;
+    put('palm',x,h-.2,z,.75+rs()*.55,rs()*TAU,(rs()-.5)*.3);stObstCircle(x,z,.35);NP++;if(rs()<.4){const qx=x+(rs()-.5)*6,qz=z+(rs()-.5)*6;if(okAt(qx,qz,3))put(rs()<.5?'ear':'shrub',qx,islH(qx,qz)-.08,qz,.7+rs()*.6,rs()*TAU)}}
+  // palms and taro round the lake shore
+  if(LAKE.e!=null)for(let k=0;k<160;k++){const a=k/160*TAU,rr=islLakeR(LAKE.x+Math.cos(a)*10,LAKE.z+Math.sin(a)*10)+4+rs()*14,x=LAKE.x+Math.cos(a)*rr,z=LAKE.z+Math.sin(a)*rr;if(!okAt(x,z,3))continue;const h=islH(x,z);if(h<LAKE.e+.2)continue;
+    if(rs()<.45){put('palm',x,h-.2,z,.7+rs()*.5,rs()*TAU,(rs()-.5)*.5);stObstCircle(x,z,.35)}else put(rs()<.6?'ear':'hib',x,h-.08,z,.9+rs()*.6,rs()*TAU)}
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide});vegSway(mat,'lushp',.014);mat.envMapIntensity=.2;
+  const distCull=(m,key,a,b)=>{const prev=m.onBeforeCompile;m.customProgramCacheKey=()=>'lushdc-'+key;m.onBeforeCompile=(sh,rd)=>{prev(sh,rd);sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`#ifdef USE_INSTANCING
+    {vec3 ip=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz;float dd=distance(ip.xz,cameraPosition.xz);if(dd<${a.toFixed(1)}||dd>${b.toFixed(1)})transformed=vec3(0.);}
+    #endif
+    #include <project_vertex>`)};m.needsUpdate=true;return m};
+  const mkM=k=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide});vegSway(m,k,.014);m.envMapIntensity=.2;return m};
+  const matN=distCull(mkM('lpn'),'pn',0,520),matF=distCull(mkM('lpf'),'pf',520,6000);
+  const m4=new THREE.Matrix4(),qq=new THREE.Quaternion(),e=new THREE.Euler(),sv=new THREE.Vector3(),pv=new THREE.Vector3(),chunks=[],FAR=[];
+  for(const [key,b] of B){const ci=key%NC,cj=Math.floor(key/NC),ch={x:-ISL.half+(ci+.5)*CH,z:-ISL.half+(cj+.5)*CH,ms:[]};
+    for(const kind in b){const L=b[kind];const mk=(geo0,role)=>{const geo=new THREE.BufferGeometry();for(const a in geo0.attributes)geo.setAttribute(a,geo0.attributes[a]);if(geo0.index)geo.setIndex(geo0.index);geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(ch.x,40,ch.z),CH*.75+30);const im=new THREE.InstancedMesh(geo,kind==='palm'?matN:mat,L.length);L.forEach((t,k)=>{e.set(t[5],t[4],kind==='palm'?t[5]*.5:0);qq.setFromEuler(e);sv.set(t[3],t[3]*(kind==='palm'?1+((k*7)%5)*.06:1),t[3]);pv.set(t[0],t[1],t[2]);m4.compose(pv,qq,sv);im.setMatrixAt(k,m4)});
+        im.userData={kind,role,lushKeep:1};im.receiveShadow=true;im.visible=false;SC.add(im);ch.ms.push(im)};
+      if(kind==='palm'){mk(G.palm,'near');FAR.push(...L)}else mk(G[kind],'near')}
+    chunks.push(ch)}
+  // every palm on the island in one cheap mesh for the distance (the near chunks draw the detailed ones)
+  const FS=2000,FB=new Map();for(const t of FAR){const k=Math.floor((t[0]+ISL.half)/FS)+'_'+Math.floor((t[2]+ISL.half)/FS);let L=FB.get(k);if(!L)FB.set(k,L=[]);L.push(t)}const far=[];
+  for(const [k,L] of FB){let x=0,z=0;for(const t of L){x+=t[0];z+=t[2]}x/=L.length;z/=L.length;let r=0;for(const t of L)r=Math.max(r,Math.hypot(t[0]-x,t[2]-z));
+    const geo=new THREE.BufferGeometry();for(const a in G.palmLo.attributes)geo.setAttribute(a,G.palmLo.attributes[a]);geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(x,30,z),r+40);
+    const im=new THREE.InstancedMesh(geo,matF,L.length);L.forEach((t,k)=>{e.set(t[5],t[4],t[5]*.5);qq.setFromEuler(e);sv.set(t[3],t[3],t[3]);pv.set(t[0],t[1],t[2]);m4.compose(pv,qq,sv);im.setMatrixAt(k,m4)});im.receiveShadow=false;im.userData.lushKeep=1;SC.add(im);far.push(im)}
+  LUSH.road={chunks,n:NP,far,nFar:FAR.length};LUSH.visT=0}
+function lushPlantTick(dt){const R=LUSH.road;if(!R)return;if((LUSH.visT-=dt)>0)return;LUSH.visT=.35;const cx=camera.position.x,cz=camera.position.z;
+  for(const ch of R.chunks){const d=Math.hypot(ch.x-cx,ch.z-cz);for(const m of ch.ms){const k=m.userData.kind,role=m.userData.role;
+    if(k==='palm'){m.visible=d<810;m.castShadow=d<400}else m.visible=d<(k==='hib'||k==='bou'?900:600)}}}
+const _lushBuildVeg=stBuildVeg;
+stBuildVeg=function(SC){_lushBuildVeg(SC);try{lushBuildPlants(SC);lushBuildMist(SC)}catch(e){console.error('lush plants',e)}};
+
+/* ---------- Crystal Lake: still green water mirroring the jungle and the ridges (a cube snapshot from the lake, refreshed as the light changes) ---------- */
+function lushLake(){const L=ST.lakeMesh;if(!L||LUSH.lake)return;const rt=new THREE.WebGLCubeRenderTarget(256,{type:THREE.HalfFloatType}),cc=new THREE.CubeCamera(2,16000,rt);cc.position.set(LAKE.x,LAKE.e+6,LAKE.z);
+  const nt=stTex(256,256,(g,w,h)=>{const id=g.createImageData(w,h),H=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let v=0,a=1,f=1/32;for(let o=0;o<4;o++){v+=a*(Math.sin((i*f+Math.sin(j*f*1.3+o)*.7)*TAU)+Math.sin((j*f+Math.sin(i*f*1.1+o*2)*.6)*TAU));a*=.5;f*=2}H[j*w+i]=v}
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=H[j*w+(i+1)%w]-H[j*w+(i-1+w)%w],dy=H[((j+1)%h)*w+i]-H[((j-1+h)%h)*w+i],k=(j*w+i)*4;id.data[k]=128+dx*22;id.data[k+1]=128+dy*22;id.data[k+2]=255;id.data[k+3]=255}g.putImageData(id,0,0)},true);
+  nt.wrapS=nt.wrapT=THREE.RepeatWrapping;nt.repeat.set(60,60);nt.encoding=THREE.LinearEncoding;
+  const m=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uEnv:{value:rt.texture},uT:{value:0},uSun:LUSH.uSun,uSunC:{value:new THREE.Color()},uFogC:{value:new THREE.Color()},uFN:{value:500},uFF:{value:12000}},
+    vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`uniform samplerCube uEnv;uniform float uT,uFN,uFF;uniform vec3 uSun,uSunC,uFogC;varying vec3 vW;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float rip(vec2 p){return n(p*.35+vec2(uT*.05,uT*.03))*.6+n(p*1.1-vec2(uT*.08,-uT*.05))*.4;}
+      void main(){vec2 q=vW.xz;float dist=length(cameraPosition-vW);float e=.2,k=mix(.01,.004,smoothstep(20.,400.,dist));
+        float r0=rip(q),rx=rip(q+vec2(e,0.)),rz=rip(q+vec2(0.,e));vec3 N=normalize(vec3((r0-rx)/e*k*4.,1.,(r0-rz)/e*k*4.));
+        vec3 V=normalize(cameraPosition-vW);vec3 R=reflect(-V,N);R.y=abs(R.y);vec3 env=textureCube(uEnv,vec3(-R.x,R.y,R.z)).rgb;
+        float fr=.08+.92*pow(1.-max(dot(N,V),0.),4.);
+        vec3 body=vec3(.02,.08,.05);vec3 col=mix(body,env*vec3(.85,1.,.9)*1.25,clamp(.6+fr*.4,0.,1.));
+        vec3 H=normalize(V+uSun);col+=uSunC*pow(max(dot(N,H),0.),500.)*1.5;
+        col=mix(col,uFogC,smoothstep(uFN,uFF,dist));gl_FragColor=vec4(col,1.);
+        #include <encodings_fragment>
+      }`});
+L.material=m;LUSH.lake={rt,cc,m,t:0,light:-1}}
+function lushLakeTick(dt){const K=LUSH.lake;if(!K)return;K.t-=dt;{const U=K.m.uniforms;U.uT.value=LUSH.t;U.uSunC.value.copy(ENV.sun);U.uFogC.value.copy(ST.scene.fog.color);U.uFN.value=ST.scene.fog.near;U.uFF.value=ST.scene.fog.far}const d=Math.hypot(camera.position.x-LAKE.x,camera.position.z-LAKE.z);
+  if(d>2500||(K.t>0&&Math.abs(ENV.light-K.light)<.05))return;K.t=40;K.light=ENV.light;const L=ST.lakeMesh,vis=L.visible;L.visible=false;const mv=LUSH.mist&&LUSH.mist.visible;
+  try{K.cc.update(renderer,ST.scene)}catch(e){console.error(e)}L.visible=vis}
+
+/* ---------- the camera now sees right across the island; small things (houses, props, people, fences) still stop at the old 2.6 km so the load stays the same ---------- */
+const lushV=new THREE.Vector3();
+function lushFarCull(){const SC=ST.scene;if(!SC)return;const keep=LUSH.keep||(LUSH.keep=new WeakSet());if(!LUSH.keepT||LUSH.keepT<performance.now()-5000){LUSH.keepT=performance.now();for(const m of TER.coarse)keep.add(m);for(const m of TER.fine.values())keep.add(m);for(const ch of VEG.chunks)for(const m of ch.ms)keep.add(m);if(ST.water)keep.add(ST.water);if(ST.sky)keep.add(ST.sky);if(ST.lakeMesh)keep.add(ST.lakeMesh)}
+  const cx=camera.position.x,cz=camera.position.z,R=2600;
+  SC.traverse(o=>{if(!(o.isMesh||o.isLine)||o.isInstancedMesh)return;if(keep.has(o)||o.userData.lushKeep)return;const g=o.geometry;if(!g)return;if(!g.boundingSphere){try{g.computeBoundingSphere()}catch(e){return}}const bs=g.boundingSphere;if(!bs||bs.radius>1400)return;
+    lushV.copy(bs.center).applyMatrix4(o.matrixWorld);const far=Math.hypot(lushV.x-cx,lushV.z-cz)-bs.radius>R;
+    if(far){if(!o.userData.lushFar&&o.layers.mask===1){o.userData.lushFar=1;o.layers.set(6)}}else if(o.userData.lushFar){o.userData.lushFar=0;o.layers.set(0)}})}
+/* ---------- per frame: clear air (mountains visible across the island), aerial blue haze, the sky material, camera reach ---------- */
+const lushFogC=new THREE.Color(),lushHaze=lushL('#9fc2dc');
+const _lushEnvTick=envStoryTick;
+envStoryTick=function(dt){_lushEnvTick(dt);if(!LUSH.on||!ST.scene)return;const SC=ST.scene,n=ENV.night,rn=ENV.rain,t=((ENV.tod%24)+24)%24;
+  const gold=Math.max(0,1-Math.abs(t-18.6)/1.3)+Math.max(0,1-Math.abs(t-6.2)/1.1);LUSH.gold=clamp(gold,0,1)*(1-rn*.7);
+  if(ST.sky&&ST.sky.material!==LUSH.skyMat)ST.sky.material=LUSH.skyMat;const U=LUSH.skyMat.uniforms;U.uSunC.value.copy(ENV.sun);U.uGold.value=LUSH.gold;U.uNight.value=n;U.uRain.value=rn;U.uCloud.value=Math.max(skyMat.uniforms.uCloud.value,.25+ENV.cl*.6);
+  lushFogC.copy(ENV.hor).lerp(lushHaze,.45*(1-n)*(1-LUSH.gold*.6)).lerp(ENV.fog,rn*.8+n*.6);SC.fog.color.copy(lushFogC);
+  const fn=lerp(500,70,rn)*lerp(1,.5,n),ff=lerp(12000,900,rn)*lerp(1,.45,n);SC.fog.near=fn;SC.fog.far=ff;ST.waterU.uFN.value=fn;ST.waterU.uFF.value=ff;if(ST.waveMat){ST.waveMat.uniforms.uFN.value=fn;ST.waveMat.uniforms.uFF.value=ff}
+  LUSH.uSun.value.copy(ENV.dir);
+  // warmer, stronger sun and a green bounce from the jungle
+  ST.hemi.groundColor.setRGB(.05,.09,.03);ST.hemi.intensity=ENV.hemiI*(.8+.35*LUSH.gold);ST.sun.intensity=ENV.sunI*1.15;
+  lushTick(dt)};
+const _lushRender=renderFrame;
+renderFrame=function(now){const st=G.mode==='story'&&ST.scene&&LUSH.on,far=st?16000:2500,near=st?.2:.1;if(camera.far!==far||camera.near!==near){camera.far=far;camera.near=near;camera.updateProjectionMatrix()}
+  if(POST&&POST.comp){const U=POST.comp.uniforms;U.uSat.value=st?1.1:1;U.uCon.value=st?.08:0;U.uWarm.value=st?LUSH.gold||0:0}
+  const I=renderer.info;I.autoReset=false;I.reset();_lushRender(now);LUSH.info={calls:I.render.calls,tri:I.render.triangles};I.autoReset=true};
+function lushTick(dt){LUSH.t+=dt;lushPlantTick(dt);if((LUSH.cullT=(LUSH.cullT||0)-dt)<0){LUSH.cullT=.5;lushFarCull()}lushLake();lushLakeTick(dt);
+  if(LUSH.mist){const U=LUSH.mist.material.uniforms,n=ENV.night,g=LUSH.gold||0;U.uT.value=LUSH.t;U.uOp.value=(.42+ENV.cl*.4)*(1-n*.5);U.uLit.value.setRGB(1,1,1).lerp(ENV.sun,.35+g*.4).multiplyScalar(lerp(1.05,.18,n));U.uShd.value.copy(ENV.hor).lerp(lushHaze,.4).multiplyScalar(lerp(.78,.12,n));U.uFogC.value.copy(ST.scene.fog.color)}if((LUSH.envT=(LUSH.envT||0)-dt)<0){LUSH.envT=2;if(TER.mat)TER.mat.envMapIntensity=TER.cmat.envMapIntensity=.12;for(const ch of VEG.chunks)for(const m of ch.ms)if(m.material&&m.material.isMeshStandardMaterial)m.material.envMapIntensity=.2}}
+window.__lush={lushJungle,islCoastR,islRoadR,islRangeH,islN,RANGES,ENV,ENV_KEYS,LAKE,TER,VEG,stTerrTick,LUSH,camera};
+
+/*/LUSH-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
