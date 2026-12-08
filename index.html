@@ -863,7 +863,7 @@ body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #s
   <div class="sh" id="stSpeed"><b id="stSpd">0</b><small id="stUnit">km/h</small><i id="stGearI">D1</i></div>
   <div class="sh" id="stPrompt" hidden></div>
   <div class="sh" id="stCop" hidden>🚔 Pulled over by Island Patrol <b>12s</b><span></span></div>
-  <div class="sh" id="stHelp"><kbd>W</kbd>go <kbd>S</kbd>brake / reverse <kbd>A</kbd><kbd>D</kbd>steer <kbd>Space</kbd>handbrake<br><kbd>E</kbd>park and surf <kbd>H</kbd>horn <kbd>L</kbd>lights <kbd>V</kbd>camera <kbd>C</kbd>look back · drag to look around<br><kbd>Esc</kbd>pause <kbd>Tab</kbd>phone: swell, map, keys · keep left!</div>
+  <div class="sh" id="stHelp"><kbd>W</kbd>go <kbd>S</kbd>brake / reverse <kbd>A</kbd><kbd>D</kbd>steer <kbd>Space</kbd>handbrake<br><kbd>E</kbd>park and surf <kbd>H</kbd>horn <kbd>L</kbd>lights <kbd>R</kbd>back on road <kbd>V</kbd>camera <kbd>C</kbd>look back · drag to look around<br><kbd>Esc</kbd>pause <kbd>Tab</kbd>phone: swell, map, keys · keep left!</div>
   <div id="stTp" hidden><div class="tpcard" role="dialog" aria-label="Go to"><button type="button" class="tpx" aria-label="Close">✕</button><div class="tpi"></div><div class="tpn"></div><div class="tps"></div><button type="button" class="tpgo">✨ Teleport <span class="tpcost"><b>100</b> 🐚</span></button><button type="button" class="tpdrive">🚐 Drive there</button><div class="tpnote"></div></div></div>  <div class="sh" id="stPhone" hidden><div class="pnotch"></div><div class="ptop"><span>Driftwood</span><button type="button" class="pclose" aria-label="Close phone">✕</button></div><div class="ptabs"><button type="button" data-t="swell">🌊 Swell</button><button type="button" data-t="map">🗺️ Map</button><button type="button" data-t="keys">⌨️ Keys</button></div><div class="pbody"></div><div class="pfoot">Tab closes · ← → switch apps · 1–9 pick</div></div>
   <div class="sh" id="stBanner" style="background:none;box-shadow:none;backdrop-filter:none"><b></b><span></span></div>
 </div>
@@ -4128,7 +4128,16 @@ function islFixOverlaps(){const rank=R=>R.kind==='town'?0:R===ISL.R0?1:R.kind===
   for(let pass=0;pass<2;pass++)for(const B of ISL.roads){const rb=rank(B),tgt=new Float32Array(B.N),wt=new Float32Array(B.N);let any=false;
     for(let i=0;i<B.N;i++){const A=islNearAll(B.P[2*i],B.P[2*i+1]);let bw=0,be=0;for(let k=0;k<A.n;k++){const q=A[k],R=q.r;if(R===B)continue;const ra=rank(R);if(ra>rb||(ra===rb&&R.id>B.id))continue;
         const D=R.hw+B.hw+5,w=1-smooth(D,D+40,Math.abs(q.d));if(w>bw&&Math.abs(q.e-B.E[i])>.15){bw=w;be=q.e}}if(bw>0){tgt[i]=be;wt[i]=bw;any=true}}
-    if(any)for(let i=0;i<B.N;i++)if(wt[i]>0)B.E[i]=lerp(B.E[i],tgt[i],wt[i])}}
+    if(any)for(let i=0;i<B.N;i++)if(wt[i]>0)B.E[i]=lerp(B.E[i],tgt[i],wt[i])}
+  islGradeLimit(rank)}
+// no sudden steps in a road's surface: where a road meets a flatter one (town grid, the coast road) the old blend could drop it metres in one stride and launch the van.
+// Points that sit on a higher-ranked road stay put; everything else is clamped to a 20% grade from both directions and then eased so the ramp is smooth.
+function islGradeLimit(rank){const G=.2;for(const B of ISL.roads){if(!B.P||B.kind==='town'||B.N<3)continue;const rb=rank(B),N=B.N,E=B.E,lock=new Uint8Array(N),ds=new Float32Array(N);
+    for(let i=0;i<N;i++){if(i<N-1)ds[i]=Math.hypot(B.P[2*i+2]-B.P[2*i],B.P[2*i+3]-B.P[2*i+1])||1;const A=islNearAll(B.P[2*i],B.P[2*i+1]);for(let k=0;k<A.n;k++){const q=A[k],R=q.r;if(R===B)continue;const ra=rank(R);if(ra>rb||(ra===rb&&R.id>B.id))continue;if(Math.abs(q.d)<R.hw+B.hw*.5){lock[i]=1;break}}}
+    const bad=()=>{for(let i=0;i<N-1;i++)if(Math.abs(E[i+1]-E[i])>G*ds[i]+.02)return true;return false};if(!bad())continue;const E0=Float32Array.from(E);
+    for(let it=0;it<4;it++){for(let i=1;i<N;i++)if(!lock[i])E[i]=clamp(E[i],E[i-1]-G*ds[i-1],E[i-1]+G*ds[i-1]);for(let i=N-2;i>=0;i--)if(!lock[i])E[i]=clamp(E[i],E[i+1]-G*ds[i],E[i+1]+G*ds[i])}
+    // ease the changed stretch (a few passes of neighbour averaging, never touching locked points)
+    for(let it=0;it<6;it++)for(let i=1;i<N-1;i++)if(!lock[i]&&Math.abs(E[i]-E0[i])>.01)E[i]=(E[i-1]+E[i]*2+E[i+1])/4}}
 // nearest point on any road centre line: the road, arc length s, signed offset d (+ toward the sea on the coast road) and the road height e
 const islQ={r:null,i:0,s:0,d:0,e:0,tx:0,tz:1};
 // every road near a point, each with its own closest point (so a road with sparse points next to a busy one is never missed)
@@ -4152,7 +4161,10 @@ function islH(x,z){let h=islN(x,z);const A=islNearAll(x,z),ord=[];for(let k=0;k<
 // what the wheels sit on: a road, a car park, or the ground
 function islSurf(x,z){const q=islNear(x,z);if(q&&Math.abs(q.d)<q.r.hw)return q.e+.04*(1-Math.abs(q.d)/q.r.hw);
   for(const cp of ISL.cps)if(islCPout(x,z,cp)<=0)return cp.e
-  return typeof TER!=='undefined'&&TER.fine.size?stGroundY(x,z):islH(x,z)}
+  if(typeof TER==='undefined'||!TER.fine.size)return islH(x,z);
+  // just off the edge the coarse terrain mesh can sit a step above or below the tarmac: ride the exact shoulder there and ease onto the mesh, so there is never a kerb to get stuck on
+  const od=q?Math.abs(q.d)-q.r.hw:99;if(od<7){const hx=islH(x,z);return od<3.5?hx:lerp(hx,stGroundY(x,z),smooth(3.5,7,od))}
+  return stGroundY(x,z)}
 function stTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
 function noiseFill(g,w,h,base,amt,sp){g.fillStyle=base;g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const v=(Math.random()-.5)*amt+(Math.random()<(sp||0)?-amt:0);d[i]+=v;d[i+1]+=v;d[i+2]+=v}g.putImageData(id,0,0)}
 
@@ -5310,17 +5322,23 @@ function stDrive(dt){const V=ST.V,cine=!!ST.cine,VS=stVS();
   // rolling drag by surface, and gravity on slopes (the old camper struggles up steep paddocks; past ~35 degrees the tyres just spin)
   const SD={road:0,pad:0,dirt:.35,gravel:.45,grass:.75,sand:2.1,water:4.5}[ST.surface]||0;
   if(Math.abs(V.v)>.05)a-=Math.sign(V.v)*(.16+.00085*V.v*V.v+SD*VS.off+(ST.surface==='water'?V.v*V.v*.02:0));
-  if(!V.air){const sl=Math.sin(V.pitch||0);a-=9.8*sl*(onRoad?.55:.9);if(sl>.58&&V.v>-1)a-=4}
+  if(!V.air){const sl=Math.sin(V.pitch||0);a-=9.8*sl*(onRoad?.55:.6);if(sl>.82&&V.v>-1)a-=3}
   if(V.air)a=0;
   const v0=V.v;V.v+=a*dt;if(v0>0&&V.v<0&&!thr)V.v=0;if(v0<0&&V.v>0&&!brk)V.v=0;if(!thr&&!brk&&Math.abs(V.v)<.08)V.v=0;
   if(V.v>VS.cap)V.v=VS.cap;V.acc=lerp(V.acc,(V.v-v0)/Math.max(dt,1e-3),1-Math.exp(-dt*6));
   const yr=V.air?0:V.v/VS.wb*Math.tan(V.steer)*(ST.surface==='sand'||ST.surface==='water'?.8:1);V.yaw+=yr*dt;V.lat=lerp(V.lat,V.v*yr,1-Math.exp(-dt*5));
   const nx=V.x+Math.sin(V.yaw)*V.v*dt,nz=V.z+Math.cos(V.yaw)*V.v*dt;
   // drive anywhere: only real things stop you. Walls, trunks, poles and boulders; water deeper than the doors; the guard rails give way
-  const wd=stWaterDepth(nx,nz),hit=Math.abs(V.v)>.01?stVanHit(nx,nz,V.yaw):null;
+  let wd=stWaterDepth(nx,nz),hit=Math.abs(V.v)>.01?stVanHit(nx,nz,V.yaw):null;
+  // already wedged against something (or in deep water)? always let the van move away from it, never trap it
+  if(hit&&stVanHit(V.x,V.z,V.yaw)&&Math.hypot(nx-hit.x,nz-hit.z)>Math.hypot(V.x-hit.x,V.z-hit.z))hit=null;
+  if(wd>1.05&&wd<=stWaterDepth(V.x,V.z)+.01)wd=0;
   if(hit||wd>1.05){if(Math.abs(V.v)>2.5&&ST.t-V.lastHit>.6){V.lastHit=ST.t;stThud(Math.min(1,Math.abs(V.v)/15));V.bump=Math.min(1,Math.abs(V.v)*.05);if(Math.abs(V.v)>9)G.shake=Math.min(.6,Math.abs(V.v)*.02)}
     if(wd>1.05&&!hit&&ST.t-(V.wetT||0)>6){V.wetT=ST.t;toast('🌊','Too deep for the van','Back out with S before the engine floods')}V.v*=hit?-.15:0}
   else{V.x=nx;V.z=nz;if(Math.abs(V.v)>2.5){const rh=stVanHit(nx,nz,V.yaw,true);if(rh&&ST.t-(V.railT||0)>1.2){V.railT=ST.t;stThud(Math.min(1,Math.abs(V.v)/12+.3));V.v*=.62;V.bump=.8;G.shake=Math.min(.5,Math.abs(V.v)*.02);toast('💥','Through the guard rail','That one is going on your insurance')}}}
+  // stuck watch: throttle on but going nowhere (a cliff face, a gully, wedged in scrub) -> offer R to get back on the road
+  if(!cine&&(thr||brk)&&Math.abs(V.v)<.7)V.stuckT=(V.stuckT||0)+dt;else V.stuckT=Math.max(0,(V.stuckT||0)-dt*2);
+  if(V.stuckT>2.2&&ST.t-(V.stuckMsg||-99)>25){V.stuckMsg=ST.t;toast('🛟','Stuck?','Press R to get back on the nearest road')}
   // auto box
   const wr=Math.abs(V.v)/.37,rpmFor=g=>850+wr*ST_GEARS[g-1]*4.1*60/TAU*.6;
   if(V.gear<4&&rpmFor(V.gear)>(thr?3900:2600))V.gear++;else if(V.gear>1&&rpmFor(V.gear)<1500)V.gear--;if(V.v<1)V.gear=1;
@@ -5332,7 +5350,8 @@ function stPoseVan(dt,snap){const V=ST.V,van=ST.van,ud=van.userData,s=Math.sin(V
   const ty=(fl+fr+rl+rr)/4,tp=Math.atan2((fl+fr)-(rl+rr),2*2.9),tr=Math.atan2((fl+rl)-(fr+rr),2*1.76);
   if(snap){V.y=ty;V.vy=0;V.pitch=tp;V.roll=tr;V.air=false}else{const k=1-Math.exp(-dt*14);
     // airborne off a crest or a cliff: fall under gravity and land with a thump
-    if(V.air||ty<V.y-.7){if(!V.air){V.air=true;V.vy=Math.min(V.vy,0)}V.vy-=9.8*dt;V.y+=V.vy*dt;if(V.y<=ty){const imp=-V.vy;V.y=ty;V.vy=0;V.air=false;if(imp>3.5){stThud(Math.min(1,imp/14));V.bump=Math.min(1,imp*.08);G.shake=Math.min(.8,imp*.04);V.v*=imp>12?.4:.85}}}
+    // tarmac keeps the tyres planted over normal crests and dips; only real drops launch you
+    const tar=stTarD(V.x,V.z)<.3;if(V.air||ty<V.y-(tar?1.8:.7)){if(!V.air){V.air=true;V.vy=Math.min(V.vy,0)}V.vy-=9.8*dt;V.y+=V.vy*dt;if(V.y<=ty){const imp=-V.vy;V.y=ty;V.vy=0;V.air=false;if(imp>3.5){stThud(Math.min(1,imp/14));V.bump=Math.min(1,imp*.08);G.shake=Math.min(.8,imp*.04);if(imp>(tar?7:5))V.v*=imp>12?.45:.88}}}
     else{V.vy+=((ty-V.y)*160-V.vy*18)*dt;V.y+=V.vy*dt;if(ty>V.y+.6)V.y=ty}
     V.pitch=lerp(V.pitch,tp-clamp(V.acc,-8,6)*.006,k);V.roll=lerp(V.roll,tr+clamp(V.lat,-9,9)*.011,k)}
   van.position.set(V.x,V.y+(V.bump?(Math.random()-.5)*V.bump*.05:0),V.z);van.rotation.set(-V.pitch,V.yaw,V.roll,'YXZ');
@@ -5479,11 +5498,17 @@ function storyTick(dt){ST.t+=dt;if(ROOM.on)stRoomTick(dt);if(!G.paused||ROOM.on)
   ST.water.position.set(camera.position.x,0,camera.position.z);ST.sky.position.copy(camera.position);
   const P=ST.van.position;ST.sun.position.copy(P).addScaledVector(SUN_DIR,150);ST.sun.target.position.copy(P);ST.sun.target.updateMatrixWorld();
   stAudioTick();stHud()}
+// R: tow back to the nearest road, facing the way you were heading
+function stRescue(){if(ST.cine||G.walk||ST.boat||ST.lock||GAR_OPEN())return;const V=ST.V;let q=islNear(V.x,V.z),best=null;
+  if(q)best={r:q.r,i:q.i};else{let bd=1e18;for(const R of ISL.roads){if(!R.P)continue;for(let i=0;i<R.N-1;i++){const dx=R.P[2*i]-V.x,dz=R.P[2*i+1]-V.z,dd=dx*dx+dz*dz;if(dd<bd){bd=dd;best={r:R,i}}}}}
+  if(!best)return;const R=best.r,i=Math.min(best.i,R.N-2),x=R.P[2*i],z=R.P[2*i+1],tx=R.P[2*i+2]-x,tz=R.P[2*i+3]-z,l=Math.hypot(tx,tz)||1,fw=Math.sin(V.yaw)*tx+Math.cos(V.yaw)*tz>=0?1:-1;
+  const f=$('stFade');f&&f.classList.add('on');setTimeout(()=>{V.x=x;V.z=z;V.yaw=Math.atan2(tx*fw/l,tz*fw/l);V.v=0;V.steer=0;V.stuckT=0;stPoseVan(0,true);f&&f.classList.remove('on');toast('🛻','Back on the road',R.name||'Nearest road')},300)}
+const GAR_OPEN=()=>{const g=$('stGarage');return !!(g&&!g.hidden)};
 function storyKey(e){const k=e.key.toLowerCase();if(k==='escape'){if(!$('stIntro').hidden){$('stIntroGo').click();return}setPaused(!G.paused);return}
   if(G.paused||e.repeat){if(!e.repeat)keys[k]=true;return}keys[k]=true;
   if(!$('stIntro').hidden){if(k==='enter'||k===' '){e.preventDefault();$('stIntroGo').click()}return}
   if(stPhoneKey(k))return;
-  if(k==='e'||k==='enter')stTryPark();else if(k==='v'){ST.view=ST.view==='cab'?'chase':'cab';ST.camPos.set(0,0,0)}else if(k==='h')stHorn();else if(k==='l')stLights();else if(k==='tab'){e.preventDefault();stPhoneOpen()}}
+  if(k==='e'||k==='enter')stTryPark();else if(k==='v'){ST.view=ST.view==='cab'?'chase':'cab';ST.camPos.set(0,0,0)}else if(k==='h')stHorn();else if(k==='r')stRescue();else if(k==='l')stLights();else if(k==='tab'){e.preventDefault();stPhoneOpen()}}
 // drag to look around the cab (mouse or touch)
 canvas.addEventListener('pointerdown',e=>{if(G.mode!=='story')return;ST.look.drag={x:e.clientX,y:e.clientY,yaw:ST.look.yaw,pitch:ST.look.pitch};canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{const d=ST.look.drag;if(!d||G.mode!=='story')return;ST.look.yaw=clamp(d.yaw-(e.clientX-d.x)*.006,-2.6,2.6);ST.look.pitch=clamp(d.pitch-(e.clientY-d.y)*.004,-.6,.5)});
@@ -6332,7 +6357,7 @@ function stPoolCrowdTick(t){for(const d of CITY.djs){if(!d.p.parent||!d.p.parent
    only real things stop it: houses and shops, tree trunks, poles, big boulders, deep water and slopes too steep to climb.
    Guard rails can be smashed through. Grass, flowers, pebbles, bushes and sticks stream in around you so the ground is never bare. ---------- */
 // obstacles live in a 24 m grid: circles (trunks, poles, rocks) as flat x,z,r runs, boxes (buildings) as oriented rectangles
-function stObstReset(){ST.obC=new Map();ST.obB=new Map();ST.obR=new Map()}
+function stObstReset(){ST.tarC=null;ST.obC=new Map();ST.obB=new Map();ST.obR=new Map()}
 const stOK=(gx,gz)=>gx*100000+gz;
 function stObstCircle(x,z,r,rail){if(!ST.obC)stObstReset();const M=rail?ST.obR:ST.obC,k=stOK(Math.floor(x/24),Math.floor(z/24));let L=M.get(k);if(!L)M.set(k,L=[]);L.push(x,z,r)}
 function stObstBox(x,z,yaw,hx,hz){if(!ST.obC)stObstReset();const b={x,z,c:Math.cos(yaw),s:Math.sin(yaw),hx,hz},R=Math.hypot(hx,hz);
@@ -6340,9 +6365,12 @@ function stObstBox(x,z,yaw,hx,hz){if(!ST.obC)stObstReset();const b={x,z,c:Math.c
 // does a circle of radius r at x,z touch anything solid? returns the thing's centre, or null
 function stObstHit(x,z,r,rail){if(!ST.obC)return null;const gx=Math.floor(x/24),gz=Math.floor(z/24);
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=stOK(gx+a,gz+b);
-    const L=(rail?ST.obR:ST.obC).get(k);if(L)for(let i=0;i<L.length;i+=3){const dx=x-L[i],dz=z-L[i+1],rr=r+L[i+2];if(dx*dx+dz*dz<rr*rr)return{x:L[i],z:L[i+1]}}
-    if(rail)continue;const B=ST.obB.get(k);if(B)for(const o of B){const dx=x-o.x,dz=z-o.z,lx=o.c*dx-o.s*dz,lz=o.s*dx+o.c*dz;if(Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r)return{x:o.x,z:o.z}}}
+    const L=(rail?ST.obR:ST.obC).get(k);if(L)for(let i=0;i<L.length;i+=3){const dx=x-L[i],dz=z-L[i+1];let R0=L[i+2];if(dx*dx+dz*dz>(r+R0)*(r+R0))continue;if(!rail){const td=stTarD(L[i],L[i+1]);if(td<.4)continue;if(R0>.8&&td<R0+.3)R0=Math.max(.3,td-.3)}const rr=r+R0;if(dx*dx+dz*dz<rr*rr)return{x:L[i],z:L[i+1]}}
+    if(rail)continue;const B=ST.obB.get(k);if(B)for(const o of B){const dx=x-o.x,dz=z-o.z,lx=o.c*dx-o.s*dz,lz=o.s*dx+o.c*dz;if(Math.abs(lx)<o.hx+r&&Math.abs(lz)<o.hz+r&&!stOnTar(o.x,o.z))return{x:o.x,z:o.z}}}
   return null}
+// nothing solid ever stands on the asphalt itself: a tree, pole or prop whose centre landed on a road lane is ignored, so roads never stop you dead (guard rails sit just off the edge and still count)
+function stTarD(x,z){const k=Math.round(x*8)+'|'+Math.round(z*8),C=ST.tarC||(ST.tarC=new Map());let v=C.get(k);if(v===undefined){const A=islNearAll(x,z);v=99;for(let j=0;j<A.n;j++)v=Math.min(v,Math.abs(A[j].d)-A[j].r.hw);if(C.size>40000)C.clear();C.set(k,v)}return v}
+function stOnTar(x,z,rail){return !rail&&stTarD(x,z)<.4}
 // the van as three overlapping circles down its length
 function stVanHit(x,z,yaw,rail){const s=Math.sin(yaw),c=Math.cos(yaw);for(const o of [-1.45,0,1.45]){const h=stObstHit(x+s*o,z+c*o,rail?.9:1.02,rail);if(h)return h}return null}
 // what the wheels are on, away from the bitumen
@@ -6718,7 +6746,7 @@ function stGarageDraw(){const el=stGarageEl(),s=stGar(),body=el.querySelector('.
 // prompt when you roll into the yard, and the light bar glowing with the headlights
 function stGarageTick(dt){const cp=ISL.garage;if(cp&&!cp.grp)stGarageBuild();const ud=ST.van&&ST.van.userData;if(ud&&ud.barM)ud.barM.emissiveIntensity=ENV.lights?3:.1}
 function stGaragePrompt(pr){if(!stAtGarage()||ST.cine)return false;pr.innerHTML='';const k=document.createElement('kbd');k.textContent='E';pr.append(k,Math.abs(ST.V.v)<1.5?' Salty Spanner Garage: vehicles, upgrades and paint':' Stop in the yard to visit the garage');const sm=document.createElement('small');sm.textContent='Buy new vehicles · engine, tyres, lift kit, light bar · paint jobs';pr.appendChild(sm);pr.hidden=false;pr.classList.toggle('dim',Math.abs(ST.V.v)>=1.5);return true}
-window.__story.VEH=VEH;window.__story.stGar=stGar;window.__story.stGarageMenu=stGarageMenu;window.__story.stSwapVehicle=stSwapVehicle;window.__story.stVS=stVS;
+window.__story.VEH=VEH;window.__story.stGar=stGar;window.__story.stGarageMenu=stGarageMenu;window.__story.stSwapVehicle=stSwapVehicle;window.__story.stVS=stVS;Object.assign(window.__story,{stVanHit,islSurf,stGroundY,stObstHit,stDrive,stPoseVan,stWaterDepth,islNearAll,stRescue,key:(k,v)=>{keys[k]=v}});
 
 function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=camera.fov=w<h?78:66;camera.updateProjectionMatrix();if(POST){const pr=renderer.getPixelRatio();POST.size(Math.round(w*pr),Math.round(h*pr))}sprayMat.uniforms.uScale.value=h*.9;if(!$('spots').hidden)drawChart()}
 window.addEventListener('resize',resize);
