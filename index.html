@@ -126,7 +126,7 @@ body.artOn #game{background:transparent}
 #chapHud b{font-size:13px;color:var(--sun)}#chapHud .cr{display:flex;gap:6px;align-items:baseline;line-height:1.25}#chapHud .cr.done{opacity:.6;text-decoration:line-through}#chapHud .ck{width:12px;flex:none}
 #stPhone .chRow{display:grid;gap:3px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:5px;font-size:12.5px}#stPhone .chRow.on{box-shadow:inset 0 0 0 2px #ffd166}#stPhone .chRow.locked{opacity:.5}#stPhone .chRow.done{opacity:.75}
 #stPhone .chRow small.ok{opacity:.6;text-decoration:line-through}#stPhone .chBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}#stPhone .chBtns .btn{font-size:11.5px;padding:5px 9px}#stPhone .chCars{display:block;opacity:.8;margin-top:4px}
-/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}</style></head><body>
+/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}#metaBody .crwForm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#metaBody .crwForm .btn.full{flex:1 1 100%}#metaBody .crwTitle{font:400 20px var(--display)}#metaBody .crwForm input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:0;background:rgba(0,0,0,.25);color:#fff;font:700 13px var(--body)}#metaBody .crwForm input.tag{flex:0 0 70px;text-transform:uppercase}#metaBody .crwForm input.code{text-transform:uppercase}#metaBody .crwForm .btn{width:auto;padding:8px 12px;font-size:14px}#metaBody .crwCard{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin:6px 0}#metaBody .crwName{display:flex;align-items:center;gap:8px;font:400 20px var(--display)}#metaBody .crwTag{margin-left:6px;padding:1px 6px;border-radius:6px;background:#7fe3cf;color:#04202b;font:900 10.5px var(--body);vertical-align:middle}#metaBody .crwKick{border:0;padding:0 5px;font-size:11px;background:rgba(255,255,255,.1);color:#fff;border-radius:6px;cursor:pointer;margin-left:6px}#metaBody .crwLeave{width:100%;margin-top:4px;font-size:13px;padding:6px}#metaBody .crwMsg{color:#ffd166}</style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6977,7 +6977,41 @@ const _onTH=retTodayHooks;retTodayHooks=function(p,after){_onTH.apply(this,argum
 const _onRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='dwave'){dwPage(p);return}if(p&&metaTab==='invite'){invPage(p);return}_onRM()};
 if(NET.token&&!SANDBOX){setTimeout(()=>{invUse();invClaim();dwClaim();dwFetch(true)},5000)}
 setInterval(()=>{if(NET.token&&!document.hidden&&!SANDBOX)invClaim()},180000);
-window.__onl={DW,dwSpec,dwStart,dwTries,INV,endRide:c=>endRide(c),SP:()=>SP};
+// ---- crews: up to 4 mates, the crew's score is everyone's best ride this week added up (weekly crew cup) ----
+const CRW={me:undefined,top:null,at:0,claimed:false,msg:''};
+const CRW_ERR={already_in_crew:'You\'re already in a crew. Leave it first.',bad_name:'Crew names are 3 to 16 letters, numbers or spaces.',bad_tag:'Tags are 2 to 4 letters or numbers.',name_taken:'That crew name is taken.',no_crew:'No crew has that code.',crew_full:'That crew already has 4 surfers.',not_captain:'Only the captain can do that.'};
+async function crwFetch(force){if(!NET.token)return;if(!force&&Date.now()-CRW.at<45000)return;CRW.at=Date.now();
+  try{const [me,top]=await Promise.all([rpc('surf_crew_me',{p_token:NET.token}),rpc('surf_crew_top',{p_limit:20})]);CRW.me=me||null;CRW.top=top||[];if(!$('home').hidden)refreshMeta()}catch(e){}}
+async function crwClaim(){if(!NET.token||CRW.claimed)return;CRW.claimed=true;try{const r=await rpc('surf_crew_claim',{p_token:NET.token});
+  if(r&&r.prize>0){save.shells+=r.prize;persist();updateShellHud(true);sfx('shell');toast('👥',r.crew+': #'+r.rank+' of '+r.of+' crews','Last week\'s crew prize: +'+r.prize+' shells');cloudDirty()}}catch(e){CRW.claimed=false}}
+async function crwDo(fn,args){CRW.msg='…';refreshMeta();try{const r=await rpc(fn,Object.assign({p_token:NET.token},args||{}));CRW.msg='';CRW.at=0;await crwFetch(true);return r}
+  catch(e){CRW.msg=CRW_ERR[e.code]||errText(e);refreshMeta();return null}}
+function crwPage(p){p.innerHTML='';onTabsOff();onBack(p);
+  const head=onEl('div','streak');head.append(onEl('span','fl','👥'),onEl('b',null,'Crews'),onEl('small',null,'Team up with up to 4 mates. Your crew score is everyone\'s best ride this week added up, and every member gets the prize. Resets in '+retLeft(retWeekEnd()-Date.now())+'.'));p.appendChild(head);
+  const pr=onEl('div','wkPrizes');for(const [v,tx] of [[400,'1st'],[250,'Top 3'],[100,'Top 10'],[30,'Any crew']]){const c=onEl('div');c.append(onEl('b',null,'+'+v+' 🐚'),onEl('small',null,tx));pr.appendChild(c)}p.appendChild(pr);
+  if(!NET.token){const b=onEl('button','btn gold','Sign in to join a crew');b.type='button';b.addEventListener('click',()=>openAccount());p.appendChild(b);return}
+  if(CRW.me===undefined){p.appendChild(onEl('div','lbl','Loading…'));crwFetch(true);return}crwFetch();
+  if(CRW.msg)p.appendChild(onEl('div','lbl crwMsg',CRW.msg));
+  const C=CRW.me;
+  if(!C){const f=onEl('form','crwForm');const nm=onEl('input');nm.placeholder='Crew name';nm.maxLength=16;const tg=onEl('input');tg.placeholder='TAG';tg.maxLength=4;tg.className='tag';const F=CRW.f||(CRW.f={n:'',t:'',c:''});nm.value=F.n;tg.value=F.t;nm.oninput=()=>F.n=nm.value;tg.oninput=()=>F.t=tg.value;
+      const mk=onEl('button','btn gold full','Make a crew');mk.type='submit';f.append(nm,tg,mk);f.addEventListener('submit',e=>{e.preventDefault();crwDo('surf_crew_create',{p_name:nm.value,p_tag:tg.value})});p.appendChild(f);
+      const j=onEl('form','crwForm');const cd=onEl('input');cd.placeholder='Code';cd.maxLength=5;cd.className='code';cd.value=F.c;cd.oninput=()=>F.c=cd.value;const jb=onEl('button','btn','Join');jb.type='submit';j.append(cd,jb);
+      j.addEventListener('submit',e=>{e.preventDefault();crwDo('surf_crew_join',{p_code:cd.value})});p.appendChild(j)}
+  else{const card=onEl('div','crwCard');const t=onEl('div','crwName');t.append(onEl('span','crwTitle',C.name),onEl('span','crwTag',C.tag));card.appendChild(t);
+      card.appendChild(onEl('div','lbl',(C.rank?'#'+C.rank+' of '+C.of+' crews · ':'')+(+C.score).toLocaleString()+' this week'));
+      const ol=onEl('ol','lb');for(const m of C.members||[]){const li=onEl('li'),n=onEl('span','nm',m.name+(m.captain?' 👑':''));if(isDev(m.name))n.appendChild(devBadge());li.append(onEl('span','rk',m.me?'•':''),n,onEl('span','sc',m.best?(+m.best).toLocaleString():'no ride'));
+        if(C.captain&&!m.me){const k=onEl('button','crwKick','✕');k.type='button';k.title='Remove '+m.name;k.addEventListener('click',()=>{if(confirm('Remove '+m.name+' from the crew?'))crwDo('surf_crew_kick',{p_name:m.name})});n.appendChild(k)}ol.appendChild(li)}card.appendChild(ol);
+      const n=(C.members||[]).length;if(n<4){const row=onEl('div','invLink');row.append(onEl('code',null,'Crew code: '+C.code));const cb=onEl('button','btn gold','Copy code ('+(4-n)+' spot'+(4-n===1?'':'s')+' left)');cb.type='button';
+        cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(C.code);cb.textContent='✓ Copied'}catch(e){prompt('Crew code:',C.code)}});row.appendChild(cb);card.appendChild(row)}
+      const lv=onEl('button','btn ghost crwLeave','Leave crew');lv.type='button';lv.addEventListener('click',()=>{if(confirm('Leave '+C.name+'?'))crwDo('surf_crew_leave')});card.appendChild(lv);p.appendChild(card)}
+  p.appendChild(onEl('div','lbl','Top crews this week'));
+  if(!CRW.top||!CRW.top.length)p.appendChild(onEl('div','lbl','No crew has scored this week yet.'));
+  else{const ol=onEl('ol','lb');CRW.top.forEach((e,i)=>{const li=onEl('li'),nm=onEl('span','nm',e.name);nm.appendChild(onEl('span','crwTag',e.tag));li.append(onEl('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),nm,onEl('span','sc',(+e.score).toLocaleString()),onEl('small',null,e.members+'/4'));ol.appendChild(li)});p.appendChild(ol)}}
+{const _th=retTodayHooks;retTodayHooks=function(p,after){_th.apply(this,arguments);const box=p.querySelector('.hooks');if(!box)return;const C=CRW.me,r=onEl('button','hk');r.type='button';
+  r.append(onEl('span','hi','👥'),onEl('span','ht',C?'Crew: '+C.name:'Crews'),onEl('em',null,!NET.token?'sign in':C?(C.rank?'#'+C.rank+' this week':'no score yet'):'make or join'));r.addEventListener('click',()=>{metaTab='crew';refreshMeta()});box.appendChild(r)}}
+{const _rm=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='crew'){crwPage(p);return}_rm()}}
+if(NET.token&&!SANDBOX)setTimeout(()=>{crwClaim();crwFetch(true)},6000);
+window.__onl={DW,CRW,dwSpec,dwStart,dwTries,INV,endRide:c=>endRide(c),SP:()=>SP};
 /*ONL-JS-END*/
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
