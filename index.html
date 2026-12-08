@@ -6985,7 +6985,7 @@ async function shopCheckout(sku,email,year,ok,b){
   let sku=null;try{sku=sessionStorage.getItem('shellbreak.shopPending');sessionStorage.removeItem('shellbreak.shopPending')}catch(_){}
   if(q==='cancel'){setTimeout(()=>toast('🛒','Purchase cancelled','No money was taken'),1500);return}
   if(q!=='ok')return;setTimeout(()=>toast('✅','Thanks! Payment received',sku==='pass'?'Your Season Pass is switching on…':'Your shells will land in a few seconds…'),1500);
-  let n=0;const tick=async()=>{n++;if(NET.token){await claimGrant();const s=await shopPass();if(sku==='pass'&&s.premium){toast('🎟️','Season Pass active!','Premium rewards unlocked until '+shopEnd(s.until));return}}if(n<8)setTimeout(tick,n<4?3000:8000)};setTimeout(tick,2500)})();
+  let n=0;const tick=async()=>{n++;if(NET.token){await claimGrant();const s=await shopPass();if(sku==='pass'&&s.premium){try{if(window.__onl&&window.__onl.SZN)window.__onl.SZN.at=0;refreshMeta()}catch(e){}toast('🎟️','Season Pass active!','Premium rewards unlocked until '+shopEnd(s.until));return}}if(n<8)setTimeout(tick,n<4?3000:8000)};setTimeout(tick,2500)})();
 setTimeout(()=>{if(NET.token)shopPass()},4000);
 $('shopBtn').addEventListener('click',()=>openShop());
 $('shellHud').style.cursor='pointer';$('shellHud').addEventListener('click',()=>openShop());
