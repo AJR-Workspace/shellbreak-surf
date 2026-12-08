@@ -1,5 +1,4 @@
--- Shell Shop: spend cap + refunds (replaces the first surf_shop_begin). Applied via Supabase MCP.
-drop function if exists public.surf_shop_begin(uuid,text,text,int,int,text,text,boolean);
+-- Shell Shop: spend cap + refunds (adds a 9-arg surf_shop_begin; the unused 8-arg one is service-only and can be dropped later). Applied 8 Dec.
 create or replace function public.surf_shop_begin(p_token uuid, p_sku text, p_kind text, p_shells int, p_cents int, p_currency text, p_email text, p_live boolean, p_cap int)
 returns json language plpgsql security definer set search_path to '' as $$
 declare pid uuid:=surf.who(p_token); nm text; spent int; rid uuid;
