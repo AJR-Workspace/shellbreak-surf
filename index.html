@@ -126,7 +126,25 @@ body.artOn #game{background:transparent}
 #chapHud b{font-size:13px;color:var(--sun)}#chapHud .cr{display:flex;gap:6px;align-items:baseline;line-height:1.25}#chapHud .cr.done{opacity:.6;text-decoration:line-through}#chapHud .ck{width:12px;flex:none}
 #stPhone .chRow{display:grid;gap:3px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:5px;font-size:12.5px}#stPhone .chRow.on{box-shadow:inset 0 0 0 2px #ffd166}#stPhone .chRow.locked{opacity:.5}#stPhone .chRow.done{opacity:.75}
 #stPhone .chRow small.ok{opacity:.6;text-decoration:line-through}#stPhone .chBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}#stPhone .chBtns .btn{font-size:11.5px;padding:5px 9px}#stPhone .chCars{display:block;opacity:.8;margin-top:4px}
-/*/RET-CSS*/</style></head><body>
+/*/RET-CSS*//*SHOP-CSS*/
+#shopBtn{border:0;background:var(--sun);color:#11202b;font:400 17px var(--display);font-style:italic;padding:0 12px;cursor:pointer;letter-spacing:.02em}
+#shopBtn:hover{filter:brightness(1.08)}
+#shop .card{width:min(560px,100%);display:grid;gap:12px;text-align:left}
+#shop .shTest{background:#ffcf5a;color:#3a2600;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:900}
+#shop .shGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#shop .shPack,#shop .shPass{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.06);display:grid;gap:6px;align-content:start}
+#shop .shPass{background:linear-gradient(135deg,rgba(255,207,90,.22),rgba(64,200,224,.14))}
+#shop .shPack b,#shop .shPass b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1}
+#shop .shPrice{font-weight:900;font-size:15px}
+#shop .shBonus{font-size:11.5px;font-weight:900;color:#9ff5e1}
+#shop .shPack .btn,#shop .shPass .btn{padding:8px 10px;font-size:15px}
+#shop .shGate{display:grid;gap:8px;border:2px solid var(--sun);border-radius:14px;padding:14px;background:rgba(0,0,0,.18)}
+#shop .shGate input[type=email],#shop .shGate input[type=number]{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 15px var(--body,inherit);padding:9px 10px}
+#shop .shGate label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;font-weight:800;line-height:1.35}
+#shop .shHist{font-size:12.5px;font-weight:700;opacity:.85;display:grid;gap:3px;max-height:120px;overflow:auto}
+@media (max-width:560px){#shop .shGrid{grid-template-columns:1fr}}
+
+</style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -728,7 +746,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
   <button id="acctBtn" type="button" aria-label="Your account"><i class="dot"></i><svg><use href="#i-user"/></svg><span id="acctName">Sign in</span></button>
   <button class="iconbtn" id="friendsBtn" type="button" aria-label="Play with friends" title="Play with friends"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 4.6a3.4 3.4 0 010 6.8M18 14.4c2 .8 3.2 2.6 3.6 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button class="iconbtn" id="mute" type="button" aria-label="Turn sound off"><svg><use href="#i-sound"/></svg></button>
-  <div class="shellWrap"><div class="pill" id="shellHud" title="Shells"><svg><use href="#shell"/></svg><span id="shellCount">0</span></div><button id="earnBtn" type="button" title="Ways to earn shells today">+ Earn</button></div>
+  <div class="shellWrap"><div class="pill" id="shellHud" title="Shells"><svg><use href="#shell"/></svg><span id="shellCount">0</span></div><button id="earnBtn" type="button" title="Ways to earn shells today">+ Earn</button><button id="shopBtn" type="button" title="Shell Shop">Shop</button></div>
 </header>
 
 <section class="screen" id="home">
@@ -937,6 +955,10 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 </section>
 <section class="screen modal" id="room" hidden>
   <div class="card" id="roomCard"></div>
+</section>
+
+<section class="screen modal" id="shop" hidden>
+  <div class="card" id="shopCard"></div>
 </section>
 
 <section class="screen modal" id="account" hidden>
@@ -2561,7 +2583,7 @@ syncMute();$('mute').addEventListener('click',()=>{initAudio();toggleMute();$('m
 document.addEventListener('pointerdown',()=>initAudio(),{once:true});
 
 /* ================= Screens ================= */
-const SCREENS=['home','locker','spots','controls','pause','summary','account','room','career'];
+const SCREENS=['home','locker','spots','controls','pause','summary','account','room','career','shop'];
 let lockerKind='avatar',openSlot=null,preview=null,controlsFrom='home';
 function showOnly(id){for(const s of SCREENS)$(s).hidden=s!==id}
 function setNav(id){for(const b of document.querySelectorAll('.navb'))b.setAttribute('aria-current',b.dataset.go===id?'page':'false')}
@@ -3014,7 +3036,7 @@ function devBadge(n){const sp=document.createElement('span');sp.className='devTa
 async function devsFetch(){try{const r=await rpc('surf_devs',{});DEVS=new Set((r||[]).map(x=>String(x).toLowerCase()));refreshHome()}catch(e){}}
 // shells granted on the server (the developers' 50,000), collected once
 async function claimGrant(){if(!NET.token)return;try{const r=await rpc('surf_claim',{p_token:NET.token});if(r&&r.dev)DEVS.add(String(NET.name).toLowerCase());{const dv=r&&r.dev?String(NET.name).toLowerCase():'',mine=dv==='gman'?['artGman','Gman Dev Board']:dv==='chicken joe'?['artCJ','Chicken Joe Dev Board']:null;if(mine&&!save.owned.includes(mine[0])){save.owned.push(mine[0]);persist();setTimeout(()=>toast('🛠️',mine[1],'Your own board is in the locker'),1200)}}
-    let ch=false;if(r&&r.grant>0){save.shells+=r.grant;ch=true;sfx('shell');toast(r.from?'🎁':'🛠️',r.from?'Gift from '+r.from+'!':'Developer bonus!','+'+r.grant.toLocaleString()+' shells')}
+    let ch=false;if(r&&r.grant>0){save.shells+=r.grant;ch=true;sfx('shell');(r.from==='Hang 10 Shop'?toast('🐚','Your shells have landed!','+'+r.grant.toLocaleString()+' shells from the Shell Shop'):toast(r.from?'🎁':'🛠️',r.from?'Gift from '+r.from+'!':'Developer bonus!','+'+r.grant.toLocaleString()+' shells'))}
     if(r&&r.b50&&!save.owned.includes('artB50')){save.owned.push('artB50');ch=true;setTimeout(()=>toast('🌅','Before 50 Players!','You were one of the first 50 players. Your exclusive board is in the locker'),r.grant>0?3500:0)}
     if(ch){persist();updateShellHud(true);await cloudPush()}refreshHome()}catch(e){}}
 setInterval(()=>{if(NET.token&&!document.hidden)claimGrant()},60000);// gifts arrive within a minute
@@ -6902,6 +6924,74 @@ window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot
 rebuildSurfer(save.eq);W.timer=.3;go('home');
 G.camPos.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);G.camLook.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
 requestAnimationFrame(t=>{last=t;$('loading').remove();requestAnimationFrame(frame)});
+/*SHOP-JS*/
+// Shell Shop: real-money shell packs + season pass via Stripe Checkout.
+// The game never adds bought shells itself: Stripe tells our server (signed webhook), the server
+// adds them to shell_grant, and claimGrant() collects them like any other server grant.
+// A parent/guardian must give their email, birth year (18+) and tick approval before checkout.
+var SHOP={packs:[
+  {sku:'shells_s',shells:3000,price:'A$1.99'},
+  {sku:'shells_m',shells:8500,price:'A$4.99',bonus:'+13% bonus'},
+  {sku:'shells_l',shells:18000,price:'A$9.99',bonus:'+20% bonus'}],
+  pass:{sku:'pass',price:'A$4.99'},
+  testMode:true,// set false when Stripe live keys go in
+  status:{premium:false,until:null,dev:false},pick:null,busy:false,msg:'',hist:null};
+window.passStatus=()=>SHOP.status;
+window.passBuy=()=>openShop('pass');
+async function shopPass(){if(!NET.token){SHOP.status={premium:false,until:null,dev:false};return SHOP.status}
+  try{SHOP.status=await rpc('surf_pass_status',{p_token:NET.token})||SHOP.status;window.dispatchEvent(new Event('passchange'))}catch(e){}return SHOP.status}
+function openShop(sku){if(G.mode==='play')return;SHOP.pick=sku||null;SHOP.msg='';showOnly('shop');setNav(null);$('nameTag').hidden=true;renderShop();
+  shopPass().then(renderShop);if(NET.token)rpc('surf_my_purchases',{p_token:NET.token}).then(h=>{SHOP.hist=h||[];renderShop()}).catch(()=>{})}
+function shopEnd(d){return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+function renderShop(){const c=$('shopCard');if(!c||$('shop').hidden)return;c.innerHTML='';
+  const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
+  const btn=(cl,tx,fn)=>{const b=el('button','btn '+cl,tx);b.type='button';b.onclick=fn;return b};
+  c.append(el('h2',null,'Shell Shop'),el('p','tip','Shells buy boards, paint, stickers and outfits. Everything here is for looks only: nothing makes you surf better, and you can earn every shell by surfing too.'));
+  if(SHOP.testMode!==false)c.appendChild(el('div','shTest','TEST MODE: no real money is taken. Use Stripe’s test card 4242 4242 4242 4242.'));
+  if(!NET.token){c.append(el('p','small','Sign in first so your shells go to your account. The shop only works on the online game.'),btn('gold','Sign in',()=>openAccount()));c.appendChild(btn('ghost','Back to the beach',()=>go('home')));return}
+  // season pass
+  const st=SHOP.status,ps=el('div','shPass');ps.appendChild(el('b',null,'Season Pass'));
+  if(st.premium)ps.appendChild(el('div','shBonus',st.dev&&!st.until?'Developer account: premium track unlocked':'Active until '+shopEnd(st.until)));
+  ps.appendChild(el('p','small','Unlocks the premium reward track for this season: extra shells and exclusive cosmetics. The free track stays free for everyone. One payment, never renews by itself.'));
+  if(!st.premium||(st.until&&new Date(st.until)-Date.now()<7*864e5)){ps.appendChild(el('div','shPrice',SHOP.pass.price));ps.appendChild(btn('gold',st.premium?'Extend to next season':'Get the Season Pass',()=>{SHOP.pick='pass';SHOP.msg='';renderShop()}))}
+  c.appendChild(ps);
+  // shell packs
+  const g=el('div','shGrid');for(const p of SHOP.packs){const d=el('div','shPack');d.append(el('b',null,'🐚 '+p.shells.toLocaleString()),el('div','shPrice',p.price));if(p.bonus)d.appendChild(el('div','shBonus',p.bonus));d.appendChild(btn('',SHOP.pick===p.sku?'Selected':'Buy',()=>{SHOP.pick=p.sku;SHOP.msg='';renderShop()}));g.appendChild(d)}
+  c.appendChild(g);
+  // parent / guardian step
+  if(SHOP.pick){const it=SHOP.pick==='pass'?{name:'Season Pass',price:SHOP.pass.price}:(p=>({name:p.shells.toLocaleString()+' shells',price:p.price}))(SHOP.packs.find(x=>x.sku===SHOP.pick));
+    const gt=el('div','shGate');gt.append(el('b',null,'👪 Grown-up needed'),el('p','small','A parent or guardian has to finish this: '+it.name+' for '+it.price+'. They pay on Stripe’s secure page and the receipt goes to their email. Spending is capped at A$50 per 30 days per player.'));
+    const em=el('input');em.type='email';em.placeholder='Parent or guardian email';em.autocomplete='email';
+    const yr=el('input');yr.type='number';yr.placeholder='Parent’s year of birth';yr.min=1920;yr.max=new Date().getFullYear()-18;
+    const lb=el('label'),ck=el('input');ck.type='checkbox';lb.append(ck,el('span',null,'I am the parent or guardian, I am 18 or older, and I approve this purchase.'));
+    const msg=el('div','amsg err',SHOP.msg);const row=el('div','row2');
+    const go2=btn('gold','Continue to secure payment',()=>shopCheckout(SHOP.pick,em.value,yr.value,ck.checked,go2));go2.disabled=SHOP.busy;
+    row.append(go2,btn('ghost','Cancel',()=>{SHOP.pick=null;SHOP.msg='';renderShop()}));gt.append(em,yr,lb,row,msg);c.appendChild(gt)}
+  if(SHOP.hist&&SHOP.hist.length){const h=el('div','shHist');h.appendChild(el('span','lbl','Your purchases'));for(const x of SHOP.hist)h.appendChild(el('div',null,shopEnd(x.paid_at||x.created_at)+' · '+(x.kind==='pass'?'Season Pass':x.shells.toLocaleString()+' shells')+' · A$'+(x.amount_cents/100).toFixed(2)+(x.status==='refunded'?' · refunded':'')));c.appendChild(h)}
+  c.appendChild(btn('ghost','Back to the beach',()=>go('home')))}
+async function shopCheckout(sku,email,year,ok,b){
+  const say=t=>{SHOP.msg=t;renderShop()};email=String(email||'').trim();const y=+year,ny=new Date().getFullYear();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return say('Please enter the grown-up’s email address.');
+  if(!(y>=ny-100&&y<=ny-18))return say('The person paying must be 18 or older.');
+  if(!ok)return say('Please tick the box to approve the purchase.');
+  SHOP.busy=true;if(b)b.disabled=true;await cloudPush();
+  let r,j={};try{r=await fetch(NET.url+'/functions/v1/shop-checkout',{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify({token:NET.token,sku,parent_email:email,parent_birth_year:y,parent_ok:true})});j=await r.json().catch(()=>({}))}
+  catch(e){SHOP.busy=false;return say('Couldn’t reach the shop. Check the internet and try again.')}
+  SHOP.busy=false;if(j.url){try{sessionStorage.setItem('shellbreak.shopPending',sku)}catch(_){}location.href=j.url;return}
+  say({not_configured:'The shop isn’t open yet. Check back soon!',cap:'This account has reached the A$50 limit for the last 30 days.',too_many:'Too many tries. Wait 10 minutes and try again.',not_signed_in:'Please sign in again.',parent_needed:'A grown-up needs to fill in this step.'}[j.error]||'Something went wrong. No money was taken. Try again.')}
+// back from Stripe: collect the shells/pass (the webhook usually lands within a few seconds)
+(function shopReturn(){let q=null;try{q=new URLSearchParams(location.search).get('shop')}catch(e){}if(!q)return;
+  try{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u)}catch(e){}
+  let sku=null;try{sku=sessionStorage.getItem('shellbreak.shopPending');sessionStorage.removeItem('shellbreak.shopPending')}catch(_){}
+  if(q==='cancel'){setTimeout(()=>toast('🛒','Purchase cancelled','No money was taken'),1500);return}
+  if(q!=='ok')return;setTimeout(()=>toast('✅','Thanks! Payment received',sku==='pass'?'Your Season Pass is switching on…':'Your shells will land in a few seconds…'),1500);
+  let n=0;const tick=async()=>{n++;if(NET.token){await claimGrant();const s=await shopPass();if(sku==='pass'&&s.premium){toast('🎟️','Season Pass active!','Premium rewards unlocked until '+shopEnd(s.until));return}}if(n<8)setTimeout(tick,n<4?3000:8000)};setTimeout(tick,2500)})();
+setTimeout(()=>{if(NET.token)shopPass()},4000);
+$('shopBtn').addEventListener('click',()=>openShop());
+$('shellHud').style.cursor='pointer';$('shellHud').addEventListener('click',()=>openShop());
+window.__shop={net:(t,n)=>{NET.token=t;NET.name=n},open:openShop};
+/*SHOP-JS-END*/
+
 })();
 </script>
 
