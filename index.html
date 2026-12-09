@@ -1110,6 +1110,34 @@ function shapeStats(){const eq=save.eq,b=ITEM[eq.shape]||ITEM.shortboard,d=board
   for(const m of [tl&&tl.mod,fs&&fs.mod])if(m)for(const k in m)o[k]*=m[k];
   const w=suitWarmth(eq);o.turn*=1-.025*w;return o}// the water temperature never slows you down; the right suit just earns a small bonus
 
+/* speed: three r149 never frustum-culls an InstancedMesh, so every tree chunk, rock pile and prop set was drawn in every direction, into the shadow map and into the van mirrors too.
+   Here each one is culled by a sphere around its own instances (worked out again only when they move); a mesh that turns culling off itself still draws everything */
+{const Base=THREE.InstancedMesh,BS=new WeakMap(),_b=new THREE.Box3(),_c=new THREE.Vector3(),_p=new THREE.Vector3(),_s=new THREE.Sphere(),io=THREE.Frustum.prototype.intersectsObject;
+ const base=g=>{const P=g.attributes.position;if(!P)return null;let r=BS.get(P);if(r&&r.v===P.version)return r;_b.setFromBufferAttribute(P);const c=_b.getCenter(new THREE.Vector3());let m=0;for(let i=0;i<P.count;i++){_p.fromBufferAttribute(P,i);m=Math.max(m,_p.distanceToSquared(c))}r={c,r:Math.sqrt(m),v:P.version};BS.set(P,r);return r};
+ const sphere=o=>{const im=o.instanceMatrix,n=Math.min(o.count,im.count),K=o._cullK;if(K&&K.v===im.version&&K.n>=n&&K.g===o.geometry)return o._cullS;const B=base(o.geometry);if(!B)return null;
+  const e=im.array;let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+  for(let i=0;i<n;i++){const j=i*16,a=e[j],b=e[j+1],c=e[j+2],d=e[j+4],f=e[j+5],g=e[j+6],h=e[j+8],k=e[j+9],l=e[j+10];
+   const s=Math.sqrt(Math.max(a*a+b*b+c*c,d*d+f*f+g*g,h*h+k*k+l*l)),R=B.r*s,X=a*B.c.x+d*B.c.y+h*B.c.z+e[j+12],Y=b*B.c.x+f*B.c.y+k*B.c.z+e[j+13],Z=c*B.c.x+g*B.c.y+l*B.c.z+e[j+14];
+   if(X-R<x0)x0=X-R;if(Y-R<y0)y0=Y-R;if(Z-R<z0)z0=Z-R;if(X+R>x1)x1=X+R;if(Y+R>y1)y1=Y+R;if(Z+R>z1)z1=Z+R}
+  const S=o._cullS||(o._cullS=new THREE.Sphere());if(n<1)S.set(_c.set(0,-1e6,0),0);else{S.center.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);S.radius=Math.hypot(x1-x0,y1-y0,z1-z0)/2+1.5}// +1.5 m for leaves swaying in the shader
+  o._cullK={v:im.version,n,g:o.geometry};return S};
+ THREE.InstancedMesh=class extends Base{constructor(g,m,n){super(g,m,n);this.frustumCulled=true}};
+ THREE.Frustum.prototype.intersectsObject=function(o){if(!o.isInstancedMesh)return io.call(this,o);const S=sphere(o);if(!S)return true;_s.copy(S).applyMatrix4(o.matrixWorld);return this.intersectsSphere(_s)}}
+
+/* speed: join the little meshes of a prop that never changes shape (a parked car: 47 pieces) into one mesh per material. Same look, a fraction of the draw calls */
+function geoMerge(gs){const names=['position','normal','uv','color'].filter(a=>gs.every(g=>g.attributes[a]));let n=0;for(const g of gs)n+=g.attributes.position.count;const out=new THREE.BufferGeometry();
+  for(const a of names){const sz=gs[0].attributes[a].itemSize,A=new Float32Array(n*sz);let o=0;for(const g of gs){const b=g.attributes[a];if(b.itemSize!==sz||b.isInterleavedBufferAttribute)return null;A.set(b.array,o);o+=b.array.length}out.setAttribute(a,new THREE.BufferAttribute(A,sz))}return out}
+const BAKE_SKIP=new WeakSet();
+function bakeOk(o,root){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||BAKE_SKIP.has(o)||Array.isArray(o.material)||o.geometry.morphAttributes.position||!o.geometry.attributes.normal)return false;
+  const m=o.material;if(m.transparent||m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender)return false;
+  for(let q=o;q&&q!==root;q=q.parent)if(!q.visible||q.isLOD||q.isSprite)return false;return true}
+// root: the group to bake into. objs: what to bake (default: the root itself). key(o): extra grouping key (e.g. a map cell). sig: group equal-looking materials, not just the same material
+function stBake(root,objs,key,sig){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),G=new Map(),m4=new THREE.Matrix4();
+  for(const ob of objs||[root])ob.traverse(o=>{if(o===root||!bakeOk(o,root))return;const M=o.material,k=(sig?sig(M):M.uuid)+'|'+o.castShadow+'|'+o.receiveShadow+'|'+o.renderOrder+'|'+Object.keys(o.geometry.attributes).sort().join()+'|'+(key?key(o):'');let L=G.get(k);if(!L)G.set(k,L=[]);L.push(o)});
+  let n=0;for(const L of G.values()){if(L.length<2)continue;const gs=L.map(o=>{m4.multiplyMatrices(inv,o.matrixWorld);return (o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(m4)}),geo=geoMerge(gs);if(!geo)continue;
+    const M=new THREE.Mesh(geo,L[0].material);M.castShadow=L[0].castShadow;M.receiveShadow=L[0].receiveShadow;M.renderOrder=L[0].renderOrder;root.add(M);for(const o of L)o.parent.remove(o);n+=L.length-1}
+  // tidy away the groups the pieces came out of
+  const empty=[];root.traverse(o=>{if(o!==root&&o.type==='Group'&&!o.children.length)empty.push(o)});for(const o of empty)if(o.parent)o.parent.remove(o);return n}
 /* ================= Renderer ================= */
 const canvas=$('game');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -1179,7 +1207,7 @@ function homeArtOn(){return false}// the home screen shows the live 3D beach and
 let artWas=null;
 function renderFrame(now){const art=homeArtOn();if(art!==artWas){artWas=art;document.body.classList.toggle('artOn',art)}
   if(art){renderer.setRenderTarget(null);renderer.setClearColor(0x000000,0);camera.layers.set(1);renderer.render(scene,camera);camera.layers.set(0);return}
-  const scn=G.mode==='story'&&ST.scene?ST.scene:scene;if(scn!==scene)stMirror();if(POST&&GFX.post)POST.render(now*.001,scn);else{renderer.setRenderTarget(null);renderer.render(scn,camera)}}
+  const scn=G.mode==='story'&&ST.scene?ST.scene:scene;if(scn!==scene){stMirror();pplTick()}else imSplitTick();if(POST&&GFX.post)POST.render(now*.001,scn);else{renderer.setRenderTarget(null);renderer.render(scn,camera)}}
 // keep it smooth: if frames are slow for a few seconds, drop post, then shadows, then resolution
 function gfxWatch(dt){if(G.mode!=='play'&&G.mode!=='story')return;if(dt>.034)GFX.slow+=dt;else GFX.slow=Math.max(0,GFX.slow-dt*.5);
   if(GFX.slow>2.5){GFX.slow=0;if(GFX.post&&POST){GFX.post=false}else if(GFX.shadows){GFX.shadows=false;sunLight.castShadow=false}else if(renderer.getPixelRatio()>1){renderer.setPixelRatio(1);resize()}}}
@@ -1279,8 +1307,8 @@ const PALMS=520;const palms=new THREE.InstancedMesh(palmGeometry(),palmMat,PALMS
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),e=new THREE.Euler();
  for(let i=0;i<PALMS;i++){let x=rnd(-400,1000),z=SHORE_Z+rnd(10,70);if(Math.abs(x-40)<30&&z<SHORE_Z+45)z+=40;const sc=rnd(.75,1.45);e.set(rnd(-.08,.08),rnd(0,TAU),rnd(-.1,.1));q.setFromEuler(e);s.set(sc,sc*rnd(.9,1.3),sc);p.set(x,sandY(z)-.2,z);m.compose(p,q,s);palms.setMatrixAt(i,m)}}
 scene.add(palms);
-const JUNGLE=2800;const canopyGeo=(()=>{// a tree: short trunk under a cluster of lumpy leaf lobes, shaded darker underneath
-  const parts=[],lobe=(r,x,y,z,sd)=>{const g=new THREE.IcosahedronGeometry(r,2),P=g.attributes.position;
+const JUNGLE=2800;const canopyBuild=DET=>{// a tree: short trunk under a cluster of lumpy leaf lobes, shaded darker underneath
+  const parts=[],lobe=(r,x,y,z,sd)=>{const g=new THREE.IcosahedronGeometry(r,DET),P=g.attributes.position;
     for(let i=0;i<P.count;i++){const px=P.getX(i),py=P.getY(i),pz=P.getZ(i),k=1+.2*Math.sin(px*7.1+py*4.3+sd)*Math.cos(pz*6.7-py*3.1+sd)+.08*Math.sin(px*17+pz*13);P.setXYZ(i,px*k+x,Math.max(py,-r*.45)*k+y,pz*k+z)}
     g.computeVertexNormals();const n=g.index?g.toNonIndexed():g,Q=n.attributes.position,col=new Float32Array(Q.count*3);
     for(let i=0;i<Q.count;i++){const h=clamp((Q.getY(i)+.6)/1.6,0,1),v=.5+.6*h;col[i*3]=v*.95;col[i*3+1]=v;col[i*3+2]=v*.9}n.setAttribute('color',new THREE.BufferAttribute(col,3));return n};
@@ -1288,11 +1316,23 @@ const JUNGLE=2800;const canopyGeo=(()=>{// a tree: short trunk under a cluster o
   const tr=new THREE.CylinderGeometry(.08,.14,1.7,6).toNonIndexed();tr.translate(0,-1.05,0);const tc=new Float32Array(tr.attributes.position.count*3);for(let i=0;i<tc.length;i+=3){tc[i]=.55;tc[i+1]=.38;tc[i+2]=.3}tr.setAttribute('color',new THREE.BufferAttribute(tc,3));parts.push(tr);
   let n=0;for(const g of parts)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);let o=0;
   for(const g of parts){pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);col.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}
-  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(pos,3));out.setAttribute('normal',new THREE.BufferAttribute(nor,3));out.setAttribute('color',new THREE.BufferAttribute(col,3));return out})();
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(pos,3));out.setAttribute('normal',new THREE.BufferAttribute(nor,3));out.setAttribute('color',new THREE.BufferAttribute(col,3));return out},canopyGeo=canopyBuild(2),canopyLo=canopyBuild(1),canopyLo2=canopyBuild(0);
 const jungle=new THREE.InstancedMesh(canopyGeo,new THREE.MeshStandardMaterial({roughness:.92,vertexColors:true}),JUNGLE);
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),c=new THREE.Color(),up=new THREE.Vector3(0,1,0);
  for(let i=0;i<JUNGLE;i++){const x=rnd(-420,1020),z=SHORE_Z+rnd(40,140);const sc=rnd(4,9);s.set(sc*rnd(1,1.6),sc*rnd(.7,1.1),sc);p.set(x,sandY(z)+sc*.35,z);q.setFromAxisAngle(up,rnd(0,TAU));m.compose(p,q,s);jungle.setMatrixAt(i,m);c.setHSL(.29+rnd(-.04,.04),.45,.16+rnd(0,.1));jungle.setColorAt(i,c)}}
 scene.add(jungle);
+/* speed: the hillside jungle (2,800 trees, 2.6 million triangles) and the beach palms were one mesh each, drawn whole every frame even behind you.
+   Each is split into 120 m strips that drop out when off screen, and jungle strips use lighter trees past 280 m and again past 520 m (deep in the haze). The strips follow the
+   original meshes automatically (re-split whenever a spot moves the trees) */
+const SPLITS=[{m:jungle,cell:120,lo:canopyLo,far:280,lo2:canopyLo2,far2:520},{m:palms,cell:120}];
+function imSplit(S){const M=S.m;for(const p of S.parts||[])scene.remove(p);S.parts=[];const n=M.count,e=M.instanceMatrix.array,c=M.instanceColor&&M.instanceColor.array,B=new Map();
+  for(let i=0;i<n;i++){if(e[i*16]===0&&e[i*16+5]===0&&e[i*16+10]===0)continue;const k=Math.floor(e[i*16+12]/S.cell);let L=B.get(k);if(!L)B.set(k,L=[]);L.push(i)}// scaled to zero = cleared off a car park
+  for(const [k,L] of B){const im=new THREE.InstancedMesh(M.geometry,M.material,L.length),A=im.instanceMatrix.array;let x=0,z=0;
+    if(c)im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(L.length*3),3);L.forEach((i,j)=>{A.set(e.subarray(i*16,i*16+16),j*16);x+=e[i*16+12];z+=e[i*16+14];if(c)im.instanceColor.array.set(c.subarray(i*3,i*3+3),j*3)});
+    im.castShadow=M.castShadow;im.receiveShadow=M.receiveShadow;im.userData.c=[(k+.5)*S.cell,z/L.length];scene.add(im);S.parts.push(im)}
+  S.v=M.instanceMatrix.version;S.cv=M.instanceColor?M.instanceColor.version:0;S.n=n;M.layers.set(31)}// the original stays as the master copy, never drawn
+function imSplitTick(){const cx=camera.position.x,cz=camera.position.z;for(const S of SPLITS){const M=S.m;if(S.v!==M.instanceMatrix.version||S.n!==M.count||(M.instanceColor&&S.cv!==M.instanceColor.version))imSplit(S);
+  for(const p of S.parts){p.visible=M.visible;if(S.lo){const d=Math.hypot(Math.max(0,Math.abs(cx-p.userData.c[0])-S.cell/2),cz-p.userData.c[1]);p.geometry=d>S.far2?S.lo2:d>S.far?S.lo:M.geometry}}}}
 const hillMat=new THREE.MeshStandardMaterial({color:'#2f6a45',roughness:1,flatShading:true});
 const hills=[];
 {const g=new THREE.Group(),y=new THREE.MeshStandardMaterial({color:'#ffd23f',roughness:.7});
@@ -4403,10 +4443,13 @@ function stPaint(lo,hi,belt,top,glass,clear){const m=new THREE.MeshPhysicalMater
       (glass?`diffuseColor.rgb=(vLY>${belt.toFixed(3)}&&vLY<${top.toFixed(3)})?uG:uA;`:`diffuseColor.rgb=vLY>${(belt+.05).toFixed(3)}?uB:(vLY>${belt.toFixed(3)}?vec3(.92,.9,.86):uA);`))};
   m.customProgramCacheKey=()=>'paint'+lo+hi+belt+top+glass;return m}
 function stWheel(r,w){const g=new THREE.Group();if(!stMats.tyre){stMats.tyre=stStd('#1b1c1e',.92);stMats.rim=stStd('#d9dde2',.25,{metalness:.85});stMats.hub=stStd('#9aa1a8',.3,{metalness:.9})}
-  const ty=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,22,1),stMats.tyre);ty.rotation.z=Math.PI/2;const sw=new THREE.Mesh(new THREE.TorusGeometry(r*.86,r*.14,8,22),stMats.tyre);sw.rotation.y=Math.PI/2;
-  const rim=new THREE.Mesh(new THREE.CylinderGeometry(r*.62,r*.62,w+.01,18),stMats.rim);rim.rotation.z=Math.PI/2;const hub=new THREE.Mesh(new THREE.SphereGeometry(r*.3,12,8),stMats.hub);hub.scale.set(.35,1,1);
-  for(let k=0;k<5;k++){const nut=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,w+.03,6),stMats.hub);nut.rotation.z=Math.PI/2;const a=k/5*TAU;nut.position.set(0,Math.cos(a)*r*.42,Math.sin(a)*r*.42);g.add(nut)}
-  g.add(ty,rim,hub);for(const sx of [-1,1]){const s2=sw.clone();s2.position.x=sx*w*.42;g.add(s2)}g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+  // tyre (with its two sidewall rings), rim, and hub with five nuts: three meshes, geometry shared by every wheel the same size
+  const C=stWheel.C||(stWheel.C={}),ck=r.toFixed(3)+'_'+w.toFixed(3);let W=C[ck];
+  if(!W){const e=new THREE.Euler(),q=new THREE.Quaternion(),M=(geo,rx,ry,rz,x,y,z,sx)=>{e.set(rx,ry,rz);q.setFromEuler(e);return geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(sx||1,1,1)))};
+    const ty=[M(new THREE.CylinderGeometry(r,r,w,22,1),0,0,Math.PI/2,0,0,0)];for(const sx of [-1,1])ty.push(M(new THREE.TorusGeometry(r*.86,r*.14,8,22),0,Math.PI/2,0,sx*w*.42,0,0));
+    const hub=[M(new THREE.SphereGeometry(r*.3,12,8),0,0,0,0,0,0,.35)];for(let k=0;k<5;k++){const a=k/5*TAU;hub.push(M(new THREE.CylinderGeometry(.018,.018,w+.03,6),0,0,Math.PI/2,0,Math.cos(a)*r*.42,Math.sin(a)*r*.42))}
+    const nx=L=>geoMerge(L.map(g=>g.index?g.toNonIndexed():g));W=C[ck]={ty:nx(ty),rim:M(new THREE.CylinderGeometry(r*.62,r*.62,w+.01,18),0,0,Math.PI/2,0,0,0),hub:nx(hub)}}
+  for(const [geo,mat] of [[W.ty,stMats.tyre],[W.rim,stMats.rim],[W.hub,stMats.hub]]){const o=new THREE.Mesh(geo,mat);o.castShadow=true;g.add(o)}return g}
 const CAR_TYPES={
  sedan:{L:4.6,W:1.8,wb:2.7,r:.32,belt:.92,top:1.38,pts:[[-2.3,.36,.08],[2.25,.36,.1],[2.34,.66,.12],[2.22,.8,.1],[1.0,.94,.06],[.22,1.42,.18],[-.95,1.45,.16],[-1.85,.99,.08],[-2.3,.95,.08],[-2.34,.5,.08]]},
  hatch:{L:4.0,W:1.75,wb:2.5,r:.3,belt:.92,top:1.4,pts:[[-2.0,.36,.08],[1.95,.36,.1],[2.03,.63,.12],[1.94,.79,.1],[.9,.94,.06],[.15,1.45,.18],[-1.72,1.46,.14],[-2.0,1.1,.08],[-2.03,.46,.08]]},
@@ -4419,7 +4462,7 @@ function stCar(type,col){const T=CAR_TYPES[type]||CAR_TYPES.sedan,g=new THREE.Gr
   const fz=T.pts[2][0],rz=T.pts[T.pts.length-1][0];for(const sx of [-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.32,.12,.05),hl);h.position.set(sx*(T.W/2-.3),T.pts[2][1]+.02,fz+.02);g.add(h);
     const t=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.05),tl);t.position.set(sx*(T.W/2-.28),T.pts[T.pts.length-2][1]-.12,rz-.03);g.add(t)}
   const bp=stStd('#2a2c30',.7);for(const z of [fz+.03,rz-.04]){const b=new THREE.Mesh(new THREE.BoxGeometry(T.W-.05,.16,.12),bp);b.position.set(0,.45,z);g.add(b)}
-  g.userData={T,hl,tl};return g}
+  g.userData={T,hl,tl};stBake(g);return g}
 function stBoardMesh(len,col){const sh=new THREE.Shape(),w=len*.085;sh.moveTo(0,len/2);sh.bezierCurveTo(w*1.1,len*.3,w*1.15,-len*.25,w*.45,-len/2);sh.lineTo(-w*.45,-len/2);sh.bezierCurveTo(-w*1.15,-len*.25,-w*1.1,len*.3,0,len/2);
   const g=new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:2,curveSegments:10});g.rotateX(-Math.PI/2);
   const m=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:col,roughness:.3,clearcoat:.8}));m.castShadow=true;return m}
@@ -4787,7 +4830,12 @@ function stMerge(parts,withCol){let n=0;const gs=parts.map(p=>{let g=p.g.index?p
 // a gable roof: ridge along x, slopes front and back, triangles on the ends
 function stGable(w,d,h){const a=w/2,b=d/2,v=[-a,0,b, a,0,b, a,h,0, -a,0,b, a,h,0, -a,h,0,  a,0,-b, -a,0,-b, -a,h,0, a,0,-b, -a,h,0, a,h,0,  -a,0,-b, -a,0,b, -a,h,0,  a,0,b, a,0,-b, a,h,0];
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
-function stBuildTown(SC){if(!ISL.town)return;const rr=seeded('town'),wall=['#efe6d2','#dfe9e6','#f2d9c4','#e6e0f0','#f4f1e8','#d9e4cf','#f0e0b8'],m4=new THREE.Matrix4();
+// the town never moves: once it's built, shop fronts, awnings, street furniture and parked cars are joined per material in 160 m blocks (lamps and anything that lights up at night stay separate)
+function stBakeTown(SC,kids0){const objs=SC.children.filter(o=>!kids0.has(o)),keep=new Set([ST.winMat,ST.lampHead,...(ST.signMats||[])].filter(Boolean));for(const l of ST.lamps||[])l.traverse(o=>BAKE_SKIP.add(o));
+  const sig=m=>keep.has(m)?m.uuid:[m.type,m.color&&m.color.getHexString(),m.emissive&&m.emissive.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.clearcoat,m.map&&m.map.uuid,m.side,m.vertexColors,m.flatShading,m.toneMapped,m.envMapIntensity,m.fog,m.depthWrite,m.alphaTest,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits].join(',');
+  const v=new THREE.Vector3(),cell=o=>{const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);return Math.floor(v.x/160)+'_'+Math.floor(v.z/160)};
+  for(const o of objs)o.traverse(q=>{if(q.isMesh){const g=q.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius>60)BAKE_SKIP.add(q)}});/* already-joined blocks (whole streets of houses) stay as they are */try{ST.bakeN=stBake(SC,objs,cell,sig)}catch(e){console.warn('town bake',e)}}
+function stBuildTown(SC){if(!ISL.town)return;const kids0=new Set(SC.children);const rr=seeded('town'),wall=['#efe6d2','#dfe9e6','#f2d9c4','#e6e0f0','#f4f1e8','#d9e4cf','#f0e0b8'],m4=new THREE.Matrix4();
   ST.winMat=stStd('#2a3540',.15,{emissive:'#ffd59a',emissiveIntensity:0,metalness:.2});const glass=ST.winMat,frame=stStd('#f4f2ea',.6),roofM=stStd('#5b6770',.6,{metalness:.4}),post=stStd('#e9e6dc',.7);
   const nearRoad=(x,z,self,pad)=>{for(const R of ISL.roads){if(R===self)continue;const q=islNear(x,z,R);if(q&&Math.abs(q.d)<R.hw+pad)return true}return false};
   const QOF=R=>TOWNS.find(T=>T.name===R.townOf)||TOWN,inCore=(Q,x,z,pad)=>{const dx=x-Q.cx,dz=z-Q.cz;return Math.abs(dx*Q.tx+dz*Q.tz)<Q.cu+(pad||0)&&Math.abs(dx*Q.nx+dz*Q.nz)<Q.cv+(pad||0)};
@@ -4880,7 +4928,7 @@ function stBuildTown(SC){if(!ISL.town)return;const rr=seeded('town'),wall=['#efe
     const pole=stStd('#3a3f46',.5,{metalness:.5});for(let s=12;s<R.len;s+=34){const r=stRoadAt(s,{},R),core=inCore(Q,r.x,r.z);if(!core&&(s/34|0)%2)continue;for(const sd of [-1,1]){if(((s/34|0)+(sd>0?1:0))%2)continue;const x=r.x+r.tz*sd*6.3,z=r.z-r.tx*sd*6.3;if(nearRoad(x,z,R,3))continue;const g=new THREE.Group();g.position.set(x,R.E[0]+.15,z);g.rotation.y=Math.atan2(-r.tz*sd,r.tx*sd);SC.add(g);
       const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,5.5,8),pole);p.position.y=2.75;const hd=new THREE.Mesh(new THREE.BoxGeometry(.25,.1,.5),ST.lampHead||stStd('#fff',.3));hd.position.set(0,5.5,.35);g.add(p,hd);
       if(ST.lamps){const pm=ST.lamps[0]?ST.lamps[0].material.clone():new THREE.MeshBasicMaterial({transparent:true,opacity:0});const pool=new THREE.Mesh(new THREE.PlaneGeometry(10,10).rotateX(-Math.PI/2),pm);pool.position.set(0,-.1,1.2);pool.userData.op=.45;g.add(pool);ST.lamps.push(pool)}}}}
-  stBuildLights(SC)}
+  stBakeTown(SC,kids0);stBuildLights(SC)}
 // traffic lights: where the main streets cross the cross streets in each town centre, and where Driftwood Road meets the coast road
 // --- city detail helpers: everything goes into the town's merged mesh, so it costs vertices but no extra draw calls
 function stRail(B,put,box,G,w,y,z,dr){put(B,box(w,.05,.05),'#e9ecef',G,0,y+1,z);for(let x=-w/2;x<=w/2+.01;x+=.5)put(B,box(.035,1,.035),'#c9ced3',G,x,y+.5,z);if(dr()<.4){put(B,box(.9,.06,.6),'#8a6a4a',G,-w*.3,y+.45,z-.5);put(B,new THREE.CylinderGeometry(.18,.14,.35,8),'#b5643c',G,w*.35,y+.18,z-.3);put(B,new THREE.IcosahedronGeometry(.32,0),'#3f7a3a',G,w*.35,y+.55,z-.3)}}
@@ -5274,11 +5322,11 @@ function stBuildVeg(SC){const _t0=performance.now();for(const c of VEG.chunks)fo
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=ckey(i,j);cells.push([i,j,k]);left.set(k,(left.get(k)||0)+1)}
   const order=()=>{const V=ST.V||{x:0,z:0};cells.sort((a,b)=>{const ax=-ISL.half+(a[0]+.5)*C-V.x,az=-ISL.half+(a[1]+.5)*C-V.z,bx=-ISL.half+(b[0]+.5)*C-V.x,bz=-ISL.half+(b[1]+.5)*C-V.z;return (bx*bx+bz*bz)-(ax*ax+az*az)})};order();
   const step=(ms,force)=>{const t0=performance.now();while(cells.length&&(force||performance.now()-t0<ms)){const [i,j,k]=cells.pop();genCell(i,j);const L=left.get(k)-1;left.set(k,L);if(L===0)finish(k);if(force&&force-- <=1)break}VEG.count=NT;if(!cells.length){VEG.job=null;VEG.ms=performance.now()-_t0}};
-  let reorder=0;VEG.job={step:(ms)=>{if((reorder+=1)%40===0)order();step(ms)},left:()=>cells.length};
+  let reorder=0;VEG.job={step:(ms)=>{if((reorder+=1)%40===0)order();step(ms)},left:()=>cells.length,near:()=>{if(!cells.length)return 1e9;const c=cells[cells.length-1],V=ST.V||{x:0,z:0};return Math.hypot(-ISL.half+(c[0]+.5)*C-V.x,-ISL.half+(c[1]+.5)*C-V.z)}};
   // build the nearest chunk ring now so the start area is complete
   {const V=ST.V||{x:0,z:0};let c=0;for(const [i,j] of cells){const x=-ISL.half+(i+.5)*C-V.x,z=-ISL.half+(j+.5)*C-V.z;if(x*x+z*z<760*760)c++}step(0,c)}
   VEG.tA=performance.now()-_t0;stVegTick(0,true)}
-function stVegTick(dt,force){VEG.uT.value+=dt||0;if(VEG.job&&!force){VEG.job.step(VEG.job.left()>0?7:0);if(!VEG.job||VEG.t<=0)force=true}VEG.t-=dt;if(VEG.t>0&&!force)return;VEG.t=.4;const cam=ST.V;if(!cam)return;
+function stVegTick(dt,force){VEG.uT.value+=dt||0;if(VEG.job&&!force){VEG.job.step(VEG.job.left()>0?(VEG.job.near()<900?7:(G.dt||0)>.022?2:4):0);/* the far island fills in with a lighter touch (2-4 ms a frame instead of 7) so it doesn't eat into the frame while you drive */if(!VEG.job||VEG.t<=0)force=true}VEG.t-=dt;if(VEG.t>0&&!force)return;VEG.t=.4;const cam=ST.V;if(!cam)return;
   for(const ch of VEG.chunks){const d=Math.hypot(ch.x-cam.x,ch.z-cam.z);
     for(const m of ch.near){const k=m.userData.kind,lim=k==='shrub'||k==='wattle'||k==='brush'?600:k==='fern'?520:m.userData.reach?1500:560;m.visible=d<lim;m.castShadow=d<300&&k!=='shrub'&&k!=='fern'&&k!=='rock'&&k!=='wattle'&&k!=='brush';
       if(m.visible){const n=m.userData.n,f=m.userData.reach?1-.6*smooth(400,lim,d):1-.65*smooth(180,lim,d);m.count=Math.max(1,Math.round(n*f))}}
@@ -5414,7 +5462,8 @@ function stCamera(dt){const V=ST.V,van=ST.van;van.updateMatrixWorld(true);
     const fov=window.innerWidth<window.innerHeight?74:60;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,1-Math.exp(-dt*4));camera.updateProjectionMatrix()}}
   van.userData.cab.visible=ST.view==='cab'}
 // mirrors: a camera at the back of the van looking back, drawn into the texture the three mirrors share
-function stMirror(){const ud=ST.van&&ST.van.userData;if(!ud||!ud.mirRT||ST.view!=='cab'||ST.cine)return;if((ST.frame++&1)&&!GFX.fast)return;
+function stMirror(){const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;try{stMirrorDraw()}finally{renderer.shadowMap.autoUpdate=au}}// the mirrors reuse this frame's sun shadows instead of redrawing them twice more
+function stMirrorDraw(){const ud=ST.van&&ST.van.userData;if(!ud||!ud.mirRT||ST.view!=='cab'||ST.cine)return;if((ST.frame++&1)&&!GFX.fast)return;
   stQ.setFromRotationMatrix(ST.van.matrixWorld);
   // centre mirror: from just behind the windscreen, back through the camper and out the rear window (the fit-out is in it)
   const mc=ud.mirCam;mc.layers.enable(2);mc.fov=40;mc.near=.05;mc.updateProjectionMatrix();mc.position.set(0,1.78,2.0);ST.van.localToWorld(mc.position);mc.quaternion.copy(stQ);mc.rotateX(-.07);mc.updateMatrixWorld();
@@ -5688,7 +5737,17 @@ function lifePerson(r,board){const g=new THREE.Group(),sk=lifeMat(SKIN[Math.floo
   // shorts or jeans: shins are skin for shorts
   if(board||r()<.5){for(const L of [lL,rL]){const sh=new THREE.Mesh(new THREE.BoxGeometry(.12,.42,.12),sk);sh.position.y=-.69;L.add(sh)}}
   let bd=null;if(board){const bc=['#f2f2ee','#ffd23a','#3fb6e0','#ff6b4a','#7bd389'][Math.floor(r()*5)],bg=new THREE.CylinderGeometry(.24,.24,1.9,10);bg.scale(1,1,.16);bd=new THREE.Mesh(bg,lifeMat(bc));bd.rotation.set(0,0,0);bd.position.set(.3,1.0,0);g.add(bd);rA.rotation.z=.25}
-  g.scale.setScalar(s);g.userData={lA,rA,lL,rL,bd};return g}
+  g.scale.setScalar(s);g.userData={lA,rA,lL,rL,bd};(LIFE.ppl||(LIFE.ppl=[])).push(g);return g}
+// speed: a person more than 45 m away is drawn as one joined mesh (and not at all past 700 m, where they'd be smaller than a pixel) in the pose they were in (instead of 8-10 separate pieces); closer in they walk and swing their arms as before
+const PPL_LOD=45,pplMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});
+function pplLo(g){const parts=[],inv=new THREE.Matrix4(),m4=new THREE.Matrix4();let cast=false;g.updateMatrixWorld(true);inv.copy(g.matrixWorld).invert();
+  g.traverse(o=>{if(!o.isMesh||o===g.userData.lo||!o.material.color)return;cast=cast||o.castShadow;m4.multiplyMatrices(inv,o.matrixWorld);const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(m4),c=o.material.color,n=q.attributes.position.count,C=new Float32Array(n*3);
+    for(let i=0;i<n;i++){C[i*3]=c.r;C[i*3+1]=c.g;C[i*3+2]=c.b}q.setAttribute('color',new THREE.BufferAttribute(C,3));parts.push(q)});
+  const geo=parts.length?geoMerge(parts):null;if(!geo)return null;const lo=new THREE.Mesh(geo,pplMat);lo.castShadow=cast;lo.visible=false;g.add(lo);return lo}
+function pplTick(){const L=LIFE.ppl;if(!L)return;const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,R2=PPL_LOD*PPL_LOD,N2=(PPL_LOD-6)*(PPL_LOD-6),G2=700*700;let made=0;
+  if((pplTick.n=(pplTick.n||0)+1)%600===0)LIFE.ppl=L.filter(g=>g.parent);
+  for(const g of L){if(!g.parent)continue;const e=g.matrixWorld.elements,dx=e[12]-cx,dy=e[13]-cy,dz=e[14]-cz,d2=dx*dx+dy*dy+dz*dz,ud=g.userData,st=d2>G2?2:d2>(ud.far?N2:R2)?1:0;if(st===(ud.far|0))continue;
+    if(st&&ud.lo===undefined){if(made>=20)continue;made++;ud.lo=pplLo(g)}if(!ud.lo)continue;ud.far=st;for(const o of g.children)o.visible=o===ud.lo?st===1:!st}}// 2 = too far to see (over 700 m): nothing drawn
 function lifeWalk(p,ph,amp){const u=p.userData,sw=Math.sin(ph)*(amp||.5);u.lL.rotation.x=sw;u.rL.rotation.x=-sw;u.lA.rotation.x=-sw*.8;if(!u.bd)u.rA.rotation.x=sw*.8}
 // the fat-tyre scrambler e-bike: knobbly balloon tyres, a long flat seat, a battery in the frame and a side rack carrying a board
 function lifeBike(r){const g=new THREE.Group(),fr=lifeMat(['#2b2f36','#d9d2c0','#2f5e3a','#8a2f2f','#1d2f5c','#c9a227'][Math.floor(r()*6)]),blk=lifeMat('#151618'),al=stStd('#9aa0a6',.35,{metalness:.7});
