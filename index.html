@@ -710,6 +710,15 @@ body.touch #secHud{top:calc(168px + env(safe-area-inset-top,0px));padding:5px 10
 .dan summary{cursor:pointer;margin-top:8px;font-size:12.5px;color:#c7dbe2}.dan .note{opacity:.78;font-size:12.5px;line-height:1.45}
 @media(max-width:620px){#adminPanel .row input[type=number]{width:76px}.dan .danTiles{grid-template-columns:repeat(2,1fr)}.dan .cols{grid-template-columns:1fr}}
 /*/DAN-CSS*/
+/*REQ-CSS*/
+.rq{margin-top:12px;display:grid;gap:12px;font:700 14px Nunito,sans-serif}.rq[hidden]{display:none}
+.rq textarea{box-sizing:border-box;width:100%;min-height:84px;resize:vertical;border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.4 Nunito,sans-serif}.rq textarea:focus{outline:0;border-color:#ffc04d}.rq textarea::placeholder{color:#c7dbe2;opacity:.75}
+.rq .rqSend{display:flex;align-items:center;gap:10px}.rq .rqSend .btn{margin-left:auto;flex-shrink:0}.rq .rqMsg{font-size:13px;line-height:1.4;color:#c7dbe2}
+.rq h4{margin:2px 0 -4px;font:900 15px Nunito,sans-serif}.rq .rqList{display:grid;gap:8px}
+.rq .rqIt{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;display:grid;gap:6px;min-width:0}.rq .rqIt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.4}
+.rq .rqTop{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c7dbe2}.rq .rqSt{margin-left:auto;border-radius:999px;padding:3px 10px;font-weight:900;font-size:12px;color:#04202b;background:#c7dbe2;white-space:nowrap}
+.rq .rqSt[data-s=approved]{background:#8fd0ff}.rq .rqSt[data-s=doing]{background:#ffc04d}.rq .rqSt[data-s=done]{background:#7be0a0}.rq .rqSt[data-s=declined]{background:#f0a79a}.rq .rqNote{font-size:13px;color:#ffe2a8}
+/*/REQ-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -8060,6 +8069,31 @@ const _danAO=adminOpen;adminOpen=function(){_danAO();const P=$('adminPanel');if(
   const show=t=>{DAN.tab=t;for(const k in B)B[k].setAttribute('aria-selected',k===t);cmd.hidden=t!=='cmd';an.hidden=t!=='an';card.classList.toggle('wide',t==='an');card.scrollTop=0;if(t==='an')danLoad(an)};
   for(const k in B){B[k].setAttribute('role','tab');B[k].onclick=()=>show(k);tabs.appendChild(B[k])}card.append(tabs,cmd,an);todDraw();show(DAN.tab)};
 /*/DAN-JS*/
+/*REQ-JS*/
+/* ---------- the Requests slide in the admin panel: a developer types what they want changed; it waits for Andrew's OK ---------- */
+const REQ={on:false,draft:'',busy:false,seq:0,ST:{new:'🆕 New',approved:'👍 Approved',doing:'🔨 In progress',done:'✅ Done',declined:'✖ Not this time'}};
+function reqDraw(list,L){list.replaceChildren();if(!L||!L.length){list.appendChild(danEl('div','rqMsg','No requests yet. Yours will show up here.'));return}
+  for(const r of L){const it=danEl('div','rqIt'),top=danEl('div','rqTop'),st=danEl('span','rqSt',REQ.ST[r.status]||r.status);st.dataset.s=r.status;
+    top.append(danEl('b',null,r.by),danEl('span',null,new Date(r.at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})),st);it.append(top,danEl('p',null,r.body));
+    if(r.note)it.appendChild(danEl('div','rqNote',r.note));else if(r.status==='new')it.appendChild(danEl('div','rqMsg',r.seen?'Waiting for Andrew’s OK':'Waiting to be picked up'));list.appendChild(it)}}
+async function reqLoad(list){const q=++REQ.seq;try{const L=await rpc('surf_dev_requests',{p_token:NET.token});if(q===REQ.seq&&list.isConnected)reqDraw(list,L)}
+  catch(e){if(q===REQ.seq&&list.isConnected&&!list.querySelector('.rqIt')){const b=danEl('button','btn','Try again');b.onclick=()=>reqLoad(list);list.replaceChildren(danEl('div','rqMsg',e.code==='not_dev'?'Requests are only for the developer accounts.':'Couldn’t load the requests. Check the connection.'),b)}}}
+function reqPane(){const w=danEl('div','rq'),t=danEl('textarea'),row=danEl('div','rqSend'),msg=danEl('div','rqMsg'),b=danEl('button','btn gold','Send request'),list=danEl('div','rqList');
+  t.maxLength=600;t.placeholder='What should change? For example: make more car options';t.setAttribute('aria-label','Your request');t.value=REQ.draft;msg.setAttribute('role','status');
+  const count=()=>{REQ.draft=t.value;b.disabled=REQ.busy||t.value.trim().length<3};t.oninput=()=>{msg.textContent=t.value.length>500?(600-t.value.length)+' letters left':'';count()};
+  // typing here must never reach the game or the panel's own M key
+  t.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))b.click()});
+  b.onclick=async()=>{const x=t.value.trim();if(REQ.busy||x.length<3)return;REQ.busy=true;count();msg.textContent='Sending…';const q=++REQ.seq;
+    try{const L=await rpc('surf_dev_request_add',{p_token:NET.token,p_body:x});t.value='';msg.textContent='Sent ✓ Andrew has to OK it before anything gets built.';if(q===REQ.seq)reqDraw(list,L)}
+    catch(e){msg.textContent=e.code==='too_many'?'That’s 20 requests today. Send more tomorrow.':e.code==='not_dev'?'Requests are only for the developer accounts.':'That didn’t send. Your text is still here, so try again.'}
+    finally{REQ.busy=false;count()}};
+  row.append(msg,b);w.append(danEl('div','rqMsg','Type a change you want in the game. It works from any computer. Andrew says yes or no, then it gets built.'),t,row,danEl('h4',null,'All requests'),list);list.appendChild(danEl('div','rqMsg','Loading…'));count();w.list=list;w.box=t;return w}
+const _reqAO=adminOpen;adminOpen=function(){_reqAO();const P=$('adminPanel');if(!P)return;const card=P.querySelector('.card'),tabs=card.querySelector('.atabs');if(!tabs)return;
+  const pane=reqPane(),mine=danEl('button',null,'💡 Requests'),others=[...tabs.children];mine.setAttribute('role','tab');tabs.appendChild(mine);card.appendChild(pane);
+  const show=on=>{REQ.on=on;pane.hidden=!on;mine.setAttribute('aria-selected',on);if(on){others[0].click();REQ.on=true;pane.hidden=false;mine.setAttribute('aria-selected',true);others.forEach(b=>b.setAttribute('aria-selected',false));for(const e of card.children)if(e.previousElementSibling===tabs||e.classList.contains('dan'))e.hidden=true;reqLoad(pane.list)}};
+  others.forEach(b=>b.addEventListener('click',()=>show(false)));mine.onclick=()=>show(true);show(REQ.on);
+  const iv=setInterval(()=>{if(!P.isConnected)clearInterval(iv);else if(REQ.on&&!REQ.busy&&!document.hidden)reqLoad(pane.list)},20000)};
+/*/REQ-JS*/
 /*CITY-JS*/
 /* ================= City makeover: Driftwood's city and wave park =================
    One block that replaces the wave park venue (on the island and in the surf), the skyline around it and the look of the town.
