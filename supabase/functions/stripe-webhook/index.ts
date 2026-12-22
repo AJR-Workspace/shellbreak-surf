@@ -17,11 +17,15 @@ async function verify(payload: string, header: string, secret: string): Promise<
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("method", { status: 405 });
-  const secret = Deno.env.get("STRIPE_WEBHOOK_SECRET") || "";
+  const secret = (Deno.env.get("STRIPE_WEBHOOK_SECRET") || "").trim();
   if (!secret.startsWith("whsec_")) return new Response("not configured", { status: 503 });
   const body = await req.text();
-  if (!(await verify(body, req.headers.get("stripe-signature") || "", secret)))
+  const sigHeader = req.headers.get("stripe-signature") || "";
+  if (!(await verify(body, sigHeader, secret))) {
+    // log only shapes, never the secret
+    console.log("bad signature", JSON.stringify({ secretLen: secret.length, header: sigHeader.replace(/=([0-9a-f]{6})[0-9a-f]+/g, "=$1…") }));
     return new Response("bad signature", { status: 400 });
+  }
 
   const ev = JSON.parse(body);
   const o = ev.data?.object || {};
@@ -30,7 +34,7 @@ Deno.serve(async (req) => {
   });
 
   if ((ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") && o.payment_status === "paid") {
-    const args = { p_session: o.id, p_payment: o.payment_intent, p_cents: o.amount_total };
+    const args = { p_session: o.id, p_payment: o.payment_intent, p_cents: o.amount_subtotal }; // price before any tax Stripe adds
     let { data, error } = await db.rpc("surf_shop_fulfil", args);
     // if the checkout's id never got saved against the purchase, link it by our purchase id and try again
     if (!error && data?.why === "unknown_session" && o.metadata?.purchase_id) {

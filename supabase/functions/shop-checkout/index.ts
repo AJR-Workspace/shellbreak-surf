@@ -10,6 +10,7 @@ const SKUS: Record<string, { kind: "shells" | "pass"; shells: number; cents: num
   pass: { kind: "pass", shells: 0, cents: 499, name: "Hang 10: Season Pass (this season)" },
 };
 const CURRENCY = "aud";
+const TAX_CODE = "txcd_10201003"; // Video Games - streamed - non subscription
 const MONTHLY_CAP_CENTS = 5000; // most a player can spend in any 30 days (A$50)
 const GAME_URL = "https://hang10.surf/";
 const ORIGINS = ["https://hang10.surf", "https://www.hang10.surf", "https://ajr-workspace.github.io"];
@@ -60,6 +61,9 @@ Deno.serve(async (req) => {
   f.set("line_items[0][price_data][currency]", CURRENCY);
   f.set("line_items[0][price_data][unit_amount]", String(item.cents));
   f.set("line_items[0][price_data][product_data][name]", item.name);
+  // Stripe Managed Payments needs a digital-goods tax code: browser (streamed) video game, non-subscription
+  f.set("line_items[0][price_data][product_data][tax_code]", TAX_CODE);
+  f.set("line_items[0][price_data][tax_behavior]", "inclusive"); // A$1.99 means A$1.99 including GST
   f.set("line_items[0][price_data][product_data][description]",
     item.kind === "pass" ? "Premium reward track for the current season. One payment, no auto-renew." : "In-game shells for player " + p.name + ". Cosmetics only.");
   f.set("customer_email", email);
