@@ -5376,7 +5376,7 @@ function vegDensity(x,z,h,q,d){// how thick the bush is here (0 open paddock .. 
   const gully=smooth(.55,.75,vfbm(x*.009+9,z*.009,3))*.35;
   return {D:clamp(forest*(1-farm*.7)*(.55+.45*far)+rain*.95*(.55+.45*far)+gully*(.5+.5*far)+.08-(h>480?.5:0),0,1),rain,far,rd}}
 function stBuildVeg(SC){const _t0=performance.now();for(const c of VEG.chunks)for(const m of c.ms)SC.remove(m);VEG.chunks=[];const G=vegGeos(),CH=VEG.CH,NC=Math.ceil(ISL.half*2/CH),buckets=new Map();
-  const TR={broad:.14,gum:.2,pine:.18,palm:.22,fern:.13,fig:.4,paper:.2,pand:.16},put=(kind,x,y,z,s,ry,col,tilt)=>{if(TR[kind])stObstCircle(x,z,Math.max(.22,TR[kind]*s));else if(kind==='rock'&&s>1.3)stObstCircle(x,z,s*.8);const k=Math.floor((x+ISL.half)/CH)+Math.floor((z+ISL.half)/CH)*NC;let b=buckets.get(k);if(!b)buckets.set(k,b={});(b[kind]=b[kind]||[]).push([x,y,z,s,ry,col,tilt||0,arguments[8]||0])};
+  const TR={snowpine:.2,cactus:.3,joshua:.16,burnt:.13,giant:.5,broad:.14,gum:.2,pine:.18,palm:.22,fern:.13,fig:.4,paper:.2,pand:.16},put=(kind,x,y,z,s,ry,col,tilt)=>{{const B=isleVeg(kind,x,y,z,s,col);if(!B)return;kind=B[0];s=B[1];col=B[2]}if(TR[kind])stObstCircle(x,z,Math.max(.22,TR[kind]*s));else if(kind==='rock'&&s>1.3)stObstCircle(x,z,s*.8);const k=Math.floor((x+ISL.half)/CH)+Math.floor((z+ISL.half)/CH)*NC;let b=buckets.get(k);if(!b)buckets.set(k,b={});(b[kind]=b[kind]||[]).push([x,y,z,s,ry,col,tilt||0,arguments[8]||0])};
   let FARMN=ISL.farms||[],CPN=ISL.cps,FARRD=false,NOTOWN=false,NOLAKE=false,LX0=0,LZ0=0;const LAT=new Float32Array(25);
   // fast height: off the roads the ground is just the natural surface (no cuts to blend)
   const hX=(x,z)=>FARRD?islN(x,z):islH(x,z);
@@ -5432,7 +5432,7 @@ function stBuildVeg(SC){const _t0=performance.now();for(const c of VEG.chunks)fo
   const geoOf=(kind,lod)=>kind==='palm'?(lod?null:palmGeometry()):(G[kind]||[])[lod];
   if(!VEG.palmG)VEG.palmG=palmGeometry();
   const finish=key=>{const b=buckets.get(key);if(!b)return;buckets.delete(key);const rs=seeded('vegsh'+key),ci=key%NC,cj=Math.floor(key/NC),ch={x:-ISL.half+(ci+.5)*CH,z:-ISL.half+(cj+.5)*CH,ms:[],near:[],far:[],sh:[]};
-    for(const kind in b){const L=b[kind];for(let i=L.length-1;i>0;i--){const j=Math.floor(rs()*(i+1)),t=L[i];L[i]=L[j];L[j]=t}const mk=(geo0,mat,role)=>{const geo=new THREE.BufferGeometry();for(const a in geo0.attributes)geo.setAttribute(a,geo0.attributes[a]);if(geo0.index)geo.setIndex(geo0.index);geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(ch.x,60,ch.z),CH*.75+40);const im=new THREE.InstancedMesh(geo,mat,L.length);im.userData.n=L.length;L.forEach((t,k)=>{const [x,y,z,s,ry,col,tilt,sy]=t;e.set(kind==='rock'?tilt:tilt,ry,kind==='palm'?tilt*.6:0);qq.setFromEuler(e);sv.set(s,s*(sy||(kind==='shrub'?.8:1)),s);pv.set(x,y,z);m4.compose(pv,qq,sv);im.setMatrixAt(k,m4);if(kind!=='rock'&&kind!=='palm'){cc.setRGB(col[0],col[1],col[2]);im.setColorAt(k,cc)}});
+    for(const kind in b){const L=b[kind];for(let i=L.length-1;i>0;i--){const j=Math.floor(rs()*(i+1)),t=L[i];L[i]=L[j];L[j]=t}const mk=(geo0,mat,role)=>{const geo=new THREE.BufferGeometry();for(const a in geo0.attributes)geo.setAttribute(a,geo0.attributes[a]);if(geo0.index)geo.setIndex(geo0.index);geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(ch.x,60,ch.z),CH*.75+40);const im=new THREE.InstancedMesh(geo,mat,L.length);im.userData.n=L.length;L.forEach((t,k)=>{const [x,y,z,s,ry,col,tilt,sy]=t;e.set(kind==='rock'?tilt:tilt,ry,kind==='palm'?tilt*.6:0);qq.setFromEuler(e);sv.set(s,s*(sy||(kind==='shrub'?.8:1)),s);pv.set(x,y,z);m4.compose(pv,qq,sv);im.setMatrixAt(k,m4);if(kind!=='palm'){cc.setRGB(col[0],col[1],col[2]);im.setColorAt(k,cc)}});
         im.receiveShadow=kind!=='rock';im.visible=false;im.userData.kind=kind;SC.add(im);ch.ms.push(im);ch[role].push(im);return im};
       const hiG=kind==='palm'?VEG.palmG:G[kind][0],loG=kind==='palm'?null:G[kind][1],mat=kind==='rock'?mats.rock:kind==='fern'||kind==='pand'?mats.fern:kind==='pine'?mats.pine:kind==='palm'?palmMat:mats.std;
       const hi=mk(hiG,mat,'near');if(kind!=='shrub'&&kind!=='fern'&&kind!=='rock'&&kind!=='wattle'&&kind!=='brush')ch.sh.push(hi);if(loG)mk(loG,mat,'far');else if(kind==='palm'||kind==='rock'){/* palms and rocks stay in the near set but reach further */hi.userData.reach=1}}
@@ -5612,11 +5612,11 @@ function stGauges(ud){const c=ud.ic.getContext('2d'),W=512,H=256,V=ST.V;c.fillSt
   c.fillStyle='#16191d';c.fillRect(440,30,56,170);c.fillStyle='#e9e6dc';c.font='600 13px system-ui';c.fillText('F',468,44);c.fillText('E',468,190);c.fillStyle='#ffb347';c.fillRect(456,58+(1-(save.story&&save.story.fuel!=null?save.story.fuel:.8))*110,24,6);
   c.fillStyle=V.v===0?'#3ad06a':'#244a30';c.beginPath();c.arc(268,226,7,0,TAU);c.fill();ud.ict.needsUpdate=true}
 function stDrawMap(c,W,H,zoom){const V=ST.V;c.fillStyle='#0f3b52';c.fillRect(0,0,W,H);const sc=W/(ISL.half*2)*(zoom||1),cx=W/2,cy=H/2,ox=zoom>1?V.x:0,oz=zoom>1?V.z:0,X=x=>cx+(x-ox)*sc,Y=z=>cy+(z-oz)*sc;
-  c.fillStyle='#2f6b45';c.beginPath();for(let i=0;i<=120;i++){const th=i/120*TAU,r=islCoastR(th);const x=X(Math.cos(th)*r),y=Y(Math.sin(th)*r);i?c.lineTo(x,y):c.moveTo(x,y)}c.fill();
+  c.fillStyle='#2f6b45';c.beginPath();for(let i=0;i<=120;i++){const th=i/120*TAU,r=islCoastR(th);const x=X(Math.cos(th)*r),y=Y(Math.sin(th)*r);i?c.lineTo(x,y):c.moveTo(x,y)}c.fill();isleMapTint(c,X,Y,sc);
   c.fillStyle='rgba(120,150,90,.6)';c.beginPath();c.arc(X(0),Y(0),300*sc,0,TAU);c.fill();c.fillStyle='rgba(200,200,190,.55)';c.beginPath();c.arc(X(0),Y(0),110*sc,0,TAU);c.fill();
   for(const R of ISL.roads){if(R.kind==='dirt'&&!ISL.cps.some(cp=>cp.road===R&&stFound(cp.spot)))continue;c.strokeStyle=R.kind==='dirt'?'#c9a87a':R.kind==='town'?'#ffffff':'#f1e9d2';c.lineWidth=Math.max(R.kind==='rural'||R.kind==='mtn'?2:1.2,W/(R===ISL.R0?90:140));c.beginPath();const st=R.kind==='town'?4:6,M=R.closed?R.N:R.N-1;for(let i=0;i<=M;i+=st){const j=R.closed?i%R.N:i;const x=X(R.P[2*j]),y=Y(R.P[2*j+1]);i?c.lineTo(x,y):c.moveTo(x,y)}if(!R.closed){const j=R.N-1;c.lineTo(X(R.P[2*j]),Y(R.P[2*j+1]))}c.stroke()}
   {for(const lk of ISL.cps.filter(cp=>cp.poi)){c.fillStyle=lk.poi.kind==='lake'?'#5fd0ff':'#9fe3ff';c.beginPath();c.arc(X(lk.cx),Y(lk.cz),W/55,0,TAU);c.fill()}c.fillStyle='rgba(255,255,255,.75)';c.fillRect(X(TOWN.cx)-W/60,Y(TOWN.cz)-W/60,W/30,W/30)}
-  c.font='700 '+Math.round(W/22)+'px system-ui';c.textAlign='center';for(const s of STORY_SPOTS){if(!stFound(s))continue;const x=X(s.cp.cx),y=Y(s.cp.cz);c.fillStyle=s===ST.here?'#ffd166':s.secret?'#c59bff':'#ff8a5a';c.beginPath();c.arc(x,y,W/45,0,TAU);c.fill();c.fillStyle='#fff';const r2=islCoastR(s.th)+90;c.fillText(s.name.replace('Driftwood ',''),X(Math.cos(s.th)*r2),Y(Math.sin(s.th)*r2)+4)}
+  c.font='700 '+Math.round(W/27)+'px system-ui';c.textAlign='center';for(const s of STORY_SPOTS){if(!stFound(s))continue;const x=X(s.cp.cx),y=Y(s.cp.cz);c.fillStyle=s===ST.here?'#ffd166':s.secret?'#c59bff':'#ff8a5a';c.beginPath();c.arc(x,y,W/45,0,TAU);c.fill();c.fillStyle='#fff';const r2=islCoastR(s.th)+90;c.fillText(s.name.replace('Driftwood ',''),X(Math.cos(s.th)*r2),Y(Math.sin(s.th)*r2)+4+(s.id==='st_long'?-W/34:s.id==='st_ice'?W/60:0))}
   if(REEF.x!=null){c.fillStyle='#ff8a3a';c.beginPath();c.arc(X(REEF.x),Y(REEF.z),W/48,0,TAU);c.fill();if(W>200){c.fillStyle='#fff';c.font='700 '+Math.round(W/26)+'px system-ui';c.fillText('The Reef',X(REEF.x),Y(REEF.z)-W/30)}}if(ST.boat){c.fillStyle='#fff';c.beginPath();c.arc(X(ST.boat.x),Y(ST.boat.z),W/50,0,TAU);c.fill()}
   if(ST.dest){const d=ST.dest,px=X(d.x),py=Y(d.z),pu=1+.25*Math.sin(ST.t*5);c.strokeStyle='rgba(255,209,102,.8)';c.setLineDash([W/40,W/60]);c.lineWidth=Math.max(1.5,W/110);c.beginPath();c.moveTo(X(V.x),Y(V.z));c.lineTo(px,py);c.stroke();c.setLineDash([]);c.strokeStyle='#ffd166';c.lineWidth=Math.max(2,W/80);c.beginPath();c.arc(px,py,W/28*pu,0,TAU);c.stroke();c.fillStyle='#ffd166';c.beginPath();c.arc(px,py,W/70,0,TAU);c.fill()}
   for(const M of Object.values(ST.mates||{})){if(!M.van.visible)continue;c.fillStyle=M.col;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(M.cur.x),Y(M.cur.z),W/38,0,TAU);c.fill();c.stroke();if(zoom>1||W>200){c.fillStyle='#fff';c.font='700 '+Math.round(W/26)+'px system-ui';c.fillText(M.name,X(M.cur.x),Y(M.cur.z)-W/24)}}
@@ -7875,7 +7875,7 @@ function lushPlantGeos(){if(LUSH.pg)return LUSH.pg;const G={};
   LUSH.pg=G;return G}
 function lushBuildPlants(SC){if(LUSH.road){for(const c of LUSH.road.chunks)for(const m of c.ms)SC.remove(m);for(const m of LUSH.road.far)SC.remove(m)}const G=lushPlantGeos(),CH=400,NC=Math.ceil(ISL.half*2/CH),B=new Map(),rs=seeded('lroad');let NP=0;
   const put=(kind,x,y,z,s,ry,tilt)=>{const k=Math.floor((x+ISL.half)/CH)+Math.floor((z+ISL.half)/CH)*NC;let b=B.get(k);if(!b)B.set(k,b={});(b[kind]=b[kind]||[]).push([x,y,z,s,ry,tilt||0])};
-  LUSH.dbg={road:0,town:0,cp:0,near:0,other:0};const okAt=(x,z,pad,road)=>{if(islTownW(x,z)>.01){LUSH.dbg.town++;return false}for(const cp of ISL.cps)if(Math.abs(cp.cx-x)<400&&Math.abs(cp.cz-z)<400&&islCPout(x,z,cp)<pad+3)return false;
+  LUSH.dbg={road:0,town:0,cp:0,near:0,other:0};const okAt=(x,z,pad,road)=>{if(isleBare(x,z))return false;if(islTownW(x,z)>.01){LUSH.dbg.town++;return false}for(const cp of ISL.cps)if(Math.abs(cp.cx-x)<400&&Math.abs(cp.cz-z)<400&&islCPout(x,z,cp)<pad+3)return false;
     if(LAKE.e!=null&&Math.hypot(x-LAKE.x,z-LAKE.z)<islLakeR(x,z)+2)return false;for(const f of (ISL.farms||[]))if(Math.abs(f.x-x)<400&&Math.abs(f.z-z)<400&&stFarmIn(f,x,z,pad))return false;
     const q=islNear(x,z);if(!q)return true;if(road&&q.r!==road){LUSH.dbg.other++;return false}if(Math.abs(q.d)-q.r.hw<=pad){LUSH.dbg.near++;return false}return true};
   // along the roads
@@ -8526,6 +8526,225 @@ if(POST&&POST.main&&!POST.main.stencilBuffer){POST.main.stencilBuffer=true;POST.
 window.__city={GLW,glKit,glPark,glTick};
 
 /*/CITY-JS*/
+/*ISLE-JS*/
+/* ================= Exploring the island: five themed zones, new surf spots and roads into the middle of nowhere =================
+   Frostbite Peaks (snow), Rustback Desert, Canopy Deep (jungle), Palm Keys (tropical) and Ember Crater (volcano).
+   isleZ(x,z) gives how much of each zone a point is in; everything else (ground, plants, weather, map) reads from that. */
+const ISLE={on:true,cur:null,t:0,w:{snow:0,desert:0,jungle:0,keys:0,ember:0},VOL:{x:-260,z:-1590,R:690,rim:195,h:400,floor:332}};
+const ISLE_ZONES={
+ snow:{name:'Frostbite Peaks',sub:'Snowfields, pine forest and ice-cold water',ico:'❄️',col:'#e6f1fa',dt:-21,th:4.66,r:3250},
+ desert:{name:'Rustback Desert',sub:'Red mesas, cactus flats and big dunes',ico:'🌵',col:'#d8854a',dt:11,th:4.0,r:3150},
+ jungle:{name:'Canopy Deep',sub:'Giant trees, old stones and hidden tracks',ico:'🌴',col:'#1f6b2c',dt:4,th:2.76,r:3050},
+ keys:{name:'Palm Keys',sub:'White sand, warm shallows and coconut islands',ico:'🐚',col:'#f3e2a8',dt:6,th:1.36,r:3500},
+ ember:{name:'Ember Crater',sub:'The old volcano is not quite asleep',ico:'🌋',col:'#5a2f2a',dt:9,th:4.55,r:1610}};
+const isleBand=(t,a,b,f)=>smooth(a-f,a+f,t)*(1-smooth(b-f,b+f,t));
+const isleO={snow:0,desert:0,jungle:0,keys:0,ember:0};
+let isleX=1e9,isleY=1e9;
+function isleZ(x,z){const o=isleO;if(x===isleX&&z===isleY)return o;isleX=x;isleY=z;o.snow=o.desert=o.jungle=o.keys=o.ember=0;const r=Math.hypot(x,z);if(r<800)return o;
+  let t=Math.atan2(z,x);if(t<0)t+=TAU;if(!(t>3.6&&t<5.3||t>2.3&&t<3.25||t>1&&t<1.65||z<0&&x>-1300&&x<800&&z>-2600))return o;const wn=vnoise(x*.0021+31,z*.0021+7)-.5;t+=wn*.15;
+  if(z<0){const V=ISLE.VOL,dv=Math.hypot(x-V.x,z-V.z);if(dv<V.R+260)o.ember=1-smooth(V.R-150,V.R+60,dv+wn*160);
+    if(t>3.6&&t<5.35){o.snow=Math.max(isleBand(t,4.5,4.86,.045)*smooth(1900,2350,r),isleBand(t,4.3,5.1,.07)*smooth(2100,2500,r)*(1-smooth(3450,3800,r)))*(1-o.ember);
+      o.desert=isleBand(t,3.75,4.44,.045)*smooth(1750,2250,r)*(1-o.snow)*(1-o.ember)}}
+  else if(t>2.3)o.jungle=isleBand(t,2.44,3.1,.05)*smooth(2000,2500,r);
+  else if(t>1)o.keys=isleBand(t,1.15,1.48,.035)*smooth(3300,3800,r);
+  return o}
+/* ---------- new breaks: ordinary story spots, each on a wave kind the game already has ---------- */
+Object.assign(PAL,{ice:{deep:'#0a2c42',body:'#1a5f7c',glass:'#86d3e0',sky:'#86b8e2',hor:'#e4eef5',fog:'#d6e3ec',cloud:.35,sun:1.9},
+  keys:{deep:'#02405c',body:'#0a86a0',glass:'#4ff0dc',sky:'#3f9fea',hor:'#d6eef6',fog:'#cae6f0',cloud:.05,sun:2.35}});
+Object.assign(SCENE,{snow:{rockSlope:.42,palms:0,pines:1,ice:1,jh:.58,js:.18,jl:.74,sand:'#dfe6ec',beach:26,cliff:6,cliffW:26,mtn:300,rug:1.5,veg:'#eaf2f9',rock:'#66707c',houses:0,rocks:1,trees:.05},
+  keys:{palms:1,jh:.27,js:.5,jl:.2,sand:'#fbf3dc',tower:1,beach:42,cliff:0,cliffW:20,mtn:26,rug:.6,veg:'#4f9a45',rock:'#cfc4a4',houses:0,rocks:0,trees:.45},
+  mesa:{palms:0,jh:.09,js:.4,jl:.4,sand:'#e2a56c',beach:48,cliff:9,cliffW:34,dune:0,mtn:120,rug:.8,veg:'#c9794a',rock:'#a5512f',rockSlope:.32,rocks:1,trees:.012}});
+{const add=[{id:'st_keys',name:'Coral Keys',area:'Palm Keys',base:'snapper',ft:[2,5],th:1.31,scene:'keys',pal:'keys',temp:27,zone:'keys',desc:'Warm, clear and friendly. A soft right off the coral with coconut palms down to the sand.'},
+ {id:'st_temple',name:'Temple Reef',area:'Secret spot',base:'pipeline',ft:[4,8],th:2.62,scene:'jungle',pal:'tahiti',temp:26,zone:'jungle',secret:1,extra:1,desc:'A hollow reef below the old jungle temple. Somebody was surfing here a very long time ago.'},
+ {id:'st_mirage',name:'Mirage Point',area:'Rustback Desert',base:'jbay',ft:[3,7],th:3.86,scene:'mesa',pal:'namib',temp:21,zone:'desert',desc:'Red cliffs, no shade and a long fast wall that runs forever. It looks like a mirage until you paddle out.'},
+ {id:'st_ice',name:'Icebreak Bay',area:'Frostbite Peaks',base:'mavericks',ft:[4,9],th:4.71,scene:'snow',pal:'ice',temp:3,zone:'snow',desc:'Snow on the sand and ice out the back. Thick wetsuit, clean walls and nobody else mad enough to be here.'}];
+ Object.assign(ST_WAVE,{st_keys:{kind:'wall',curl:.45,stand:1.6},st_temple:{kind:'barrel',stand:1.1},st_mirage:{kind:'wall',stand:1.6},st_ice:{kind:'wall',stand:1.2}});
+ for(const s of add){const b=SPOTS.find(q=>q.id===s.base)||SPOTS[0];s.sp=Object.assign({},b,{id:s.id,name:s.name,where:s.area+', Driftwood Island',ft:s.ft,pal:s.pal,scene:s.scene,temp:s.temp,desc:s.desc,story:1},ST_WAVE[s.id]);STORY_SPOTS.push(s)}
+ // Long Sand now sits on the edge of the desert, so its beach looks the part (same wave as before)
+ const L=STORY_SPOTS.find(s=>s.id==='st_long');L.area='Rustback Desert';L.zone='desert';L.sp.scene=L.scene='desert';L.sp.pal=L.pal='namib';L.sp.where='Rustback Desert, Driftwood Island'}
+HEADS.push({th:2.62,p:560,w:.1});
+STORY_VER=10;
+// chapter 5 still asks for the first three secret spots only
+stchSecretsFound=function(){return STORY_SPOTS.filter(s=>s.secret&&!s.extra&&stFound(s)).length};
+stchExpDone=function(C,c){if(!C.exp)return true;if(C.exp.to==='secrets')return stchSecretsFound()>=3;return !!c.exp};
+/* ---------- the shape of the land: a volcano with an open crater, flat-topped mesas, dune fields and coconut islets ---------- */
+ISLE.mesas=[];// filled in below: [x,z,radius,height]
+const _isleRange=islRangeH;
+islRangeH=function(x,z){let h=_isleRange(x,z);if(z>-700)return h;const V=ISLE.VOL,dv=Math.hypot(x-V.x,z-V.z);
+  if(dv<V.R+120){const w=dv+26*(vnoise(x*.013,z*.013)-.5)+60*(vnoise(x*.004+5,z*.004)-.5)*smooth(60,300,dv);let c;
+    if(w>V.rim){const p=clamp(1-(w-V.rim)/(V.R-V.rim),0,1),a=Math.atan2(z-V.z,x-V.x);c=V.h*Math.pow(p,1.65)-9*Math.abs(Math.sin(a*11+3*vnoise(x*.006,z*.006)))*Math.sin(Math.PI*p)}
+    else c=lerp(V.floor,V.h,smooth(V.rim-55,V.rim,w));h=lerp(h,c,smooth(V.R+120,V.R-60,dv))}
+  if(x<-250&&z<-1100){const M=ISLE.mesas;for(let k=0;k<M.length;k++){const m=M[k],dx=x-m[0],dz=z-m[1],R=m[2]*1.6;if(dx>R||dx<-R||dz>R||dz<-R)continue;const d=Math.hypot(dx,dz)/m[2]+.42*(vfbm(x*.012+k,z*.012,2)-.45);
+      const t=smooth(1.02,.86,d)*.72+smooth(1.5,.95,d)*.28;if(t>0)h+=m[3]*t*(1+.05*vnoise(x*.03,z*.03))}
+    const Z=isleZ(x,z);if(Z.desert>.01){const u=x*.8+z*.6,v=z*.8-x*.6;h+=Z.desert*(10*Math.pow(1-Math.abs(2*vnoise(u*.0105+3,v*.0036)-1),1.6)*smooth(.35,.6,vnoise(x*.0014+9,z*.0014)))}}
+  return h};
+ISLE.islets=null;
+function isleIslets(){return ISLE.islets||(ISLE.islets=[[1.13,430,74],[1.2,660,56],[1.405,470,82],[1.45,730,52],[1.36,860,64]].map(([th,o,R])=>{const r=islCoastR(th)+o;return {x:Math.cos(th)*r,z:Math.sin(th)*r,R}}))}
+const _isleN=islN;
+islN=function(x,z){let h=_isleN(x,z);if(h<0&&z>3500&&x>0){for(const I of isleIslets()){const dx=x-I.x,dz=z-I.z,d2=dx*dx+dz*dz,L=I.R*2.6;if(d2>L*L)continue;const d=(Math.sqrt(d2)+I.R*.3*(vnoise(x*.03,z*.03)-.5))/I.R;h=Math.max(h,d<1?3.9*(1-d*d)-.3:-.3-3.4*(d-1))}}return h};
+/* ---------- roads into the new country (waypoints were routed over the terrain to stay drivable) ---------- */
+ISLE.ways=[];
+function isleRoad(name,W,o){const R0=ISL.R0,P=W.map(p=>p.slice());let ja=-1,jb=-1;if(o.from){ja=islNearestIdx(o.from,P[0][0],P[0][1]);P[0]=islRoadPt(o.from,ja)}if(o.to){const L=P.length-1;jb=islNearestIdx(o.to,P[L][0],P[L][1]);P[L]=islRoadPt(o.to,jb)}
+  const R=islMakeRoad(islSpline(P,2.5),{name,kind:o.kind||'rural',hw:o.hw||(o.kind==='dirt'?2.8:4.4),limit:o.limit||60,smooth:o.smooth||16,passes:o.passes||16});if(o.from)islJoin(R,0,o.from,ja);if(o.to)islJoin(R,1,o.to,jb);islGrade(R,o.grade||.13,!!o.from,!!o.to);R.isle=1;return R}
+function isleGrid(){const g=new Map(),c=ISL.cell;for(const R of ISL.roads)for(let i=0;i<R.N;i++){const k=Math.floor((R.P[2*i]+ISL.half)/c)*1000+Math.floor((R.P[2*i+1]+ISL.half)/c);let L=g.get(k);if(!L)g.set(k,L=[]);L.push(R.id*65536+i)}ISL.grid=g}
+const _isleFix=islFixOverlaps;
+islFixOverlaps=function(){try{isleRoads()}catch(e){console.error('isle roads',e)}isleGrid();_isleFix()};
+ISLE.mesas=[[-3675,-2625,160,72],[-1675,-3975,70,70],[-3425,-3625,90,52],[-4225,-3625,130,92],[-1625,-3175,160,72],[-2075,-3225,90,75],[-2775,-3325,70,109],[-2175,-4175,90,92],[-1825,-1725,110,66],[-2525,-3925,90,117],[-1975,-3875,110,117],[-3075,-3275,70,114],[-3125,-2525,110,56],[-2275,-1925,110,79],[-1625,-1525,70,83],[-3825,-3825,70,57],[-1625,-4275,130,79],[-1275,-3625,110,114],[-2325,-2925,70,110]];
+const ISLE_ROADS=[
+ ['Rustback Highway','Valley Road','Coast Road',[[-2291,-1039],[-2375,-1275],[-2525,-1575],[-2662,-1862],[-2675,-1925],[-2675,-2025],[-2688,-2088],[-2712,-2162],[-2725,-2225],[-2700,-2375],[-2700,-2462],[-2675,-2538],[-2588,-2712],[-2488,-2962],[-2388,-3212],[-2375,-3275],[-2388,-3338],[-2525,-3625],[-2575,-3712],[-2712,-3838],[-2812,-3991]]],
+ ['Frostbite Pass','Valley Road','Coast Road',[[-1658,-817],[-1646,-886],[-1700,-1075],[-1662,-1275],[-1612,-1325],[-1438,-1425],[-1412,-1475],[-1462,-1575],[-1575,-1725],[-1600,-1825],[-1575,-1925],[-1538,-1988],[-1525,-1975],[-1525,-1925],[-1512,-1912],[-1475,-1975],[-1438,-2062],[-1438,-2138],[-1462,-2212],[-1475,-2275],[-1462,-2312],[-1438,-2338],[-1438,-2388],[-1462,-2438],[-1488,-2450],[-1500,-2475],[-1475,-2538],[-1425,-2625],[-1400,-2725],[-1400,-2812],[-1412,-2850],[-1438,-2862],[-1450,-2888],[-1450,-2912],[-1425,-2950],[-1225,-3188],[-1175,-3275],[-1150,-3350],[-1150,-3400],[-1112,-3462],[-1038,-3525],[-975,-3550],[-925,-3525],[-900,-3500],[-900,-3625],[-938,-3712],[-975,-3775],[-938,-3812],[-875,-3850],[-725,-4075],[-588,-4362],[-488,-4612],[-488,-4688],[-521,-4759]]],
+ ['Cinder Road','Rustback Highway','Frostbite Pass',[[-2700.0,-2325.0],[-2488,-2412],[-2275,-2450],[-2125,-2400],[-2075,-2400],[-2025,-2412],[-1962,-2438],[-1900,-2450],[-1825,-2425],[-1788,-2438],[-1725,-2375],[-1675,-2425],[-1588,-2588],[-1562,-2562],[-1475,-2712],[-1425,-2750],[-1375.0,-2725.0]]],
+ ['Canopy Road','Rainforest Road','Coast Road',[[-2394,2453],[-2525,2138],[-2675,1975],[-2738,1925],[-3012,1775],[-3038,1750],[-3025,1750],[-3112,1750],[-3162,1725],[-3238,1675],[-3300,1650],[-3412,1712],[-3475,1712],[-3525,1662],[-3612,1488],[-3638,1412],[-3688,1338],[-3762,1288],[-3913,1249]]],
+ ['West Plains Road','Valley Road','Rustback Highway',[[-4206,-1952],[-4220,-2019],[-4225,-2325],[-4225,-2525],[-4238,-2588],[-4312,-2812],[-4312,-2888],[-4262,-2962],[-4188,-3012],[-4125,-3025],[-4062,-3012],[-3838,-2938],[-3712,-2912],[-3638,-2888],[-3575,-2875],[-3325,-2875],[-3262,-2862],[-2975,-2725],[-2875,-2700],[-2775,-2700],[-2688,-2675],[-2625.0,-2625.0]]],
+];
+function isleRoads(){const by=n=>n==='Coast Road'?ISL.R0:ISL.roads.find(R=>R.name===n);for(const [n,a,b,W] of ISLE_ROADS)isleRoad(n,W,{from:by(a),to:by(b),limit:n==='Rustback Highway'?90:60})}
+/* ---------- ground: snowfields, red sand and strata, white coral sand and black basalt with glowing cracks ---------- */
+const isleC={snow:lushL('#dfe9f4'),snow2:lushL('#b4cbe4'),slush:lushL('#8f98a3'),ice:lushL('#a9b6c0'),stone:lushL('#59626f'),sand:lushL('#b9774c'),sand2:lushL('#cb9563'),pale:lushL('#d9b283'),red:lushL('#8a3a20'),scrub:lushL('#8d7a3c'),
+  coral:new THREE.Color('#e6d6ae'),lime:lushL('#6fae3a'),basalt:lushL('#2b2627'),ash:lushL('#4a3f3c'),deep:lushL('#164f18')};
+const _isleTC=stTerrColor,isleT=new THREE.Color();
+stTerrColor=function(x,z,h,ny,out){const c=_isleTC(x,z,h,ny,out),Z=isleZ(x,z),zs=Z.snow,zd=Z.desert,ze=Z.ember,zk=Z.keys,zj=Z.jungle;if(zs+zd+ze+zk+zj<.004)return c;
+  const sl=1-ny;if(h<.15){if(zd>0)c.lerp(isleC.pale,zd*.7);if(zs>0)c.lerp(isleC.ice,zs*.6);if(zk>0)c.lerp(isleC.coral,zk*.8);return c}
+  if(zs>0){const T=isleT.copy(isleC.snow).lerp(isleC.snow2,clamp(vfbm(x*.012+3,z*.012,2)*1.5-.45,0,.7));T.lerp(isleC.stone,smooth(.3,.5,sl+.14*(vnoise(x*.03,z*.03)-.5))*.85);if(h<3)T.lerp(isleC.ice,smooth(3,.6,h)*.8);
+    const q=islNear(x,z);if(q&&q.r.kind!=='town'){const dr=Math.abs(q.d)-q.r.hw;if(dr<3)T.lerp(isleC.slush,smooth(3,.4,dr)*.7)}c.lerp(T,zs)}
+  if(zd>0){const T=isleT.copy(isleC.sand).lerp(isleC.sand2,clamp(vfbm(x*.006+8,z*.006,3)*2-.6,0,1));T.lerp(isleC.scrub,smooth(.56,.72,vfbm(x*.02,z*.02+4,2))*.35);T.lerp(isleC.red,smooth(.16,.34,sl)*.9);if(h<6)T.lerp(isleC.pale,smooth(6,1.5,h)*.8);if(h<.6)T.multiplyScalar(lerp(.72,1,smooth(.15,.6,h)));c.lerp(T,zd)}
+  if(zk>0){c.lerp(isleC.lime,zk*.45*(1-smooth(.2,.4,sl)));const hs=h+2.2*(vfbm(x*.02+7,z*.02,2)-.5);if(hs<3.6)c.lerp(isleC.coral,zk*smooth(3.6,2.5,hs))}
+  if(zj>0)c.lerp(isleC.deep,zj*.5*smooth(3,8,h));
+  if(ze>0){const T=isleT.copy(isleC.basalt).lerp(isleC.ash,clamp(vfbm(x*.02,z*.02,3)*1.8-.5,0,1));c.lerp(T,ze)}
+  return c};
+const _isleJungle=lushJungle;
+lushJungle=function(x,z,h,sl){const j=_isleJungle(x,z,h,sl),Z=isleZ(x,z),off=Math.max(Z.snow,Z.desert,Z.ember,Z.keys*.75);return j*(1-smooth(.1,.6,off))};
+const _isleTG=stTerrGeo;
+stTerrGeo=function(x0,z0,size,segs,skirt){const g=_isleTG(x0,z0,size,segs,skirt),P=g.attributes.position,n=P.count,a=new Float32Array(n*3);
+  for(let k=0;k<n;k++){const Z=isleZ(P.getX(k),P.getZ(k));a[3*k]=Z.snow;a[3*k+1]=Z.desert;a[3*k+2]=Z.ember}g.setAttribute('aZ',new THREE.BufferAttribute(a,3));return g};
+ISLE.uT={value:0};ISLE.uL={value:new THREE.Color(0,0,0)};// uL: light bouncing round between snow and sky, so shaded snow stays bright and blue
+const _isleTD=stTerrDetail;
+stTerrDetail=function(mat,key){_isleTD(mat,key);const prev=mat.onBeforeCompile;mat.customProgramCacheKey=()=>'isle-'+key;mat.onBeforeCompile=(sh,rd)=>{prev(sh,rd);sh.uniforms.uIT=ISLE.uT;sh.uniforms.uIL=ISLE.uL;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aZ;varying vec3 vZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvZ=aZ;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vZ;uniform float uIT;uniform vec3 uIL;vec3 isleEm;').replace('#include <alphamap_fragment>',`isleEm=vec3(0.);{float zm=max(vZ.x,max(vZ.y,vZ.z));if(zm>.003){
+    vec3 P=vTdP,N0=normalize(vTdN),raw=vColor;float dist=length(cameraPosition-P),st=1.-clamp(N0.y,0.,1.),nr=1.-smoothstep(40.,240.,dist),n1=tdF(P*.05),n2=tdN(P*.9);
+    if(vZ.x>.003){vec3 s=raw*(.9+.18*n1)*(1.+.07*(n2-.5)*nr);float dr=tdN(vec3(P.x*.12+P.z*.05,P.z*.5-P.x*.2,1.));s*=mix(1.,.94+.1*dr,nr*(1.-smoothstep(.2,.4,st)));s+=step(.9972,tdH(floor(P*11.)))*nr*nr*.35;diffuseColor.rgb=mix(diffuseColor.rgb,s,vZ.x);isleEm+=s*uIL*vZ.x;}
+    if(vZ.y>.003){float rk=smoothstep(.17,.36,st);vec3 f=raw*(.88+.22*n1);float rp=sin(P.x*1.7+P.z*.9+n1*14.+n2*1.2)*.5+.5;f*=mix(1.,.93+.12*rp,nr);
+      float b1=.5+.5*sin(P.y*.42+n1*3.),b2=.5+.5*sin(P.y*1.55+n1*7.);vec3 r=mix(vec3(.22,.075,.038),vec3(.46,.20,.095),b1)*(.78+.34*b2)*(.86+.24*n2);r=mix(r,vec3(.62,.36,.2),smoothstep(.86,1.,b1*b2)*.6);diffuseColor.rgb=mix(diffuseColor.rgb,mix(f,r,rk),vZ.y);}
+    if(vZ.z>.003){vec3 b=raw*(.6+.8*n1)*(.82+.3*n2);float c=abs(tdN(P*.045+3.)-.5)+.25*abs(tdN(P*.16)-.5);float g=smoothstep(.05,.006,c)*smoothstep(.8,1.,vZ.z)*smoothstep(.35,.62,tdF(P*.012+9.));b=mix(b,vec3(.015),smoothstep(.1,.03,c)*.6);
+      isleEm+=vec3(2.4,.42,.05)*g*(.75+.25*sin(uIT*1.3+P.x*.05+P.z*.07));diffuseColor.rgb=mix(diffuseColor.rgb,b,vZ.z);}
+    lzCanopy*=1.-zm;lzBump*=1.-zm;}}
+  #include <alphamap_fragment>`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=isleEm;')};mat.needsUpdate=true};
+/* ---------- plants: snow-dusted firs, cactus and joshua trees, giant buttressed rainforest trees, burnt trunks ---------- */
+const _isleVG=vegGeos;
+vegGeos=function(){const G=_isleVG();if(G.snowpine)return G;
+  const cone=(r,h,y,seg,col)=>{const c=new THREE.ConeGeometry(r,h,seg,1,true);c.translate(0,y+h/2,0);c.userData.col=col;return c};
+  G.snowpine=[(()=>{const p=[vegCyl(.1,.2,8,0,[.34,.25,.2])];for(let k=0;k<6;k++){const r=1.9-k*.28,y=1.2+k*1.25;p.push(cone(r,1.9,y,8,[.14,.27,.2]));p.push(cone(r*.86,1.62,y+.36,8,[.86,.93,1]))}return mergeGeoms(p)})(),
+    mergeGeoms([vegCyl(.1,.2,2,0,[.34,.25,.2],4),cone(1.9,4.4,1.2,6,[.3,.42,.38]),cone(1.35,5,4,6,[.8,.88,.96])])];
+  const cap=(r,l,x,y,z,rz,col)=>{const g=new THREE.CapsuleGeometry(r,l,3,8);if(rz)g.rotateZ(rz);g.translate(x,y,z);g.userData.col=col;return g},cg=[.3,.5,.26],cg2=[.36,.56,.3];
+  G.cactus=[mergeGeoms([cap(.34,3.6,0,2,0,0,cg),cap(.2,.7,.62,2.1,0,Math.PI/2,cg),cap(.21,1.3,1.05,2.85,0,0,cg2),cap(.19,.5,-.55,1.6,0,Math.PI/2,cg),cap(.19,.9,-.9,2.15,0,0,cg2),(()=>{const g=new THREE.SphereGeometry(.16,6,4);g.translate(0,4.2,0);g.userData.col=[.95,.4,.55];return g})()]),
+    mergeGeoms([vegCyl(.3,.34,4.1,0,cg,5),vegCyl(.18,.18,1.6,2,cg2,4).translate(1,0,0)])];
+  G.joshua=[(()=>{const p=[vegCyl(.13,.2,2.2,0,[.42,.33,.24])],tips=[[.9,3.4,.1],[-.8,3.6,.3],[.1,4.1,-.7],[.2,3.1,.9]];for(const [x,y,z] of tips){const L=Math.hypot(x,y-2,z),b=new THREE.CylinderGeometry(.09,.12,L,5);b.translate(0,L/2,0);b.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(x,y-2,z).normalize()));b.translate(0,2.1,0);b.userData.col=[.44,.35,.25];p.push(b);
+      for(let k=0;k<12;k++){const l=new THREE.ConeGeometry(.07,.85,3);l.translate(0,.42,0);l.rotateZ(.4+(k%4)*.42);l.rotateY(k*.9);l.translate(x,y,z);l.userData.col=[.45,.52,.3];p.push(l)}}return mergeGeoms(p)})(),
+    mergeGeoms([vegCyl(.13,.2,3,0,[.42,.33,.24],4),vegLobe(1,0,3.5,0,0,3,[.45,.52,.3],.7)])];
+  G.giant=[(()=>{const bk=[.4,.33,.27],p=[vegCyl(.5,.95,15,0,bk,9)];for(let k=0;k<7;k++){const b=new THREE.CylinderGeometry(.05,.5,4.6,3);b.scale(.35,1,1.6);b.translate(0,2.1,1.1);b.rotateY(k*.9);b.userData.col=[.37,.31,.25];p.push(b)}
+      for(let k=0;k<5;k++){const a=k*1.26,b=new THREE.CylinderGeometry(.12,.26,5.4,5);b.translate(0,2.7,0);b.rotateZ(-1);b.rotateY(a);b.translate(0,12.5,0);b.userData.col=bk;p.push(b);p.push(vegLobe(2.7,Math.cos(a)*4.3,15.6+(k%2)*.8,-Math.sin(a)*4.3,1,60+k,[.62,.82,.5],.5));
+        for(let v=0;v<2;v++){const vn=new THREE.CylinderGeometry(.035,.035,6+v*2,3);vn.translate(Math.cos(a+v*.4)*(3+v),12-v,-Math.sin(a+v*.4)*(3+v));vn.userData.col=[.3,.42,.2];p.push(vn)}}
+      p.push(vegLobe(3.4,0,17.6,0,1,70,[.74,.94,.58],.5));return mergeGeoms(p)})(),mergeGeoms([vegCyl(.5,.95,15,0,[.4,.33,.27],5),vegLobe(5.6,0,16,0,1,71,[.66,.86,.52],.42)])];
+  G.burnt=[(()=>{const c=[.1,.09,.09],p=[vegCyl(.07,.2,4.6,0,c,5)];for(let k=0;k<5;k++){const b=new THREE.CylinderGeometry(.03,.07,1.7,4);b.translate(0,.85,0);b.rotateZ(.8+(k%2)*.3);b.rotateY(k*2.4);b.translate(0,2+k*.5,0);b.userData.col=c;p.push(b)}return mergeGeoms(p)})(),null];
+  return G};
+function isleVeg(kind,x,y,z,s,col){const Z=isleZ(x,z),u=vhash(x*1.7,z*2.3),v=vhash(x*.7+5,z*1.1),tree=kind!=='shrub'&&kind!=='rock'&&kind!=='wattle'&&kind!=='brush';
+  if(kind==='rock'){const k=.85+.3*u;return [kind,Z.ember>.4?s*1.2:s,Z.ember>.4?[.13*k,.115*k,.115*k]:Z.desert>.4?[.62*k,.3*k,.18*k]:Z.snow>.4?[.5*k,.56*k,.64*k]:[1,1,1]]}
+  if(Z.snow>.3+v*.3){if(!tree)return u<.3?['snowpine',.25+u*.8,[1,1,1]]:u<.4?['shrub',s*.7,[.75,.82,.9]]:null;return y>420&&u>.25?null:['snowpine',.75+u*1.05,[1,1,1]]}
+  if(Z.desert>.3+v*.3){if(!tree)return u<.13?['shrub',s*.5,[.42,.36,.2]]:u<.16?['cactus',.35+v*.4,[1,1,1]]:null;return u<.16?['cactus',.75+v*.8,[1,1,1]]:u<.26?['joshua',.9+v*.7,[1,1,1]]:null}
+  if(Z.ember>.3+v*.3){return tree&&u<.2?['burnt',.8+v*.9,[1,1,1]]:null}
+  if(Z.keys>.4&&tree)return u<.55?['palm',.8+v*.6,col]:u<.68?['pand',.8+v*.5,[.3,.45,.32]]:null;
+  if(Z.jungle>.45&&(kind==='broad'||kind==='gum'||kind==='pine')&&y>7)return u<.2?['giant',.75+v*.7,[.24+v*.08,.44+u*.5,.2]]:kind==='broad'?[kind,s*1.15,col]:['broad',2.4+v*2.4,[.22,.4+u*.1,.2]];
+  return [kind,s,col]}
+function isleBare(x,z){const Z=isleZ(x,z);return Z.snow>.35||Z.desert>.35||Z.ember>.3}
+const _isleND=ndGen;
+ndGen=function(i,j){const o=_isleND(i,j),x=(i+.5)*ND.C,z=(j+.5)*ND.C,Z=isleZ(x,z),k=Math.max(Z.snow,Z.desert,Z.ember);if(k>.02){const cut=(t,f)=>{if(o[t])o[t].n=Math.floor(o[t].n*lerp(1,f,k))};const e=Z.ember>.5;cut('tuft',e?0:Z.snow>.5?.035:.07);cut('flower',0);cut('bush',e?0:Z.snow>.5?0:.12);cut('dune',Z.snow>.5||e?0:.6);cut('stick',.15);
+  if(o.pebble){const T=Z.ember>.5?[.25,.22,.22]:Z.desert>.5?[1,.55,.36]:Z.snow>.5?[.95,1.05,1.2]:null;if(T)for(let q=0;q<o.pebble.n;q++){o.pebble.C[3*q]*=T[0];o.pebble.C[3*q+1]*=T[1];o.pebble.C[3*q+2]*=T[2]}}
+  // these arrays are packed in random order, so shortening them thins the cell evenly
+  for(const t of ND.types)if(o[t]){const n=o[t].n;if(o[t].M.length>n*16){o[t].M=o[t].M.subarray(0,n*16);o[t].C=o[t].C.subarray(0,n*3)}}}return o};
+// no dairy farms on the glacier: while farms are laid out the zones count as built-up, and the icy beach gets no sunbathers
+const _isleFarms=stBuildFarms,_isleFauna=stBuildFauna,_isleBL=stBuildBeachLife;let isleBlock=0;const _isleTW=islTownW;
+islTownW=function(x,z){const w=_isleTW(x,z);if(isleBlock&&!w){const Z=isleZ(x,z);if(isleBlock===1?Math.max(Z.snow,Z.desert,Z.ember,Z.jungle*.8)>.15:Math.max(Z.snow,Z.ember)>.3)return 1}return w};
+stBuildFarms=function(SC){isleBlock=1;try{_isleFarms(SC)}finally{isleBlock=0}};stBuildFauna=function(SC){isleBlock=2;try{_isleFauna(SC)}finally{isleBlock=0}};
+stBuildBeachLife=function(SC){const L=STORY_SPOTS.filter(s=>s.zone==='snow');for(const s of L)s.pool=1;try{_isleBL(SC)}finally{for(const s of L)delete s.pool}};
+/* ---------- things that only exist in the zones: lava, smoke, ice floes, icebergs, islet palms and the southern lights ---------- */
+function isleBuildScene(SC){const V=ISLE.VOL,G=new THREE.Group();SC.add(G);ISLE.grp=G;
+  ISLE.lavaM=new THREE.ShaderMaterial({uniforms:{uT:ISLE.uT,uFogC:{value:SC.fog.color},uFN:ST.waterU.uFN,uFF:ST.waterU.uFF},vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform float uT,uFN,uFF;uniform vec3 uFogC;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return n(p)*.55+n(p*2.1+3.)*.3+n(p*4.3+7.)*.15;}
+    void main(){vec2 p=vW.xz*.09;p+=vec2(fb(p+uT*.03),fb(p.yx-uT*.025))*1.6;float c=abs(fb(p+vec2(uT*.02,0.))-.5);float crust=smoothstep(.015,.11,c);float pulse=.85+.15*sin(uT*.9+p.x);
+      vec3 hot=mix(vec3(1.,.22,.02),vec3(1.,.72,.18),smoothstep(.05,.0,c));vec3 col=mix(hot*1.5*pulse,vec3(.09,.02,.012)+vec3(.35,.05,.0)*(1.-smoothstep(.06,.2,c)),crust);
+      col=mix(col,uFogC,smoothstep(uFN,uFF,length(cameraPosition-vW))*.8);gl_FragColor=vec4(col,1.);
+      #include <encodings_fragment>
+    }`});
+  const lava=(x,z,r,y)=>{const g=new THREE.CircleGeometry(r,48);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,ISLE.lavaM);m.position.set(x,y,z);G.add(m);return m};ISLE.lava=lava;
+  // smoke drifting off the crater: big soft puffs you can see from the other side of the island
+  const tex=stTex(128,128,(c,w,h)=>{for(let k=0;k<26;k++){const a=Math.random()*TAU,r=Math.random()*34,x=64+Math.cos(a)*r,y=64+Math.sin(a)*r,R=14+Math.random()*18,g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}});
+  ISLE.smoke=[];for(let k=0;k<12;k++){const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:0,color:'#5b5350',rotation:Math.random()*6}),s=new THREE.Sprite(m);s.userData={p:k/12,o:Math.random()*20-10};s.frustumCulled=true;G.add(s);ISLE.smoke.push(s)}
+  // sea ice along the frozen coast, kept out of the way of the break
+  {const r=seeded('floes'),fg=new THREE.CylinderGeometry(1,1.08,.5,7).toNonIndexed();fg.computeVertexNormals();const L=[];for(let k=0;k<900&&L.length<230;k++){const th=4.52+r()*.35,off=25+r()*r()*620,rc=islCoastR(th)+off,x=Math.cos(th)*rc,z=Math.sin(th)*rc;if(isleZ(x,z).snow<.5||islN(x,z)>-.6)continue;const sp=STORY_SPOTS.find(s=>s.id==='st_ice');if(Math.abs(wrapAng(th-sp.th))<.035&&off<330)continue;L.push([x,z,1.5+r()*r()*8,r()*6,.7+r()*.6])}
+    const im=new THREE.InstancedMesh(fg,new THREE.MeshStandardMaterial({color:lushL('#cfe2ee'),roughness:.6,flatShading:true}),L.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),s=new THREE.Vector3(),p=new THREE.Vector3();L.forEach(([x,z,R,a,k],i)=>{m.compose(p.set(x,.12,z),q.setFromAxisAngle(up,a),s.set(R,1.1,R*k));im.setMatrixAt(i,m)});im.userData.lushKeep=1;G.add(im);
+    const bm=new THREE.MeshStandardMaterial({color:lushL('#bcd9ea'),roughness:.45,flatShading:true});for(const [th,off,R] of [[4.56,520,34],[4.63,760,48],[4.79,560,30],[4.84,820,52],[4.6,980,60],[4.75,1100,70]]){const rc=islCoastR(th)+off,b=isleBerg(R,bm,th*10);b.position.set(Math.cos(th)*rc,0,Math.sin(th)*rc);b.userData.lushKeep=1;G.add(b)}}
+  // coconut palms on the islets
+  {const r=seeded('keys'),L=[];for(const I of isleIslets())for(let k=0;k<Math.round(I.R*.28);k++){const a=r()*TAU,d=Math.sqrt(r())*I.R*.62,x=I.x+Math.cos(a)*d,z=I.z+Math.sin(a)*d,h=islN(x,z);if(h<1.5)continue;L.push([x,h-.2,z,.75+r()*.6,r()*TAU,(r()-.5)*.4]);stObstCircle(x,z,.35)}
+    const im=new THREE.InstancedMesh(VEG.palmG||(VEG.palmG=palmGeometry()),palmMat,L.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),p=new THREE.Vector3();L.forEach((t,i)=>{q.setFromEuler(e.set(t[5],t[4],t[5]*.6));m.compose(p.set(t[0],t[1],t[2]),q,s.set(t[3],t[3],t[3]));im.setMatrixAt(i,m)});im.castShadow=true;im.userData.lushKeep=1;G.add(im);ISLE.keyPalms=im}
+  // the southern lights over the snow at night
+  {const pos=[],uv=[],ix=[],N=170;for(let b=0;b<3;b++){const o=pos.length/3;for(let i=0;i<=N;i++){const a=-2.7+5.4*i/N+b*.5,R=5200+b*900,w=Math.sin(i*.21+b*2)*420;for(const y of [0,1]){pos.push(Math.sin(a)*(R+w),900+b*260+y*1500,-Math.cos(a)*(R+w));uv.push(i/N*6+b*3,y)}}for(let i=0;i<N;i++){const k=o+i*2;ix.push(k,k+2,k+1,k+1,k+2,k+3)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
+    const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uT:ISLE.uT,uK:{value:0}},vertexShader:'uniform float uT;varying vec2 vU;void main(){vU=uv;vec3 p=position;p.x+=sin(uv.x*3.+uT*.12)*180.;p.z+=cos(uv.x*2.3+uT*.09)*140.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+      fragmentShader:'uniform float uT,uK;varying vec2 vU;float h(float x){return fract(sin(x*127.1)*43758.5);}float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}void main(){float r=n(vU.x*9.+uT*.25)*.6+n(vU.x*31.-uT*.4)*.4;float y=vU.y;float a=smoothstep(0.,.12,y)*pow(1.-y,1.6)*(.25+r*1.1)*(.45+.55*n(vU.x*1.3+uT*.07));vec3 c=mix(vec3(.08,1.,.45),vec3(.45,.2,1.),smoothstep(.15,.8,y+r*.2));gl_FragColor=vec4(c*a*uK*.55,1.);}'});
+    const a=new THREE.Mesh(g,m);a.frustumCulled=false;a.visible=false;a.renderOrder=2;a.userData.lushKeep=1;SC.add(a);ISLE.aurora=a}}
+function isleBerg(R,mat,sd){const g=new THREE.IcosahedronGeometry(1,2).toNonIndexed(),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=.7+.55*vnoise(x*2+sd,z*2+y*1.4);P.setXYZ(i,x*R*k,Math.max(-.3,y)*R*.78*(k*.7+.5*vnoise(x*1.3+sd*3,z*1.3)),z*R*.75*k)}g.computeVertexNormals();return new THREE.Mesh(g,mat)}
+const _isleBuildVeg=stBuildVeg;
+stBuildVeg=function(SC){if(!ISLE.built){ISLE.built=1;try{isleBuildScene(SC)}catch(e){console.error('isle scene',e)}}_isleBuildVeg(SC)};
+/* ---------- weather by zone: snowfall instead of rain, blowing dust, drifting ash, fireflies under the canopy ---------- */
+const ISLE_AIR={snow:{c:'#ffffff',v:[-1.6,-2.6,.7],s:.09,n:1,a:.95},desert:{c:'#e0a870',v:[6.5,-.25,2.4],s:.06,n:.5,a:.5},ember:{c:'#ff8a3a',v:[.7,1.5,.4],s:.07,n:.4,a:.95},jungle:{c:'#d8ff8a',v:[.25,.12,.2],s:.07,n:.12,a:.9}};
+function isleAirObj(){if(ISLE.air)return ISLE.air;const N=3000,P=new Float32Array(N*3);for(let i=0;i<N*3;i++)P[i]=Math.random();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uCam:{value:new THREE.Vector3()},uOf:{value:new THREE.Vector3()},uC:{value:new THREE.Color()},uS:{value:.1},uA:{value:0},uTw:{value:0},uT:ISLE.uT,uH:{value:500},uVan:{value:new THREE.Vector4()},uVy:{value:-9999}},
+    vertexShader:`uniform vec3 uCam,uOf;uniform float uS,uH,uT,uTw,uVy;uniform vec4 uVan;varying float vA;const vec3 B=vec3(46.,24.,46.);void main(){vec3 w=mod(position*B+uOf-uCam,B)-B*.5;w.x+=sin(uT*.9+position.y*40.)*.5;w.z+=cos(uT*.7+position.x*40.)*.5;vec3 p=uCam+w;
+      vec2 d=p.xz-uVan.xy;vec2 l=vec2(d.x*uVan.w-d.y*uVan.z,d.x*uVan.z+d.y*uVan.w);vec4 mv=viewMatrix*vec4(p,1.);vA=smoothstep(23.,15.,length(w))*smoothstep(.3,1.4,-mv.z)*mix(1.,.5+.5*sin(uT*3.+position.z*90.),uTw);if(abs(l.x)<1.15&&abs(l.y)<2.8&&p.y<uVy+2.3)vA=0.;gl_PointSize=vA>0.?clamp(uS*uH/max(.4,-mv.z)*(.6+.8*position.x),1.2,26.):0.;gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:'uniform vec3 uC;uniform float uA;varying float vA;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4(uC,uA*vA*smoothstep(.5,.15,r));}'});
+  const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=6;o.userData.N=N;ISLE.air=o;return o}
+function isleAirTick(dt,scn,cam,van){const W=ISLE.w,n=ENV.night;let k=null,a=0;for(const z in ISLE_AIR){let v=W[z];if(z==='jungle')v*=smooth(.25,.6,n);if(z==='desert')v*=.45+.55*ENV.cl;if(v>a){a=v;k=z}}
+  const o=ISLE.air;if(!k||a<.04){if(o)o.visible=false;return}const O=isleAirObj(),D=ISLE_AIR[k],U=O.material.uniforms;if(O.parent!==scn){O.parent&&O.parent.remove(O);scn.add(O)}O.visible=true;
+  const st=k==='snow'?lerp(.32,1,Math.max(ENV.rain,(ENV.cl-.5)*.7)):1;O.geometry.setDrawRange(0,Math.floor(O.userData.N*D.n*st*smooth(0,.5,a)));U.uCam.value.copy(cam);const f=ISLE.airOf||(ISLE.airOf=new THREE.Vector3());f.x+=D.v[0]*dt;f.y+=D.v[1]*dt;f.z+=D.v[2]*dt;U.uOf.value.copy(f);
+  U.uC.value.set(D.c);if(k==='snow'||k==='desert')U.uC.value.multiplyScalar(lerp(1,.3,n));U.uS.value=D.s;U.uA.value=D.a*smooth(0,.5,a);U.uTw.value=k==='jungle'||k==='ember'?1:0;U.uH.value=renderer.domElement.height*.9;
+  if(van){U.uVan.value.set(van.x,van.z,Math.sin(van.yaw),Math.cos(van.yaw));U.uVy.value=van.y}else U.uVy.value=-9999}
+function isleDry(){return clamp(1-ISLE.w.snow-ISLE.w.desert-ISLE.w.ember,0,1)}
+const _isleRain=envRainTick;
+envRainTick=function(dt,scn,cam,van){const r=ENV.rain;ENV.rain=r*isleDry();try{_isleRain(dt,scn,cam,van)}finally{ENV.rain=r}isleAirTick(dt,scn,cam,van)};
+const _isleAud=envAudio;envAudio=function(){const r=ENV.rain;ENV.rain=r*isleDry();try{_isleAud()}finally{ENV.rain=r}};
+const _isleVan=envVan;envVan=function(dt){const r=ENV.rain;ENV.rain=r*clamp(1-ISLE.w.desert-ISLE.w.ember-ISLE.w.snow*.6,0,1);try{_isleVan(dt)}finally{ENV.rain=r}};
+const isleTmp=new THREE.Color();
+const isleFog={snow:lushL('#d3e2ef'),desert:lushL('#e6b98a'),ember:lushL('#6b4a42'),jungle:lushL('#a9c9b0'),keys:lushL('#bfe3f0')};
+const _isleET=envStoryTick;
+envStoryTick=function(dt){ISLE.uT.value+=dt;ISLE.t+=dt;const V=ST.V,Z=isleZ(V.x,V.z),W=ISLE.w,k=ISLE.snap?1:1-Math.exp(-dt*1.2);ISLE.snap=0;for(const z in W)W[z]=lerp(W[z],Z[z],k);
+  _isleET(dt);const SC=ST.scene,n=ENV.night,gd=LUSH.gold||0;let fn=SC.fog.near,ff=SC.fog.far;
+  for(const z in isleFog){const w=W[z];if(w<.02)continue;const K={snow:[.55,.55],desert:[.7,.7],ember:[.3,.42],jungle:[.55,.75],keys:[1,1]}[z];lushFogC.copy(isleFog[z]).multiplyScalar(lerp(1,.05,n)*(1-gd*.25));SC.fog.color.lerp(lushFogC,w*({snow:.6,desert:.6,ember:.65,jungle:.3,keys:.3}[z])*(1-gd*.4));fn*=lerp(1,K[0],w);ff*=lerp(1,K[1],w)}
+  SC.fog.near=fn;SC.fog.far=ff;for(const u of [ST.waterU,ST.waveMat&&ST.waveMat.uniforms])if(u){u.uFN.value=fn;u.uFF.value=ff}
+  if(W.snow>.05)ST.hemi.groundColor.lerp(isleFog.snow,W.snow*.35);if(W.desert>.05)ST.hemi.groundColor.lerp(isleC.sand,W.desert*.5);
+  if((ST.frame%15)===0){const el=$('stClock');if(el){let t=el.textContent,o=0;for(const z in W)o+=W[z]*ISLE_ZONES[z].dt;const dry=isleDry()<.5;if(Math.abs(o)>.5)t=t.replace(/-?\d+°/,m=>Math.round(parseInt(m)+o)+'°');if(dry&&ENV.wx==='rain')t=W.snow>.4?t.replace('🌧️','🌨️').replace('Rain','Snow'):t.replace('🌧️','⛅').replace('Rain','Hazy');el.textContent=t}}
+  ISLE.uL.value.setRGB(.2,.27,.36).multiplyScalar(lerp(1,.1,n)*(1-.3*ENV.rain));
+  isleTick(dt)};
+function isleTick(dt){const V=ISLE.VOL,n=ENV.night;
+  if(ISLE.smoke)for(const s of ISLE.smoke){const u=s.userData;u.p=(u.p+dt*.018)%1;const p=u.p,S=90+p*430;s.position.set(V.x+u.o*4+p*p*560,V.h+30+p*760,V.z+u.o*3+p*p*220);s.scale.set(S,S,1);s.material.opacity=.5*smooth(0,.1,p)*(1-p)*(1-n*.45);s.material.color.setRGB(.34,.31,.3).lerp(isleTmp.setRGB(1,.32,.08),(1-smooth(0,.28,p))*lerp(.35,.8,n))}
+  if(ISLE.aurora){const k=ISLE.w.snow*smooth(.5,.9,n)*(1-ENV.cl*.6);ISLE.aurora.visible=k>.02;if(k>.02){ISLE.aurora.material.uniforms.uK.value=k;ISLE.aurora.position.set(camera.position.x,0,camera.position.z)}}
+  // say where you are when you cross into a zone, and pay a little for finding each one the first time
+  let z=null;for(const q in ISLE.w)if(ISLE.w[q]>.55)z=q;if(z!==ISLE.cur&&(ISLE.curT=(ISLE.curT||0)+dt)>.4){ISLE.curT=0;ISLE.cur=z;if(z&&G.mode==='story'&&$('stIntro').hidden){const D=ISLE_ZONES[z];stBanner(D.ico+' '+D.name,D.sub);const sv=save.story=Object.assign(save.story||{},{}),L=sv.zones||(sv.zones=[]);if(!L.includes(z)){L.push(z);persist();addShells(50);toast(D.ico,'New zone: '+D.name,L.length+' of 5 zones found. +50 shells');sfx('shell')}}}}
+/* ---------- the zones carry into the surf: snowfall and icebergs at Icebreak Bay ---------- */
+const _isleST=envSurfTick;envSurfTick=function(dt){if(G.story&&G.mode==='play'){const z=G.story.zone;for(const q in ISLE.w)ISLE.w[q]=q===z?1:0;ISLE.uT.value+=dt}else if(G.mode!=='story'&&ISLE.air&&ISLE.air.visible)ISLE.air.visible=false;_isleST(dt)};
+const _isleEnter=stEnter;stEnter=function(){ISLE.snap=1;return _isleEnter.apply(this,arguments)};
+const _isleLeave=stLeave;stLeave=function(){for(const q in ISLE.w)ISLE.w[q]=0;if(ISLE.air)ISLE.air.visible=false;return _isleLeave.apply(this,arguments)};
+const _isleApply=applySpot;
+applySpot=function(sp){_isleApply(sp);const ice=!!(SCENE[sp.scene]||{}).ice;if(ice&&!ISLE.surfIce){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:lushL('#c2dcea'),roughness:.45,flatShading:true});for(const [x,z,R] of [[-330,-430,30],[-210,-620,44],[260,-520,36],[430,-380,26],[60,-760,58],[-520,-300,40],[560,-640,60]]){const b=isleBerg(R,m,x*.01);b.position.set(x,0,z);b.rotation.y=x;g.add(b)}scene.add(g);ISLE.surfIce=g}if(ISLE.surfIce)ISLE.surfIce.visible=ice};
+/* ---------- the map: every zone has its own colour ---------- */
+function isleMapTint(c,X,Y,sc){if(!ISL.grid)return;let t=ISLE.map;if(!t){const N=260,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d'),id=g.createImageData(N,N),D=id.data,col={};for(const z in ISLE_ZONES)col[z]=new THREE.Color(ISLE_ZONES[z].col);
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-ISL.half+(i+.5)/N*2*ISL.half,z=-ISL.half+(j+.5)/N*2*ISL.half,k=(j*N+i)*4,d=islCoastR(Math.atan2(z,x))-Math.hypot(x,z);if(d<0){let on=0;for(const I of isleIslets())if(Math.hypot(x-I.x,z-I.z)<I.R)on=1;if(on){D[k]=243;D[k+1]=226;D[k+2]=168;D[k+3]=255}continue}
+      const Z=isleZ(x,z);let r=47,g2=107,b=69,a=0;for(const q in col){const w=Z[q];if(w>0){const C=col[q];r=lerp(r,C.r*255,w);g2=lerp(g2,C.g*255,w);b=lerp(b,C.b*255,w);a=Math.max(a,w)}}const h=islN(x,z),sh=smooth(120,600,h)*.35;const e=islN(x+60,z+60)-h,rel=clamp(1+e*-.004,.72,1.22);D[k]=Math.min(255,r*rel*(1-sh*.3)+sh*40);D[k+1]=Math.min(255,g2*rel*(1-sh*.3)+sh*40);D[k+2]=Math.min(255,b*rel*(1-sh*.3)+sh*40);D[k+3]=255}
+    g.putImageData(id,0,0);t=ISLE.map=cv}
+  const x0=X(-ISL.half),y0=Y(-ISL.half),w=ISL.half*2*sc;c.imageSmoothingEnabled=true;c.drawImage(t,x0,y0,w,w)}
+const _isleDM=stDrawMap;
+stDrawMap=function(c,W,H,zoom){_isleDM(c,W,H,zoom);if(W<260)return;const sc=W/(ISL.half*2)*(zoom||1),V=ST.V,ox=zoom>1?V.x:0,oz=zoom>1?V.z:0;c.save();c.textAlign='center';c.font='italic 800 '+Math.round(W/28)+'px system-ui';c.lineJoin='round';for(const z in ISLE_ZONES){const D=ISLE_ZONES[z],x=W/2+(Math.cos(D.th)*D.r-ox)*sc,y=H/2+(Math.sin(D.th)*D.r-oz)*sc;c.strokeStyle='rgba(10,25,35,.75)';c.lineWidth=3;const n=D.name.split(' ');n.forEach((t,i)=>{c.strokeText(t,x,y+i*W/26);c.fillStyle='#fff';c.fillText(t,x,y+i*W/26)})}c.restore()};
+window.__isle={ISLE,isleZ,ISLE_ZONES};
+/*/ISLE-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 /*SURV-JS*/
 /* ---------- big-wave survival: 6 ft, then 12, 20, 30, 40 and 60. Ride a wave to its closeout to move up; one wipeout ends the run ---------- */
