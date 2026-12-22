@@ -155,7 +155,7 @@ body.artOn #game{background:transparent}
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&family=Knewave&family=Permanent+Marker&display=swap">
 <style>
 /* Layout: full-screen live 3D scene; a top nav bar and floating cards sit over it, the way a console game lobby does. */
 :root{
@@ -847,6 +847,77 @@ body:has(#home[hidden]) .qBall{display:none}
 .todCtl .wxRow{border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
 .wxFoot{display:grid;gap:6px;font-size:12.5px;font-weight:700}.wxFoot label{display:flex;gap:6px;align-items:center;cursor:pointer}.wxFoot label[hidden]{display:none}
 /*/WX-CSS*/
+/*SUM-CSS*/
+/* the ride results are painted on a surfboard: on its side on wide screens, standing up on phones. --rail is your own board's colour */
+#summary{--brush:"Knewave","Lilita One",cursive;--pen:"Permanent Marker","Nunito",cursive;--pen-ink:#12323f;--rail:#ff6b57;--rail2:#12a594;
+  background:rgba(3,24,33,.62);padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-bottom,0px));grid-template:minmax(0,1fr)/minmax(0,1fr)}
+body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#mapWrap,#speedWrap,#svHud,#waveLeft,#comboBox,#secHud,#landGrade,#popups){visibility:hidden}
+.sumWrap{display:flex;flex-direction:column;gap:10px;width:min(1260px,100%);max-height:100%;min-height:0}
+.sumScroll{min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:8px 8px 20px}
+.sumBoard{position:relative;box-sizing:border-box;display:grid;grid-template-columns:1.05fr 1.1fr 1fr;gap:clamp(18px,2.6vw,38px);align-items:center;min-height:min(560px,calc(100dvh - 150px));
+  padding:44px 15.5% 44px 9.8%;color:var(--pen-ink);border-radius:15% 34% 34% 15%/42% 50% 50% 42%;
+  background:
+    radial-gradient(ellipse 87.5% 135% at 0 50%,transparent 99.2%,var(--pen-ink) 99.4% 99.75%,#f7fbf8 99.9% 100.9%,var(--rail) 101.1%),
+    radial-gradient(ellipse 95.5% 135% at 100% 50%,transparent 99.2%,var(--pen-ink) 99.4% 99.75%,#f7fbf8 99.9% 100.7%,var(--rail) 100.9%),
+    linear-gradient(180deg,#d9e8e4,#f7fbf8 16% 78%,#cfe0dc);
+  box-shadow:inset 0 0 0 9px var(--rail),inset 0 0 0 12px #f7fbf8,inset 0 0 0 14px var(--rail2),inset 0 -26px 34px -18px rgba(6,50,64,.4),0 0 0 1.5px rgba(247,251,248,.4),0 16px 26px rgba(0,16,24,.45)}
+/* the wooden stringer shows through the tail, with a leash plug on it */
+.sumBoard::before{content:"";position:absolute;left:14px;width:calc(4.5% - 14px);top:calc(50% - 3px);height:6px;background:#8a5a34;box-shadow:0 0 0 1.5px #f7fbf8}
+.sumBoard::after{content:"";position:absolute;left:1.9%;top:calc(50% - 10px);width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#04202b 0 35%,#f7fbf8 38%);border:4px solid var(--pen-ink)}
+.sbLam{position:absolute;right:3.2%;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:400 clamp(24px,3.2vw,44px)/1 var(--brush);color:#fff;text-shadow:-2px -2px 0 var(--pen-ink)}
+.sbCol{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-content:center}
+.sbA{justify-items:start}
+#summary h2{font:400 clamp(28px,2.95vw,42px)/1 var(--brush);margin:0;padding:0;color:#d93a26;transform:rotate(-3deg);transform-origin:0 100%;text-wrap:balance}
+.sbNote,.sbBest,#sumWave,#sumWorld,#sumXp{font:400 15px/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1}
+#summary .big{font:400 calc(clamp(64px,8vw,112px)*var(--fit,1))/.95 var(--brush);color:var(--pen-ink);text-shadow:4px 4px 0 var(--sun);font-variant-numeric:tabular-nums;margin:2px 0 4px;white-space:nowrap}
+.sbBest.new{background:var(--sun);padding:5px 12px;border-radius:9px;transform:rotate(-2deg);font-size:17px}
+#sumWorld{color:#0a6a60}#sumWorld button{color:#c2321f;font:inherit}#sumXp{color:#5a3f9e}
+.earn{font:400 26px/1 var(--brush);color:#c2321f;margin-top:4px}.earn svg{width:30px;height:30px;flex:none}
+#sumLb{width:100%;grid-template-columns:minmax(0,1fr)}#sumLb .lbl{font:400 14px/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1}#sumLb input{background:#fff;color:var(--pen-ink);border:2px solid var(--pen-ink)}
+/* the ride, in marker pen */
+#summary ul{max-height:none;overflow:visible;gap:3px;font:400 18px/1.25 var(--pen)}
+#summary li{align-items:baseline;padding:3px 10px;gap:12px}
+#summary li span+span{white-space:nowrap}
+#summary li.tot{display:none}
+#summary li.top{box-shadow:inset 0 0 0 3px #d93a26;border-radius:48% 52% 46% 54%/62% 48% 58% 44%;padding:8px 18px;margin:2px -8px;transform:rotate(-1.2deg)}
+#summary ul.many{font-size:15px;gap:0}
+.sbDims{font:400 13.5px/1.3 var(--pen);color:#51646b;text-align:center;text-wrap:balance;transform:rotate(-1deg);margin-top:4px}
+#sumJudge .judges{background:none;padding:0 10px;font:400 18px/1.2 var(--pen);border-radius:0}
+.sbB:has(.judges[open]) #sumList,.sbB:has(.judges[open]) .sbDims{display:none}
+#sumJudge .judges summary{align-items:center;list-style:none;padding-bottom:7px;border-bottom:3px solid var(--pen-ink);border-radius:0 0 60% 40%/0 0 6px 4px}
+#sumJudge .judges summary::-webkit-details-marker{display:none}
+#sumJudge .judges summary>span::after{content:" ▾";font-family:var(--body)}#sumJudge .judges[open] summary>span::after{content:" ▴"}
+#sumJudge .judges summary b{font:400 34px/1 var(--brush);color:#0a6a60}#sumJudge .judges summary small{font-size:13px;opacity:1}
+#sumJudge .jc{background:var(--pen-ink);color:#fff;font-family:var(--body);font-weight:800}#sumJudge .jc.drop{background:none;color:var(--pen-ink);box-shadow:inset 0 0 0 2px rgba(18,50,63,.35)}
+#sumJudge .jl{font:800 13px/1.2 var(--body)}#sumJudge .jl .cb{background:rgba(18,50,63,.2);box-shadow:none}
+#sumJudge>.lbl{font:400 13.5px/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1;color:#0a6a60;padding:4px 10px 0}
+/* sponsor-style stickers */
+#sumRet{gap:12px}
+#sumRet .rk,#sumRet .nextUp,#sumRet .sg{padding:11px 14px;border-radius:12px;font:800 14px/1.25 var(--body);background:var(--pen-ink);color:#fff;box-shadow:0 0 0 3px #fff,0 3px 7px rgba(6,40,52,.4);width:100%;box-sizing:border-box}
+#sumRet .rk{transform:rotate(1.2deg)}#sumRet .nextUp{background:#ffd257;color:#2b2205;transform:rotate(-1.4deg);cursor:default}#sumRet .sg{background:#0b7469;transform:rotate(.7deg)}
+#sumRet .rt>span,#sumRet .nt>span{font:400 17px/1.15 var(--display)}
+#sumRet .nextUp em{color:#2b2205}#sumRet .nextUp .cb{background:rgba(43,34,5,.25);box-shadow:none}#sumRet .nextUp .cb i{background:#d93a26}
+#sumRet .sg{flex-wrap:wrap}#sumRet small{opacity:1}
+/* buttons sit on the sand under the board */
+.sumBar{flex:none;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;padding:0 8px 5px}
+.sumBar .row2{flex:0 1 auto;justify-content:center}.sumBar .row2 .btn{flex:0 1 auto;white-space:nowrap;padding:12px 24px}
+.sumBar .sumTools{position:static;gap:8px}.sumBar .sumTools .btn{padding:11px 14px;font-size:15px;white-space:nowrap}
+.sumBar .btn.ghost:not(.on){background:rgba(4,32,43,.6)}.sumBar .btn:focus-visible{outline-color:#fff}
+#sumNext{min-width:170px}
+@media (prefers-reduced-motion:no-preference){#summary:not([hidden]) .sumBoard.in{animation:sbIn .5s cubic-bezier(.2,1.1,.35,1)}@keyframes sbIn{from{transform:translateY(46px) rotate(-2.5deg);opacity:0}}}
+/* laptops with short windows, and phones on their side */
+@media (max-height:700px),(max-width:1080px){.sumBoard{padding-block:30px}#summary h2{font-size:30px}#summary .big{font-size:calc(66px*var(--fit,1));text-shadow:3px 3px 0 var(--sun)}#summary ul{font-size:16px}.sbNote,.sbBest,#sumWave,#sumWorld,#sumXp{font-size:13.5px}.sbCol{gap:6px}#sumRet{gap:10px}#sumRet .rk,#sumRet .nextUp,#sumRet .sg{padding:8px 11px;font-size:12.5px}#sumRet .rt>span,#sumRet .nt>span{font-size:15px}.earn{font-size:21px}}
+@media (max-height:480px) and (min-aspect-ratio:11/10){#summary{padding-block:4px}.sumWrap{gap:2px}.sumScroll{padding:4px 4px 10px}.sumBoard{gap:14px;padding:22px 13.5% 22px 8.5%;min-height:0}#summary h2{font-size:22px;padding-left:14px}#summary .big{font-size:calc(46px*var(--fit,1));margin:0}#summary ul{font-size:13px;gap:0}#summary li{padding:1px 6px}#summary li.top{padding:4px 12px}.sbNote,.sbBest,#sumWave,#sumWorld,#sumXp,.sbDims{font-size:11.5px}#sumLb .lbRow input{padding:6px 9px;font-size:13px}#sumLb .btn{padding:6px 11px;font-size:14px}#sumLb .lbl{font-size:11.5px}.sbBest.new{font-size:13px;padding:3px 9px}.earn{font-size:17px;margin:0}.earn svg{width:20px;height:20px}#sumJudge .judges{font-size:14px;padding:0 6px}#sumJudge .judges summary b{font-size:22px}#sumRet{gap:8px}#sumRet .rk,#sumRet .nextUp,#sumRet .sg{padding:6px 9px;font-size:11px}#sumRet .rt>span,#sumRet .nt>span{font-size:13px}.sumBar{gap:8px;flex-wrap:nowrap}.sumBar .row2{flex-wrap:nowrap;gap:8px}.sumBar .row2 .btn{padding:9px 14px;font-size:16px}#sumNext{min-width:0}.sumBar .sumTools .btn{padding:9px 10px;font-size:13px}}
+@media (max-width:1080px){body:has(#summary:not([hidden])) #gameShells{visibility:hidden}}
+/* standing up */
+@media (max-aspect-ratio:11/10){.sumWrap{width:min(560px,100%)}
+  .sumBoard{grid-template-columns:minmax(0,1fr);gap:20px;min-height:0;padding:92px 32px 60px;border-radius:50% 50% 32% 32%/230px 230px 90px 90px;
+    background:radial-gradient(circle 700px at 50% 774px,transparent 698px,var(--pen-ink) 699px 702px,#f7fbf8 703px 708px,var(--rail) 709px) 0 0/100% 400px no-repeat,linear-gradient(90deg,#d9e8e4,#f7fbf8 14% 86%,#d3e3df)}
+  .sumBoard::before,.sumBoard::after{display:none}
+  .sbLam{right:auto;left:0;width:100%;top:26px;transform:none;writing-mode:horizontal-tb;text-align:center;font-size:27px;text-shadow:2px 2px 0 var(--pen-ink)}
+  .sbA{justify-items:center;text-align:center}#summary h2{padding:0;font-size:34px;transform-origin:50% 50%}#summary .big{font-size:calc(80px*var(--fit,1))}#summary ul{font-size:17px}
+  .sumBar{gap:8px}.sumBar .row2{gap:8px;width:100%}.sumBar .row2 .btn{flex:1 1 auto;padding:12px 10px;font-size:18px}#sumNext{min-width:0}.sumBar .sumTools .btn{padding:8px 12px;font-size:13px}}
+/*/SUM-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -1044,6 +1115,7 @@ body:has(#home[hidden]) .qBall{display:none}
         <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> in a steady rhythm to pump for speed</p>
         <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback (hold it, then <span class="kbd">Q</span> to bounce off the foam)</p>
         <p><span class="kbd">S</span> + <span class="kbd">Q</span> Layback snap · keep carving up on a crumbling lip for a floater</p>
+        <p>Hold <span class="kbd">Shift</span> through a snap to slide the tail out. Let go to grip again</p>
         <p>Hold <span class="kbd">Space</span> to tuck into the barrel. Deeper scores more · <span class="kbd">B</span> first person in the tube</p></div>
       <div class="ctl"><h3>3 · In the air</h3>
         <p>Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave. Airs only show up on some open sections (gold on the map), never near the barrel.</p>
@@ -1190,40 +1262,30 @@ body:has(#home[hidden]) .qBall{display:none}
 
 <div id="replayBar" hidden><span class="rpTag">● REPLAY</span><span id="rpInfo"></span><div class="rpProg"><i id="rpProg"></i></div><button class="btn ghost" id="rpSlow" type="button">Slow-mo</button><button class="btn gold" id="rpClose" type="button">Close <kbd>Esc</kbd></button><div id="rpCams" role="group" aria-label="Replay camera"></div><small id="rpCamHint"></small></div>
 <section class="screen modal" id="summary" hidden>
-  <div class="card">
-    <div class="sumTools"><button class="btn ghost" id="sumReplay" type="button" title="Watch this ride again">▶ Replay</button><button class="btn ghost" id="sumFav" type="button" title="Keep this wave on the home screen">☆ Favourite</button></div>
-    <h2 id="sumTitle">Ride complete</h2>
-    <div class="lbl" id="sumReason"></div>
-    <div class="big" id="sumScore">0</div>
-    <div class="lbl" id="sumBest"></div>
-    <div id="sumWorld" hidden></div>
-    <ul id="sumList"></ul>
-    <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+  <div class="sumWrap">
+    <div class="sumScroll"><div class="sumBoard" id="sumBoard">
+      <div class="sbLam" aria-hidden="true">Hang 10</div>
+      <div class="sbCol sbA">
+        <h2 id="sumTitle">Ride complete</h2>
+        <div class="sbNote" id="sumReason"></div>
+        <div class="big" id="sumScore">0</div>
+        <div class="sbBest" id="sumBest"></div>
+        <div id="sumWorld" hidden></div>
+        <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
+        <div id="sumLb" hidden><div class="lbl" id="lbMsg"></div><div class="lbRow"><input id="lbName" maxlength="16" placeholder="Your name" autocomplete="off"><button class="btn gold" id="lbSave" type="button">Save</button></div></div>
+      </div>
+      <div class="sbCol sbB">
+        <ul id="sumList"></ul>
+        <div class="sbDims" id="sumDims"></div>
+      </div>
+      <div class="sbCol sbC">
 <!--RET-SUM--><div id="sumRet"></div><!--/RET-SUM-->
-    <div id="sumLb" hidden><div class="lbl" id="lbMsg"></div><div class="lbRow"><input id="lbName" maxlength="16" placeholder="Your name" autocomplete="off"><button class="btn gold" id="lbSave" type="button">Save</button></div></div>
-    <div class="row2"><button class="btn gold" id="sumNext" type="button">Next wave</button><button class="btn ghost" id="sumHome" type="button">Beach</button></div>
+      </div>
+    </div></div>
+    <div class="sumBar">
+      <div class="row2"><button class="btn gold" id="sumNext" type="button">Next wave</button><button class="btn ghost" id="sumHome" type="button">Beach</button></div>
+      <div class="sumTools"><button class="btn ghost" id="sumReplay" type="button" title="Watch this ride again">▶ Replay</button><button class="btn ghost" id="sumFav" type="button" title="Keep this wave on the home screen">☆ Favourite</button></div>
+    </div>
   </div>
 </section>
 
@@ -2701,7 +2763,7 @@ function trick(name,points,shells,detail,silent){const n=name.toLowerCase();
   if(n.includes('snap'))flashTrick('snap');else if(n.includes('cutback'))flashTrick('cutback');else if(n.includes('barrel'))flashTrick('barrel');
   else if(G.air||n.includes('air')||n.includes('rotor')||n.includes('flip')||/\d{3}/.test(n)||n.includes('superman')){flashTrick('air');if(/\d{3}/.test(n))flashTrick('360');if(n.includes('flip'))flashTrick('flip');if(n.includes('rotor')||n.includes('reverse'))flashTrick('spin');if(n.includes('grab'))flashTrick('grab');if(n.includes('superman'))flashTrick('super')}
 G.score+=points;G.tricks.push([name,points]);metaTrick(name);$('rideScore').textContent=G.score.toLocaleString();
-  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end')||/floater|rebound|takeoff|rotation|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
+  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end')||/floater|rebound|takeoff|rotation|tail slide|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
 const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
@@ -2831,7 +2893,7 @@ function recStart(){REC.on=true;REC.f=[];REC.t=0;REC.acc=1;REC.rideAt=G.rideAt;
   REC.meta={spot:SP.id,SPH,WS,WSF,CAMS,END_Z,seed:W.seed,peak:W.peak,hs:W.hs||1,dir:G.dir,beach:!!G.beachRun,eq:Object.assign({},save.eq)}}
 function recTick(dt){if(!REC.on)return;REC.t+=dt;REC.acc+=dt;if(REC.acc<.05)return;REC.acc=0;const a=G.air,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
   const k=(keys['a']?1:0)|(keys['d']?2:0)|(keys[' ']?4:0)|(keys['q']?8:0);
-  REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0)]);
+  REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0),r2(G.slY||0)]);
   if(REC.f.length>20*90)REC.on=false}
 function recFinish(){REC.on=false;if(REC.f.length<10)return null;return{meta:REC.meta,f:REC.f}}
 const FAV_KEY='shellbreak.favs';
@@ -2865,7 +2927,7 @@ function replayApply(t){const F=RP.rec.f;let i=RP.i||0;if(i>=F.length-1||F[i][0]
   W.crestZ=L(1);W.px=L(2);W.cx=a[3]&&b[3]?L(3):N[3];W.t=L(4);W.state=N[5]===2?'done':'breaking';W.caught=true;
   G.x=L(6);G.s=L(7);G.theta=L(8);G.V=L(9);G.om=L(10);
   G.air=a[11]>-900&&b[11]>-900?{y:L(11),spin:L(12),flip:L(13),vy:L(14),t:0}:N[11]>-900?{y:N[11],spin:N[12],flip:N[13],vy:N[14],t:0}:null;
-  G.wipeT=a[15]&&b[15]?L(15):N[15];G.wipeV=N[20]||8;G.cutT=N[16];G.closed=!!N[19];G.inCurl=false;
+  G.wipeT=a[15]&&b[15]?L(15):N[15];G.wipeV=N[20]||8;G.slY=(a[21]||0)+((b[21]||0)-(a[21]||0))*u;G.cutT=N[16];G.closed=!!N[19];G.inCurl=false;
   const k=N[17];keys['a']=!!(k&1);keys['d']=!!(k&2);keys[' ']=!!(k&4);keys['q']=!!(k&8);
   $('rpInfo').textContent=N[18].toLocaleString()+' pts · '+Math.min(t,RP.end).toFixed(1)+'s';$('rpProg').style.width=(100*Math.min(1,t/RP.end))+'%'}
 function replayStep(dt){RP.t+=dt*RP.speed;if(RP.t>RP.end+1.2){RP.t=0;RP.i=0}// loops until you close it
@@ -4846,12 +4908,53 @@ const SEA=(()=>{const fs=new THREE.Shape();fs.moveTo(.32,0);fs.quadraticCurveTo(
 function seaLathe(pr,c1,c2){const g=new THREE.LatheGeometry(pr.map(p=>new THREE.Vector2(p[0],p[1])),18);g.rotateZ(-Math.PI/2);const pos=g.attributes.position,col=new Float32Array(pos.count*3),A=new THREE.Color(c1),B=new THREE.Color(c2),c=new THREE.Color();
   let r=0;for(const p of pr)r=Math.max(r,p[0]);for(let i=0;i<pos.count;i++){c.copy(A).lerp(B,smooth(.1*r,-.45*r,pos.getY(i)));col.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();return g}
 function seaShape(pts){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i+=2)sh.quadraticCurveTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);return new THREE.ShapeGeometry(sh)}
-function makeDolphin(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.05}),fm=new THREE.MeshStandardMaterial({color:'#5d6b78',roughness:.4,side:THREE.DoubleSide});
-  g.add(new THREE.Mesh(seaLathe([[0,1.22],[.035,1.18],[.06,1.04],[.09,.98],[.2,.86],[.27,.55],[.28,.2],[.24,-.2],[.17,-.6],[.09,-.95],[.05,-1.12],[0,-1.18]],'#5d6b78','#dfe4e8'),m));
-  const df=new THREE.Mesh(seaShape([[.22,0],[.05,.05],[-.12,.36],[-.12,.18],[-.28,0]]),fm);df.position.set(0,.24,0);g.add(df);
-  const fl=new THREE.Mesh(seaShape([[0,0],[-.15,.12],[-.3,.36],[-.24,.12],[-.36,0],[-.24,-.12],[-.3,-.36],[-.15,-.12],[0,0]]),fm);fl.rotation.x=-Math.PI/2;fl.position.set(-1.12,0,0);g.add(fl);g.userData.fl=fl;
-  for(const sd of [1,-1]){const pf=new THREE.Mesh(seaShape([[.1,0],[0,-.02],[-.16,-.24],[-.08,-.06],[-.12,0]]),fm);pf.rotation.x=sd>0?-.5:-Math.PI+.5;pf.position.set(.55,-.12,sd*.2);g.add(pf)}
-  g.rotation.order='YZX';g.visible=false;scene.add(g);return g}
+// ---- bottlenose dolphin: one smooth mesh (body, beak, eyes, curved fins), a painted skin, and a spine that bends in the vertex shader ----
+const DOL=(()=>{// body stations from beak tip to tail: [x, top, bottom, half width]
+  const S=[[1.3,-.062,-.078,.006],[1.285,-.044,-.098,.027],[1.23,-.03,-.114,.043],[1.15,-.02,-.126,.053],[1.085,-.004,-.136,.064],[1.045,.035,-.145,.084],[1,.09,-.158,.113],[.94,.137,-.178,.145],[.84,.182,-.205,.18],[.7,.215,-.236,.211],[.45,.253,-.266,.24],[.15,.272,-.27,.25],[-.15,.256,-.245,.234],[-.45,.212,-.194,.188],[-.7,.158,-.134,.126],[-.92,.11,-.086,.072],[-1.08,.078,-.054,.042],[-1.2,.052,-.03,.03],[-1.28,.03,-.008,.018],[-1.33,.013,.007,.004]];
+  const N=S.length-1,at=f=>{f=clamp(f,0,N-1e-6);const i=Math.floor(f),t=f-i,g=j=>S[clamp(j,0,N)];return[0,1,2,3].map(k=>{const a=g(i-1)[k],b=g(i)[k],c=g(i+1)[k],d=g(i+2)[k];return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))})};
+  const pt=(f,a)=>{const s=at(f),m=(s[1]+s[2])/2,h=(s[1]-s[2])/2;return[s[0],m+h*Math.cos(a),Math.max(.002,s[3])*Math.sin(a)]};
+  const FOR_X=x=>{let a=0,b=N;for(let i=0;i<30;i++){const m=(a+b)/2;if(at(m)[0]>x)a=m;else b=m}return a};
+  let geo=null,tex=null;
+  function build(){const P=[],U=[],I=[],R=N*3,K=28;
+    for(let r=0;r<=R;r++)for(let k=0;k<K;k++){const a=k/K*TAU;P.push(...pt(r/3,a));U.push(r/R,.9*(1-(a>Math.PI?TAU-a:a)/Math.PI))}
+    for(let r=0;r<R;r++)for(let k=0;k<K;k++){const a=r*K+k,b=r*K+(k+1)%K,c=a+K,d=b+K;I.push(a,b,c,b,d,c)}
+    const out=i0=>{let v=0,n=0,m=[0,0,0];for(let i=i0;i<I.length;i++,n++)for(let k=0;k<3;k++)m[k]+=P[I[i]*3+k];m=m.map(q=>q/n);for(let i=i0;i<I.length;i+=3){const[a,b,c]=[0,1,2].map(j=>[0,1,2].map(k=>P[I[i+j]*3+k]-m[k]));v+=a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0])}
+      if(v<0)for(let i=i0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}};out(0);// faces always point outwards
+    // a fin is a tapered foil: LE/TE give the front and back edge (x) at each step out from the body, put() places it
+    const fin=(LE,TE,T,put)=>{const b=P.length/3,i0=I.length,C=9,L=12,W=C*2;for(let j=0;j<=L;j++){const s=Math.sin(j/L*Math.PI/2),te=TE(s),ch=Math.max(.003,(LE(s)-te)*Math.sqrt(1-Math.pow(s,6))),le=te+ch;
+        for(let i=0;i<W;i++){const c=.5-.5*Math.cos(TAU*i/W),up=i<=C?1:-1,th=T*ch*2.6*Math.sqrt(c)*(1-c)*up*(1-.35*s);P.push(...put(le-c*ch,s,th));U.push(.05+.7*s,.955)}}
+      for(let j=0;j<L;j++)for(let i=0;i<W;i++){const p=b+j*W+i,q=b+j*W+(i+1)%W,r=p+W,t=q+W;I.push(p,q,r,q,t,r)}out(i0)};
+    fin(s=>.2-.2*s-.32*s*s*s+.07*Math.pow(1-s,5),s=>-.2+.09*Math.sin(s*Math.PI*.9)-.135*s*s-.08*Math.pow(1-s,6),.1,(x,s,t)=>[x-.04,.215+.31*s,t]);
+    for(const sd of[1,-1]){
+      fin(s=>.1-.12*s-.2*s*s,s=>-.09-.05*s-.2*s*s*s,.13,(x,s,t)=>[x+.56,-.135-.27*s+t*.75,sd*(.125+.29*s+t*.6)]);
+      fin(s=>.1-.16*s-.24*s*s,s=>-.115-.13*Math.sin(Math.min(1,s*2.4)*Math.PI/2)*(1-s*.75)-.215*s*s,.09,(x,s,t)=>[x-1.2,.022+t-.03*s*s,sd*.37*s],sd<0)}
+    // eyes
+    const ef=FOR_X(.925),ea=1.72;for(const sd of[1,-1]){const c=pt(ef,ea),b=P.length/3,i0=I.length,g=new THREE.SphereGeometry(.021,10,8),q=g.attributes.position;for(let i=0;i<q.count;i++){P.push(c[0]+q.getX(i)*1.15,c[1]+q.getY(i)*.8,sd*(c[2]-.008+q.getZ(i)*sd));U.push(.92,.955)}for(const i of g.index.array)I.push(b+i);out(i0)}
+    geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));geo.setIndex(I);geo.computeVertexNormals();
+    // skin: dark cape, softer grey flank, pale belly, mouth line, eye patch, blowhole
+    const w=1024,h=256,cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),im=cx.createImageData(w,h),D=im.data,
+      cape=[50,62,75],side=[122,139,153],pale=[244,244,240],ink=[34,41,49],mix=(c,d,t)=>{c[0]+=(d[0]-c[0])*t;c[1]+=(d[1]-c[1])*t;c[2]+=(d[2]-c[2])*t},c=[0,0,0];
+    for(let i=0;i<w;i++){const f=i/(w-1)*N,s=at(f),x=s[0],m=(s[1]+s[2])/2,hh=(s[1]-s[2])/2;
+      const capeH=.42-.3*smooth(.5,-.35,x)+.42*smooth(-.35,-.95,x)*.4-.25*smooth(.95,1.12,x),bel=x>.95?lerp(-.2,-.08,smooth(.95,1.1,x)):-.3-.12*smooth(.6,-.2,x)-.5*smooth(-.35,-1,x);
+      const mouth=-.083+.02*smooth(1.1,.95,x)+.012*smooth(1.02,.95,x);
+      for(let j=0;j<h;j++){const v=1-(j+.5)/h,o=(j*w+i)*4;
+        if(v>.905){const u=i/w;c[0]=c[1]=c[2]=0;if(u>.85){c[0]=12;c[1]=13;c[2]=16}else{mix(c,cape,1);mix(c,side,.25);}}
+        else{const ch=Math.cos((1-Math.min(1,v/.9))*Math.PI),y=m+hh*ch,wob=.05*Math.sin(x*5.3+1)+.03*Math.sin(x*13+ch*4);
+          c[0]=side[0];c[1]=side[1];c[2]=side[2];mix(c,cape,smooth(capeH-.24,capeH+.2,ch+wob));mix(c,pale,smooth(bel+.17,bel-.17,ch+wob*.6)*(x<-1?.4:1));
+          mix(c,[158,172,182],.35*Math.exp(-Math.pow((ch-.12-.5*smooth(.1,-.6,x))/.16,2))*smooth(.4,0,x)*smooth(-1,-.6,x));// pale brush up the flank
+          mix(c,ink,.55*Math.exp(-Math.pow((x-.935)/.05,2)-Math.pow((y-.004)/.03,2)));mix(c,cape,.55*Math.exp(-Math.pow((y-lerp(0,-.045,smooth(.92,1.06,x)))/.014,2))*smooth(.9,.95,x)*smooth(1.1,1.03,x));// eye patch and stripe to the beak
+          mix(c,cape,.35*Math.exp(-Math.pow((y+.03+(.92-x)*.3)/.02,2))*smooth(.6,.7,x)*smooth(.93,.86,x));// eye to flipper
+          if(x>.945)mix(c,ink,.8*Math.exp(-Math.pow((y-mouth)/.0055,2))*smooth(.945,.97,x));
+          mix(c,ink,.9*Math.exp(-Math.pow((x-.85+(1-ch)*.5)/.012,2))*smooth(.975,.985,ch));// blowhole
+          const n=1+.03*Math.sin(x*7.3+ch*3+Math.sin(x*4.1-ch*5))+(Math.random()-.5)*.02;c[0]*=n;c[1]*=n;c[2]*=n}
+        D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}}
+    cx.putImageData(im,0,0);tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4}
+  return{make(){if(!geo)build();const u={uSw:{value:new THREE.Vector4()}},m=new THREE.MeshStandardMaterial({map:tex,roughness:.3,metalness:0,envMapIntensity:.45,emissiveMap:tex,emissive:'#1c2226'});// uSw: beat phase, beat size, arch, side turn
+    m.onBeforeCompile=s=>{s.uniforms.uSw=u.uSw;s.vertexShader='uniform vec4 uSw;\nvec2 dolB(float x){float d=.6-x,w=d>0.?d*d*.3:d*d*.12;return vec2(uSw.y*w*sin(uSw.x-d*1.9)-uSw.z*x*x,uSw.w*x*x);}\n'+s.vertexShader
+      .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvec2 dS=(dolB(position.x+.02)-dolB(position.x-.02))/.04;objectNormal=normalize(vec3(objectNormal.x-dS.x*objectNormal.y-dS.y*objectNormal.z,objectNormal.y+dS.x*objectNormal.x,objectNormal.z+dS.y*objectNormal.x));')
+      .replace('#include <begin_vertex>','vec2 dO=dolB(position.x);vec3 transformed=vec3(position.x,position.y+dO.x,position.z+dO.y);')};
+    m.customProgramCacheKey=()=>'dolphin';const g=new THREE.Mesh(geo,m);g.userData.sw=u.uSw.value;g.rotation.order='YZX';g.visible=false;scene.add(g);return g}}})();
+function makeDolphin(){return DOL.make()}
 function makeWhale(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),fm=new THREE.MeshStandardMaterial({color:'#2c333b',roughness:.6,side:THREE.DoubleSide}),wm=new THREE.MeshStandardMaterial({color:'#e8ecee',roughness:.6,side:THREE.DoubleSide});
   g.add(new THREE.Mesh(seaLathe([[0,6.6],[.9,6.4],[1.5,5.6],[1.85,4],[1.9,2],[1.7,0],[1.3,-2],[.8,-4],[.38,-5.6],[.2,-6.3],[0,-6.5]],'#2c333b','#cfd6da'),m));
   for(let i=0;i<9;i++){const gr=new THREE.Mesh(new THREE.TorusGeometry(1.5-i*.05,.03,4,24,Math.PI*.7),wm);gr.rotation.set(Math.PI/2,0,Math.PI*1.15);gr.position.set(5-i*.45,-.55,0);gr.scale.set(1,.75,1);g.add(gr)}// throat grooves
@@ -4859,27 +4962,41 @@ function makeWhale(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial(
   for(const sd of [1,-1]){const pf=new THREE.Mesh(seaShape([[.5,0],[0,-.3],[-1.2,-4.4],[-.4,-1.4],[-.5,0]]),wm);pf.rotation.x=sd>0?-.35:-Math.PI+.35;pf.position.set(3.2,-.7,sd*1.4);g.add(pf)}
   const df=new THREE.Mesh(seaShape([[.4,0],[0,.1],[-.5,.5],[-.4,.15],[-.8,0]]),fm);df.position.set(-3.3,1.2,0);g.add(df);
   g.rotation.order='YZX';g.visible=false;scene.add(g);return g}
-const SL={dol:null,pod:[],podT:0,podIn:rnd(45,90),podOn:false,podDur:0,podPaid:0,wh:null,whT:-1,whIn:rnd(20,40),whPaid:0,whx:0,whz:0,whs:1,whyaw:0};
+const SL={dol:null,pod:[],podT:0,podIn:rnd(45,90),podOn:false,podDur:0,podPaid:0,side:1,leapIn:2,ch:0,cx:0,cz:0,wh:null,whT:-1,whIn:rnd(20,40),whPaid:0,whx:0,whz:0,whs:1,whyaw:0};
 function isDawn(){return todNow()>5.4&&todNow()<8.2}
 function updateSealife(dt){const on=G.mode==='play'&&!RP.on&&!(SP&&SP.pool)&&!TUT.on;
-  if(!SL.dol){for(let i=0;i<4;i++)SL.pod.push({m:makeDolphin(),ph:rnd(0,TAU),ox:0,oz:0,y:-2,wasUp:false,sp:rnd(.9,1.15)});SL.dol=1;SL.wh=makeWhale()}
+  if(!SL.dol){for(let i=0;i<4;i++){const d={m:makeDolphin(),ph:0,x:0,z:0,vx:0,vz:0,yaw:0,rel:-2.4,vr:0,air:false,wait:0,pit:0,arch:0,bank:0,turn:0,beat:.2,sw:rnd(0,TAU),a:0,off:0,oz:0,sp:rnd(.96,1.05),hop:i===3?.85:rnd(1.15,1.5)};d.m.scale.setScalar(i===3?.66:rnd(.95,1.08));SL.pod.push(d)}/* the fourth is a calf */;SL.dol=1;SL.wh=makeWhale()}
   if(!on){for(const d of SL.pod)d.m.visible=false;SL.wh.visible=false;return}
   const ride=G.phase==='ride'&&!G.wipeT,rw=ride?riderWorld():null,px=ride?rw.x:G.px,pz=ride?rw.z:G.pz;
   // ---- dolphin pod ----
-  SL.podIn-=dt;if(!SL.podOn&&SL.podIn<0&&!G.walk){SL.podOn=true;SL.podT=0;SL.podDur=rnd(24,36);const side=Math.random()<.5?-1:1;SL.pod.forEach((d,i)=>{d.ox=side*(4.5+i*1.6+rnd(-.5,.5));d.oz=rnd(-3,3)-i*1.2;d.ph=rnd(0,TAU);d.x=px+d.ox*3;d.z=pz+d.oz-8});
+  SL.podIn-=dt;if(!SL.podOn&&SL.podIn<0&&!G.walk){SL.podOn=true;SL.podT=0;SL.podDur=rnd(24,36);SL.side=Math.random()<.5?-1:1;SL.leapIn=2.4;SL.ch=G.heading;SL.cx=px+Math.sin(SL.ch)*6.4;SL.cz=pz+Math.cos(SL.ch)*6.4;SL.pod.forEach((d,i)=>{d.a=(SL.side>0?Math.PI:0)-SL.side*(i*.27);d.off=(i%2?-.8:.5)+i*.25;d.oz=rnd(-3,3)-i*1.2;d.ph=-i*.7;d.rel=-2.4;d.vr=0;d.air=false;d.wait=0;d.pit=0;d.vx=d.vz=0;const w=SL.side*(-16-i*1.6);d.x=SL.cx+Math.cos(SL.ch)*w;d.z=SL.cz-Math.sin(SL.ch)*w;d.yaw=Math.atan2(Math.sin(SL.ch)*SL.side,Math.cos(SL.ch)*SL.side)});
     if(!SL.podPaid){SL.podPaid=1;setTimeout(()=>{popup('🐬 A pod of dolphins is swimming with you!',null,false);addShells(3)},800)}else popup('🐬 Dolphins!',null,false)}
-  if(SL.podOn){SL.podT+=dt;const leaving=SL.podT>SL.podDur;if(SL.podT>SL.podDur+9){SL.podOn=false;SL.podIn=rnd(80,150);for(const d of SL.pod)d.m.visible=false}
+  if(SL.podOn){SL.podT+=dt;const leaving=SL.podT>SL.podDur,late=SL.podT-SL.podDur;if(late>9){SL.podOn=false;SL.podIn=rnd(80,150);for(const d of SL.pod)d.m.visible=false}
+    // every few seconds the pod leaps, one after another
+    SL.leapIn-=dt;if(SL.leapIn<0&&late<2){SL.leapIn=rnd(2.8,4.6);const all=Math.random()<.45,k=Math.floor(rnd(0,4));SL.pod.forEach((d,i)=>{if(all||i===k||i===(k+1)%4)d.wait=.05+i*.24+rnd(0,.1)})}
+    if(!ride&&!leaving){const e=1-Math.exp(-dt*1.6);let dh=G.heading-SL.ch;dh=Math.atan2(Math.sin(dh),Math.cos(dh));SL.ch+=dh*e;SL.cx=lerp(SL.cx,px+Math.sin(SL.ch)*6.4,e);SL.cz=lerp(SL.cz,pz+Math.cos(SL.ch)*6.4,e)}
     for(const [i,d] of SL.pod.entries()){if(i===3&&SL.podDur<28){d.m.visible=false;continue}
-      let tx,tz,yaw;
-      if(ride){const dir=G.dir||1,along=d.oz*1.6+dir*(3+i*2.2)+Math.sin(G.time*.4+i)*1.5;tx=rw.x+along;const f=facePos(tx,.48+.1*Math.sin(G.time*.7+i));tz=W.crestZ+f.z+(i%2?.8:-.4);yaw=dir>0?0:Math.PI}
-      else{const h=G.heading,fx=Math.sin(h),fz=Math.cos(h),rx=fz,rz=-fx,o=d.ox*(leaving?1+.5*(SL.podT-SL.podDur):1);tx=px+rx*o+fx*(d.oz+2.5+Math.sin(G.time*.5+i)*1.2);tz=pz+rz*o+fz*(d.oz+2.5+Math.sin(G.time*.5+i)*1.2);yaw=Math.atan2(-(tz-(d.z||tz)),(tx-(d.x||tx))+1e-4);if(Math.hypot(tx-(d.x||tx),tz-(d.z||tz))<.02)yaw=Math.atan2(-fz,fx)}
-      const k=1-Math.exp(-dt*(ride?6:2.2));d.x=d.x==null?tx:lerp(d.x,tx,k);d.z=d.z==null?tz:lerp(d.z,tz,k);
-      d.ph+=dt*2.3*d.sp*(ride?1.25:1);const sn=Math.sin(d.ph),surf=heightAt(d.x,d.z),dive=leaving?Math.min(3,(SL.podT-SL.podDur)*.5):0;
-      const y=surf-.5-dive+(sn>0?1.15*sn*(ride?1.2:1):.35*sn);const up=y>surf;
-      if(up!==d.wasUp){burst(d.x,surf,d.z,0,1.6,0,up?14:22,1.1,.45);d.wasUp=up}
-      if(up&&Math.random()<dt*25)emit(d.x-Math.cos(yaw)*1.1,y-.1,d.z+Math.sin(yaw)*1.1,0,-1.5,0,rnd(.08,.16),.7,.5,.5,.1);
-      const m=d.m;m.visible=y>surf-2.4;m.position.set(d.x,y,d.z);m.rotation.y=yaw+(ride?0:Math.sin(G.time*.6+i)*.08);m.rotation.z=(sn>0?.55*Math.cos(d.ph):.25*Math.cos(d.ph));m.rotation.x=Math.sin(G.time*1.7+i)*.12;
-      m.userData.fl.rotation.y=Math.sin(d.ph*3)*.35}}
+      const ox=d.x,oz=d.z;let tx,tz;
+      if(ride){const dir=G.dir||1,along=dir*(3.6+i*2.5+d.oz*.15+Math.sin(G.time*.4+i)*.7);tx=rw.x+along;const f=facePos(tx,.48+.1*Math.sin(G.time*.7+i));tz=W.crestZ+f.z+(i%2?.8:-.4)}
+      else{// sweep a long loop just in front of you, always moving forward
+        const A=8+d.off,B=2.9+d.off*.5,sa=Math.sin(d.a),ca=Math.cos(d.a);d.a+=SL.side*dt*4.8*d.sp/Math.hypot(A*sa,B*ca);const rx=Math.cos(SL.ch),rz=-Math.sin(SL.ch);tx=SL.cx+rx*A*Math.cos(d.a)-rz*B*Math.sin(d.a);tz=SL.cz+rz*A*Math.cos(d.a)+rx*B*Math.sin(d.a);}
+      if(leaving&&!ride){const v=Math.hypot(d.vx,d.vz)||1,go=5/v;d.x+=d.vx*go*dt;d.z+=d.vz*go*dt}
+      else{const k=1-Math.exp(-dt*(ride?6:3));d.x=lerp(d.x,tx,k);d.z=lerp(d.z,tz,k)}
+      if(!ride){const clear=(x,z,R)=>{const ex=d.x-x,ez=d.z-z,q=Math.hypot(ex,ez);if(q<R&&q>.01){const w=Math.min(R-q,dt*14);d.x+=ex/q*w;d.z+=ez/q*w}};clear(px,pz,2.2);if(!ROOM.on)for(const L of LINEUP)if(L.S.root.visible)clear(L.x,L.z,2)}// go round the surfers, not through them
+      if(dt>0&&!(leaving&&!ride)){const q=1-Math.exp(-dt*8),cap=v=>clamp(v,-16,16);d.vx=lerp(d.vx,cap((d.x-ox)/dt),q);d.vz=lerp(d.vz,cap((d.z-oz)/dt),q)}
+      const hs=Math.hypot(d.vx,d.vz),surf=heightAt(d.x,d.z),wasUp=d.rel>-.05;let turn=0;
+      if(hs>.8){let w=Math.atan2(-d.vz*(ride?.45:1),d.vx)-d.yaw;w=Math.atan2(Math.sin(w),Math.cos(w));const q=w*(1-Math.exp(-dt*7));d.yaw+=q;turn=dt>0?clamp(q/dt,-1.6,1.6):0}
+      // up and down: roll at the surface to breathe, or a full leap that flies like a real throw
+      d.ph+=dt*1.9*d.sp;
+      if(d.wait>0&&!d.air){d.wait-=dt;if(d.wait<=0){d.air=true;d.vr=Math.sqrt(19.6*(d.hop*rnd(.85,1.15)*(ride?1.15:1)-d.rel))}}
+      if(d.air){d.vr-=9.8*dt;d.rel+=d.vr*dt;if(d.vr<0&&d.rel<-.5)d.air=false}
+      else{const deep=leaving?Math.min(3,Math.max(0,late-1)*.6):Math.max(0,1.8-SL.podT)*1.4,want=-.36+.24*Math.sin(d.ph)-deep;d.vr+=((want-d.rel)*16-d.vr*7)*dt;d.rel+=d.vr*dt}
+      const up=d.rel>-.05,y=surf+d.rel;
+      if(up!==wasUp&&d.air){burst(d.x+Math.cos(d.yaw)*(up?0:.7),surf,d.z-Math.sin(d.yaw)*(up?0:.7),d.vx*.25,up?1.3:2,d.vz*.25,up?14:26,up?.9:1.3,up?.3:.42)}
+      if(d.air&&up&&Math.random()<dt*30)emit(d.x-Math.cos(d.yaw)*1.1,y-.1,d.z+Math.sin(d.yaw)*1.1,d.vx*.4,-.5,d.vz*.4,rnd(.05,.11),.7,.5,.5,.1);
+      const br=Math.sin(d.ph)>.9;if(br&&!d.br&&!d.air&&d.rel>-.35)for(let k=0;k<5;k++)emit(d.x+Math.cos(d.yaw)*.85,y+.24,d.z-Math.sin(d.yaw)*.85,d.vx*.5+rnd(-.2,.2),rnd(1.2,2.4),d.vz*.5+rnd(-.2,.2),rnd(.1,.18),.35,rnd(.4,.7),1.2,.5);d.br=br;// a puff of breath
+      const pit=clamp(Math.atan2(d.vr,Math.max(hs,4)),-.95,.95),e=1-Math.exp(-dt*(d.air?13:7));d.pit+=(pit-d.pit)*e;d.arch+=((d.air?.13:clamp(-d.vr*.02,-.03,.07))-d.arch)*(1-Math.exp(-dt*6));d.bank+=(-turn*.28-d.bank)*(1-Math.exp(-dt*5));d.turn+=(turn*.07-d.turn)*(1-Math.exp(-dt*5));d.beat+=((d.wait>0?.34:d.air?.14:.2)-d.beat)*(1-Math.exp(-dt*6));d.sw+=dt*(d.wait>0?17:d.air?8:9.5)*d.sp;
+      const m=d.m;m.visible=d.rel>-2.2;m.position.set(d.x,y,d.z);m.rotation.set(d.bank+Math.sin(G.time*1.3+i*2)*.06,d.yaw,d.pit);m.userData.sw.set(d.sw,d.beat,d.arch,d.turn)}}
   // ---- humpback breaching out the back at sunrise ----
   if(isDawn()&&SL.whT<0){SL.whIn-=dt;if(SL.whIn<0){SL.whT=0;SL.whIn=rnd(70,130);const ang=rnd(-.5,.5);SL.whx=px+Math.sin(ang)*rnd(40,90);SL.whz=pz-rnd(85,115);SL.whyaw=rnd(0,TAU);SL.whs=rnd(1.3,1.6)}}
   const wh=SL.wh;if(SL.whT>=0){SL.whT+=dt;const t=SL.whT-3,X=SL.whx,Z=SL.whz,sc=SL.whs;// 3 s of blowing first, then the breach
@@ -8379,7 +8496,7 @@ const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
 window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TCH.set(true);else if(e.pointerType==='mouse')TCH.set(false)},true);
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)TCH.set(true);
 const _p2Tick=tick;tick=function(dt){_p2Tick(dt);TCH.tick()};
-{const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y 360 · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
+{const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y 360, or hold it through a snap for a tail slide · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
 Object.assign(window.__perf,{phys:dt=>{G.dt=dt;G.time+=dt;updateWaveTime(dt);updateRide(dt)},VK,PAD,TCH,padPoll,doSnap:()=>doSnap(),doCutback:()=>doCutback(),reboundReady,airName});
 /*/PERF2-JS*/
 /*PERF3-JS*/
@@ -10327,6 +10444,35 @@ const _bdPose=poseSurfer;poseSurfer=function(S,mode,t,o={}){
   _bdPose(S,mode,t,o);if(mode==='stand'&&o.nose>.01&&!o.air)bdNose(S,t,clamp(o.nose,0,1))};
 {const at=$('tlAirs'),d=retEl('div','tl');d.dataset.t='p2';d.innerHTML='<span>Hang Five, Hang Ten</span><span>longboard: hold <kbd>W</kbd></span>';at.parentNode.insertBefore(d,at)}
 /*/BOARDS-JS*/
+/*SLIDE-JS*/
+/* ================= Shift tail slide =================
+   Hold Shift through a snap and the tail lets go: the board swings side-on and skids down the face until you let go of Shift.
+   Nothing here runs unless Shift is held in a snap, so normal turns, speed and grip are untouched. */
+const SLIDE={max:1.1,min:.15,swing:1.3};// longest slide, shortest one that scores (seconds), how far the tail comes round (radians)
+// on a phone there's no spare button, so keep your thumb on Snap instead (a normal tap is over before this kicks in)
+const slideKey=()=>!!keys['shift']||(TCH.on&&!!keys['q']&&G.snapT<(G.snapDur||.32)*.35);
+function slideEnd(){const L=G.sl;G.sl=null;if(!L||L.t<SLIDE.min)return;kick(8);BD.wv-=3;
+  trick('Tail slide',Math.round(200+L.t*300),3,L.t.toFixed(1)+'s with the fins out')}
+function slideTick(dt){
+  if(!G.sl&&G.snapT>0&&!G.slUsed&&slideKey()){G.sl={t:0};G.slUsed=1;sfx('splash');BD.av-=4*G.dir}
+  if(!(G.snapT>0)&&!G.sl)G.slUsed=0;
+  const L=G.sl;if(L){L.t+=dt;G.slideT=0;G.slideDone=1;// the grip-loss tail slide can't score on top of this one
+    if(!(G.snapT>0)){// the snap has finished: skid across the face, scrubbing speed
+      G.om*=Math.exp(-dt*9);G.theta=lerp(G.theta,-.3,1-Math.exp(-dt*7));if(G.V>7)G.V=Math.max(7,G.V-2.4*dt)}
+    const r=faceFrame();fan(r,.25,.8,.7,.8,Math.round(dt*420),(6+G.V*.35)*Math.sqrt(CAMS),1.5,.4*CAMS,.9,.9,.5);
+    const held=G.snapT>0||keys['shift']||(TCH.on&&keys['q']);// a quick tap still slides to the end of the snap
+    if(!held||L.t>SLIDE.max||G.cutT>0||G.s<.06)slideEnd()}
+  G.slY=lerp(G.slY||0,G.sl?SLIDE.swing:0,1-Math.exp(-dt*(G.sl?9:7)));if(!G.sl&&G.slY<.01)G.slY=0}
+const slideReset=()=>{G.sl=null;G.slY=0;G.slUsed=0};
+const _slSR=startRide;startRide=function(){slideReset();return _slSR.apply(this,arguments)};
+const _slJR=joinRide;joinRide=function(){slideReset();return _slJR.apply(this,arguments)};
+const _slUR=updateRide;updateRide=function(dt){_slUR.apply(this,arguments);if(G.wipeT||G.endT||G.air){slideReset();return}slideTick(dt)};
+const _slPlace=placeSurfer;placeSurfer=function(){_slPlace.apply(this,arguments);if(G.slY>0&&G.mode==='play'&&G.phase==='ride'&&!G.wipeT&&!G.air)surfer.root.rotateY(-G.slY*G.dir)};
+const _slPose=poseSurfer;poseSurfer=function(S,mode,t,o){_slPose.apply(this,arguments);if(S!==surfer||mode!=='stand'||!(G.slY>0)||G.mode!=='play'||G.phase!=='ride'||G.air||S.dim&&S.dim.sponge)return;
+  const u=clamp(G.slY/SLIDE.swing,0,1);S.spine.rotation.y+=.55*u*G.dir;S.neck.rotation.y+=.45*u*G.dir;// board and hips go side-on, chest and eyes stay down the line
+  for(const [i,a] of S.arms.entries())a.sh.rotation.z=lerp(a.sh.rotation.z,(i?1:-1)*1.45,.7*u)};
+{const at=$('tlAirs'),d=retEl('div','tl');d.dataset.t='p2';d.innerHTML='<span>Tail slide</span><span>hold <kbd>Shift</kbd> through a snap</span>';at.parentNode.insertBefore(d,at)}
+/*/SLIDE-JS*/
 /*ART-JS*/
 /* ================= Island art pass =================
    One painterly look for the whole of story mode: a deep blue sky with proper puffy clouds, bright coloured shade instead of
@@ -11371,6 +11517,29 @@ const _wxSurf=envSurfTick;envSurfTick=function(dt){const s=!!G.story;if(G.mode!=
 const wxFlashC=new THREE.Color('#c9d6ff');
 window.__wx={WX,WXU,wxSet,wxCycle,wxStrike:()=>wxStrike(G.mode==='story'?ST.scene:scene),wxSize,wxStormFt};
 /*/WX-JS*/
+/*SUM-JS*/
+/* ================= Ride results painted on a surfboard =================
+   Runs last, after every other block has filled the results in: tidies their text and adds the board's own touches. */
+if(document.fonts&&document.fonts.load)for(const f of ['20px Knewave','20px "Permanent Marker"'])document.fonts.load(f).catch(()=>{});
+let sumRun=0;
+// the rails take your board's colour; pale boards keep the coral ones so the outline still shows
+function sumRails(){const c=(ITEM[save.eq.deck]||{}).col||'#ffffff',n=parseInt(c.slice(1),16),lum=((n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11);
+  $('summary').style.setProperty('--rail',lum>205?'#ff6b57':c)}
+function sumCount(){const el=$('sumScore'),end=G.score,run=++sumRun;if(end<50||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();
+  const step=t=>{if(run!==sumRun)return;const k=clamp((t-t0)/800,0,1);el.textContent=Math.round(end*(1-Math.pow(1-k,3))).toLocaleString();if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+const _sbSum=stSumStory;stSumStory=function(){_sbSum.apply(this,arguments);sumRails();
+  if(G.story)$('sumWorld').hidden=true;// story rides aren't sent to the world board, so don't show the last ride's line
+  {const n=G.score.toLocaleString().length;$('sumScore').style.setProperty('--fit',n>6?.7:n>5?.83:1)}// long scores stay inside their column
+  const best=$('sumBest');const nb=/^New best/.test(best.textContent);best.classList.toggle('new',nb);if(nb)best.textContent='New best ride here!';
+  {const x=$('sumXp');if(x)x.textContent=x.textContent.replace(' to the next','')}
+  $('sumShells').textContent='+'+G.earned.toLocaleString()+' shells';
+  // the ride's numbers, the way a shaper pencils a board's measurements on it
+  const d=[SP.name.replace(/ \(.*\)/,'')];if(J.t>=1)d.push(Math.round(J.t)+'s ride');if(G.tubeTotal>=.3)d.push(G.tubeTotal.toFixed(1)+'s in the tube');if(G.bestBarrel>=.6)d.push('longest '+G.bestBarrel.toFixed(1)+'s');$('sumDims').textContent=d.join('  ×  ');
+  // ring the move that scored the most
+  const L=scoreLines(),ul=$('sumList'),i=L.reduce((b,e,k)=>e.n!=='Other'&&e.p>L[b].p?k:b,0);ul.classList.toggle('many',L.length>9);if(L.length>1&&ul.children[i])ul.children[i].classList.add('top');
+  const b=$('sumBoard');b.classList.remove('in');void b.offsetWidth;b.classList.add('in');b.parentNode.scrollTop=0;sumCount()};
+/*/SUM-JS*/
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
 G.camPos.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);G.camLook.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
