@@ -7521,7 +7521,7 @@ function dwStart(){if(!NET.token){openAccount();return}
   if(typeof RET!=='undefined'&&RET.ftue===1){toast('🌊','Catch your first wave first','Then come back for the daily wave');return}
   if(dwTries()>=DW_TRIES){toast('🌊','No tries left today','A new daily wave comes at '+new Date(dwEnd()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));return}
   const s=dwSpec(),tw=RET.twist,was=save.spot;DW.on=false;RET.twist='free';chooseSpot(s.id,true);try{startGame()}finally{RET.twist=tw;save.spot=was;persist()}
-  DW.on=true;DW.back=was;DW.spec=s;setWaveSize(dwFt(s));W.queue=[];W.state='idle';W.timer=2.5;dwChamp();
+  DW.on=true;G.noRetry=true;DW.back=was;DW.spec=s;setWaveSize(dwFt(s));W.queue=[];W.state='idle';W.timer=2.5;dwChamp();
   setTimeout(()=>{if(DW.on)retBanner('🌊','Daily wave · try '+(dwTries()+1)+' of '+DW_TRIES,'Same wave and same board stats for everyone. Best score counts','gold')},600)}
 // the daily wave replaces the next free-surf wave while you're in the challenge
 const _dwSpawn=spawnWave;spawnWave=function(rq){
@@ -7533,11 +7533,11 @@ const _dwReset=resetSession;resetSession=function(){
   if(DW.over&&G.mode==='play'){DW.over=false;showMenus();metaTab='dwave';refreshMeta();return}
   _dwReset.apply(this,arguments);if(DW.on&&G.mode==='play'){W.queue=[];W.timer=2}};
 // a try counts once you're on the wave: leaving halfway keeps the score so far, closing the page scores 0
-function dwLabel(){const b=$('sumNext');if(!b.dataset.t)b.dataset.t='Next wave';b.textContent=DW.over?'See today\'s board':DW.on?'Next try':b.dataset.t}
+function dwLabel(){if(!DW.on&&!DW.over)return;const b=$('sumNext');if(!b.dataset.t)b.dataset.t='Next wave';b.textContent=DW.over?'See today\'s board':DW.on?'Next try':b.dataset.t}
 const _dwSum=stSumStory;stSumStory=function(){_dwSum.apply(this,arguments);if(!G.story)dwLabel()};
 const _dwSpot=applySpot;applySpot=function(sp){const r=_dwSpot.apply(this,arguments);if(DW.on&&DW.spec&&sp.id===DW.spec.id)setWaveSize(dwFt(DW.spec));return r};// coming back from a replay re-applies the spot
 const _dwRide=startRide;startRide=function(){_dwRide.apply(this,arguments);if(DW.on&&W.dw){save.dw={day:dwDay(),tries:dwTries(),pend:1};persist()}};
-const _dwMenus=showMenus;showMenus=function(){const live=DW.on&&W.dw&&G.mode==='play'&&G.phase==='ride'&&!G.endT,back=DW.back;if(live)dwRideDone(G.score,G.bestBarrel||0,true);DW.on=false;DW.over=false;DW.back=null;
+const _dwMenus=showMenus;showMenus=function(){const live=DW.on&&W.dw&&G.mode==='play'&&G.phase==='ride'&&!G.endT,back=DW.back;if(live)dwRideDone(G.score,G.bestBarrel||0,true);DW.on=false;DW.over=false;DW.back=null;if(back){G.noRetry=false;$('sumNext').textContent=$('sumNext').dataset.t||'Next wave'}
   const r=_dwMenus.apply(this,arguments);if(back){const sp=SPOTS.find(z=>z.id===back)||SPOTS[0];applySpot(sp);drawSpotCard();refreshHome()}return r};
 const _dwEnd=endRide;endRide=function(complete){const first=!G.endT,wasDw=DW.on&&W.dw&&G.mode==='play';_dwEnd.apply(this,arguments);if(first&&wasDw)dwRideDone(G.score,G.bestBarrel||0,false,complete)};
 async function dwRideDone(score,barrel,left0,complete){W.dw=false;save.dw={day:dwDay(),tries:dwTries()+1};persist();
