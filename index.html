@@ -7487,42 +7487,70 @@ window.__lush={lushJungle,islCoastR,islRoadR,islRangeH,islN,RANGES,ENV,ENV_KEYS,
 /*/LUSH-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 /*ONL-JS*/
-/* ---------- online extras, stage 1: the daily wave (same wave for everyone, 3 tries, its own board) and invite-a-mate bonuses ---------- */
+/* ---------- online extras, stage 1: the daily wave (same wave, size and board stats for everyone, 5 tries, world and friends boards, the winner's ghost and replay) and invite-a-mate bonuses ---------- */
 const onEl=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
 const DW_SPOTS=['pipeline','jaws','teahupoo','mavericks','nazare','snapper','uluwatu','jbay','cloudbreak','hossegor','skeleton','malibu'];
-const DW={on:false,me:null,top:null,at:0,claimed:false,busy:false};
+const DW_TRIES=5,DW={on:false,me:null,top:null,mates:null,champ:null,champDay:'',board:'world',at:0,claimed:false,busy:false,back:null};
 function dwDay(){return new Date().toISOString().slice(0,10)}// UTC, the same day for everyone
 function dwEnd(){const d=new Date();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1)}
 function dwSpec(){const r=seeded('dwave'+dwDay());r();const id=DW_SPOTS[Math.floor(r()*DW_SPOTS.length)];return {id,sp:SPOTS.find(s=>s.id===id)||SPOTS[0],hs:+(1+r()*.3).toFixed(2),off:Math.round((r()-.5)*24),seed:r()*TAU*4}}
+// size comes from the day's seed, never from the local surf report (that follows each player's own time zone)
 function dwFt(s){const k=Math.max(0,Math.min(1,(s.hs-1)/.3)),[a,b]=s.sp.ft;return Math.round(a+(b-a)*(.45+.5*k))}
+function setWaveSize(ft){SPH=clamp(8.6*Math.pow(ft/10,.62),3.6,27);WS=1.95*Math.pow(SPH/8.6,.85);WSF=WS/1.95;CAMS=Math.sqrt(SPH/8.6);END_Z=48-12*(WSF-1)}
 function dwTries(){const m=DW.me;return m&&m.day===dwDay()?m.tries||0:(save.dw&&save.dw.day===dwDay()?save.dw.tries:0)}
 async function dwFetch(force){if(!NET.token)return;if(!force&&Date.now()-DW.at<45000)return;DW.at=Date.now();
-  try{const [me,top]=await Promise.all([rpc('surf_daily_me',{p_token:NET.token}),rpc('surf_daily_top',{p_limit:20})]);DW.me=me;DW.top=top||[];if(!$('home').hidden)refreshMeta()}catch(e){}}
+  try{const [me,top]=await Promise.all([rpc('surf_daily_me',{p_token:NET.token}),rpc('surf_daily_top',{p_limit:20})]);DW.me=me;DW.top=top||[];dwChamp();rpc('surf_daily_friends',{p_token:NET.token}).then(r=>{DW.mates=r||[];if(metaTab==='dwave'&&!$('home').hidden)refreshMeta()},()=>{});if(!$('home').hidden)refreshMeta()}catch(e){}}
 async function dwClaim(){if(!NET.token||DW.claimed)return;DW.claimed=true;try{const r=await rpc('surf_daily_claim',{p_token:NET.token});
   if(r&&r.prize>0){save.shells+=r.prize;persist();updateShellHud(true);sfx('shell');toast('🌊','Daily wave: #'+r.rank+' of '+r.of,'Yesterday\'s prize: +'+r.prize+' shells');cloudDirty()}}catch(e){DW.claimed=false}}
+// the day's best ride is kept as a full recording: watch it, or race it as a ghost. It was sent by another player's browser, so every value is checked before use
+function dwPack(rec){let f=rec.f;const step=Math.max(1,Math.ceil(f.length/900));if(step>1)f=f.filter((_,i)=>i%step===0||i===rec.f.length-1);const m=rec.meta;return{v:1,spot:m.spot,meta:{SPH:m.SPH,WS:m.WS,WSF:m.WSF,CAMS:m.CAMS,END_Z:m.END_Z,seed:m.seed,peak:m.peak,hs:m.hs,dir:m.dir,eq:m.eq},f}}
+function dwUnpack(d){const s=dwSpec(),ok=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<1e5;if(!d||d.v!==1||d.spot!==s.id||!d.meta||!Array.isArray(d.f)||d.f.length<10||d.f.length>1900)return null;
+  const M0=d.meta,meta={spot:s.id};for(const k of ['SPH','WS','WSF','CAMS','END_Z','seed','peak','hs','dir']){if(!ok(M0[k]))return null;meta[k]=M0[k]}
+  if(Math.abs(meta.dir)!==1||meta.SPH<1||meta.SPH>40||meta.WS<=0||meta.WS>20||meta.WSF<=0||meta.CAMS<=0||meta.CAMS>5)return null;
+  let t=-1;for(const r of d.f){if(!Array.isArray(r)||r.length!==21||!r.every(ok)||r[0]<t)return null;t=r[0]}
+  const eq=Object.assign({},defaultSave.eq);for(const k in eq){const v=M0.eq&&M0.eq[k];if(typeof v==='string'&&Object.prototype.hasOwnProperty.call(ITEM,v))eq[k]=v}meta.eq=eq;return{meta,f:d.f}}
+async function dwChamp(force){const day=dwDay();if(!NET.token||(!force&&DW.champDay===day&&Date.now()-(DW.champAt||0)<120000))return;DW.champDay=day;DW.champAt=Date.now();
+  try{const r=(await rpc('surf_daily_replay_get',{}))||[],c=r[0],rec=c&&dwUnpack(c.data);DW.champ=rec?{day,name:String(c.name),score:+c.score||0,rec}:null;if(metaTab==='dwave'&&!$('home').hidden)refreshMeta()}catch(e){}}
+function dwWatch(){const c=DW.champ;if(!c||c.day!==dwDay()||G.mode==='play')return;initAudio();G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;viewShift=0;camera.clearViewOffset();replayStart(c.rec,true)}
+const _dwGhost=ghostStart;ghostStart=function(){if(!DW.on)return _dwGhost.apply(this,arguments);GH.cur=null;const c=DW.champ;if(!c||c.day!==dwDay()||c.rec.meta.dir!==G.dir)return;
+  const g={name:c.name,score:c.score,data:ghostPack(c.rec)};GH.cur={g,t0:G.time};if(!GH.S||GH.S._name!==g.name){ghostMesh(g);GH.S._name=g.name}GH.S.root.visible=false;popup('👻 Racing '+(c.name===NET.name?'your own best':c.name)+' ('+c.score.toLocaleString()+')',null,false)};
+// same board for everyone: your own board shows, but it rides like the standard shortboard
+const _dwStats=shapeStats;shapeStats=function(){return DW.on?Object.assign({speed:1,turn:1,air:1,pump:1,grip:1,paddle:1},ITEM.shortboard&&ITEM.shortboard.stats):_dwStats.apply(this,arguments)};
 function dwStart(){if(!NET.token){openAccount();return}
   if(ROOM.on){toast('🌊','Leave the room first','The daily wave is a solo challenge');return}
   if(typeof RET!=='undefined'&&RET.ftue===1){toast('🌊','Catch your first wave first','Then come back for the daily wave');return}
-  if(dwTries()>=3){toast('🌊','No tries left today','A new daily wave comes at '+new Date(dwEnd()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));return}
-  const s=dwSpec();DW.on=false;chooseSpot(s.id,true);startGame();DW.on=true;DW.spec=s;W.queue=[];W.state='idle';W.timer=2.5;
-  setTimeout(()=>{if(DW.on)retBanner('🌊','Daily wave · try '+(dwTries()+1)+' of 3','Same wave for everyone today. Best score counts','gold')},600)}
+  if(dwTries()>=DW_TRIES){toast('🌊','No tries left today','A new daily wave comes at '+new Date(dwEnd()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));return}
+  const s=dwSpec(),tw=RET.twist,was=save.spot;DW.on=false;RET.twist='free';chooseSpot(s.id,true);try{startGame()}finally{RET.twist=tw;save.spot=was;persist()}
+  DW.on=true;DW.back=was;DW.spec=s;setWaveSize(dwFt(s));W.queue=[];W.state='idle';W.timer=2.5;dwChamp();
+  setTimeout(()=>{if(DW.on)retBanner('🌊','Daily wave · try '+(dwTries()+1)+' of '+DW_TRIES,'Same wave and same board stats for everyone. Best score counts','gold')},600)}
 // the daily wave replaces the next free-surf wave while you're in the challenge
 const _dwSpawn=spawnWave;spawnWave=function(rq){
   if(DW.on&&(G.mode!=='play'||ROOM.on||G.story))DW.on=false;
   if(!DW.on||rq){W.dw=false;return _dwSpawn.apply(this,arguments)}
-  const s=DW.spec;W.queue=[{peak:ZONE.x+s.off-SP.dir*6,hs:s.hs}];W.setN=1;W.setI=0;_dwSpawn.call(this);W.seed=s.seed;W.rogue=false;W.dw=true;
-  $('waveTag').textContent='Daily wave · try '+Math.min(3,dwTries()+1)+' of 3'};
-const _dwReset=resetSession;resetSession=function(){_dwReset.apply(this,arguments);if(DW.on&&G.mode==='play'){W.queue=[];W.timer=2}};
-const _dwMenus=showMenus;showMenus=function(){DW.on=false;return _dwMenus.apply(this,arguments)};
-const _dwEnd=endRide;endRide=function(complete){const first=!G.endT,wasDw=DW.on&&W.dw&&G.mode==='play';_dwEnd.apply(this,arguments);if(first&&wasDw)dwRideDone(G.score,G.bestBarrel||0)};
-async function dwRideDone(score,barrel){W.dw=false;save.dw={day:dwDay(),tries:dwTries()+1};persist();
-  if(!NET.token){DW.on=false;return}
+  const s=DW.spec;W.queue=[{peak:ZONE.x+s.off-SP.dir*6,hs:1}];W.setN=1;W.setI=0;_dwSpawn.call(this);W.seed=s.seed;W.rogue=false;W.dw=true;
+  $('waveTag').textContent='Daily wave · try '+Math.min(DW_TRIES,dwTries()+1)+' of '+DW_TRIES};
+const _dwReset=resetSession;resetSession=function(){
+  if(DW.over&&G.mode==='play'){DW.over=false;showMenus();metaTab='dwave';refreshMeta();return}
+  _dwReset.apply(this,arguments);if(DW.on&&G.mode==='play'){W.queue=[];W.timer=2}};
+// a try counts once you're on the wave: leaving halfway keeps the score so far, closing the page scores 0
+function dwLabel(){const b=$('sumNext');if(!b.dataset.t)b.dataset.t='Next wave';b.textContent=DW.over?'See today\'s board':DW.on?'Next try':b.dataset.t}
+const _dwSum=stSumStory;stSumStory=function(){_dwSum.apply(this,arguments);if(!G.story)dwLabel()};
+const _dwSpot=applySpot;applySpot=function(sp){const r=_dwSpot.apply(this,arguments);if(DW.on&&DW.spec&&sp.id===DW.spec.id)setWaveSize(dwFt(DW.spec));return r};// coming back from a replay re-applies the spot
+const _dwRide=startRide;startRide=function(){_dwRide.apply(this,arguments);if(DW.on&&W.dw){save.dw={day:dwDay(),tries:dwTries(),pend:1};persist()}};
+const _dwMenus=showMenus;showMenus=function(){const live=DW.on&&W.dw&&G.mode==='play'&&G.phase==='ride'&&!G.endT,back=DW.back;if(live)dwRideDone(G.score,G.bestBarrel||0,true);DW.on=false;DW.over=false;DW.back=null;
+  const r=_dwMenus.apply(this,arguments);if(back){const sp=SPOTS.find(z=>z.id===back)||SPOTS[0];applySpot(sp);drawSpotCard();refreshHome()}return r};
+const _dwEnd=endRide;endRide=function(complete){const first=!G.endT,wasDw=DW.on&&W.dw&&G.mode==='play';_dwEnd.apply(this,arguments);if(first&&wasDw)dwRideDone(G.score,G.bestBarrel||0,false,complete)};
+async function dwRideDone(score,barrel,left0,complete){W.dw=false;save.dw={day:dwDay(),tries:dwTries()+1};persist();
+  const last=dwTries()>=DW_TRIES;if(last&&!left0){DW.on=false;DW.over=true}
+  if(!NET.token)return;const ready=new Promise(r=>setTimeout(r,(complete?700:1500)+350));// the summary card is filled in first
   try{const r=await rpc('surf_daily_submit',{p_token:NET.token,p_score:Math.max(0,Math.round(score)),p_barrel:+(+barrel||0).toFixed(1)});
     DW.me={day:dwDay(),tries:r.tries,best:r.best,rank:r.best>0?r.rank:null,of:r.of};DW.at=0;save.dw={day:dwDay(),tries:r.tries};persist();
-    const left=3-r.tries,line=r.locked?'No tries left today':r.improved?'🌊 Daily wave: new best, #'+r.rank+' of '+r.of:'🌊 Daily wave: your best is '+(+r.best).toLocaleString()+(r.best>0?' (#'+r.rank+')':'');
-    const w=$('sumWorld');if(w){w.hidden=false;const d=onEl('div',null,line+(left>0&&!r.locked?' · '+left+' '+(left===1?'try':'tries')+' left':' · that was your last try today'));w.appendChild(d)}
-    if(left<=0||r.locked){DW.on=false;setTimeout(()=>toast('🌊','Daily wave done','Best '+(+r.best).toLocaleString()+(r.best>0?', #'+r.rank+' of '+r.of:'')+'. Prizes land tomorrow'),1500)}}
-  catch(e){if(dwTries()>=3)DW.on=false}}
+    const left=DW_TRIES-r.tries,line=r.locked?'No tries left today':r.improved?'🌊 Daily wave: new best, #'+r.rank+' of '+r.of:'🌊 Daily wave: your best is '+(+r.best).toLocaleString()+(r.best>0?' (#'+r.rank+')':'');
+    if(left0)return;await ready;const w=$('sumWorld');if(w){w.hidden=false;const d=onEl('div',null,line+(left>0&&!r.locked?' · '+left+' '+(left===1?'try':'tries')+' left':' · that was your last try today'));w.appendChild(d)}
+    if(r.improved&&r.rank===1&&G.lastRide&&G.lastRide.rec&&G.lastRide.score===Math.round(score)){const took=await rpc('surf_daily_replay_put',{p_token:NET.token,p_score:Math.round(score),p_data:dwPack(G.lastRide.rec)});if(took){await dwChamp(true);toast('🏆','You lead today\'s wave','Everyone else now races your ghost')}}
+    if(left<=0||r.locked){DW.on=false;DW.over=true;dwLabel()}}
+  catch(e){}}
+function dwPending(){if(save.dw&&save.dw.pend){const same=save.dw.day===dwDay();save.dw={day:save.dw.day,tries:(save.dw.tries||0)+1};persist();if(same&&NET.token)rpc('surf_daily_submit',{p_token:NET.token,p_score:0,p_barrel:0}).catch(()=>{})}}
 // ---- invites: your link gives you and your mate +500 shells each once they've done 10 rides ----
 const INV={info:null,at:0};
 function myRefUrl(){return PUBLIC_URL+'?ref='+encodeURIComponent(NET.name||'')}
@@ -7539,14 +7567,17 @@ if(typeof inviteUrl==='function'){const _onIU=inviteUrl;inviteUrl=function(){ret
 function onTabsOff(){document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.remove('on'))}
 function onBack(p){const b=onEl('button','btn ghost onBack','‹ Back');b.type='button';b.addEventListener('click',()=>{metaTab='today';refreshMeta()});p.appendChild(b)}
 function dwPage(p){p.innerHTML='';onTabsOff();onBack(p);const s=dwSpec(),t=dwTries();
-  const head=onEl('div','streak');head.append(onEl('span','fl','🌊'),onEl('b',null,'Daily wave: '+s.sp.name.replace(/ \(.*\)/,'')),onEl('small',null,'One wave, about '+dwFt(s)+' ft, the same for everyone today. You get 3 tries and your best one counts. New wave in '+retLeft(dwEnd()-Date.now())+'.'));p.appendChild(head);
+  const head=onEl('div','streak');head.append(onEl('span','fl','🌊'),onEl('b',null,'Daily wave: '+s.sp.name.replace(/ \(.*\)/,'')),onEl('small',null,'One wave, about '+dwFt(s)+' ft, the same for everyone today. You get '+DW_TRIES+' tries and your best one counts. Every board rides the same. New wave in '+retLeft(dwEnd()-Date.now())+'.'));p.appendChild(head);
   const pr=onEl('div','wkPrizes');for(const [v,tx] of [[300,'1st'],[200,'Top 3'],[100,'Top 10'],[25,'Any score']]){const c=onEl('div');c.append(onEl('b',null,'+'+v+' 🐚'),onEl('small',null,tx));pr.appendChild(c)}p.appendChild(pr);
   if(!NET.token){const b=onEl('button','btn gold','Sign in to surf the daily wave');b.type='button';b.addEventListener('click',()=>openAccount());p.appendChild(b);return}
-  const go=onEl('button','btn gold dwGo',t>=3?'No tries left today':'Surf today\'s wave · '+(3-t)+' '+(3-t===1?'try':'tries')+' left');go.type='button';go.disabled=t>=3;go.addEventListener('click',dwStart);p.appendChild(go);
+  const go=onEl('button','btn gold dwGo',t>=DW_TRIES?'No tries left today':'Surf today\'s wave · '+(DW_TRIES-t)+' '+(DW_TRIES-t===1?'try':'tries')+' left');go.type='button';go.disabled=t>=DW_TRIES;go.addEventListener('click',dwStart);p.appendChild(go);
+  const ch=DW.champ&&DW.champ.day===dwDay()?DW.champ:null;if(ch){const w=onEl('button','btn ghost dwGo','▶ Watch the winning ride: '+ch.name+', '+ch.score.toLocaleString());w.type='button';w.addEventListener('click',dwWatch);p.appendChild(w)}
   if(!DW.top){p.appendChild(onEl('div','lbl','Loading today\'s board…'));dwFetch(true);return}dwFetch();
+  const tabs=onEl('div','lbTabs');for(const [k,tx] of [['world','World'],['mates','Friends']]){const b=onEl('button',DW.board===k?'on':'',tx);b.type='button';b.addEventListener('click',()=>{DW.board=k;refreshMeta()});tabs.appendChild(b)}p.appendChild(tabs);
+  const rows=DW.board==='mates'?DW.mates||[]:DW.top;
   const me=DW.me;p.appendChild(onEl('div','lbl',me&&me.rank?'You: #'+me.rank+' of '+me.of+' with '+(+me.best).toLocaleString():'No score from you yet today.'));
-  if(!DW.top.length)p.appendChild(onEl('div','lbl','Nobody has surfed today\'s wave yet. Be first!'));
-  const ol=onEl('ol','lb');DW.top.forEach((e,i)=>{const li=onEl('li'),nm=onEl('span','nm',e.name);if(isDev(e.name))nm.appendChild(devBadge());li.append(onEl('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),nm,onEl('span','sc',(+e.score).toLocaleString()),onEl('small',null,+e.barrel>0?(+e.barrel).toFixed(1)+'s tube':''));ol.appendChild(li)});p.appendChild(ol)}
+  if(!rows.length)p.appendChild(onEl('div','lbl',DW.board==='mates'?'None of your friends have surfed today\'s wave yet.':'Nobody has surfed today\'s wave yet. Be first!'));
+  const ol=onEl('ol','lb');rows.forEach((e,i)=>{const li=onEl('li'),nm=onEl('span','nm',e.name);if(isDev(e.name))nm.appendChild(devBadge());li.append(onEl('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),nm,onEl('span','sc',(+e.score).toLocaleString()),onEl('small',null,+e.barrel>0?(+e.barrel).toFixed(1)+'s tube':''));ol.appendChild(li)});p.appendChild(ol)}
 function invPage(p){p.innerHTML='';onTabsOff();onBack(p);
   const head=onEl('div','streak');head.append(onEl('span','fl','👋'),onEl('b',null,'Invite a mate'),onEl('small',null,'Send your link. When your mate makes an account with it and does 10 rides, you both get +500 shells. Up to 20 mates.'));p.appendChild(head);
   if(!NET.token){const b=onEl('button','btn gold','Sign in to get your invite link');b.type='button';b.addEventListener('click',()=>openAccount());p.appendChild(b);return}
@@ -7558,14 +7589,14 @@ function invPage(p){p.innerHTML='';onTabsOff();onBack(p);
   if(I.pending&&I.pending.length){const ol=onEl('ol','lb');for(const m of I.pending){const li=onEl('li');li.append(onEl('span','rk','⏳'),onEl('span','nm',m.name),onEl('span','sc',m.rides+'/10 rides'));ol.appendChild(li)}p.appendChild(ol)}
   if(I.by)p.appendChild(onEl('div','lbl',I.byReady?'You joined with '+I.by+'\'s link. Bonus earned ✓':'You joined with '+I.by+'\'s link: '+I.myRides+'/10 rides to your +500 bonus'))}
 const _onTH=retTodayHooks;retTodayHooks=function(p,after){_onTH.apply(this,arguments);const box=p.querySelector('.hooks');if(!box)return;
-  {const s=dwSpec(),t=dwTries(),me=DW.me,r=onEl('button','hk'+(NET.token&&t<3?' hot':t>=3?' done':''));r.type='button';
-    r.append(onEl('span','hi','🌊'),onEl('span','ht','Daily wave: '+spotShort(s.sp)),onEl('em',null,!NET.token?'sign in':me&&me.rank?'#'+me.rank+' · '+(3-t)+' left':t>=3?'done ✓':(3-t)+' tries'));
+  {const s=dwSpec(),t=dwTries(),me=DW.me,r=onEl('button','hk'+(NET.token&&t<DW_TRIES?' hot':t>=DW_TRIES?' done':''));r.type='button';
+    r.append(onEl('span','hi','🌊'),onEl('span','ht','Daily wave: '+spotShort(s.sp)),onEl('em',null,!NET.token?'sign in':me&&me.rank?'#'+me.rank+' · '+(DW_TRIES-t)+' left':t>=DW_TRIES?'done ✓':(DW_TRIES-t)+' tries'));
     r.addEventListener('click',()=>{metaTab='dwave';refreshMeta()});box.appendChild(r)}
   {const r=onEl('button','hk');r.type='button';r.append(onEl('span','hi','👋'),onEl('span','ht','Invite a mate'),onEl('em',null,'+500 🐚 each'));r.addEventListener('click',()=>{metaTab='invite';refreshMeta()});box.appendChild(r)}};
 const _onRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='dwave'){dwPage(p);return}if(p&&metaTab==='invite'){invPage(p);return}_onRM()};
-if(NET.token&&!SANDBOX){setTimeout(()=>{invUse();invClaim();dwClaim();dwFetch(true)},5000)}
+if(NET.token&&!SANDBOX){setTimeout(()=>{dwPending();invUse();invClaim();dwClaim();dwFetch(true)},5000)}
 setInterval(()=>{if(NET.token&&!document.hidden&&!SANDBOX)invClaim()},180000);
-window.__onl={DW,dwSpec,dwStart,dwTries,INV,endRide:c=>endRide(c),SP:()=>SP};
+window.__onl={dwWatch,dwPack,dwUnpack,dwFetch,dwChamp,DW,dwSpec,dwStart,dwTries,INV,endRide:c=>endRide(c),SP:()=>SP};
 /*ONL-JS-END*/
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
