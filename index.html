@@ -4101,7 +4101,8 @@ let playT=0;function playClock(dt){if(G.mode!=='play'||G.paused||document.hidden
 function contestStep(dt){if(!CT.on)return;
   if(G.mode!=='play'||ROOM.on){contestClear();return}
   if(G.paused)return;
-  CT.left-=dt;if(CT.left<=0&&G.phase!=='ride'&&!CT.rider){contestFinish();return}
+  // the result shows as soon as the clock is out and nobody is riding, even if you're still looking at your last score
+  CT.left-=dt;if(CT.left<=0&&(G.phase!=='ride'||G.endT&&!$('summary').hidden)&&!CT.rider){contestFinish();return}
   // a bot takes a wave you're not going for (one surfer per wave, like a real heat)
   if(CT.left>0&&W.state==='approach'&&!W.caught&&!W.remote&&W.crestZ>-14&&CT.decided!==W.num){CT.decided=W.num;
     const going=G.phase==='paddle'&&Math.abs(G.px-W.peak)<30&&G.pspeed>1&&G.pz>W.crestZ-2;
@@ -9638,7 +9639,11 @@ const _clubFin=contestFinish;contestFinish=function(){const k=CT.club;if(!k)retu
   else if(!win&&!was){const T=save.clubTry||(save.clubTry={});T[k]=(T[k]||0)+1;persist()}
   clubCard(k,win?C.ico:'🌊',C.name+' 1v1',win?(was?'You beat '+C.champ+' again!':'You’re in!'):C.champ+' wins',[ol,win&&!was?'+'+C.shells.toLocaleString()+' shells, the '+C.name+' board, and their flag on your van. The gate is open.':win?'Still got it.':was?'You’re still a member. They’re just a bit smug now.':'So close to the gate. Come back any time for another go.'],[[win&&!was?'Drive in':'Back to the club',back,'gold'],['Keep surfing']])};
 // after the heat you wake up back at the club, not at the beach
-const _clubBack=stBackToVan;stBackToVan=function(){const R=CLB.ret;CLB.ret=null;if(CT.club)contestClear();_clubBack.apply(this,arguments);if(R)setTimeout(()=>{if(G.mode!=='story')return;const V=ST.V;V.x=R.x;V.z=R.z;V.yaw=R.yaw;V.v=0;V.y=islSurf(R.x,R.z);ST.here=null;ISLE.snap=1;stPoseVan(0,true);stTerrTick(true)},420)};
+// leaving before the result is in throws the heat away, so ask first
+function clubLeave(){const C=CLUBS[CT.club],rk=contestRanking(),me=rk.find(r=>r.id==='me').tot,op=rk.find(r=>r.id!=='me').tot,k=CT.club;
+  clubCard(k,'⏱️',CT.left>0?fmtClock(CT.left*1000)+' to go':'Last wave',me>op?'You’re winning!':'The heat’s still on',['You '+fmt10(me)+' · '+C.champ+' '+fmt10(op),me>op?'Stay until the clock runs out to make the win count. If you leave now, it doesn’t.':'If you leave now, the heat won’t count.'],
+   [['Stay in the heat',()=>{if(G.paused)setPaused(false)},'gold'],['Leave the heat',()=>{contestClear();stBackToVan()}]])}
+const _clubBack=stBackToVan;stBackToVan=function(){if(CT.on&&CT.club&&G.mode==='play'&&!ROOM.on){clubLeave();return}$('heatCard').hidden=true;const R=CLB.ret;CLB.ret=null;if(CT.club)contestClear();_clubBack.apply(this,arguments);if(R)setTimeout(()=>{if(G.mode!=='story')return;const V=ST.V;V.x=R.x;V.z=R.z;V.yaw=R.yaw;V.v=0;V.y=islSurf(R.x,R.z);ST.here=null;ISLE.snap=1;stPoseVan(0,true);stTerrTick(true)},420)};
 const _clubAdd=addShells;addShells=function(n){if(n>0&&G.story&&G.mode==='play')for(const k in CLUBS)if(CLUBS[k].spot===G.story.id&&clubIn(k)){n=Math.round(n*1.25);break}return _clubAdd(n)};
 /* ---------- the flag on your van ---------- */
 function clubFlag(){if(!ST.van)return;const ud=ST.van.userData;if(ud.clubF){ST.van.remove(ud.clubF);ud.clubF=null}const k=save.club;if(!k||!CLUBS[k]||!clubIn(k))return;const C=CLUBS[k],G2=new THREE.Group(),p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,1.5,6).translate(0,.75,0),new THREE.MeshStandardMaterial({color:'#d8dade',roughness:.4})),t=stTex(128,80,(g,w,h)=>{g.fillStyle=C.col;g.fillRect(0,0,w,h);g.fillStyle=C.col2;g.fillRect(0,h*.72,w,h*.28);g.font='46px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(C.ico,w/2,h*.4)}),f=new THREE.Mesh(new THREE.PlaneGeometry(.8,.5,8,1).translate(-.42,0,0),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.8}));f.position.y=1.22;f.rotation.y=-Math.PI/2;G2.add(p,f);G2.position.set(-.86,1.95,-2.1);G2.userData.f=f;ST.van.add(G2);ud.clubF=G2}
