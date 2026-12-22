@@ -675,6 +675,12 @@ body.touch #hint{bottom:auto;top:calc(74px + env(safe-area-inset-top,0px));left:
 #trickList:not(.off)~#secHud{display:none}
 body.touch #secHud{top:calc(168px + env(safe-area-inset-top,0px));padding:5px 10px;min-width:0}body.touch #secHud div:first-child{display:none}@media (max-width:760px){body.touch #secHud{top:calc(14px + env(safe-area-inset-top,0px))}}
 /*/PERF3-CSS*/
+/*PERF4-CSS*/
+.judges{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px}.judges summary{cursor:pointer;display:flex;align-items:baseline;gap:8px}.judges summary b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1;color:#ffd166;margin-left:auto}.judges summary small{opacity:.75}
+.jrow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}.jc{display:grid;justify-items:center;align-content:start;gap:2px;padding:6px 2px;border-radius:9px;background:rgba(4,32,43,.6);text-align:center}.jc b{font-size:17px}.jc small{font-size:10px;line-height:1.2;opacity:.8}.jc.drop{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.jc.drop b{text-decoration:line-through;opacity:.6}
+.jl{display:grid;grid-template-columns:1fr 84px 28px;gap:8px;align-items:center;margin-top:4px}.jl em{font-style:normal;text-align:right}.jl .cb{margin:0}.jl small{grid-column:2/4;text-align:right;opacity:.75}
+.ctNeed{font-weight:900;font-size:13px;color:#ffd166;margin-top:4px}
+/*/PERF4-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -3415,7 +3421,7 @@ function contestStart(){if(ROOM.on){toast('🏄','You’re in a room','Room heat
   for(let i=0;i<3;i++){const skill=clamp(.22+rate/100*.5+tier*.05+D.skill+rnd(-.1,.1),.08,.98);const S=buildSurfer(randEq(i+3));S.root.visible=false;scene.add(S.root);
     const label=nameSprite(names[i],PCOLS[(i+1)%PCOLS.length]);label.visible=false;scene.add(label);CT.bots.push({id:'bot'+i,name:names[i],skill,S,label,scores:[],ride:null})}
   CT.prio=['me'].concat(CT.bots.map(b=>b.id).sort(()=>Math.random()-.5));CT.dur=CT.left=300;CT.mine=[];CT.decided=-1;CT.rider=null;startGame();CT.on=true;CT.startAt=Date.now();
-  toast('🏁',contestName()+' · '+D.name+' · 5 minutes','Best two waves count. Watch the others ride with F. Don’t drop in!');renderContestHud()}
+  toast('🏁',contestName()+' · '+D.name+' · 5 minutes','Five judges score each wave out of 10. Best two waves count. Watch the others with F, and don’t drop in!');renderContestHud()}
 function contestClear(){CT.watch=false;for(const b of CT.bots){scene.remove(b.S.root);scene.remove(b.label);b.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});if(b.label.material.map)b.label.material.map.dispose()}CT.bots=[];CT.on=false;CT.rider=null;$('contestHud').hidden=true}
 const best2=a=>a.slice().sort((x,y)=>y-x).slice(0,2).reduce((s,v)=>s+v,0);
 function ctTotal(w,pen){const a=w.slice().sort((x,y)=>y-x);return Math.round((a[0]||0)+(a[1]||0)*(pen?.5:1))}
@@ -3424,7 +3430,7 @@ function contestRanking(){return [{id:'me',name:myName()+' (you)',waves:CT.mine}
 function contestPlayerRide(score){if(CT.myDrop){CT.myDrop=false;CT.mine.push(0);CT.pen.me=true;toast('🚩','Interference: wave scored 0','You dropped in on '+(CT.myDropOn||'someone')+'. Your second best wave is halved.')}else CT.mine.push(score);renderContestHud()}
 // bot score popups: shown over the bot, and in the middle of the screen while you watch
 function botPts(b,name,pts){const r=b.ride;if(!r)return;r.score+=pts;r.log.push(name);botLabel(b);if(CT.watch&&CT.rider===b)popup(b.name+': '+name,'+'+pts.toLocaleString(),false)}
-function botLabel(b){const r=b.ride,txt=b.name+(r?' · '+Math.round(r.score).toLocaleString():'');if(b.lblTxt===txt)return;b.lblTxt=txt;const old=b.label,sp=nameSprite(txt,PCOLS[(+b.id.slice(3)+1)%PCOLS.length]);sp.visible=old.visible;sp.position.copy(old.position);scene.remove(old);old.material.map.dispose();scene.add(sp);b.label=sp}
+function botLabel(b){const r=b.ride,txt=b.name+(r&&!r.drop&&r.t>2?' · '+botJudge(b,false).toFixed(1):'');if(b.lblTxt===txt)return;b.lblTxt=txt;const old=b.label,sp=nameSprite(txt,PCOLS[(+b.id.slice(3)+1)%PCOLS.length]);sp.visible=old.visible;sp.position.copy(old.position);scene.remove(old);old.material.map.dispose();scene.add(sp);b.label=sp}
 function botCatch(b){const dir=SP.dir||(Math.random()<.5?1:-1);W.remote={id:b.id,name:b.name};W.remoteDir=dir;W.owner=b.id;W.state='breaking';W.speed=2.6;W.px=W.peak;
   b.ride={t:0,dir,d:7,ph:rnd(0,TAU),air:null,airs:0,s:.7,th:0,score:0,log:[],turnArm:false,pocket:0,drop:false};CT.rider=b;botPts(b,'Takeoff',150);
   popup(b.name+' caught it!',CT.watch?null:'Press F to watch',true)}
@@ -3434,8 +3440,8 @@ function botDropIn(b){const dir=G.dir,dme=G.x-W.px;// rider physics run in a rig
   CT.pen[b.id]=true;popup(b.name+' dropped in on you!','Interference on '+b.name,true);sfx('splash')}
 function botEnd(b,wiped){const r=b.ride;if(!r)return;
   if(r.drop){b.scores.push(0);toast('🚩',b.name+' pulled off · wave scored 0','Interference: their second best wave is halved')}
-  else if(r.t>2.5){const sc=Math.round(r.score*(wiped?.6:1)+(wiped?0:200));b.scores.push(sc);const turns=r.log.filter(x=>/turn|snap|cutback|hack/i.test(x)).length;
-    toast('🌊',b.name+' scored '+sc.toLocaleString(),(wiped?'Wiped out · ':'')+[turns?turns+' turn'+(turns>1?'s':''):'',r.airs?r.airs+' air'+(r.airs>1?'s':''):'',r.pocket>1.5?'deep in the pocket':''].filter(Boolean).join(' · ')||'Clean ride')}
+  else if(r.t>2.5){const sc=botJudge(b,wiped);b.scores.push(sc);const turns=r.log.filter(x=>/turn|snap|cutback|hack/i.test(x)).length;
+    toast('🌊',b.name+' scored '+fmt10(sc),(wiped?'Wiped out · ':'')+[turns?turns+' turn'+(turns>1?'s':''):'',r.airs?r.airs+' air'+(r.airs>1?'s':''):'',r.pocket>1.5?'deep in the pocket':''].filter(Boolean).join(' · ')||'Clean ride')}
   b.ride=null;b.lblTxt=null;b.S.root.visible=b.label.visible=false;if(CT.rider===b){CT.rider=null;if(CT.watch){CT.watch=false}}renderContestHud()}
 function watchCam(want,look){const b=CT.rider;if(!b||!b.ride||!b.S.root.visible)return false;const p=b.S.root.position,d=b.ride.dir;
   want.set(p.x-d*8*CAMS,p.y+3.4*CAMS,p.z+7.5*CAMS);look.set(p.x+d*5*CAMS,p.y+.8*CAMS,p.z-1);return true}
@@ -3482,12 +3488,12 @@ function contestStep(dt){if(!CT.on)return;
 requestAnimationFrame(contestLoop);window.__ct={CT,step:contestStep,SPONSORS,logoCanvas};
 function renderContestHud(){const h=$('contestHud');h.hidden=!(CT.on&&G.mode==='play');if(h.hidden)return;h.innerHTML='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const top=el('div','rh');top.append(el('span',null,'🏁 '+(CT.left>0?'Heat':'Last wave')),el('b',null,CT.left>0?fmtClock(CT.left*1000):'0:00'));h.appendChild(top);
-  contestRanking().forEach((r,i)=>{const row=el('div','pr'+(r.id==='me'?' me':''));const live=CT.rider&&CT.rider.id===r.id&&CT.rider.ride;const pr=prioOf(r.id);row.append(el('span',null,(i+1)+'.'),el('span',null,(pr?'P'+pr+' ':'')+r.name+(live?' 🏄 '+Math.round(CT.rider.ride.score).toLocaleString():'')+(r.pen?' 🚩':'')),el('small',null,r.tot.toLocaleString()));h.appendChild(row)});
+  contestRanking().forEach((r,i)=>{const row=el('div','pr'+(r.id==='me'?' me':''));const live=CT.rider&&CT.rider.id===r.id&&CT.rider.ride;const pr=prioOf(r.id);row.append(el('span',null,(i+1)+'.'),el('span',null,(pr?'P'+pr+' ':'')+r.name+(live?' 🏄 '+(CT.rider.ride.t>2&&!CT.rider.ride.drop?botJudge(CT.rider,false).toFixed(1):''):'')+(r.pen?' 🚩':'')),el('small',null,fmt10(r.tot)));h.appendChild(row)});
   h.appendChild(el('div','ctFoot',(DIFF[CT.diff]||DIFF.medium).name+' · '+(CT.watch?'Watching '+(CT.rider?CT.rider.name:'')+' · F to stop':CT.rider&&!(G.phase==='ride'&&!G.endT)?'F to watch '+CT.rider.name:CT.prio[0]==='me'?'You have priority (P1)':'P1 gets the next wave · 🚩 = interference')))}
 function contestFinish(){const rk=contestRanking(),me=rk.findIndex(r=>r.id==='me');const nm=contestName();
   const box=$('heatBody');box.innerHTML='';const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};const w=rk[0];
   box.append(el('div','trophy',me===0?'🏆':me<3?'🥈':'🌊'),el('span','lbl',nm+' · '+SP.name.replace(/ \(.*\)/,'')),el('h2',null,me===0?'You won!':w.name.replace(' (you)','')+' wins'));
-  const ol=el('ol');rk.forEach((r,i)=>{const li=el('li',i===0?'win':'');li.append(el('span',null,['🥇','🥈','🥉'][i]||(i+1)+'.'),el('span',null,r.name),el('span','tot',r.tot.toLocaleString()),el('small',null,r.waves.length?r.waves.slice().sort((a,b)=>b-a).slice(0,2).map(x=>x.toLocaleString()).join(' + ')+(r.waves.length>2?' (best 2 of '+r.waves.length+')':'')+(r.pen?' · 🚩 2nd wave halved':''):'no waves'));ol.appendChild(li)});box.appendChild(ol);
+  const ol=el('ol');rk.forEach((r,i)=>{const li=el('li',i===0?'win':'');li.append(el('span',null,['🥇','🥈','🥉'][i]||(i+1)+'.'),el('span',null,r.name),el('span','tot',fmt10(r.tot)),el('small',null,r.waves.length?r.waves.slice().sort((a,b)=>b-a).slice(0,2).map(fmt10).join(' + ')+(r.waves.length>2?' (best 2 of '+r.waves.length+')':'')+(r.pen?' · 🚩 2nd wave halved':''):'no waves'));ol.appendChild(li)});box.appendChild(ol);
   const b1=el('button','btn gold','Career');b1.type='button';b1.onclick=()=>{$('heatCard').hidden=true;showMenus();go('career')};const b2=el('button','btn ghost','Keep surfing');b2.type='button';b2.onclick=()=>{$('heatCard').hidden=true};box.append(b1,b2);
   const dd=DIFF[CT.diff]||DIFF.medium;if(CT.diff==='hard'&&me===0)CR.hardWins=(CR.hardWins||0)+1;contestClear();$('heatCard').hidden=false;sfx('shell');careerPlace(me,rk.length,nm+' ('+dd.name+')',dd.cp)}
 
@@ -3501,7 +3507,7 @@ function renderCareer(){const c=$('careerCard');if($('career').hidden)return;c.i
   const bar=el('div','bar'),bi=el('i');bi.style.width=(nx?(CR.cp-LADDER[li][1])/(nx[1]-LADDER[li][1])*100:100)+'%';bar.appendChild(bi);ld.appendChild(bar);
   const rg=el('div','rungs');LADDER.forEach((l,k)=>rg.appendChild(el('span',k<=li?'on':'',l[0])));ld.appendChild(rg);c.appendChild(ld);
   // compete
-  const cp=el('div','compete');cp.append(el('b',null,'🏁 '+contestName()),el('span',null,'A 5 minute heat at '+SP.name.replace(/ \(.*\)/,'')+' against 3 surfers matched to your skill. Best two waves win. Place to earn career points and climb the ranks.'));
+  const cp=el('div','compete');cp.append(el('b',null,'🏁 '+contestName()),el('span',null,'A 5 minute heat at '+SP.name.replace(/ \(.*\)/,'')+' against 3 surfers matched to your skill. Five judges score each wave out of 10 and your best two count. Place to earn career points and climb the ranks.'));
   const dr=el('div','diffRow');for(const k in DIFF){const bt=el('button',CR.diff===k?'on':'',DIFF[k].name+(k==='easy'?' · ×0.7 pts':k==='hard'?' · ×1.35 pts':''));bt.type='button';bt.onclick=()=>{CR.diff=k;persist();renderCareer()};dr.appendChild(bt)}cp.appendChild(dr);
   cp.appendChild(el('span','small',CR.diff==='easy'?'Easy: the others are a bit slower and never drop in.':CR.diff==='hard'?'Hard: strong surfers who take nearly every wave and drop in on you.':'Medium: fair rivals who sometimes drop in on you.'));
   const go1=el('button','btn gold',ROOM.on?'Room heats count for your career':'Enter contest');go1.type='button';go1.disabled=ROOM.on;go1.onclick=()=>contestStart();cp.appendChild(go1);
@@ -7506,6 +7512,55 @@ function secHud(){const on=secOn()&&G.phase==='ride'&&!G.wipeT&&!G.endT&&!TUT.on
 const _p3Hud=updateHud;updateHud=function(){_p3Hud();secHud()};
 Object.assign(window.__perf,{SP3,SEC,secPlan,secAt,epicSeed,newSet:()=>newSet()});
 /*/PERF3-JS*/
+/*PERF4-JS*/
+/* ================= Performance Update 4: repeats are worth less, and contests are judged out of 10 =================
+   Arcade points stay for free surf, quests and leaderboards. Contests use five judges: drop the highest and lowest, average the other three. */
+const famOf=n=>n.toLowerCase().replace(/\(.*\)|[0-9.]+s\b/g,'').trim();
+const NODIM=/barrel|tube|rode it|combo|takeoff|party wave|clean exit|read the/i,DIM=[1,.8,.6,.45,.3];
+const J={mv:[],tube:0,tubeT:0,vs:0,fs:0,t:0,late:false,res:null};
+const catOf=n=>/barrel|tube/i.test(n)?'barrel':/roundhouse|cutback/i.test(n)?'cutback':/snap/i.test(n)?'snap':/floater/i.test(n)?'floater':/air|360|\d{3}|flip|rotor|alley/i.test(n)?'air':'other';
+const _p4Trick=trick;trick=function(name,points,shells,detail,silent){let nm=PF.lay&&/snap/i.test(name)?'Layback snap':name;const live=G.phase==='ride';
+  if(live&&!NODIM.test(nm)&&points>0){const f=famOf(nm),D=G.fam||(G.fam={}),c=D[f]=(D[f]||0)+1,m=DIM[Math.min(c,DIM.length)-1];if(m<1){points=Math.round(points*m);detail=(detail?detail+' · ':'')+'repeat ×'+m}}
+  if(live){if(/^under-the-lip/i.test(nm))J.late=true;else if(points>0&&!/^(takeoff|rode it|combo|party|clean exit|read the)/i.test(nm)){const cat=catOf(nm);J.mv.push({n:nm,cat,p:points,g:/didn’t make it/.test(nm)?1:cat==='air'&&PF.grade&&G.time-PF.grade.t<.1?PF.grade.g:2})}}
+  _p4Trick(name,points,shells,detail,silent)};
+// the same move twice in a row keeps a combo alive but doesn't build it
+const _p4CA=retComboAdd;retComboAdd=function(name,pts){const c=RT.combo,f=famOf(name);if(c.n>0&&c.fam===f&&G.time-c.t<=COMBO_WIN){c.t=G.time;retComboHud();return}_p4CA(name,pts);if(c.n>0&&!/^(takeoff|rode it|combo)/.test(f))c.fam=f};
+const _p4SR=startRide;startRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};_p4SR()};
+const _p4JR=joinRide;joinRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;PF.wave=null;_p4JR()};
+const _p4UR=updateRide;updateRide=function(dt){if(!G.wipeT&&!G.endT){J.t+=dt;J.vs+=G.V/maxSpeed()*dt;J.fs+=(G.flow||0)*dt}_p4UR(dt)};
+const _p4MB=metaBarrel;metaBarrel=function(t){J.tubeT+=t;J.tube+=t*.6+(G.depthSum||0)*1.1;_p4MB(t)};
+
+const CRIT=[['Difficulty and commitment',.25],['Speed, power and flow',.25],['Barrel depth and time',.2],['Variety',.15],['Execution',.15]];
+const sat=(x,k)=>10*(1-Math.exp(-x/k));
+function panel(cr,w,seed){const base=cr.reduce((s,c,i)=>s+c*w[i],0),rr=seeded('judge'+seed);for(let i=0;i<5;i++)rr();
+  // each judge has a soft spot for one of the criteria, so they never all agree
+  const js=cr.map((c,i)=>Math.round(clamp(base+(w[i]?.09*(c-base):0)+(rr()-.5)*.7*clamp(base/3,0,1),0,10)*10)/10),o=js.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]),keep=o.slice(1,4);
+  return{cr,w,js,lo:o[0][1],hi:o[4][1],score:Math.round(keep.reduce((s,x)=>s+x[0],0)/3*100)/100}}
+function judgeRide(){const mv=J.mv,n=mv.length,t=Math.max(1,J.t),p=mv.map(m=>Math.min(m.p,2500)).sort((a,b)=>b-a),sz=clamp((SPH*(W.hs||1)-3)/12,0,1);
+  const diff=sat((p[0]||0)+.6*(p[1]||0)+.35*(p[2]||0)+.15*p.slice(3,8).reduce((a,b)=>a+b,0)+(n?250*sz:0)+(J.late?200:0),1700);
+  const spd=clamp((J.vs/t-.45)/.45,0,1),act=clamp(n/Math.max(2,t/5),0,1),inTube=clamp(J.tubeT/t,0,1),spf=10*(.35*spd+.25*clamp(J.fs/t*1.4,0,1)+.4*Math.max(act,inTube));
+  const cats=new Set(mv.map(m=>m.cat==='other'?m.n:m.cat)).size,vary=[0,2.5,5,7.2,8.8,9.6,10][Math.min(cats,6)];
+  const ex=n?clamp(mv.reduce((s,m)=>s+[0,3.5,7.8,10][m.g],0)/n-(G.wipeT&&!G.closed?3:0),0,10)*clamp(.55+n*.15,0,1):0;
+  let w=CRIT.map(c=>c[1]);if(KD().soft)w=w.map((v,i)=>i===2?0:v/.8);// a soft roller can't barrel, so nobody is marked down for it
+  const r=panel([diff,spf*(n?1:.4),sat(J.tube,3.2),vary,ex],w,G.rideAt);r.soft=!!KD().soft;return J.res=r}
+const fmt10=v=>(+v||0).toFixed(2);
+// computer surfers go in front of the same panel
+function botJudge(b,wiped){const r=b.ride,q=sat(Math.max(0,r.score-150)*(wiped?.6:1),7600),cats=(r.airs?1:0)+(r.pocket>1.5?1:0)+(r.log.some(x=>/turn|snap|hack/i.test(x))?1:0);
+  return panel([q,clamp(q*.75+b.skill*2.5,0,10)*clamp(r.t/8,0,1),clamp(sat(r.pocket*b.skill,5),0,10),[0,2.5,5,7.2][cats],wiped?3:5+b.skill*4],CRIT.map(c=>c[1]),b.id+r.ph).score}
+ctTotal=function(w,pen){const a=w.slice().sort((x,y)=>y-x);return Math.round(((a[0]||0)+(a[1]||0)*(pen?.5:1))*100)/100};
+const _p4CP=contestPlayerRide;contestPlayerRide=function(){const R=judgeRide();if(CT.myDrop){R.score=0;R.pen=true}_p4CP(R.score)};
+// what you need to win, like the commentators say
+const _p4CH=renderContestHud;renderContestHud=function(){_p4CH();const h=$('contestHud');if(h.hidden)return;const rk=contestRanking(),me=rk.find(r=>r.id==='me'),top=rk.find(r=>r.id!=='me'),d=h.querySelector('.ctFoot');if(!me||!d)return;let s='';
+  if(rk[0].id==='me'&&me.tot>0)s='You’re winning by '+fmt10(me.tot-top.tot);else if(top.tot>0){const best=Math.max(0,...me.waves),need=Math.round((top.tot-(me.pen?best*.5:best)+.01)*100)/100;s=need<=10?'You need a '+fmt10(need)+' to take the lead':'You need two big scores to win'}
+  if(s)d.before(retEl('div','ctNeed',s))};
+// the judges' panel on the ride summary
+function judgePanel(R,open){const box=retEl('details','judges');box.open=open;const s=retEl('summary');s.append(retEl('span',null,'Judges'),retEl('b',null,fmt10(R.score)),retEl('small',null,R.pen?'interference':'out of 10'));box.appendChild(s);
+  const row=retEl('div','jrow');R.js.forEach((v,i)=>{const c=retEl('div','jc'+(i===R.hi||i===R.lo?' drop':''));c.append(retEl('b',null,v.toFixed(1)),retEl('small',null,i===R.hi?'highest, dropped':i===R.lo?'lowest, dropped':'Judge '+(i+1)));row.appendChild(c)});box.appendChild(row);
+  CRIT.forEach(([n],i)=>{const l=retEl('div','jl');if(!R.w[i]){l.append(retEl('span',null,n),retEl('small',null,'not judged on soft waves'));box.appendChild(l);return}const bar=retEl('div','cb'),f=retEl('i');f.style.width=R.cr[i]*10+'%';bar.appendChild(f);l.append(retEl('span',null,n+' '+Math.round(R.w[i]*100)+'%'),bar,retEl('em',null,R.cr[i].toFixed(1)));box.appendChild(l)});return box}
+const _p4Sum=stSumStory;stSumStory=function(){_p4Sum.apply(this,arguments);let h=$('sumJudge');if(!h){h=retEl('div');h.id='sumJudge';$('sumList').before(h)}h.innerHTML='';if(G.noRecord||!(J.t>2))return;const R=J.res||judgeRide();
+  const b=save.j10||(save.j10={}),old=b[SP.id]||0;h.appendChild(judgePanel(R,CT.on));if(!G.story&&!SP.pool&&R.score>old){b[SP.id]=R.score;persist();if(old)h.appendChild(retEl('div','lbl','Best judged ride here, up from '+fmt10(old)))}};
+Object.assign(window.__perf,{contest:()=>contestStart(),finish:()=>contestFinish(),combo:()=>RT.combo,bank:h=>bankBarrel(h),J,judgeRide,panel,botJudge,contestRanking,trickN:(...a)=>trick(...a),renderCH:()=>renderContestHud()});
+/*/PERF4-JS*/
 /*LUSH-JS*/
 /* ================= Lush island: a tropical makeover for Driftwood Island =================
    Steep fluted emerald ridges with mist on the tops, jungle canopy over the hills, palm-lined roads with flowers,
