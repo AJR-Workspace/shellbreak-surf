@@ -638,6 +638,22 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #stGarage .gbody>.btn{width:100%;margin-top:12px}#stGarage .gsh{font-size:12.5px;color:#ffd166;margin:8px 0 4px;text-align:center}#stGarage #stGarClose{width:100%;margin-top:6px}
 @media (max-width:760px){#stGarage{place-items:end center;padding:0 0 12px}#stGarage .card{max-height:62vh}#stGarage .gsw{grid-template-columns:repeat(9,1fr);gap:4px}}
 body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #stHelp{display:none!important}
+/*PERF-CSS*/
+#lens,#tubeMist{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}#lens{display:none}
+#tubeMist{opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.95),rgba(235,248,250,.75) 45%,rgba(225,242,246,.35))}
+.beat{display:grid;gap:4px}.beat .bk{position:relative;height:9px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.beat .bk i{position:absolute;top:0;bottom:0;display:block}.beat .good{background:rgba(159,245,225,.28)}.beat .perf{background:#ffc04d}.beat .ndl{width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 5px #fff}
+.beat .bt{display:flex;align-items:center;gap:4px;font-weight:900;font-size:12px;min-height:20px}.beat .bt span{flex:1;color:#dff}.beat .bt .p{color:#ffd166}.beat .bt .b{color:#ff9a80}
+.beat kbd{opacity:.5}.beat kbd.on{opacity:1;background:#ffc04d;color:#3a2500}
+#beatBig{left:50%;transform:translateX(-50%);bottom:calc(244px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 48px));padding:12px 16px}#beatBig .bk{height:18px;border-radius:9px}#beatBig .bt{font-size:17px;min-height:28px}#beatBig .ndl{width:5px}#beatBig kbd{font-size:18px;padding:2px 10px}
+#beatBig[hidden],#landGrade[hidden]{display:none}
+#landGrade{left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:4px;--g:#ff7a59;text-shadow:0 2px 6px rgba(0,0,0,.5)}#landGrade div{width:150px;height:8px;border-radius:9px;background:rgba(0,0,0,.4);overflow:hidden}#landGrade i{display:block;height:100%;background:var(--g)}#landGrade b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;color:var(--g)}
+#landGrade.g1{--g:#ffc04d}#landGrade.g2{--g:#7fe9d0}#landGrade.g3{--g:#ffe27a}
+.tcard.g3 .dt{color:#ffe27a}.tcard.g1 .dt{color:#ffb27a}
+#barrelBadge .depth{display:block;height:6px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:4px}#barrelBadge .depth i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe9d0,#ffd166)}
+#summary li.tot{border-top:1px solid var(--line);padding:4px 0;color:#ffd166;position:sticky;bottom:0;background:#08303d}
+.bootErr{max-width:min(460px,calc(100vw - 48px));text-align:center;display:grid;gap:14px;justify-items:center}.bootErr small{line-height:1.5}
+/*/PERF-CSS*/
 /*DAN-CSS*/
 #todBtn{position:absolute;left:calc(100% + 8px);top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--foam);font:800 14px var(--body);cursor:pointer;min-height:40px}
 #todBtn:hover,#storyHud #stClock:hover{background:rgba(20,70,88,.9)}#todBtn kbd,#todPop kbd,#stClock kbd{padding:0 6px;border-radius:5px;background:var(--foam);color:var(--ink);font:900 11px/17px var(--body)}
@@ -857,15 +873,16 @@ body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #s
         <p>Going left: <span class="kbd">A</span> carves up the face, <span class="kbd">D</span> carves down</p>
         <p>Going right it flips: <span class="kbd">D</span> up, <span class="kbd">A</span> down</p>
         <p><span class="kbd">S</span> Stall to slow down and let the barrel catch up</p>
-        <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> in a steady rhythm to pump for speed</p>
+        <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> on the gold part of the beat bar to pump. Rhythm beats mashing</p>
+        <p>Drop low, then carve hard back up for a power turn. Stay near the curl: the shoulder is slow</p>
         <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback</p>
-        <p>Hold <span class="kbd">Space</span> to tuck into the barrel</p></div>
+        <p>Hold <span class="kbd">Space</span> to tuck into the barrel. Deeper scores more · <span class="kbd">B</span> first person in the tube</p></div>
       <div class="ctl"><h3>3 · In the air</h3>
         <p>Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave. Airs only show up on some open sections (gold on the map), never near the barrel.</p>
         <p><span class="kbd">A</span> <span class="kbd">D</span> Spin</p>
         <p><span class="kbd">W</span> <span class="kbd">S</span> Flip</p>
         <p><span class="kbd">Space</span> Grab the rail · <span class="kbd">Q</span> Superman</p>
-        <p>Land feet down, facing forward or fully backwards</p></div>
+        <p>Let go before you land to square up. <b>Perfect</b> ×1.5 · <b>Clean</b> ×1 · <b>Sketchy</b> ×0.5 and you lose speed</p></div>
       <div class="ctl"><h3>With friends</h3>
         <p><b>Play with friends</b> on the home screen: make a room and share the 4-letter code</p>
         <p>One surfer per wave. Whoever catches it first has priority</p>
@@ -1048,7 +1065,9 @@ const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const TAU=Math.PI*2;
 const wrapAng=a=>{a%=TAU;if(a>Math.PI)a-=TAU;if(a<-Math.PI)a+=TAU;return a};
 const rnd=(a,b)=>a+Math.random()*(b-a);
-if(!window.THREE){$('loading').innerHTML='<div>Could not load the 3D engine.<small>Check your connection and reload the page.</small></div>';return}
+function bootFail(title,why){const L=$('loading')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'loading'}));L.innerHTML='<div class="bootErr"><span></span><small></small><button class="btn gold" type="button">Try again</button></div>';L.querySelector('span').textContent=title;L.querySelector('small').textContent=why;L.querySelector('button').onclick=()=>location.reload()}
+window.addEventListener('error',e=>{if($('loading')&&e.error&&!document.querySelector('.bootErr'))bootFail('Something went wrong while loading','Try again. If it keeps happening, update your browser or try Chrome, Edge or Safari.')});
+if(!window.THREE){bootFail('Could not load the 3D engine','Check your internet connection, then try again.');return}
 THREE.ColorManagement.legacyMode=false;
 
 /* ================= Save ================= */
@@ -1137,7 +1156,9 @@ function shapeStats(){const eq=save.eq,b=ITEM[eq.shape]||ITEM.shortboard,d=board
 
 /* ================= Renderer ================= */
 const canvas=$('game');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+const renderer=(()=>{for(const o of [{antialias:true,powerPreference:'high-performance'},{antialias:false}])try{return new THREE.WebGLRenderer(Object.assign({canvas,alpha:true},o))}catch(e){console.warn(e)}return null})();
+if(!renderer){bootFail('This browser can’t show 3D right now','Hang 10 needs WebGL. Turn on hardware (graphics) acceleration in your browser settings, close other heavy tabs, or try Chrome, Edge or Safari, then try again.');return}
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();bootFail('The graphics stopped','Your device ran out of graphics memory or the graphics driver restarted. Your shells and scores are saved.')});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
@@ -2157,6 +2178,8 @@ const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
 const maxSpeed=()=>17*shapeStats().speed*(1+.22*(CAMS-1))*KD().speed;
+const flowCap=()=>maxSpeed()*(1+.16*(G.flow||0));// good technique lifts your top speed
+const TUBE_PT=410;// barrel points per second at normal depth
 const airSpeed=()=>11.5/Math.sqrt(shapeStats().air)*(1+.15*(CAMS-1));
 
 /* ================= Input ================= */
@@ -2177,9 +2200,7 @@ window.addEventListener('keydown',e=>{
     if(k==='t'){const show=$('trickList').classList.contains('off');setTricks(show);try{localStorage.setItem('shellbreak.tl',show?'1':'0')}catch(_){}}
     if(k==='shift'&&G.air&&!G.air.auto){G.air.auto=TAU;flashTrick('360')}
     if(G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT){
-      if(k==='a'||k==='d'){const dir=k==='a'?1:-1,dt=G.time-G.lastSwitch;
-        if(G.lastDir&&dir!==G.lastDir&&dt>0.12&&dt<0.95){const band=Math.exp(-Math.pow((G.s-.6)/.3,2)),rhythm=dt<.22?.55:dt<.6?1:.6,room=Math.sqrt(Math.max(0,1-G.V/maxSpeed()));G.V=Math.min(G.V+1.65*shapeStats().pump*rhythm*(.5+.5*band)*(.55+.45*room),maxSpeed());G.om+=(G.dir>0?dir:-dir)*.6;G.pumpMeter=Math.min(1,G.pumpMeter+.34);kick(5);BD.sv+=dir*2.5;sfx('pump');flashTrick('pump');{const r=faceFrame();fan(r,-.3,0,.7,1,35,4,1.2,.3*CAMS,.8,.5,.3)}}
-        G.lastDir=dir;G.lastSwitch=G.time}
+      if(k==='a'||k==='d')pumpStroke(k);
       if(k==='q')doSnap();if(k==='e')doCutback();
 
     }
@@ -2256,7 +2277,7 @@ function snapBoard(){G.snapDone=1;const S=surfer;if(!S)return;S.holder.updateMat
 function updatePieces(dt){if(!PIECES.length)return;if(!G.wipeT||G.mode!=='play'){for(const P of PIECES)scene.remove(P.g);PIECES.length=0;return}
   for(const P of PIECES){const g=P.g,h=heightAt(g.position.x,g.position.z);if(!P.fl){P.v.y-=11*dt;g.position.addScaledVector(P.v,dt);g.rotation.x+=P.w.x*dt;g.rotation.y+=P.w.y*dt;g.rotation.z+=P.w.z*dt;if(g.position.y<h&&P.v.y<0){P.fl=1;burst(g.position.x,h,g.position.z,0,2,0,20,1.5,.8)}}
     else{g.position.y+=(h+.05-g.position.y)*Math.min(1,dt*6);g.rotation.x*=1-Math.min(1,dt*3);g.rotation.z*=1-Math.min(1,dt*3);g.position.z+=1.2*dt}}}
-function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*260)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;G.wipeBig=!!(G.closed||G.wipeV>=13||(W.hs||1)*SPH>=10||/closed on you/.test(reason||''));G.wipeDur=G.wipeBig?2.9:1.9;G.snapBoard=G.wipeBig&&!RP.on&&(G.story&&G.story.reef?(W.hs||1)*SPH>=6&&Math.random()<.45:(W.hs||1)*SPH>=12&&Math.random()<.2);G.snapDone=0;G.popSp=0;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
+function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*TUBE_PT)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;G.wipeBig=!!(G.closed||G.wipeV>=13||(W.hs||1)*SPH>=10||/closed on you/.test(reason||''));G.wipeDur=G.wipeBig?2.9:1.9;G.snapBoard=G.wipeBig&&!RP.on&&(G.story&&G.story.reef?(W.hs||1)*SPH>=6&&Math.random()<.45:(W.hs||1)*SPH>=12&&Math.random()<.2);G.snapDone=0;G.popSp=0;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
   if(G.endT)return;if(G.barrelT>=.3&&!G.closed&&!G.wipeT)bankBarrel('still inside at the end');G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
   const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(ROOM.on)roomRideDone(G.score,G.bestBarrel||0);careerRide(G.score);if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
@@ -2379,7 +2400,7 @@ function updateRide(dt){
   const push=1.8*Math.exp(-Math.pow((d-5)/14,2))+0.2-0.8*smooth(28,55,d)+4.5*smooth(3,-4,d);// whitewater shoves you forward so you can recover
   if(G.V>=airSpeed())G.airReady=3.5;else G.airReady=Math.max(0,G.airReady-dt);const airNow=G.airReady>0&&airSpot();G.airNow=airNow;
   const climb=G.theta>0&&airNow?.45:1;
-  G.V+=(-9.8*.62*Math.sin(G.theta)*climb-.015*G.om*G.om*G.V-.2*G.V*(crouch?.85:1)-stall*2.2*G.V*.2+push)*dt;if(stall&&Math.random()<.5){const q=riderWorld();emit(q.x-.4*G.dir,q.y,q.z+.3,0,rnd(1,3),rnd(.5,2),rnd(.2,.4),.8,.5,.5,.2)}G.V=clamp(G.V,2.5,maxSpeed());
+  G.V+=(-9.8*.62*Math.sin(G.theta)*climb-.015*G.om*G.om*G.V-.2*G.V*(crouch?.85:1)-stall*2.2*G.V*.2+push)*dt;if(stall&&Math.random()<.5){const q=riderWorld();emit(q.x-.4*G.dir,q.y,q.z+.3,0,rnd(1,3),rnd(.5,2),rnd(.2,.4),.8,.5,.5,.2)}G.V=clamp(G.V,2.5,flowCap());
   {const band=Math.exp(-Math.pow((G.s-.6)/.28,2)),pocket=Math.exp(-Math.pow((d-6)/12,2)),flat=smooth(.25,.05,G.s);
     G.V+=(1.3*KD().power*band*pocket*(1-Math.abs(G.theta)*.5)-1.1*flat*(G.V>5?1:0))*dt*(.6+.4*CAMS)}
   G.pumpMeter=Math.max(0,G.pumpMeter-dt*.45);
@@ -2403,8 +2424,8 @@ function updateRide(dt){
   const curlRaw=d>-5&&d<10.5*(SP.tube||1)&&G.s>.2&&G.s<.93&&(pre.c>.3||(G.tutCurl&&d<9&&G.s>.12));if(curlRaw)G.curlG=.35;else G.curlG=(G.curlG||0)-dt;const inCurl=curlRaw||(G.curlG>0&&G.barrelT>.15&&d>-5&&d<13*(SP.tube||1)&&G.s>.1&&G.s<.97);/*RET: brief grace so one barrel is not split into several or dropped when the lip flickers*/G.inCurl=inCurl;// the takeoff barrel counts too: you tuck under the pitching lip as soon as you're up
   if(inCurl){
     // you tuck automatically; holding Space is a deep tuck that scores double and keeps you safe
-    G.barrelT+=dt;G.barrelPts+=dt*(crouch?2:1);if(crouch)G.lipT=Math.max(0,G.lipT-dt);else if(d<-3)G.lipT+=dt;else G.lipT=Math.max(0,G.lipT-dt*.5);
-    if(Math.floor(G.barrelT)!==Math.floor(G.barrelT-dt)){G.score+=crouch?250:150;$('rideScore').textContent=G.score.toLocaleString();flashTrick('barrel')}
+    G.barrelT+=dt;G.barrelPts+=dt*tubeRate(d,crouch);if(crouch)G.lipT=Math.max(0,G.lipT-dt);else if(d<-3)G.lipT+=dt;else G.lipT=Math.max(0,G.lipT-dt*.5);
+    if(Math.floor(G.barrelT)!==Math.floor(G.barrelT-dt))flashTrick('barrel')
     G.deepT=(G.deepT||0)+(crouch?dt:0);
     if(G.lipT>2.4/KD().close&&!W.cx)wipeout('The barrel closed on you. Hold Space for a deep tuck and pump to stay ahead.');
     G.spitT-=dt;if(G.spitT<=0&&G.barrelT>.7){G.spitT=rnd(1.4,2.2)/clamp(SP.heavy||.7,.6,1.3);spit()}
@@ -2417,11 +2438,11 @@ function updateRide(dt){
     if((gap<1.2||W.cx-W.px<5||W.crestZ>END_Z+14)&&!G.air)closeoutCrash()}
 }
 function closeoutCrash(){if(G.wipeT)return;
-  if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;const pts=Math.round(400+G.barrelPts*300),sh=3+Math.floor(t);trick(t>=2?'Closeout tube':'Closeout barrel',pts,sh,t.toFixed(1)+' seconds inside before it shut');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}
+  if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;const pts=Math.round(400+G.barrelPts*TUBE_PT),sh=3+Math.floor(t);trick(t>=2?'Closeout tube':'Closeout barrel',pts,sh,t.toFixed(1)+' seconds inside before it shut');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}
   G.barrelT=0;G.closed=true;wipeout('The closeout landed on you.');const p=riderWorld();burst(p.x,p.y+1,p.z,0,7,2,260,7,1.2);shake(.6)}
 function landSplash(k){kick(9*k);BD.sv+=rnd(-3,3)*k;const r=faceFrame();for(let i=0;i<Math.round(110*k);i++){const a=rnd(0,TAU),v=rnd(3,8)*k;emit(r.x,r.y+.1,r.z,Math.cos(a)*v,rnd(2,6)*k,Math.sin(a)*v,rnd(.3,.7)*CAMS,.9,rnd(.5,1),.5,.5)}fan(r,.3,.3,.6,1.4,Math.round(60*k),9*k,1.5,.5*CAMS,.9,1,.6);burst(r.x,r.y,r.z,0,1,0,25,2,1.6*CAMS);shake(.25*k)}
 // score a barrel you came out of (clean exit, wave ended with you inside, or an air out of the tube)
-function bankBarrel(how){if(G.barrelT>=.3){G.tubeTotal=(G.tubeTotal||0)+G.barrelT;const t=G.barrelT,deep=(G.deepT||0)>t*.5,pts=Math.round(300+G.barrelPts*260),sh=2+Math.floor(t);
+function bankBarrel(how){if(G.barrelT>=.3){G.tubeTotal=(G.tubeTotal||0)+G.barrelT;const t=G.barrelT,deep=(G.deepT||0)>t*.5,pts=Math.round(300+G.barrelPts*TUBE_PT),sh=2+Math.floor(t);
     const nm=t>=4?'Epic barrel':t>=2.5?(deep?'Deep tube ride':'Long barrel'):t<.8?'Quick tube':(deep?'Deep barrel':'Barrel');
     trick(nm,pts,sh,t.toFixed(1)+' seconds inside'+(deep?' · deep tuck':'')+' · '+(how||'clean exit'));metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t);if(t>=1)spit()}
   G.barrelT=0;G.barrelPts=0;G.deepT=0}
@@ -2692,7 +2713,7 @@ function updateCamera(dt){
     const f=facePos(wx(G.x-2.8),.4);vC.set(0,-f.dz,f.dy).normalize();
     const ir=pr.H*.24,ix=wx(G.x-2.8),iy=f.y+vC.y*ir+.3,iz=W.crestZ+f.z+vC.z*ir;
     want.set(ox,oy-1.3*b*CAMS,oz-1.2*b*CAMS);lipUniforms.uAlpha.value=1-.7*b;
-    look.set(tgt.x+10*CAMS*G.dir,ty+lerp(.9,.7,b)*CAMS,tgt.z-lerp(1.6,.3,b));
+    look.set(tgt.x+10*CAMS*G.dir,ty+lerp(.9,.7,b)*CAMS,tgt.z-lerp(1.6,.3,b));tubeCam(b,tgt);
     if(G.wipeT){want.y+=1.2;want.x-=G.dir}
   }
   if(CT.watch&&G.endT)watchCam(want,look);// watching a rival from the ride summary
@@ -2751,7 +2772,7 @@ function updateHud(){
   {const on=G.phase==='ride';$('waveLeft').hidden=!on;if(on){const f=clamp(1-(W.crestZ-G.catchZ)/Math.max(1,END_Z-G.catchZ),0,1);$('waveLeftBar').style.width=(f*100).toFixed(1)+'%'}}
   const airOk=G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT&&!!G.airNow;
   const bt=G.phase==='ride'&&G.barrelT>.15&&!G.wipeT&&!G.air;$('barrelBadge').hidden=!bt;if(bt){const t=G.barrelT,deep=!!keys[' '];$('barrelTime').textContent=t.toFixed(1);$('barrelRing').style.strokeDasharray=((t%1)*100).toFixed(0)+' 100';
-    $('barrelPts').textContent='+'+Math.round(300+G.barrelPts*260).toLocaleString()+' pts';$('barrelBadge').classList.toggle('deep',deep);$('barrelLbl').textContent=deep?'Deep tuck ×2':t>=4?'Epic barrel!':t>=2.5?'Long barrel':'In the barrel'}if($('airBadge').hidden===airOk){$('airBadge').hidden=!airOk;if(airOk)sfx('shell')}
+    $('barrelPts').textContent='+'+Math.round(300+G.barrelPts*TUBE_PT).toLocaleString()+' pts';$('barrelBadge').classList.toggle('deep',deep);$('barrelLbl').textContent=deep?'Deep tuck ×2':t>=4?'Epic barrel!':t>=2.5?'Long barrel':'In the barrel'}if($('airBadge').hidden===airOk){$('airBadge').hidden=!airOk;if(airOk)sfx('shell')}
   const ck=G.dir>0||G.phase!=='ride'?'<kbd>A</kbd> / <kbd>D</kbd>':'<kbd>D</kbd> / <kbd>A</kbd>';const tc=$('tlCarve');if(tc._k!==ck){tc.innerHTML=ck;tc._k=ck}
   const spd=G.phase==='ride'?(G.air?Math.hypot(G.air.vx,G.air.vy):G.V):G.pspeed;
   {const f=clamp(spd/21,0,1),sw=$('speedWrap');$('speedVal').textContent=Math.round(spd*3.6);$('speedArc').style.strokeDasharray=(f*100).toFixed(1)+' 100';sw.classList.toggle('fast',f>.85);
@@ -2766,7 +2787,7 @@ function updateHud(){
     else hint(G.caughtInside?'Caught inside. Heading back out…':'Missed that one. Paddle back to the takeoff zone.');
   }else if(G.air)hint('<kbd>Shift</kbd> 360 · Spin <kbd>A</kbd> <kbd>D</kbd> · Flip <kbd>W</kbd> <kbd>S</kbd> · Grab <kbd>Space</kbd> · Superman <kbd>Q</kbd>');
   else{const p=waveAt(wx(G.x)),d=p.d;
-    if(G.inCurl)hint('In the barrel! Hold <kbd>Space</kbd> for a deep tuck · <kbd>S</kbd> stall deeper');
+    if(G.inCurl)hint('In the barrel! Hold <kbd>Space</kbd> to tuck · <kbd>S</kbd> stall deeper for more points · <kbd>B</kbd> first person');
     else if(d<4)hint('The curl is right behind you. Pump <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd>!');
     else if(d>32)hint('Way out on the shoulder. Cut back with <kbd>E</kbd> to get back to the curl');
     else hint((G.dir>0?'<kbd>A</kbd> up · <kbd>D</kbd> down':'<kbd>D</kbd> up · <kbd>A</kbd> down')+' · tap both to pump · <kbd>T</kbd> tricks')}
@@ -2779,8 +2800,8 @@ function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkit
   const len=AC.sampleRate*4,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}
   const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=650;oceanGain=AC.createGain();oceanGain.gain.value=muted?0:.4;src.connect(f).connect(oceanGain).connect(AC.destination);src.start()}catch(e){AC=null}}
 function sfx(type){if(!AC||muted)return;const t=AC.currentTime;
-  if(type==='shell'||type==='pump'){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(type==='shell'?880:330,t);o.frequency.exponentialRampToValueAtTime(type==='shell'?1760:520,t+.12);g.gain.setValueAtTime(type==='shell'?.12:.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3)}
-  else{const len=AC.sampleRate*(type==='wipe'?1:.45),b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=type==='land'?600:1200;const g=AC.createGain();g.gain.value=type==='wipe'?.5:.3;s.connect(f).connect(g).connect(AC.destination);s.start(t)}}
+  if(type==='shell'||type==='pump'){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(type==='shell'?880:330,t);o.frequency.exponentialRampToValueAtTime(type==='shell'?1760:520,t+.12);g.gain.setValueAtTime(type==='shell'?.12:.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect((AC._out||AC.destination));o.start(t);o.stop(t+.3)}
+  else{const len=AC.sampleRate*(type==='wipe'?1:.45),b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=type==='land'?600:1200;const g=AC.createGain();g.gain.value=type==='wipe'?.5:.3;s.connect(f).connect(g).connect((AC._out||AC.destination));s.start(t)}}
 function toggleMute(){muted=!muted;try{localStorage.setItem('shellbreak.mute',muted?'1':'0')}catch(e){}if(oceanGain)oceanGain.gain.value=muted?0:.4;syncMute()}
 function syncMute(){const b=$('mute');b.querySelector('use').setAttribute('href',muted?'#i-mute':'#i-sound');b.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')}
 syncMute();$('mute').addEventListener('click',()=>{initAudio();toggleMute();$('mute').blur()});
@@ -7324,6 +7345,141 @@ stchState();
 if(!$('chapHud')){const h=document.createElement('div');h.id='chapHud';h.className='card';h.hidden=true;document.body.appendChild(h)}
 window.__stch={STCH,stchState,stchEv,stchCheck,stchTarget,stchHud};
 /*/RET-JS*/
+/*PERF-JS*/
+/* ================= The Performance Update: graded landings, rhythm pumping, barrel immersion, retry the same wave, honest scores =================
+   Self-contained like the block above: it wraps or replaces a few ride functions. Core hooks: pumpStroke (pump keys), flowCap (top speed),
+   tubeRate (barrel points per second), tubeCam (camera in the tube). */
+const PF={hud:0,drops:[],mist:0,tube:0,bt:null,msg:'',msgT:-9,wave:null,grade:null};
+const CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function pfSay(t){PF.msg=t;PF.msgT=G.time}
+
+/* ---------- pumping: rhythm, wave face, flow ---------- */
+const BEAT={rush:.22,lo:.3,hi:.46,late:.6,max:.95};
+function pumpQuality(dt){return dt<BEAT.rush?0:dt<BEAT.lo?2:dt<=BEAT.hi?3:dt<=BEAT.late?2:1}// 0 rushed, 1 late, 2 good, 3 perfect
+function pumpStroke(k){const dir=k==='a'?1:-1,dt=G.time-G.lastSwitch;
+  if(G.lastDir&&dir!==G.lastDir&&dt>.06&&dt<BEAT.max){const q=pumpQuality(dt),up=(dir>0)===(G.dir>0),d=waveAt(wx(G.x)).d;
+    const band=Math.exp(-Math.pow((G.s-.6)/.3,2)),line=up?smooth(.8,.35,G.s):smooth(.2,.65,G.s);// extend going up from low on the face, compress coming down from high
+    const pocket=.35+.65*(1-smooth(18,42,d)),room=Math.sqrt(Math.max(0,1-G.V/flowCap()));
+    G.flow=clamp((G.flow||0)+[-.2,-.08,.05,.17][q],0,1);
+    G.V=Math.min(G.V+1.65*shapeStats().pump*[.2,.5,1,1.35][q]*(.4+.35*band+.25*line)*pocket*(.55+.45*room)*(1+.35*G.flow),Math.max(G.V,flowCap()));
+    G.om+=(up?1:-1)*.6;G.pumpMeter=Math.min(1,G.pumpMeter+[.08,.2,.3,.36][q]);kick(up?-6:8);BD.sv+=dir*2.5;
+    pfSay(pocket<.6?'Too far out':['Too fast','Too slow','Good','Perfect!'][q]);PF.q=q;sfx('pump');flashTrick('pump');
+    const r=faceFrame();fan(r,-.3,0,.7,1,q===3?60:30,4,1.2,.3*CAMS,.8,.5,.3)}
+  G.lastDir=dir;G.lastSwitch=G.time}
+// the bar under the speedo: the needle runs from your last tap, gold is the perfect moment for the next one
+function beatEl(big){const b=retEl('div','beat'+(big?' big':''));b.innerHTML='<div class="bk"><i class="good"></i><i class="perf"></i><i class="ndl"></i></div><div class="bt"><span></span><kbd>A</kbd><kbd>D</kbd></div>';
+  const z=(s,a,c)=>{const e=b.querySelector(s);e.style.left=(a/.8*100)+'%';e.style.width=((c-a)/.8*100)+'%'};z('.good',BEAT.rush,BEAT.late);z('.perf',BEAT.lo,BEAT.hi);return b}
+const beatS=beatEl(false),beatB=beatEl(true);beatB.id='beatBig';beatB.className+=' hud card';beatB.hidden=true;$('speedWrap').appendChild(beatS);$('gameHud').appendChild(beatB);
+function beatDraw(b,demo){const dt=demo?(G.time%.38):G.time-G.lastSwitch,on=demo||(G.lastDir&&dt<.8);const n=b.querySelector('.ndl');n.style.opacity=on?1:0;n.style.left=clamp(dt/.8,0,1)*100+'%';
+  const next=demo?(Math.floor(G.time/.38)%2?'A':'D'):(G.lastDir>0?'D':'A');for(const k of b.querySelectorAll('kbd'))k.classList.toggle('on',!!on&&k.textContent===next&&(demo||(dt>=BEAT.lo-.03&&dt<=BEAT.hi)));
+  const s=b.querySelector('span'),t=G.time-PF.msgT<.7?PF.msg:demo?'Tap on the gold':(G.flow||0)>.75?'In the flow':'';if(s.textContent!==t){s.textContent=t;s.className=t==='Perfect!'||t==='In the flow'?'p':/^Too/.test(t)?'b':''}}
+// powerful bottom turns: drop fast down the face, then lean hard back up it
+function bottomTurn(d){if(G.s<.34&&G.theta<-.25&&!PF.bt)PF.bt={v:G.V,t:G.time};const B=PF.bt;if(!B)return;B.v=Math.max(B.v,G.V);
+  if(G.time-B.t>1.3){PF.bt=null;return}
+  if(G.theta>.4&&G.s<.5){PF.bt=null;const p=clamp((B.v-7)/9,0,1)*clamp((1.3-(G.time-B.t))/.8,.3,1)*(1-smooth(20,42,d));if(p<.15)return;
+    G.V=Math.min(G.V+2.6*p,Math.max(G.V,flowCap()));G.flow=clamp((G.flow||0)+.14*p,0,1);kick(9*p);const r=faceFrame();fan(r,-.3,-.7,.9,.6,Math.round(120*p),7+G.V*.3,1.2,.4*CAMS,.9,.8,.5);if(p>.55){pfSay('Power turn!');shake(.06)}}}
+
+/* ---------- barrels: deeper scores more, and it feels like one ---------- */
+function tubeDepth(d){return clamp((7*(SP.tube||1)-d)/9,0,1)}// 0 at the mouth, 1 right back at the foam ball
+function tubeRate(d,crouch){const k=G.tubeK=tubeDepth(d);G.depthSum=(G.depthSum||0)+k*(G.dt||.016);return(.6+1.1*k)*(crouch?1.5:1)}
+function tubeCam(b,tgt){const k=b*.62*smooth(.2,1.4,G.barrelT);if(k<=0)return;vR.set(wx(G.x-5*CAMS),tgt.y+1.5*CAMS,tgt.z+3.1*CAMS);want.lerp(vR,k)}
+const _pfBank=bankBarrel;bankBarrel=function(how){const t=G.barrelT,n=G.tricks.length,avg=t>0?(G.depthSum||0)/t:0;_pfBank(how);G.depthSum=0;
+  if(t>=1&&!how&&G.tricks.length>n&&!G.wipeT){const b=Math.round((200+170*Math.min(t,8))*(1+avg));_retTrick('Clean exit',b,1,null,true);popup('Clean exit +'+b.toLocaleString(),avg>.6?'from deep inside':null,false);G.flow=clamp((G.flow||0)+.3,0,1)}
+  if(t>=1){PF.mist=Math.min(1,.45+t*.12);for(let i=0;i<14+t*3;i++)lensDrop(1)}};
+// water on the lens
+const lens=document.createElement('canvas');lens.id='lens';document.body.appendChild(lens);const mistEl=retEl('div');mistEl.id='tubeMist';document.body.appendChild(mistEl);
+const dropImg=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');let r=g.createRadialGradient(32,34,4,32,32,30);r.addColorStop(0,'rgba(215,245,245,.10)');r.addColorStop(.72,'rgba(190,235,238,.22)');r.addColorStop(.9,'rgba(20,70,85,.38)');r.addColorStop(1,'rgba(20,70,85,0)');g.fillStyle=r;g.beginPath();g.arc(32,32,31,0,TAU);g.fill();
+  r=g.createRadialGradient(24,20,0,24,20,9);r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.beginPath();g.arc(24,20,9,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.beginPath();g.arc(32,32,25,.4,1.7);g.stroke();return c})();
+function lensDrop(k){if(PF.drops.length>70)return;const edge=Math.random()<.65,a=rnd(0,TAU),q=edge?rnd(.32,.56):rnd(.1,.4);PF.drops.push({x:.5+Math.cos(a)*q*1.05,y:.5+Math.sin(a)*q,r:rnd(.006,.022)*(k||1),l:rnd(1.1,2.6),t:0,v:rnd(0,.05)})}
+function lensTick(dt){const D=PF.drops;if(!D.length){if(PF.lensOn){PF.lensOn=0;lens.style.display='none'}return}
+  const w=Math.round(innerWidth/2),h=Math.round(innerHeight/2);if(lens.width!==w||lens.height!==h){lens.width=w;lens.height=h}if(!PF.lensOn){PF.lensOn=1;lens.style.display='block'}
+  const g=lens.getContext('2d');g.clearRect(0,0,w,h);for(let i=D.length-1;i>=0;i--){const p=D[i];p.t+=dt;if(p.t>p.l){D.splice(i,1);continue}if(p.r>.012)p.v+=.12*dt;p.y+=p.v*dt;
+    const R=p.r*Math.max(w,h)*(1+.15*Math.min(1,p.t*8)),st=1+Math.min(1.2,p.v*5);g.globalAlpha=smooth(0,.05,p.t)*(1-smooth(p.l*.6,p.l,p.t));g.drawImage(dropImg,p.x*w-R,p.y*h-R*st,R*2,R*2*st)}g.globalAlpha=1}
+// sound: everything runs through one filter that closes down when you're inside the tube
+const _pfIA=initAudio;initAudio=function(){if(AC)return;_pfIA();if(!AC||!oceanGain)return;try{const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=18000;f.Q.value=.6;f.connect(AC.destination);AC._out=f;oceanGain.disconnect();oceanGain.connect(f);
+  const n=AC.sampleRate*3,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.05*(Math.random()*2-1))/1.05;x[i]=l*4}
+  const s=AC.createBufferSource();s.buffer=b;s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=170;bp.Q.value=1.1;const g=AC.createGain();g.gain.value=0;s.connect(bp).connect(g).connect(AC.destination);s.start();PF.au={f,g,bp}}catch(e){console.warn(e)}};
+function tubeFx(dt){const inT=G.mode==='play'&&!RP.on&&G.phase==='ride'&&G.inCurl&&G.barrelT>.25&&!G.wipeT&&!G.air&&!G.endT,k=G.tubeK||0;
+  PF.tube=lerp(PF.tube,inT?1:0,1-Math.exp(-dt*(inT?5:7)));if(PF.tube<.002)PF.tube=0;
+  if(inT){const hv=clamp(SP.heavy||.7,.4,1.4),big=clamp(SPH*(W.hs||1)/6,.6,1.8);if(!CALM)shake((.008+.032*k*hv)*(1+.16*Math.min(G.barrelT,6))*big*.6);if(Math.random()<dt*(2+9*k))lensDrop(1)}
+  if(PF.au&&(PF.tube>0||PF.auOn)){PF.auOn=PF.tube>0;const t=AC.currentTime;PF.au.f.frequency.setTargetAtTime(18000*Math.pow(420/18000,PF.tube),t,.05);PF.au.g.gain.setTargetAtTime(muted?0:PF.tube*(.5+.7*k),t,.06);PF.au.bp.frequency.setTargetAtTime(210-90*k,t,.1)}
+  if(PF.mist>0||PF.mistOn){PF.mist=Math.max(0,PF.mist-dt*1.1);PF.mistOn=PF.mist>0;mistEl.style.opacity=(PF.mist*.8).toFixed(2)}
+  lensTick(dt)}
+// B: switch to first person whenever you're inside a barrel, and back out again when you leave it
+const _pfCam=updateCamera;updateCamera=function(dt){const fp=G.fp;if(save.tubePov&&!RP.on&&G.phase==='ride'&&PF.tube>.35&&!G.wipeT&&!G.air)G.fp=true;const pov=G.fp&&PF.tube>.02&&G.phase==='ride'&&!G.wipeT&&!RP.on;try{_pfCam(dt)}finally{G.fp=fp}
+  if(pov){lipUniforms.uAlpha.value=1;camera.rotateY(-.34*PF.tube*G.dir)}tubeFx(dt)};// from inside you look out through the mouth, under a solid roof
+
+/* ---------- four landing grades ---------- */
+const GRADES=[{n:'Wipeout',m:0},{n:'Sketchy',m:.5},{n:'Clean',m:1},{n:'Perfect',m:1.5}];
+function landErr(a){const y=Math.abs(wrapAng(a.spin));return{yaw:Math.min(y,Math.abs(y-Math.PI)),flip:Math.abs(wrapAng(a.flip))}}
+function landGrade(a){const e=landErr(a);let g=e.yaw<.21&&e.flip<.26?3:e.yaw<.55&&e.flip<.6?2:e.yaw<1&&e.flip<1.1?1:0;if((keys[' ']||keys['q'])&&g>1)g--;if(g===3&&!(Math.abs(a.spin)>2||Math.abs(a.flip)>4||a.grabT>.25||a.supT>.3))g=2;return g}// still holding a grab as you touch down costs a grade; a plain hop with no trick tops out at Clean
+function airName(a,half,flips){let name;if(flips&&half)name=half%2?'Rodeo flip':'Flip rotor';else if(flips)name=a.flip>0?'Front flip':'Backflip';else name=half===0?'Air':half===1?'Air reverse':half===2?'360':(half*180)+'';
+  if(a.supT>.3)name='Superman '+name.toLowerCase();else if(a.grabT>.25)name='Grab '+name.toLowerCase();if(flips>1)name='Double '+name.toLowerCase();return name}
+updateAir=function(dt,st){
+  const a=G.air;a.t+=dt;a.vy-=12*dt;a.y+=a.vy*dt;G.x+=a.vx*dt;if(SP.pool)G.x=Math.max(G.x,W.peak-14);
+  const spin=6.5*(.8+.2*st.air),flip=5.6;
+  if(a.auto>0){const s2=Math.min(a.auto,11*dt);a.spin+=s2*G.dir;a.auto-=s2}
+  if(keys['a'])a.spin+=spin*dt;if(keys['d'])a.spin-=spin*dt;if(keys['w'])a.flip+=flip*dt;if(keys['s'])a.flip-=flip*dt;
+  // let go on the way down and you square up for the landing: gently, so when you let go decides the grade (beginners get more help)
+  if(a.vy<0){const k=Math.min(1,(TUT.on||(M.stats.airs||0)<3?5:1.6)*dt);if(!keys['a']&&!keys['d']&&!(a.auto>0))a.spin+=(Math.round(a.spin/Math.PI)*Math.PI-a.spin)*k;if(!keys['w']&&!keys['s'])a.flip+=(Math.round(a.flip/TAU)*TAU-a.flip)*k}
+  if(keys[' '])a.grabT+=dt;if(keys['q'])a.supT+=dt;
+  if(!(a.vy<0&&a.y<=facePos(wx(G.x),1).y))return;
+  const g=landGrade(a),GR=GRADES[g],e=landErr(a),half=Math.round(Math.abs(a.spin)/Math.PI),flips=Math.round(Math.abs(a.flip)/TAU);PF.grade={g,t:G.time};(G.grades=G.grades||[]).push(g);
+  if(!g){G.air=null;G.s=.85;const off=Math.round(Math.max(e.yaw,e.flip)*180/Math.PI);wipeout(e.flip>e.yaw?'Landed '+off+'° short of level. Let go of W and S earlier to get the board under you.':'Landed '+off+'° sideways. Let go of the spin before you come down.');return}
+  const raw=300+half*250+flips*900+Math.min(a.grabT,1.5)*300+Math.min(a.supT,1.5)*450+a.t*100,pts=Math.round(raw*GR.m),sh=Math.max(1,Math.round((4+half+flips*4+(a.grabT>.25?1:0)+(a.supT>.3?2:0))*(g===1?.5:1)))+(g===3?2:0),name=airName(a,half,flips);
+  G.air=null;G.s=.88;G.theta=g===1?-.45:-.6;G.om=0;
+  if(g===1){G.V=Math.max(5,G.V*.6);G.flow=0;kick(12);BD.sv+=(Math.random()<.5?-1:1)*7;BD.tv+=2.5;shake(.18)}
+  else{const top=Math.min(maxSpeed(),Math.abs(a.vy)*.55);G.V=g===3?Math.min(flowCap(),Math.max(G.V*1.02,top)+1.2):Math.max(G.V*.93,top);G.flow=clamp((G.flow||0)+(g===3?.35:.08),0,1);kick(4+Math.abs(a.vy)*.5);BD.tv+=1.2}
+  metaAir(half,flips);trick(name,pts,sh,GR.n+' landing ×'+GR.m+' · '+a.t.toFixed(1)+'s'+(half?' · '+half*180+'° spin':'')+(flips?' · '+flips+' flip'+(flips>1?'s':''):''));
+  {const c=$('popups').lastChild;if(c&&c.classList.contains('tcard'))c.classList.add('g'+g)}
+  landSplash(g===1?.7:1);sfx('land');if(g===3)sfx('shell');for(let i=0;i<5;i++)lensDrop(.8)};
+const landEl=retEl('div','hud');landEl.id='landGrade';landEl.hidden=true;$('gameHud').appendChild(landEl);
+function landHud(){const a=G.phase==='ride'&&!G.wipeT&&G.air,on=!!a&&a.vy<2;landEl.hidden=!on;if(!on)return;const g=landGrade(a),e=landErr(a);if(landEl._g!==g){landEl._g=g;landEl.className='hud g'+g;landEl.innerHTML='<div><i></i></div><b>'+GRADES[g].n+'</b>'}landEl.querySelector('i').style.width=Math.round(100*(1-clamp(Math.max(e.yaw/1.5,e.flip/2),0,1)))+'%'}
+
+/* ---------- ride physics on top: flow fades, the shoulder is slow, bottom turns drive ---------- */
+const _pfUR=updateRide;updateRide=function(dt){if(!G.wipeT&&!G.endT){G.flow=Math.max(0,(G.flow||0)-dt*(G.air?0:.11));
+    if(!G.air){const d=waveAt(wx(G.x)).d;if(G.V>6)G.V-=2.4*smooth(22,50,d)*dt;bottomTurn(d)}if(PF.wave&&PF.wave.v==null)PF.wave.v=G.V}
+  _pfUR(dt)};
+// a closeout banks your combo before it lands on you
+const _pfWipe=wipeout;wipeout=function(r){const was=G.wipeT;if(!was&&G.closed)retComboCash();_pfWipe(r);if(!was&&G.wipeT){G.flow=0;PF.bt=null;for(let i=0;i<16;i++)lensDrop(1.2)}};
+
+/* ---------- retry: the very same wave, straight from the drop ---------- */
+function canRetry(){return !!PF.wave&&PF.wave.spot===SP.id&&G.mode==='play'&&!RP.on&&!ROOM.on&&!CT.on&&!SP.pool&&!G.noRetry&&!G.noRecord&&TW.on!=='heat'}
+const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;PF.bt=null;
+  if(PF.retry){R.n++}else PF.wave={spot:SP.id,seed:W.seed,peak:W.peak,hs:W.hs,rogue:W.rogue,z:W.crestZ,px:G.px,pz:G.pz,h:G.heading,q:W.queue.slice(),setN:W.setN,setI:W.setI,n:1,best:0};
+  _pfSR()};
+function retryWave(){if(!canRetry())return;const R=PF.wave;$('summary').hidden=true;$('hint').hidden=false;resetSession();G.walk=false;G.paddlingOut=false;
+  W.seed=R.seed;W.peak=R.peak;W.hs=R.hs;W.rogue=R.rogue;W.queue=R.q.slice();W.setN=R.setN;W.setI=R.setI;W.remote=null;W.remoteDir=0;W.rid=0;W.state='approach';W.crestZ=R.z;W.doneT=0;G.px=R.px;G.pz=R.pz;G.heading=R.h;
+  if(TOW.on){TOW.st='away';TOW.t=7}PF.retry=true;try{startRide()}finally{PF.retry=false}if(R.v)G.V=R.v;
+  placeSurfer();const p=surfer.root.position;G.camPos.set(p.x-7*CAMS*G.dir,p.y+3.6*CAMS,p.z+7*CAMS);G.camLook.copy(p);popup('Same wave, attempt '+R.n,R.best?'Beat '+R.best.toLocaleString():null,false)}
+{const b=retEl('button','btn','↻ Retry wave');b.id='sumRetry';b.type='button';b.title='Ride this exact wave again (R)';b.addEventListener('click',()=>{retryWave();b.blur()});$('sumHome').parentNode.insertBefore(b,$('sumHome'))}
+window.addEventListener('keydown',e=>{if(e.repeat||RP.on||G.mode!=='play'||(e.target&&e.target.tagName==='INPUT'))return;const k=e.key.toLowerCase();
+  if(k==='r'&&!$('summary').hidden&&canRetry())retryWave();
+  else if(k==='b'&&!G.paused){save.tubePov=!save.tubePov;persist();popup(save.tubePov?'Barrel view: first person inside the tube (B to turn off)':'Barrel view: chase camera',null,false)}});
+
+/* ---------- the summary: every point accounted for, and tutorial rides kept off the records ---------- */
+function scoreLines(){const m=new Map();for(const [n,p] of G.tricks){const e=m.get(n)||{n,c:0,p:0};e.c++;e.p+=p;m.set(n,e)}const out=[...m.values()],rest=G.score-out.reduce((s,e)=>s+e.p,0);if(rest)out.push({n:'Other',c:1,p:rest});return out}
+const _pfSum=stSumStory;stSumStory=function(){_pfSum.apply(this,arguments);const ul=$('sumList');ul.innerHTML='';
+  for(const e of scoreLines()){const li=retEl('li');li.append(retEl('span',null,e.n+(e.c>1?' ×'+e.c:'')),retEl('span',null,'+'+e.p.toLocaleString()));ul.appendChild(li)}
+  const tot=retEl('li','tot');tot.append(retEl('span',null,'Total'),retEl('span',null,G.score.toLocaleString()));ul.appendChild(tot);
+  const R=PF.wave;let line='';if(R&&canRetry()){if(R.n>1)line=G.score>R.best?'Attempt '+R.n+': your best on this wave':'Attempt '+R.n+' · best on this wave '+R.best.toLocaleString();R.best=Math.max(R.best,G.score)}
+  let w=$('sumWave');if(!w){w=retEl('div','lbl');w.id='sumWave';$('sumBest').after(w)}w.textContent=line;w.hidden=!line;
+  if(G.noRecord)$('sumBest').textContent='Practice score: the tutorial wave doesn’t count for records';
+  $('sumRetry').hidden=!canRetry()};
+const _pfTS=retTutStart;retTutStart=function(){_pfTS();if(TUT.on)G.noRecord=true};
+const _pfEnd=endRide;endRide=function(c){const best=save.best[SP.id];_pfEnd(c);if(G.noRecord&&save.best[SP.id]!==best){if(best===undefined)delete save.best[SP.id];else save.best[SP.id]=best;persist()}};
+const _pfMR=metaRide;metaRide=function(c,s){_pfMR(c,G.noRecord?0:s)};
+const _pfLQ=lbQualifies;lbQualifies=function(s){return !G.noRecord&&_pfLQ(s)};
+const _pfWS=worldSubmit;worldSubmit=async function(a,b,c){if(G.noRecord){$('sumWorld').hidden=true;return}return _pfWS(a,b,c)};
+const _pfGU=ghostUpload;ghostUpload=async function(){if(!G.noRecord)return _pfGU()};
+// the tutorial teaches the beat instead of mashing
+const _pfTC=retTutCoach;retTutCoach=function(){return _pfTC().replace('</kbd> fast to build speed','</kbd> in time with the beat, not as fast as you can')};
+const _pfHud=updateHud;updateHud=function(){_pfHud();const ride=G.phase==='ride'&&!G.wipeT&&!G.endT;beatS.hidden=!ride;if(ride)beatDraw(beatS,false);
+  const big=TUT.on&&TUT_STEPS[TUT.step]==='pump'&&ride&&!G.air;beatB.hidden=!big;if(big)beatDraw(beatB,!(G.lastDir&&G.time-G.lastSwitch<1.2));landHud();
+  if(!$('barrelBadge').hidden){const k=G.tubeK||0,l=$('barrelLbl');l.textContent=(k>.75?'Way back in it':k>.45?'Deep':'In the barrel')+(keys[' ']?' · tuck ×1.5':'');$('barrelBadge').classList.toggle('deep',k>.6||!!keys[' ']);const i=$('depthBar');if(i)i.style.width=Math.round(k*100)+'%'}};
+{const d=retEl('span','depth');d.innerHTML='<i id="depthBar"></i>';document.querySelector('#barrelBadge .bTxt').appendChild(d)}
+window.__perf={PF,coach:()=>{RT.coachStep=1},trickT:(...a)=>trick(...a),close:()=>closeoutCrash(),render:()=>renderFrame(performance.now()),pumpQuality,pumpStroke,landGrade,retryWave,canRetry,scoreLines,tubeDepth,flowCap,TUT,RET};
+/*/PERF-JS*/
 /*LUSH-JS*/
 /* ================= Lush island: a tropical makeover for Driftwood Island =================
    Steep fluted emerald ridges with mist on the tops, jungle canopy over the hills, palm-lined roads with flowers,
