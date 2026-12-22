@@ -393,6 +393,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #rideScore{font-family:var(--display);font-size:44px;line-height:1;text-shadow:0 3px 0 rgba(4,32,43,.6),0 0 20px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
 #popups{top:max(150px,26%);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .pop{font-family:var(--display);font-size:34px;color:var(--foam);text-shadow:0 3px 0 var(--sea),0 0 22px rgba(47,196,168,.75);animation:pop 1.7s forwards;white-space:nowrap}
+#bailTxt{top:30%;left:50%;font-family:var(--display);font-size:clamp(54px,9vw,96px);line-height:1;color:var(--sun);text-shadow:0 4px 0 var(--sea),0 0 26px rgba(4,32,43,.55);pointer-events:none;z-index:30}
 .pop small{font-family:var(--body);font-weight:900;font-size:19px;color:var(--sun);margin-left:8px}
 .pop.bad{color:var(--coral)}
 .tcard{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 26px 12px;border-radius:18px;overflow:hidden;
@@ -3046,7 +3047,7 @@ function shallows(dt,left){W.speed=Math.min(W.speed,1.4+.34*left);G.V=Math.min(G
   const d=waveAt(wx(G.x)).d;G.shD=G.shD==null?Math.min(d,4):Math.min(4,G.shD+2.5*dt);if(d<G.shD)W.px-=G.shD-d}
 function beachBail(){if(G.wipeT)return;if(G.barrelT>=.3)bankBarrel('all the way to the sand');retComboCash();const p=riderWorld();G.beachBail={x:p.x,y:p.y,z:p.z,cz:W.crestZ,v:clamp(G.V,3,5)};if(REC.meta)REC.meta.bail=G.beachBail;
   G.wipeT=.0001;G.wipeV=G.beachBail.v;G.wipeSplash=1;G.wipeReason='';G.wipeBig=false;G.wipeDur=2.7;G.snapBoard=false;G.snapDone=0;G.popSp=1;G.air=null;G.barrelT=0;
-  popup('Bail!',null,false);hint('You rode it all the way to the sand!')}
+  hint('You rode it all the way to the sand!')}
 /* hopping off: the board glides to a stop in the shallows while the surfer steps off the front, lands on the sand, jogs a few steps up the beach and stands there.
    Only whole poses (stand, walk) are used, so it works with any surfer model. */
 const BAIL={hop:.62,B:null,q:new THREE.Quaternion(),bq:new THREE.Quaternion(),t:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),m:new THREE.Quaternion(),yaw:0,ph:0};
@@ -3057,6 +3058,10 @@ function bailPlace(S){const B=G.beachBail,T=G.wipeT;if(BAIL.B!==B){BAIL.B=B;BAIL
   S.root.position.set(x,lerp(y0,g,smooth(0,1,air))+Math.sin(Math.PI*air)*.62,z);
   BAIL.yaw=G.dir*lerp(Math.PI/2,.55,smooth(.1,1.3,T));S.root.quaternion.copy(BAIL.q).slerp(BAIL.t.setFromEuler(BAIL.e.set(0,BAIL.yaw,0)),smooth(0,.5,T));
   if(air>=1&&!B.land){B.land=1;for(let i=0;i<14;i++)emit(x+rnd(-.35,.35),g+.05,z+rnd(-.3,.3),rnd(-.8,.8),rnd(.6,1.8),rnd(-.5,.9),rnd(.06,.16),.8,rnd(.3,.6),.6,.3);sfx('splash')}}
+const bailEl=document.createElement('div');bailEl.id='bailTxt';bailEl.className='hud';bailEl.textContent='Bail!';bailEl.hidden=true;$('gameHud').appendChild(bailEl);
+// pops up as they leave the board, fades once they're standing on the sand
+function bailHud(){const T=G.beachBail&&G.wipeT&&!G.endT&&!RP.on?G.wipeT:0,on=T>0&&T<2.1;if(bailEl.hidden===on)bailEl.hidden=!on;if(!on)return;const u=clamp(T/.28,0,1);
+  bailEl.style.opacity=smooth(0,.12,T)*(1-smooth(1.6,2.1,T));bailEl.style.transform='translateX(-50%) rotate(-5deg) scale('+(1+.35*Math.sin(Math.PI*u)-.4*(1-u)).toFixed(3)+')'}
 function bailPose(S){const B=G.beachBail,T=G.wipeT,go=bailGo(T);
   if(T<BAIL.hop*.8)poseSurfer(S,'stand',G.time,{crouch:.45-.35*smooth(0,.25,T),air:.7*smooth(0,.2,T)});
   else{BAIL.ph+=(G.dt||.016)*7.5*go;poseSurfer(S,'walk',G.time,{ph:go>.02?BAIL.ph:0});const sq=Math.sin(Math.PI*clamp((T-BAIL.hop*.85)/.45,0,1))*.13;S.root.position.y-=sq*.35}
@@ -8073,7 +8078,7 @@ const _retCR=careerRide;careerRide=function(score){RT.cpBefore=CR.cp;const befor
   _retCR(score);const after=ladderIdx();if(after>before)setTimeout(()=>retBanner('⬆️','New rank: '+LADDER[after][0]+'!',after===LADDER.length-1?'You are the World Champ!':'Rank '+(after+1)+' of '+LADDER.length+' · new sponsors can sign you','gold'),900)};
 const _retPlace=careerPlace;careerPlace=function(place,n,what,dm){const before=ladderIdx();_retPlace(place,n,what,dm);const after=ladderIdx();if(after>before)setTimeout(()=>retBanner('⬆️','New rank: '+LADDER[after][0]+'!','Rank '+(after+1)+' of '+LADDER.length,'gold'),2200)};
 const _retPaddle=updatePaddle;updatePaddle=function(dt){retAssist();_retPaddle(dt);if(RET.ftue===1&&(RT.coachStep===20||RT.coachStep===1)&&G.phase==='ride'&&!TUT.done)retTutStart()};
-const _retHud=updateHud;updateHud=function(){_retHud();RT.hudT-=G.dt||.016;if(RT.combo.n&&G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT&&G.time-RT.combo.t>COMBO_WIN)retComboCash();/* pay a combo out as soon as its timer runs down */retComboHud();if(RT.hudT<=0){RT.hudT=.25;retGoalHud();retCoachTick()}};
+const _retHud=updateHud;updateHud=function(){_retHud();bailHud();RT.hudT-=G.dt||.016;if(RT.combo.n&&G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT&&G.time-RT.combo.t>COMBO_WIN)retComboCash();/* pay a combo out as soon as its timer runs down */retComboHud();if(RT.hudT<=0){RT.hudT=.25;retGoalHud();retCoachTick()}};
 const _retSS=stSumStory;stSumStory=function(){_retSS.apply(this,arguments);try{retSummary()}catch(e){console.warn(e)}};
 if(RET.ftue===1){RET.ftue=save.waves>0?2:0;persist()}// refreshed halfway through the tutorial: don't leave quests and modes locked
 setTimeout(()=>{if(retIsNew())retFtueStart()},700);
