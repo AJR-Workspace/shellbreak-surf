@@ -132,7 +132,25 @@ body.artOn #game{background:transparent}
 #chapHud b{font-size:13px;color:var(--sun)}#chapHud .cr{display:flex;gap:6px;align-items:baseline;line-height:1.25}#chapHud .cr.done{opacity:.6;text-decoration:line-through}#chapHud .ck{width:12px;flex:none}
 #stPhone .chRow{display:grid;gap:3px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:5px;font-size:12.5px}#stPhone .chRow.on{box-shadow:inset 0 0 0 2px #ffd166}#stPhone .chRow.locked{opacity:.5}#stPhone .chRow.done{opacity:.75}
 #stPhone .chRow small.ok{opacity:.6;text-decoration:line-through}#stPhone .chBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}#stPhone .chBtns .btn{font-size:11.5px;padding:5px 9px}#stPhone .chCars{display:block;opacity:.8;margin-top:4px}
-/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}</style></head><body>
+/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}/*SHOP-CSS*/
+#shopBtn{border:0;background:var(--sun);color:#11202b;font:400 17px var(--display);font-style:italic;padding:0 12px;cursor:pointer;letter-spacing:.02em}
+#shopBtn:hover{filter:brightness(1.08)}
+#shop .card{width:min(560px,100%);display:grid;gap:12px;text-align:left}
+#shop .shTest{background:#ffcf5a;color:#3a2600;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:900}
+#shop .shGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#shop .shPack,#shop .shPass{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.06);display:grid;gap:6px;align-content:start}
+#shop .shPass{background:linear-gradient(135deg,rgba(255,207,90,.22),rgba(64,200,224,.14))}
+#shop .shPack b,#shop .shPass b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1}
+#shop .shPrice{font-weight:900;font-size:15px}
+#shop .shBonus{font-size:11.5px;font-weight:900;color:#9ff5e1}
+#shop .shPack .btn,#shop .shPass .btn{padding:8px 10px;font-size:15px}
+#shop .shGate{display:grid;gap:8px;border:2px solid var(--sun);border-radius:14px;padding:14px;background:rgba(0,0,0,.18)}
+#shop .shGate input[type=email],#shop .shGate input[type=number]{border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--foam);font:800 15px var(--body,inherit);padding:9px 10px}
+#shop .shGate label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;font-weight:800;line-height:1.35}
+#shop .shHist{font-size:12.5px;font-weight:700;opacity:.85;display:grid;gap:3px;max-height:120px;overflow:auto}
+@media (max-width:560px){#shop .shGrid{grid-template-columns:1fr}}
+
+</style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -820,6 +838,10 @@ body:has(#home[hidden]) .qBall{display:none}
 @media (min-width:861px){body:has(#metaCard.show) .qBall{visibility:hidden}}@media (max-height:560px){#home:has(#metaCard.show){z-index:31}}
 @media (prefers-reduced-motion:reduce){#homeCol .hc *,.hc.career.near .bar i{animation:none!important}}
 /*/CARDS-CSS*/
+/*WX-CSS*/
+.todCtl .wxRow{border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.wxFoot{display:grid;gap:6px;font-size:12.5px;font-weight:700}.wxFoot label{display:flex;gap:6px;align-items:center;cursor:pointer}.wxFoot label[hidden]{display:none}
+/*/WX-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -931,7 +953,7 @@ body:has(#home[hidden]) .qBall{display:none}
   <button id="acctBtn" type="button" aria-label="Your account"><i class="dot"></i><svg><use href="#i-user"/></svg><span id="acctName">Sign in</span></button>
   <button class="iconbtn" id="friendsBtn" type="button" aria-label="Play with friends" title="Play with friends"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 4.6a3.4 3.4 0 010 6.8M18 14.4c2 .8 3.2 2.6 3.6 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button class="iconbtn" id="mute" type="button" aria-label="Turn sound off"><svg><use href="#i-sound"/></svg></button>
-  <div class="shellWrap"><div class="pill" id="shellHud" title="Shells"><svg><use href="#shell"/></svg><span id="shellCount">0</span></div><button id="earnBtn" type="button" title="Ways to earn shells today">+ Earn</button></div>
+  <div class="shellWrap"><div class="pill" id="shellHud" title="Shells"><svg><use href="#shell"/></svg><span id="shellCount">0</span></div><button id="earnBtn" type="button" title="Ways to earn shells today">+ Earn</button><button id="shopBtn" type="button" title="Shell Shop">Shop</button></div>
 </header>
 
 <section class="screen" id="home">
@@ -1141,6 +1163,10 @@ body:has(#home[hidden]) .qBall{display:none}
 </section>
 <section class="screen modal" id="room" hidden>
   <div class="card" id="roomCard"></div>
+</section>
+
+<section class="screen modal" id="shop" hidden>
+  <div class="card" id="shopCard"></div>
 </section>
 
 <section class="screen modal" id="account" hidden>
@@ -1704,7 +1730,7 @@ const KINDS={
  wall:{label:'Wall',tip:'long open walls. Hold your line, carve and boost off the lip.',curl:.72,onset:7,face:1.12,power:1,stand:1.05,peel:1,bowl:.06,thick:1,close:1,soft:0,speed:1,appr:4.3},
  barrel:{label:'Barrel',tip:'stands up, holds, then throws. Pull in and tuck (Space).',curl:1,onset:6,face:.95,power:1.12,stand:.9,peel:1,bowl:.16,thick:1.05,close:1,soft:0,speed:1.04,appr:4.5},
  slab:{label:'Slab',tip:'jacks up out of deep water and throws hard. Commit early!',curl:1,onset:3.5,face:.66,power:1.45,stand:.35,peel:1.12,bowl:.6,thick:1.2,close:1.45,soft:0,speed:1.1,appr:5.3,slab:1},
- beach:{label:'Beach break',tip:'short punchy peaks that close out fast. Get a quick one.',curl:.88,onset:5.5,face:.92,power:1.08,stand:.6,peel:.95,bowl:.12,thick:1,close:1.15,soft:0,speed:1,appr:4.6,len:65}};
+ beach:{label:'Beach break',tip:'short punchy peaks close to the sand. Get a quick one.',curl:.88,onset:5.5,face:.92,power:1.08,stand:.6,peel:.95,bowl:.12,thick:1,close:1.15,soft:0,speed:1,appr:4.6,len:65}};
 function KD(sp){sp=sp||SP;return KINDS[sp.kind]||KINDS[(sp.roll||0)>=.8?'roller':sp.curl>=1.15?'slab':sp.curl>=.95?'barrel':'wall']}
 const SPOTS=[
  {id:'pipeline',kind:'barrel',name:'Banzai Pipeline',where:'Oʻahu, Hawaiʻi',lat:21.66,lon:-158.05,dir:0,ft:[6,15],curl:1,thick:1,peel:10.5,spray:0.9,heavy:1,pal:'tropical',scene:'jungle',temp:25,desc:'The most famous barrel in the world. Pipeline goes left and Backdoor goes right, over a shallow lava reef off Ehukai Beach.',facts:['A-frame','Barrel','Reef']},
@@ -1769,7 +1795,7 @@ function noise(x,z,t){return Math.sin(x*.9+t*3.1)*Math.sin(z*1.3-t*2.3)*.5+Math.
 function waveAt(x){
   if(W.state==='idle')return{H:0.2,c:0,b:0,k:0,d:999};
   const k=waveK(),K=KD();let H=SPH*(0.3+0.7*k)*(W.hs||1);
-  if(G.beachRun)H*=1-.85*smooth(END_Z-8,SHORE_Z-6,W.crestZ);
+  if(G.beachRun)H*=(1-.85*smooth(END_Z-8,SHORE_Z+3-9*WSF,W.crestZ))*(G.beachBail?1-.92*smooth(0,1.1,G.wipeT):1);// drains away once you're on the sand
   const r=Math.abs(x-W.peak),side=x>=W.peak?1:-1,wrong=SP.dir!==0&&side!==SP.dir;x=W.peak+r;// mirror about the peak; one-way spots are just whitewater on the other side
   H*=(0.86+0.14*Math.exp(-Math.pow(r/45,2)))*(1-0.35*smooth(260,420,r));
   let c=0,b=0,d=999;
@@ -2650,7 +2676,7 @@ function updateZone(){const show=G.mode==='play'&&G.phase==='paddle';zoneGrp.vis
   const y=idleSwell(ZONE.x,ZONE.z);zoneRing.position.y=y+.08;zoneFill.position.y=y+.07;
   for(const g of buoys){const u=g.userData,h=heightAt(u.x,u.z);g.position.set(u.x,h,u.z);g.rotation.set(Math.sin(G.time*1.3+u.ph)*.12,u.ph,Math.cos(G.time*1.1+u.ph)*.12)}}
 function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)||!!G.story}
-function resetSession(){if(TOW.on&&!towAvail())towStop();else if(TOW.on){TOW.st='come';TOW.t=0;TOW.x=ZONE.x+rnd(-20,20);TOW.z=ZONE.z-30}G.beachRun=false;G.beachBail=null;G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.duckDv=0;G.duckRoll=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
+function resetSession(){if(TOW.on&&!towAvail())towStop();else if(TOW.on){TOW.st='come';TOW.t=0;TOW.x=ZONE.x+rnd(-20,20);TOW.z=ZONE.z-30}G.beachRun=false;G.toBeach=0;G.beachBail=null;G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.duckDv=0;G.duckRoll=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
   if(G.story&&G.storyArrive){G.storyArrive=false;G.walk=true;G.paddlingOut=false;const sc=SCENE[SP.scene]||{};const PK=typeof stPark==='function'&&stPark();if(PK){G.px=PK.x-2.4;G.pz=PK.vz-1.5}else{G.px=ZONE.x+rnd(-6,6);G.pz=SHORE_Z+Math.max(5,Math.min(14,(sc.beach||20)-3))}G.heading=Math.PI;G.vanAt={x:G.px,z:G.pz};setTimeout(()=>{if(G.walk)popup('Walk down to the water (W). Wade in to jump on your board',null,false)},700)}else if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;G.lastHit=-1;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(240,300);// a rogue wave turns up about every 5 minutes, slotted into a set
@@ -2935,18 +2961,21 @@ function updateRide(dt){
   }else{bankBarrel();G.spitT=1;G.lipT=Math.max(0,G.lipT-dt)}
   if(KD().soft&&d<-4&&!G.air){G.V=Math.max(4,G.V-dt*1.6);if(Math.random()<dt*20){const q=riderWorld();burst(q.x,q.y+.3,q.z+.4,0,1.5,1,6,1.2,.6)}}// a soft roller: the foam just pushes you along
   if(d<(KD().soft?-20:-8))wipeout('The whitewater caught you. Pump with A and D to stay ahead of the curl.');
-  // the end of every wave is a closeout: the wall ahead throws all at once and closes back toward you
-  if(G.beachRun){if(!G.air&&riderWorld().z>=SHORE_Z-3)beachBail()}
+  // the end of the wave: it carries you onto the sand. Where there is no beach (wave pools, The Reef) the wall ahead throws all at once and closes back toward you
+  if(G.beachRun){if(!G.toBeach&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){G.toBeach=Math.max(W.speed,(SHORE_Z-W.crestZ)/11);if(!TUT.on)popup('Ride it to the beach!',null,false)}
+    if(G.toBeach)W.speed=Math.min(G.toBeach,W.speed+2*dt);// the last stretch in never takes more than about 12 seconds
+    if(!G.air&&riderWorld().z>=SHORE_Z-3||W.crestZ>SHORE_Z)beachBail()}
   else if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
   if(W.cx){W.cx-=(5+3*WSF)*dt;const gap=W.cx-G.x;
     if((gap<1.2||W.cx-W.px<5||W.crestZ>END_Z+14)&&!G.air)closeoutCrash()}
 }
 // G.beachRun: this wave never closes out. It shrinks as it nears the sand, the nose digs in and you go tumbling up the beach
+const beachOn=()=>!SP.pool&&!(G.story&&(G.story.pool||G.story.reef));
 function beachBail(){if(G.wipeT)return;if(G.barrelT>=.3)bankBarrel('all the way to the sand');retComboCash();const p=riderWorld();G.beachBail={x:p.x,z:p.z,cz:W.crestZ,v:Math.max(G.V,8)};if(REC.meta)REC.meta.bail=G.beachBail;
   G.wipeT=.0001;G.wipeV=G.beachBail.v;G.wipeSplash=1;G.wipeReason='';G.wipeBig=false;G.wipeDur=2.6;G.snapBoard=false;G.snapDone=0;G.popSp=1;G.air=null;G.barrelT=0;
   popup('You hit the beach!',null,false);hint('You rode it all the way to the sand!');sandPuff(p.x,p.z,70);shake(.5);sfx('wipe')}
 function sandPuff(x,z,n){const y=sandY(z);for(let i=0;i<n;i++)emit(x+rnd(-.6,.6),y+.15,z+rnd(-.5,.5),rnd(-1,4)*G.dir,rnd(1.5,5),rnd(-.5,4),rnd(.12,.4),.9,rnd(.4,.9),.75,.3)}
-function bailPlace(S){const B=G.beachBail,T=G.wipeT,u=1-Math.exp(-2.6*T),z=B.z+6.5*u,x=B.x+G.dir*B.v*.42*u,h=T<1.3?Math.abs(Math.sin(T*Math.PI/.65))*1.1*Math.exp(-1.6*T):0;// two bounces, then flat out on the sand
+function bailPlace(S){const B=G.beachBail,T=G.wipeT,u=1-Math.exp(-2.6*T),z=B.z+(6.5+5*(WSF-1))*u,x=B.x+G.dir*B.v*.42*u,h=T<1.3?Math.abs(Math.sin(T*Math.PI/.65))*1.1*Math.exp(-1.6*T):0;// two bounces, then flat out on the sand
   S.root.position.set(x,Math.max(sandY(z),-.15)+(T<1.3?.45:.12)+h,z);const hop=Math.floor(T/.65);if(hop!==B.hop&&T<1.4){B.hop=hop;if(hop)sandPuff(x,z,35)}}
 function closeoutCrash(){if(G.wipeT)return;
   if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;const pts=Math.round(400+G.barrelPts*TUBE_PT),sh=3+Math.floor(t);trick(t>=2?'Closeout tube':'Closeout barrel',pts,sh,t.toFixed(1)+' seconds inside before it shut');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}
@@ -3279,9 +3308,9 @@ function drawMap(){
   else if(W.state==='idle')txt=W.queue.length?'SET '+(W.setI+1)+'/'+W.setN+' · NEXT WAVE '+Math.max(1,Math.ceil(W.timer))+'s':'LULL · NEXT SET '+Math.max(1,Math.ceil(W.timer))+'s';else if(W.state==='approach')txt='WAVE '+W.setI+'/'+W.setN+(W.hs>1.06?' BIG':'')+' · '+Math.max(0,Math.round(G.pz-W.crestZ))+' m';else txt='PADDLE TO THE BUOYS';
   mg.font='900 17px Nunito, sans-serif';const tw=mg.measureText(txt).width+18;mg.fillStyle='rgba(4,32,43,.7)';mg.fillRect(8,8,tw,26);mg.fillStyle='#e9fbff';mg.textAlign='left';mg.fillText(txt,17,27);
 }
-function hint(html){if(G.walk)html='Walk down to the water <kbd>W</kbd> · turn <kbd>A</kbd> <kbd>D</kbd> · jog <kbd>Shift</kbd> · wade in and you jump on your board';const h=$('hint');if(h._last!==html){h.innerHTML=html;h._last=html}}
+function hint(html){if(G.wipeT&&G.beachBail)html='You rode it all the way to the sand!';if(G.walk)html='Walk down to the water <kbd>W</kbd> · turn <kbd>A</kbd> <kbd>D</kbd> · jog <kbd>Shift</kbd> · wade in and you jump on your board';const h=$('hint');if(h._last!==html){h.innerHTML=html;h._last=html}}
 function updateHud(){
-  {const on=G.phase==='ride';$('waveLeft').hidden=!on;if(on){const f=clamp(1-(W.crestZ-G.catchZ)/Math.max(1,END_Z-G.catchZ),0,1);$('waveLeftBar').style.width=(f*100).toFixed(1)+'%'}}
+  {const on=G.phase==='ride';$('waveLeft').hidden=!on;if(on){const f=clamp(1-(W.crestZ-G.catchZ)/Math.max(1,(G.beachRun?SHORE_Z-8:END_Z)-G.catchZ),0,1);$('waveLeftBar').style.width=(f*100).toFixed(1)+'%'}}
   const airOk=G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT&&!!G.airNow;
   const bt=G.phase==='ride'&&G.barrelT>.15&&!G.wipeT&&!G.air;$('barrelBadge').hidden=!bt;if(bt){const t=G.barrelT,deep=!!keys[' '];$('barrelTime').textContent=t.toFixed(1);$('barrelRing').style.strokeDasharray=((t%1)*100).toFixed(0)+' 100';
     $('barrelPts').textContent='+'+Math.round(300+G.barrelPts*TUBE_PT).toLocaleString()+' pts';$('barrelBadge').classList.toggle('deep',deep);$('barrelLbl').textContent=deep?'Deep tuck ×2':t>=4?'Epic barrel!':t>=2.5?'Long barrel':'In the barrel'}if($('airBadge').hidden===airOk){$('airBadge').hidden=!airOk;if(airOk)sfx('shell')}
@@ -3320,7 +3349,7 @@ syncMute();$('mute').addEventListener('click',()=>{initAudio();toggleMute();$('m
 document.addEventListener('pointerdown',()=>initAudio(),{once:true});
 
 /* ================= Screens ================= */
-const SCREENS=['home','locker','spots','controls','pause','summary','account','room','career'];
+const SCREENS=['home','locker','spots','controls','pause','summary','account','room','career','shop'];
 let lockerKind='avatar',openSlot=null,preview=null,controlsFrom='home';
 function showOnly(id){for(const s of SCREENS)$(s).hidden=s!==id}
 function setNav(id){for(const b of document.querySelectorAll('.navb'))b.setAttribute('aria-current',b.dataset.go===id?'page':'false')}
@@ -3770,7 +3799,7 @@ function devBadge(n){const sp=document.createElement('span');sp.className='devTa
 async function devsFetch(){try{const r=await rpc('surf_devs',{});DEVS=new Set((r||[]).map(x=>String(x).toLowerCase()));refreshHome()}catch(e){}}
 // shells granted on the server (the developers' 50,000), collected once
 async function claimGrant(){if(!NET.token)return;try{const r=await rpc('surf_claim',{p_token:NET.token});if(r&&r.dev)DEVS.add(String(NET.name).toLowerCase());{const dv=r&&r.dev?String(NET.name).toLowerCase():'',mine=dv==='gman'?['artGman','Gman Dev Board']:dv==='chicken joe'?['artCJ','Chicken Joe Dev Board']:null;if(mine&&!save.owned.includes(mine[0])){save.owned.push(mine[0]);persist();setTimeout(()=>toast('🛠️',mine[1],'Your own board is in the locker'),1200)}}
-    let ch=false;if(r&&r.grant>0){save.shells+=r.grant;ch=true;sfx('shell');toast(r.from?'🎁':'🛠️',r.from?'Gift from '+r.from+'!':'Developer bonus!','+'+r.grant.toLocaleString()+' shells')}
+    let ch=false;if(r&&r.grant>0){save.shells+=r.grant;ch=true;sfx('shell');(r.from==='Hang 10 Shop'?toast('🐚','Your shells have landed!','+'+r.grant.toLocaleString()+' shells from the Shell Shop'):toast(r.from?'🎁':'🛠️',r.from?'Gift from '+r.from+'!':'Developer bonus!','+'+r.grant.toLocaleString()+' shells'))}
     if(r&&r.b50&&!save.owned.includes('artB50')){save.owned.push('artB50');ch=true;setTimeout(()=>toast('🌅','Before 50 Players!','You were one of the first 50 players. Your exclusive board is in the locker'),r.grant>0?3500:0)}
     if(ch){persist();updateShellHud(true);await cloudPush()}refreshHome()}catch(e){}}
 setInterval(()=>{if(NET.token&&!document.hidden)claimGrant()},60000);// gifts arrive within a minute
@@ -5033,7 +5062,7 @@ function stUpdateWaves(t,camx,camz){const M=56,R=7,CY=44;
   for(const W2 of ST.waves){const TH=W2.th,base=islCoastR(TH)+W2.off,cx=Math.cos(TH)*base,cz=Math.sin(TH)*base;if(Math.hypot(cx-camx,cz-camz)>(W2.off?1600:900)){W2.mesh.visible=false;continue}
     const lt=((t-W2.w*9.5)%CY+CY)%CY,o0=190,v=6.2,o=o0-lt*v;if(o<-4){W2.mesh.visible=false;W2.peak=TH+(W2.off?rnd(-.1,.1):rnd(-.25,.25))*W2.span;continue}W2.mesh.visible=true;
     const P=W2.mesh.geometry.attributes.position,F=W2.mesh.geometry.attributes.aF,brk=W2.brk*(.85+.15*Math.sin(W2.w*1.7)),since=(brk-o)/v;// seconds since the peak broke
-    const H=W2.H0*(.8+.08*W2.w)*smooth(o0,brk+50,o),cr=base;
+    const H=W2.H0*(1+.7*(ENV.storm||0))*(.8+.08*W2.w)*smooth(o0,brk+50,o),cr=base;
     for(let i=0;i<M;i++){const th=TH+(i/(M-1)-.5)*2*W2.span,al=(th-W2.peak)*cr,dirAl=W2.dir===0?Math.abs(al):al*W2.dir;
       let broke=0;if(since>0){const front=since*7.5;broke=dirAl>=0?smooth(front,front-6,dirAl):smooth(front*.35,front*.35-6,-dirAl)}
       const age=Math.max(0,since-(Math.max(0,dirAl)/7.5)),hh=lerp(H,H*.42*Math.exp(-age*.08),broke)*smooth(-4,22,o),wd=8+H*4+broke*10;
@@ -5386,23 +5415,23 @@ function envSky(){const U=skyMat.uniforms;if(!U.uCl)return;const n=ENV.night,rn=
   U.uGlow.value.setRGB(1,.9,.7).lerp(new THREE.Color(.14,.16,.22),n).multiplyScalar(1-ENV.cl*.6);U.uDisc.value.setRGB(1,.95,.85).lerp(new THREE.Color(.55,.6,.7),n).multiplyScalar(1-ENV.cl*.85);U.uStar.value=n*(1-ENV.cl*.85)*(1-rn)}
 /* ---------- weather: a front comes through every few hours ---------- */
 function envWeather(dtH){ENV.wxT-=dtH;if(ENV.wxT<=0){const r=Math.random(),w=ENV.wx;ENV.wx=w==='sun'?(r<.35?'cloud':'sun'):w==='cloud'?(r<.35?'rain':r<.75?'sun':'cloud'):(r<.55?'cloud':'rain');ENV.wxT=rnd(1.5,4)}}
-function envSmooth(dt){const T=ENV_WX[ENV.wx]||ENV_WX.sun,k=1-Math.exp(-dt/14);ENV.cl=lerp(ENV.cl,T.cl,k);ENV.rain=lerp(ENV.rain,T.rain,k*(T.rain>ENV.rain?.8:1.4));if(ENV.rain<.01)ENV.rain=0}
+function envSmooth(dt){const T=ENV_WX[ENV.wx]||ENV_WX.sun,k=1-Math.exp(-dt/14);ENV.cl=lerp(ENV.cl,T.cl,k);ENV.rain=lerp(ENV.rain,T.rain,k*(T.rain>ENV.rain?.8:1.4));if(ENV.rain<.01&&!T.rain)ENV.rain=0}
 function envSave(){save.story=Object.assign(save.story||{},{tod:+ENV.tod.toFixed(2),wx:ENV.wx});persist()}
 function envLoad(){const sv=save.story||{};ENV.tod=sv.tod!=null?sv.tod:7;ENV.wx=sv.wx||'sun';const T=ENV_WX[ENV.wx]||ENV_WX.sun;ENV.cl=T.cl;ENV.rain=T.rain;ENV.wxT=rnd(1,3);ENV.envT=99}
 /* ---------- rain: streaks around the camera, kept out of the van ---------- */
 function envRainObj(){if(ENV.rainObj)return ENV.rainObj;const N=2600,P=new Float32Array(N*6),seed=new Float32Array(N*3);for(let i=0;i<N;i++){seed[i*3]=Math.random()*60;seed[i*3+1]=Math.random()*26;seed[i*3+2]=Math.random()*60}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#c9d4dc',transparent:true,opacity:.4,depthWrite:false,fog:false}));m.frustumCulled=false;m.userData={seed,N,fall:0};m.renderOrder=6;ENV.rainObj=m;return m}
 function envRainTick(dt,scn,cam,van){const k=ENV.rain;const m=envRainObj();if(k<.02){m.visible=false;return}if(m.parent!==scn){m.parent&&m.parent.remove(m);scn.add(m)}m.visible=true;
-  const U=m.userData,P=m.geometry.attributes.position.array,n=Math.floor(U.N*clamp(k,0,1));U.fall+=dt*15;const cx=cam.x,cy=cam.y,cz=cam.z,len=.55,wx=.12;
+  const U=m.userData,P=m.geometry.attributes.position.array,n=Math.floor(U.N*clamp(k,0,1));const sw=ENV.storm||0,len=.55+.2*sw,wx=.12+.34*sw,fv=dt*(15+7*sw);U.fall+=fv;U.dx=(U.dx||0)+(sw?fv*wx/len:0);const cx=cam.x,cy=cam.y,cz=cam.z;
   let vs=0,vc=0,vx=0,vz=0,vy=0;if(van){vs=Math.sin(van.yaw);vc=Math.cos(van.yaw);vx=van.x;vz=van.z;vy=van.y}
   m.material.opacity=.22+.25*k*(1-ENV.night*.5);m.material.color.copy(ENV.fog).lerp(new THREE.Color('#ffffff'),.5);
   for(let i=0;i<U.N;i++){const j=i*6;if(i>=n){P[j+1]=P[j+4]=-9999;continue}
-    const x=cx+(((U.seed[i*3]-cx)%60)+60)%60-30,z=cz+(((U.seed[i*3+2]-cz)%60)+60)%60-30,y=cy+((((U.seed[i*3+1]-U.fall)%26)+26)%26)-13;
+    const x=cx+(((U.seed[i*3]-U.dx-cx)%60)+60)%60-30,z=cz+(((U.seed[i*3+2]-cz)%60)+60)%60-30,y=cy+((((U.seed[i*3+1]-U.fall)%26)+26)%26)-13;
     if(van){const dx=x-vx,dz=z-vz,lx=dx*vc-dz*vs,lz=dx*vs+dz*vc;if(Math.abs(lx)<1.08&&Math.abs(lz)<2.6&&y<vy+2.15){P[j+1]=P[j+4]=-9999;continue}}
     P[j]=x;P[j+1]=y;P[j+2]=z;P[j+3]=x-wx;P[j+4]=y-len;P[j+5]=z}
   m.geometry.attributes.position.needsUpdate=true}
 /* ---------- rain and wiper sounds ---------- */
-function envAudio(){if(!AC)return;const want=ENV.rain>.03&&(G.mode==='story'||G.story);if(!ENV.audio&&want){try{const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+function envAudio(){if(!AC)return;const want=ENV.rain>.03&&(G.mode==='story'||G.story||ENV.solo);if(!ENV.audio&&want){try{const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
     const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=.4;const g=AC.createGain();g.gain.value=0;s.connect(f).connect(g).connect(AC.destination);s.start();ENV.audio={s,f,g}}catch(e){}}
   if(ENV.audio){const inCab=G.mode==='story'&&ST.view==='cab';ENV.audio.g.gain.value=muted||!want?0:ENV.rain*(inCab?.16:.09);ENV.audio.f.frequency.value=inCab?1300:2600}}
 /* ---------- the van at night: headlights (L), dash glow, wipers and drops on the screen ---------- */
@@ -7612,7 +7641,7 @@ const _retWipe=wipeout;wipeout=function(reason){if(TUT.on&&!TUT.done&&!G.wipeT){
 const _retCC=closeoutCrash;closeoutCrash=function(){if(TUT.on&&!TUT.done){W.cx=0;retTutRecover();return}_retCC()};
 const _retUR=updateRide;updateRide=function(dt){retTutTick(dt);_retUR(dt)};
 const _retEnd=endRide;endRide=function(complete){if(!G.endT&&!G.wipeT)retComboCash();RT.combo.n=0;_retEnd(complete)};
-const _retCR=careerRide;careerRide=function(score){RT.cpBefore=CR.cp;const before=ladderIdx();RT.rideCp=G.story&&G.story.pool?0:retRideCp(score,G.endT&&!G.wipeT&&!G.closed);CR.cp+=RT.rideCp;
+const _retCR=careerRide;careerRide=function(score){RT.cpBefore=CR.cp;const before=ladderIdx();RT.rideCp=G.story&&G.story.pool?0:retRideCp(score,G.endT&&(!G.wipeT||!!G.beachBail)&&!G.closed);CR.cp+=RT.rideCp;
   _retCR(score);const after=ladderIdx();if(after>before)setTimeout(()=>retBanner('⬆️','New rank: '+LADDER[after][0]+'!',after===LADDER.length-1?'You are the World Champ!':'Rank '+(after+1)+' of '+LADDER.length+' · new sponsors can sign you','gold'),900)};
 const _retPlace=careerPlace;careerPlace=function(place,n,what,dm){const before=ladderIdx();_retPlace(place,n,what,dm);const after=ladderIdx();if(after>before)setTimeout(()=>retBanner('⬆️','New rank: '+LADDER[after][0]+'!','Rank '+(after+1)+' of '+LADDER.length,'gold'),2200)};
 const _retPaddle=updatePaddle;updatePaddle=function(dt){retAssist();_retPaddle(dt);if(RET.ftue===1&&(RT.coachStep===20||RT.coachStep===1)&&G.phase==='ride'&&!TUT.done)retTutStart()};
@@ -7620,7 +7649,7 @@ const _retHud=updateHud;updateHud=function(){_retHud();RT.hudT-=G.dt||.016;retCo
 const _retSS=stSumStory;stSumStory=function(){_retSS.apply(this,arguments);try{retSummary()}catch(e){console.warn(e)}};
 if(RET.ftue===1){RET.ftue=save.waves>0?2:0;persist()}// refreshed halfway through the tutorial: don't leave quests and modes locked
 setTimeout(()=>{if(retIsNew())retFtueStart()},700);
-window.__retD=()=>({GH,ghostPack,ghostStart});window.__ret={tutStart:()=>retTutStart(),coachTick:()=>retCoachTick(),metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
+window.__retD=()=>({GH,ghostPack,ghostStart});window.__ret={SPOTS,tutStart:()=>retTutStart(),coachTick:()=>retCoachTick(),metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
 const _retGo=go;go=function(id){_retGo(id);if((id==='home'||!id)&&G.mode==='menu'&&RET.ftue===2&&!RET.dailyAsked){RET.dailyAsked=1;setTimeout(()=>{try{dailyCheck()}catch(e){}},700)}};
 /* ---------- daily and weekly hooks on the home screen: spot of the day, daily reward, quest streak, weekly cup ---------- */
 function retDailySpot(){const open=SPOTS.filter(s=>spotOpen(s.id));if(!open.length)return SPOTS[0];const r=seeded('sotd'+dayKey());r();return open[Math.floor(r()*open.length)]}
@@ -7947,7 +7976,7 @@ const _pfWipe=wipeout;wipeout=function(r){const was=G.wipeT;if(!was&&G.closed)re
 
 /* ---------- retry: the very same wave, straight from the drop ---------- */
 function canRetry(){return !!PF.wave&&PF.wave.spot===SP.id&&G.mode==='play'&&!RP.on&&!ROOM.on&&!CT.on&&!SP.pool&&!G.noRetry&&!G.noRecord&&TW.on!=='heat'}
-const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=false;G.beachBail=null;
+const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=beachOn();G.toBeach=0;G.beachBail=null;
   if(PF.retry){R.n++}else PF.wave={spot:SP.id,seed:W.seed,peak:W.peak,hs:W.hs,rogue:W.rogue,z:W.crestZ,px:G.px,pz:G.pz,h:G.heading,q:W.queue.slice(),setN:W.setN,setI:W.setI,n:1,best:0};
   _pfSR()};
 function retryWave(){if(!canRetry())return;const R=PF.wave;$('summary').hidden=true;$('hint').hidden=false;resetSession();G.walk=false;G.paddlingOut=false;
@@ -8147,7 +8176,7 @@ const _p4Trick=trick;trick=function(name,points,shells,detail,silent){let nm=PF.
 // the same move twice in a row keeps a combo alive but doesn't build it
 const _p4CA=retComboAdd;retComboAdd=function(name,pts){const c=RT.combo,f=famOf(name);if(c.n>0&&c.fam===f&&G.time-c.t<=COMBO_WIN){c.t=G.time;retComboHud();return}_p4CA(name,pts);if(c.n>0&&!/^(takeoff|rode it|combo)/.test(f))c.fam=f};
 const _p4SR=startRide;startRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};_p4SR()};
-const _p4JR=joinRide;joinRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=false;G.beachBail=null;PF.wave=null;_p4JR()};
+const _p4JR=joinRide;joinRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=beachOn();G.toBeach=0;G.beachBail=null;PF.wave=null;_p4JR()};
 const _p4UR=updateRide;updateRide=function(dt){if(!G.wipeT&&!G.endT){J.t+=dt;J.vs+=G.V/maxSpeed()*dt;J.fs+=(G.flow||0)*dt}_p4UR(dt)};
 const _p4MB=metaBarrel;metaBarrel=function(t){J.tubeT+=t;J.tube+=t*.6+(G.depthSum||0)*1.1;_p4MB(t)};
 
@@ -8161,7 +8190,7 @@ function judgeRide(){const mv=J.mv,n=mv.length,t=Math.max(1,J.t),p=mv.map(m=>Mat
   const diff=sat((p[0]||0)+.6*(p[1]||0)+.35*(p[2]||0)+.15*p.slice(3,8).reduce((a,b)=>a+b,0)+(n?250*sz:0)+(J.late?200:0),1700);
   const spd=clamp((J.vs/t-.45)/.45,0,1),act=clamp(n/Math.max(2,t/5),0,1),inTube=clamp(J.tubeT/t,0,1),spf=10*(.35*spd+.25*clamp(J.fs/t*1.4,0,1)+.4*Math.max(act,inTube));
   const cats=new Set(mv.map(m=>m.cat==='other'?m.n:m.cat)).size,vary=[0,2.5,5,7.2,8.8,9.6,10][Math.min(cats,6)];
-  const ex=n?clamp(mv.reduce((s,m)=>s+[0,3.5,7.8,10][m.g],0)/n-(G.wipeT&&!G.closed?3:0),0,10)*clamp(.55+n*.15,0,1):0;
+  const ex=n?clamp(mv.reduce((s,m)=>s+[0,3.5,7.8,10][m.g],0)/n-(G.wipeT&&!G.closed&&!G.beachBail?3:0),0,10)*clamp(.55+n*.15,0,1):0;
   let w=CRIT.map(c=>c[1]);if(KD().soft)w=w.map((v,i)=>i===2?0:v/.8);// a soft roller can't barrel, so nobody is marked down for it
   const r=panel([diff,spf*(n?1:.4),sat(J.tube,3.2),vary,ex],w,G.rideAt);r.soft=!!KD().soft;return J.res=r}
 const fmt10=v=>(+v||0).toFixed(2);
@@ -9847,9 +9876,79 @@ function artTownTrees(SC){const L=ART.yard,r=seeded('avenue');
 {const _t=stBuildTown;stBuildTown=function(SC){ART.yard=[];_t(SC);try{artTownTrees(SC)}catch(e){console.error('town trees',e)}};
  const _l=lushPlantTick;lushPlantTick=function(dt){if(ART.town&&(ART.tt=(ART.tt||0)-dt)<0){ART.tt=.4;const c=camera.position;for(const m of ART.town){const d=Math.hypot(m.userData.c[0]-c.x,m.userData.c[1]-c.z);m.visible=d<900;m.castShadow=d<260}}_l(dt)}}
 /*/ART-JS*/
+/*DEER-JS*/
+/* ================= Reindeer =================
+   Small herds that wander the Christmas snow zone together: they stroll, dig for food and look around, and trot off when a
+   vehicle gets close. Each herd follows a leader with a red scarf, a gold bell and lights in the antlers. Only the ones near
+   the player move and draw. */
+const DEER={list:[],herds:[],im:null,R:320};
+function deerGeo(lead){const L=[],B='#8a6446',B2='#6f4e36',C='#e6dccb',D='#30261f',A='#b89a74',HD=3;
+  const sph=(rx,ry,rz,c,x,y,z,tilt,leg,s)=>{const g=new THREE.SphereGeometry(1,s||10,s?6:7);g.scale(rx,ry,rz);fpart(L,g,c,x,y,z,tilt||0,0,0,leg)};
+  const rod=(a,b,r0,r1,c,leg)=>{const p=new THREE.Vector3(...a),v=new THREE.Vector3(...b).sub(p),h=v.length(),g=new THREE.CylinderGeometry(r1,r0,h,6,1);g.translate(0,h/2,0);
+    const m=new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize())).setPosition(p);L.push({g,c,m,leg})};
+  // body: deep chest, tucked belly, pale rump and tail
+  sph(.31,.36,.62,B,0,1.06,-.05);sph(.29,.36,.36,B2,0,1.08,.36);sph(.27,.32,.34,B,0,1.1,-.42);sph(.2,.22,.12,C,0,1.1,-.7);sph(.06,.12,.07,C,0,1.2,-.78,.5);sph(.23,.2,.45,C,0,.88,-.02);
+  // legs: thigh, shin, pale sock and a wide dark hoof
+  for(const [x,z,l] of [[-.17,.4,1],[.17,.4,-1],[-.17,-.46,-1],[.17,-.46,1]]){rod([x,1.0,z],[x,.52,z+(z<0?-.07:0)],.13,.06,B2,l);rod([x,.54,z+(z<0?-.07:0)],[x,.09,z],.055,.042,D,l);sph(.052,.06,.052,C,x,.17,z,0,l,6);sph(.075,.055,.1,D,x,.045,z+.03,0,l,6)}
+  // neck with a shaggy pale mane, head, muzzle, ears, eyes
+  rod([0,1.12,.5],[0,1.56,.84],.2,.13,C,HD);sph(.13,.25,.13,C,0,1.2,.72,-.5,HD);sph(.13,.14,.2,B,0,1.64,.94,.3,HD);sph(.09,.09,.17,B2,0,1.56,1.13,.35,HD);sph(.07,.055,.05,D,0,1.53,1.28,.2,HD,6);
+  for(const s of [-1,1]){sph(.035,.05,.13,B,s*.17,1.7,.83,0,HD,6);sph(.022,.028,.028,'#0c0a09',s*.115,1.67,1.02,0,HD,6);
+    // antlers: a main beam sweeping back and up, then forward, with tines
+    const P=[[s*.07,1.75,.88],[s*.2,1.98,.68],[s*.36,2.26,.62],[s*.36,2.52,.8]];for(let i=0;i<3;i++)rod(P[i],P[i+1],.034-i*.006,.028-i*.007,A,HD);
+    const T=[[P[0],[s*.08,1.93,1.1]],[P[1],[s*.24,2.14,.92]],[P[2],[s*.24,2.5,.5]],[P[2],[s*.52,2.46,.54]],[[s*.36,2.4,.71],[s*.5,2.58,.82]]];for(const [a,b] of T)rod(a,b,.022,.009,A,HD);
+    if(lead)[[P[1],'#ff5a48'],[T[1][1],'#ffd24a'],[P[2],'#58e06a'],[T[3][1],'#5ab8ff'],[P[3],'#ffd24a'],[T[2][1],'#ff5a48'],[T[0][1],'#5ab8ff']].forEach(([p,c])=>{const g=new THREE.SphereGeometry(.042,6,5),m=new THREE.Matrix4().setPosition(...p);L.push({g,c,m,leg:4})})}
+  if(lead){const g=new THREE.TorusGeometry(.185,.055,6,12);fpart(L,g,'#c81f2c',0,1.32,.66,-.95,0,0,HD);fpart(L,fbox(.1,.34,.04),'#c81f2c',.13,1.14,.86,-.12,0,.12,HD);fpart(L,fbox(.105,.05,.045),'#ffffff',.147,1.0,.876,-.12,0,.12,HD);sph(.055,.06,.055,'#ffc53a',0,1.16,.9,0,HD,8)}
+  return fillMerge(L)}
+function deerMat(){if(DEER.mat)return DEER.mat;const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92});m.customProgramCacheKey=()=>'deer';
+  // aAnim: stride phase, stride size, how far the head is down. Parts marked 3 turn with the neck; 4 also glow.
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aLeg;attribute vec3 aAnim;varying float vLit;').replace('#include <begin_vertex>',`#include <begin_vertex>
+      vLit=aLeg>3.5?1.:0.;
+      if(aLeg>2.5){float a=aAnim.z*1.75+sin(aAnim.x*2.)*.05*aAnim.y,c=cos(a),s=sin(a);vec2 p=transformed.yz-vec2(1.16,.5);transformed.yz=vec2(1.16,.5)+vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+      else if(aLeg!=0.){float w=sin(aAnim.x)*aLeg*aAnim.y,k=max(0.,1.-position.y);transformed.z+=w*k*.42;transformed.y+=max(0.,cos(aAnim.x)*aLeg)*aAnim.y*k*.13;}
+      else transformed.y+=abs(sin(aAnim.x))*.03*aAnim.y;`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLit;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vLit*1.6;')};return DEER.mat=m}
+function deerOK(x,z){if(isleZ(x,z).snow<.75)return false;const h=islH(x,z);if(h<3||stWaterDepth(x,z)>0)return false;if(Math.abs(islH(x+3,z)-h)>1.1||Math.abs(islH(x,z+3)-h)>1.1)return false;
+  const q=islNear(x,z);if(q&&Math.abs(q.d)<q.r.hw+5)return false;return !ISL.cps.some(cp=>islCPout(x,z,cp)<8)}
+function deerBuild(SC){const rr=seeded('reindeer');DEER.list=[];DEER.herds=[];
+  const herd=(x,z)=>{if(!deerOK(x,z)||DEER.herds.some(h=>Math.hypot(h.x-x,h.z-z)<95))return;const H={x,z,tx:x,tz:z,t:2+rr()*8},n=4+Math.floor(rr()*5),i0=DEER.list.length;
+    for(let k=0;k<n*3&&DEER.list.length-i0<n;k++){const a=rr()*TAU,r=k?3+rr()*9:0,ax=x+Math.cos(a)*r,az=z+Math.sin(a)*r;if(!deerOK(ax,az))continue;const lead=DEER.list.length===i0,calf=!lead&&rr()<.22,v=.86+rr()*.28;
+      DEER.list.push({H,lead,x:ax,z:az,ox:ax-x,oz:az-z,yaw:rr()*TAU,s:lead?1.14:calf?.62:.92+rr()*.16,ph:rr()*6,sp:0,head:0,st:'look',t:rr()*4,col:new THREE.Color(v,v*(.96+rr()*.05),v*(.92+rr()*.1))})}
+    if(DEER.list.length>i0)DEER.herds.push(H)};
+  // most herds stay where they can be seen from a road, the rest are out in the woods
+  for(const R of ISL.roads)for(let i=10;i<R.N-10;i+=6){const x=R.P[2*i],z=R.P[2*i+1];if(isleZ(x,z).snow<.75||rr()>.6)continue;const s=rr()<.5?1:-1,o=R.hw+13+rr()*22;herd(x+R.T[2*i+1]*s*o,z-R.T[2*i]*s*o)}
+  for(let k=0;k<900&&DEER.herds.length<34;k++){const th=4.3+rr()*1.25,r=1300+rr()*3800;herd(Math.cos(th)*r,Math.sin(th)*r)}
+  const mk=(lead,n)=>{const g=deerGeo(lead);g.setAttribute('aAnim',new THREE.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));const im=new THREE.InstancedMesh(g,deerMat(),n);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);
+    im.count=0;im.visible=false;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);SC.add(im);return im};
+  const n=DEER.list.length;DEER.im=n?[mk(false,n),mk(true,DEER.herds.length)]:null}
+const deerM=new THREE.Matrix4(),deerQ=new THREE.Quaternion(),deerE=new THREE.Euler(0,0,0,'YXZ'),deerS=new THREE.Vector3(),deerP=new THREE.Vector3();
+function deerTick(dt){if(!DEER.im||!ST.V)return;const V=ST.V,cam=camera.position,R2=DEER.R*DEER.R;dt=Math.min(dt,.1);
+  for(const H of DEER.herds){H.near=(H.x-cam.x)**2+(H.z-cam.z)**2<R2;if(!H.near)continue;if((H.t-=dt)<0){H.t=14+Math.random()*16;for(let k=0;k<8;k++){const a=Math.random()*TAU,r=10+Math.random()*24,x=H.x+Math.cos(a)*r,z=H.z+Math.sin(a)*r;if(deerOK(x,z)){H.tx=x;H.tz=z;break}}}}
+  const N=[0,0];
+  for(const a of DEER.list){const H=a.H;if(!H.near)continue;const dx=a.x-V.x,dz=a.z-V.z,dv=Math.hypot(dx,dz),cx=a.x-cam.x,cz=a.z-cam.z,dc=Math.hypot(cx,cz);a.t-=dt;let want=0,yaw=a.yaw,head=0;
+    const scare=dv<(Math.abs(V.v||0)>2?24:9)?1:dc<4.5?2:0;
+    if(scare&&a.st!=='run'){a.st='run';a.t=2+Math.random()*1.5;a.ry=scare===1?Math.atan2(dx,dz):Math.atan2(cx,cz);a.ry+=(Math.random()-.5)*.8}
+    if(a.st==='run'){want=scare||a.t>.8?6.2:2.5;yaw=a.ry;if(a.t<=0){a.st='look';a.t=1.5+Math.random()*2}}
+    else{const gx=H.tx+a.ox-a.x,gz=H.tz+a.oz-a.z,L=Math.hypot(gx,gz);
+      if(a.st==='walk'){if(L<1.2){a.st=Math.random()<.7?'graze':'look';a.t=3+Math.random()*6}else{want=a.lead?1.15:L>14?2:1.25;yaw=Math.atan2(gx,gz)}}
+      else{head=a.st==='graze'?1:0;if(a.t<=0){if(L>3){a.st='walk';a.t=1}else{a.st=a.st==='graze'?'look':'graze';a.t=2+Math.random()*6;if(Math.random()<.35){const r=Math.random()*TAU;a.ox=Math.cos(r)*(2+Math.random()*8);a.oz=Math.sin(r)*(2+Math.random()*8)}}}}}
+    a.sp+=(want-a.sp)*Math.min(1,dt*3);a.head+=(head-a.head)*Math.min(1,dt*2.2);
+    if(a.back)yaw=Math.atan2(H.x-a.x,H.z-a.z);// strayed too close to a road: head back to where the herd lives
+    if(a.sp>.05){let d=yaw-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*Math.min(1,dt*(a.st==='run'?5:2));const nx=a.x+Math.sin(a.yaw)*a.sp*dt,nz=a.z+Math.cos(a.yaw)*a.sp*dt;
+      // never onto a road, a car park, water or a steep bank: turn along the edge instead
+      // (the ground ahead is looked up a few times a second, not every frame)
+      if((a.chk=(a.chk||0)-dt)<=0){a.chk=a.sp>3?.12:.35;const ax=a.x+Math.sin(a.yaw)*a.sp*(a.chk+.1),az=a.z+Math.cos(a.yaw)*a.sp*(a.chk+.1);a.back=!deerOK(a.x,a.z);a.go=a.back||deerOK(ax,az)}
+      if(a.go){a.x=nx;a.z=nz;a.y=null}else{a.chk=0;a.sp*=.6;if(a.st==='run')a.ry+=1.1;else{a.st='look';a.t=2+Math.random()*2;a.ox=a.x-H.tx;a.oz=a.z-H.tz}}
+      a.ph+=dt*a.sp*(a.sp>3?2.1:3.6)/a.s}
+    const k=a.lead?1:0,im=DEER.im[k],i=N[k]++;
+    // height and lean only change while it moves: front and back feet, no more
+    if(a.y==null){const fx=Math.sin(a.yaw)*.5,fz=Math.cos(a.yaw)*.5,b=islH(a.x-fx,a.z-fz),f=islH(a.x+fx,a.z+fz);a.y=(b+f)/2;a.pit=Math.atan2(b-f,1)}
+    deerE.set(a.pit*.8,a.yaw,0);deerM.compose(deerP.set(a.x,a.y-.03,a.z),deerQ.setFromEuler(deerE),deerS.setScalar(a.s));im.setMatrixAt(i,deerM);im.setColorAt(i,a.col);im.geometry.attributes.aAnim.setXYZ(i,a.ph,Math.min(1.25,a.sp*.75),a.head)}
+  DEER.im.forEach((im,k)=>{im.count=N[k];im.visible=N[k]>0;if(N[k]){im.instanceMatrix.needsUpdate=im.instanceColor.needsUpdate=im.geometry.attributes.aAnim.needsUpdate=true}})}
+{const _b=stBuildFauna,_t=stFaunaTick;stBuildFauna=function(SC){_b(SC);try{deerBuild(SC)}catch(e){DEER.im=null;console.error('reindeer',e)}};stFaunaTick=function(dt){_t(dt);deerTick(dt)}}
+/*/DEER-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,waveMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 /*SURV-JS*/
-/* ---------- big-wave survival: 6 ft, then 12, 20, 30, 40 and 60. Ride a wave to its closeout to move up; one wipeout ends the run ---------- */
+/* ---------- big-wave survival: 6 ft, then 12, 20, 30, 40 and 60. Ride a wave to the beach to move up; one wipeout ends the run ---------- */
 const SV_STEPS=[{ft:6,spot:'uluwatu'},{ft:12,spot:'cloudbreak'},{ft:20,spot:'mavericks'},{ft:30,spot:'jaws'},{ft:40,spot:'jaws'},{ft:60,spot:'nazare'}];
 const SV={on:false,over:false,waves:0,score:0,back:null,me:null,top:null,mates:null,board:'world',at:0,msg:null,run:0};
 const svStep=()=>SV_STEPS[Math.min(SV.waves,SV_STEPS.length-1)];// past 60 ft the 60s just keep coming
@@ -9864,7 +9963,7 @@ function svStart(){if(G.mode==='play')return;
   if(RET.ftue===1){toast('🌊','Catch your first wave first','Then come back for survival');return}
   const tw=RET.twist,was=save.spot;SV.on=false;RET.twist='free';chooseSpot(SV_STEPS[0].spot,true);try{startGame()}finally{RET.twist=tw;save.spot=was;persist()}
   Object.assign(SV,{on:true,over:false,waves:0,score:0,back:was,msg:null,run:SV.run+1});G.noRetry=true;svApply();W.queue=[];W.state='idle';W.timer=2.5;svHud();
-  setTimeout(()=>{if(SV.on)retBanner('🌊','Survival: '+svStep().ft+' ft','Ride it to the closeout to move up. One wipeout ends the run','gold')},600)}
+  setTimeout(()=>{if(SV.on)retBanner('🌊','Survival: '+svStep().ft+' ft','Ride it to the beach to move up. One wipeout ends the run','gold')},600)}
 const _svSpawn=spawnWave;spawnWave=function(rq){if(SV.on&&(G.mode!=='play'||ROOM.on||G.story))SV.on=false;if(!SV.on||rq){W.sv=false;return _svSpawn.apply(this,arguments)}
   W.queue=[{peak:ZONE.x+rnd(-10,10)-SP.dir*6,hs:1}];W.setN=1;W.setI=0;_svSpawn.call(this);W.rogue=false;W.sv=true;$('waveTag').textContent='Survival · '+svStep().ft+' ft'};
 const _svReset=resetSession;resetSession=function(){if(SV.over&&G.mode==='play'){showMenus();metaTab='surv';refreshMeta();return}
@@ -9879,10 +9978,11 @@ function svFinish(title,complete){const run={waves:SV.waves,ft:SV.waves?SV_STEPS
 const _svSum=stSumStory;stSumStory=function(){_svSum.apply(this,arguments);if(!SV.msg)return;$('sumTitle').textContent=SV.msg[0];$('sumReason').textContent=SV.msg[1];SV.msg=null;const b=$('sumNext');if(!b.dataset.t)b.dataset.t='Next wave';b.textContent=SV.over?'See the board':'Paddle for '+svStep().ft+' ft'};
 const _svMenus=showMenus;showMenus=function(){if(SV.on&&SV.waves)svFinish('Run over');const back=SV.back;SV.on=SV.over=false;SV.back=null;SV.msg=null;if(back)G.noRetry=false;svHud();$('sumNext').textContent=$('sumNext').dataset.t||'Next wave';
   const r=_svMenus.apply(this,arguments);if(back){applySpot(SPOTS.find(z=>z.id===back)||SPOTS[0]);drawSpotCard();refreshHome()}return r};
+window.__sv={SV,svStart};
 async function svFetch(force){if(!force&&Date.now()-SV.at<45000)return;SV.at=Date.now();try{const a=[rpc('surf_survival_top',{p_limit:20})];if(NET.token)a.push(rpc('surf_survival_me',{p_token:NET.token}),rpc('surf_survival_friends',{p_token:NET.token}));const [t,m,f]=await Promise.all(a);SV.top=t||[];if(m)SV.me=m;SV.mates=f||[]}catch(e){SV.top=SV.top||[]}if(metaTab==='surv'&&!$('home').hidden)refreshMeta()}
 function svPage(p){p.innerHTML='';document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.remove('on'));
   const bk=retEl('button','btn ghost svBack','‹ Back');bk.type='button';bk.addEventListener('click',()=>{metaTab='today';refreshMeta()});p.appendChild(bk);
-  const hd=retEl('div','streak');hd.append(retEl('span','fl','🌊'),retEl('b',null,'Big-wave survival'),retEl('small',null,'Ride each wave to its closeout and the next one is bigger. One wipeout ends your run. Missing a wave costs nothing.'));p.appendChild(hd);
+  const hd=retEl('div','streak');hd.append(retEl('span','fl','🌊'),retEl('b',null,'Big-wave survival'),retEl('small',null,'Ride each wave to the beach and the next one is bigger. One wipeout ends your run. Missing a wave costs nothing.'));p.appendChild(hd);
   const B=svBest(),lad=retEl('div','svLad');SV_STEPS.forEach((s,i)=>lad.appendChild(retEl('span',i<B.waves?'ok':'',s.ft+' ft')));p.appendChild(lad);
   const go=retEl('button','btn gold svGo','Start a run');go.type='button';go.addEventListener('click',svStart);p.appendChild(go);
   p.appendChild(retEl('div','lbl',B.waves?'Your best: '+svWaves(B.waves)+', '+B.ft+' ft, '+B.score.toLocaleString()+' points'+(SV.me&&SV.me.rank?' · #'+SV.me.rank+' of '+SV.me.of:''):'No runs yet'));
@@ -10395,10 +10495,229 @@ const _cdPanel=renderSpotPanel;renderSpotPanel=function(){_cdPanel.apply(this,ar
   p.querySelectorAll('.rpGrid>div').forEach((d,i)=>d.insertBefore(retEl('i',null,['💨','⏱️','🌙','🌡️'][i]||''),d.firstChild));{const seen=new Set();p.querySelectorAll('.facts span').forEach(f=>{const t=f.textContent.toLowerCase();if(seen.has(t))f.remove();else seen.add(t)})}p.scrollTop=0;spStrip()};
 const _cdAu=auMap;auMap=function(){_cdAu.apply(this,arguments);spStrip()};
 /*/CARDS-JS*/
+/*WX-JS*/
+/* ================= Weather: clear, cloudy, rain and storms =================
+   Solo surfs: O cycles it, or pick it in the Sky pop-up. Story mode already has fronts rolling through; storms are now part of them.
+   A storm brings dark rolling cloud, slanting rain, wind, lightning with thunder behind it, and a swell that builds over a few waves.
+   Wave shape, water look and speed rules are untouched: the swell only uses setWaveSize, the same knob the daily wave and survival use.
+   Lightning is one soft swell and fade every 8 to 18 seconds, never a flicker, and can be switched off. */
+ENV_WX.storm={cl:1,rain:1,storm:1,name:'Storm',ico:'⛈️'};ENV.storm=ENV.storm||0;ENV.solo=false;
+const WX_LIST=[['sun','☀️','Clear'],['cloud','⛅','Cloudy'],['rain','🌧️','Rain'],['storm','⛈️','Storm']];
+const WX={cur:null,auto:false,autoT:0,k:0,scaled:false,rain:0,storm:0,fade:null,noEnv:false,flashOn:save.flash!==false,fl:0,flT:9,flA:0,flD:0,gust:0,base:null,bolt:null,rings:null,wind:null,rush:0};
+const wxLive=()=>!!WX.cur&&G.mode==='play'&&!G.story;
+const wxNow=()=>todStory()?ENV.wx:(WX.cur||'sun');
+
+/* ---------- storm sky: a heavy, slowly rolling cloud deck with a paler strip under it out at sea; both skies (surf and story) share these ---------- */
+const WXU={uStorm:{value:0},uFlash:{value:new THREE.Vector4(0,.2,-1,0)}};
+const WX_SKY=`uniform float uStorm;uniform vec4 uFlash;
+  float wxH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
+  float wxN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wxH(i),wxH(i+vec2(1,0)),f.x),mix(wxH(i+vec2(0,1)),wxH(i+vec2(1,1)),f.x),f.y);}
+  float wxF(vec2 p){float v=0.,a=.52;for(int i=0;i<4;i++){v+=a*wxN(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.48;}return v;}
+  vec3 wxSky(vec3 c,vec3 d){float y=max(d.y,0.);vec2 q=d.xz/(d.y+.38)*2.3;float t=uTime*.018;
+    vec2 w=vec2(wxN(q*.7+vec2(t,3.)),wxN(q*.7+vec2(8.,-t)))*1.7;float f=wxF(q+w+vec2(t*1.6,0.)),g=wxF(q+w+vec2(t*1.6+.16,.12));
+    float lit=clamp(.5+(g-f)*4.2,0.,1.),deep=smoothstep(.28,.68,f);
+    vec3 dark=uHor*vec3(.16,.19,.24),pale=uHor*vec3(.74,.80,.88);vec3 k=mix(pale,dark,.35+.65*deep);k=mix(k*.6,k*1.35,lit);
+    float edge=.05+.05*wxN(vec2(atan(d.x,d.z)*5.,t));k=mix(uHor*1.02,k,smoothstep(edge-.045,edge+.10,y));
+    float a=max(dot(d,normalize(uFlash.xyz)),0.);k+=vec3(.62,.70,.95)*uFlash.w*(pow(a,14.)*.75+pow(a,3.)*.16)*(.35+.9*f);
+    return mix(c,k,uStorm);}
+`;
+Object.assign(skyMat.uniforms,WXU);Object.assign(LUSH.skyMat.uniforms,WXU);
+{const m=skyMat,a='if(d.y<0.)c=uEnv>.5';if(m.fragmentShader.includes(a)){m.fragmentShader=m.fragmentShader.replace('void main(){',WX_SKY+' void main(){').replace(a,'if(uStorm>0.&&d.y>=0.)c=wxSky(c,d);\n  '+a);m.needsUpdate=true}else console.warn('storm sky: surf sky changed')}
+{const m=LUSH.skyMat,a='c=mix(uFogC,c,';if(m.fragmentShader.includes(a)){m.fragmentShader=m.fragmentShader.replace('void main(){',WX_SKY+' void main(){').replace(a,'if(uStorm>0.&&d.y>=0.)c=wxSky(c,d);\n   '+a);m.needsUpdate=true}else console.warn('storm sky: story sky changed')}
+
+/* ---------- storm light: everything the rain already does, then darker and a little greener ---------- */
+const wxTint=new THREE.Color('#33454c');
+const _wxCompute=envCompute;envCompute=function(){_wxCompute();const s=ENV.storm;if(!(s>0))return;
+  for(const c of [ENV.sky,ENV.hor,ENV.fog])c.multiplyScalar(1-.42*s).lerp(wxTint,.18*s*(1-ENV.night));ENV.sunI*=1-.35*s;ENV.hemiI*=1-.12*s;ENV.light*=1-.2*s};
+const _wxEnvSky=envSky;envSky=function(){_wxEnvSky();WXU.uStorm.value=ENV.storm*.96};
+const _wxRestore=envSurfRestore;envSurfRestore=function(){_wxRestore();WXU.uStorm.value=0;WXU.uFlash.value.w=0};
+const _wxBuildEnv=buildEnv;buildEnv=function(){if(!WX.noEnv)_wxBuildEnv()};
+
+/* ---------- story mode: storms grow out of rain and blow back into it ---------- */
+envWeather=function(dtH){ENV.wxT-=dtH;if(ENV.wxT>0)return;const r=Math.random(),w=ENV.wx;
+  ENV.wx=w==='sun'?(r<.35?'cloud':'sun'):w==='cloud'?(r<.4?'rain':r<.75?'sun':'cloud'):w==='rain'?(r<.35?'storm':r<.75?'cloud':'rain'):(r<.7?'rain':'cloud');ENV.wxT=ENV.wx==='storm'?rnd(2,3.5):rnd(1.5,4);
+  if(ENV.wx==='storm'&&G.mode==='story'&&isleDry()>.5)toast('⛈️','A storm is rolling in','The swell is building at every beach')};
+const _wxSmooth=envSmooth;envSmooth=function(dt){const s=dt*(WX.rush>0?5:1);WX.rush=Math.max(0,WX.rush-dt);_wxSmooth(s);ENV.storm=lerp(ENV.storm,ENV.wx==='storm'?1:0,1-Math.exp(-s/12));if(ENV.storm<.01&&ENV.wx!=='storm')ENV.storm=0};
+const _wxLoad=envLoad;envLoad=function(){_wxLoad.apply(this,arguments);ENV.storm=ENV.wx==='storm'?1:0};
+const _wxLeave=stLeave;stLeave=function(){wxOff();ENV.storm=0;return _wxLeave.apply(this,arguments)};
+const _wxStory=envStoryTick;envStoryTick=function(dt){_wxStory(dt);if(!ST.scene)return;const d=isleDry(),s=ENV.storm;WXU.uStorm.value=s*.96*(.35+.65*d);if(G.paused)return;
+  wxLightning(dt,ST.scene,s*d);const f=WX.fl;if(f>0&&ST.hemi)ST.hemi.intensity+=.45*f;wxWind(s*d*(ST.view==='cab'?.5:1));wxRings(dt,ST.scene,0);
+  if(s>.3&&ISLE.w.snow>.4&&(ST.frame%15)===0){const el=$('stClock');if(el)el.textContent=el.textContent.replace('⛈️','🌨️').replace('Storm','Blizzard')}};
+
+/* ---------- solo surfs: the sky fades from one weather to the next over a few seconds ---------- */
+const wxCols=()=>[COL.sky,COL.horizon,COL.fog,COL.sun,COL.deep,COL.body,COL.glass,COL.foam,scene.fog.color,sunLight.color,hemi.color,skyMat.uniforms.uCl.value,skyMat.uniforms.uGlow.value,skyMat.uniforms.uDisc.value];
+function wxSnap(){const a=[];for(const c of wxCols())a.push(c.r,c.g,c.b);a.push(SUN_DIR.x,SUN_DIR.y,SUN_DIR.z,scene.fog.near,scene.fog.far,sunLight.intensity,hemi.intensity,skyMat.uniforms.uCloud.value,skyMat.uniforms.uStar.value,WXU.uStorm.value);return a}
+function wxPut(A,B,t){let i=0;const v=()=>{const x=A[i]+(B[i]-A[i])*t;i++;return x};for(const c of wxCols()){c.r=v();c.g=v();c.b=v()}SUN_DIR.set(v(),v(),v()).normalize();scene.fog.near=v();scene.fog.far=v();sunLight.intensity=v();hemi.intensity=v();skyMat.uniforms.uCloud.value=v();skyMat.uniforms.uStar.value=v();WXU.uStorm.value=v();WX.base=[hemi.intensity,COL.sky.clone(),COL.horizon.clone()]}
+// work out the finished look (borrowing the island's sky, then handing its clock and weather back)
+todSolo=function(){const live=wxLive(),h=TOD.h!=null?TOD.h:TW.on==='night'?21.6:null;WX.fade=null;WX.base=null;envSurfRestore();todPalette();
+  if(!live&&h==null){ENV.night=0;buildEnv();return}
+  const T=ENV_WX[live?WX.cur:'sun'],k={tod:ENV.tod,wx:ENV.wx,cl:ENV.cl,rain:ENV.rain,storm:ENV.storm};
+  Object.assign(ENV,{tod:h==null?11:h,wx:live?WX.cur:'sun',cl:T.cl,rain:T.rain,storm:T.storm||0});try{envSurfApply()}finally{Object.assign(ENV,k)}wxHold()};
+// storm water is darker, and the air stays clear enough to see the next set coming
+function wxDeep(s){if(!s)return;for(const c of [COL.deep,COL.body,COL.glass])c.multiplyScalar(1-.2*s);scene.fog.near*=1+1.1*s;scene.fog.far*=1+.6*s}
+const _wxApply=envSurfApply;envSurfApply=function(){_wxApply();wxDeep(ENV.storm);WX.base=null};
+function wxHold(){WX.base=[hemi.intensity,COL.sky.clone(),COL.horizon.clone()]}
+function wxFade(calc){wxUnflash();const A=wxSnap();WX.noEnv=true;try{calc()}finally{WX.noEnv=false}const B=wxSnap();wxPut(A,B,0);WX.fade={A,B,t:0,n:0}}
+function wxFadeTick(dt){const F=WX.fade;if(!F)return;F.t=Math.min(1,F.t+dt/4.5);wxPut(F.A,F.B,F.t*F.t*(3-2*F.t));const n=Math.floor(F.t*3);if(n>F.n){F.n=n;buildEnv()}if(F.t>=1)WX.fade=null}
+
+/* ---------- storm swell: only in free surfs, only between waves, a step bigger each time ---------- */
+const wxSizeOk=()=>G.mode==='play'&&!ROOM.on&&!CT.on&&!SV.on&&!DW.on&&!SP.pool&&!TUT.on&&!RP.on&&RET.ftue!==1;
+const wxStormOn=()=>G.story?ENV.wx==='storm'&&!ISLE.w.desert&&!ISLE.w.ember:WX.cur==='storm';
+const wxStormFt=m=>Math.max(m,Math.min(35,m*1.6+4)),wxFtMax=10*Math.pow(18/8.6,1/.62);// wxFtMax: spots top out at this height, storms included
+function wxSize(k){WX.k=k;const m=SP.report.mid,c=CAMS;if(k>0){setWaveSize(Math.min(wxFtMax,lerp(m,wxStormFt(m),k)));WX.scaled=true}else if(WX.scaled){setWaveSize(Math.min(m,wxFtMax));WX.scaled=false}
+  const r=CAMS/c;scene.fog.near*=r;scene.fog.far*=r;if(WX.fade)for(const A of [WX.fade.A,WX.fade.B]){A[45]*=r;A[46]*=r}}// the haze sits further back on a bigger wave, as it does at any big spot
+const _wxSpawn=spawnWave;spawnWave=function(rq){if(!rq&&G.mode==='play'){const on=wxSizeOk()&&wxStormOn();
+    if(wxSizeOk()&&(on?WX.k<1:WX.k>0))wxSize(clamp(WX.k+(on?.34:-.5),0,1));else if(!wxSizeOk()&&WX.scaled&&!RP.on&&!SV.on&&!DW.on)wxSize(0)}
+  return _wxSpawn.apply(this,arguments)};
+const _wxSpot=applySpot;applySpot=function(sp){const k=WX.k;WX.k=0;WX.scaled=false;WX.fade=null;WX.base=null;const r=_wxSpot.apply(this,arguments);if(wxLive()){todSolo();if(wxSizeOk()&&k>0)wxSize(k)}return r};
+const _wxStart=startGame;startGame=function(){if(WX.scaled)wxSize(0);const r=_wxStart.apply(this,arguments);WX.flT=rnd(5,9);WX.autoT=rnd(60,110);
+  if(wxLive())todSolo();if(wxSizeOk()&&wxStormOn()){wxSize(1);wxSwell()}todDraw();return r};
+const _wxMenus=showMenus;showMenus=function(){const r=_wxMenus.apply(this,arguments);if(G.mode==='menu'){wxOff();if(WX.scaled)wxSize(0);if(WX.cur)todSolo()}return r};
+function wxSwell(){const m=SP.report.mid;setTimeout(()=>{if(G.mode==='play'&&wxStormOn()&&wxSizeOk())retBanner('⛈️','Storm swell','Waves building to about '+Math.round(wxStormFt(m))+' ft','gold')},1500)}
+
+/* ---------- choosing it ---------- */
+function wxSet(w,quiet){const N=WX_LIST.find(q=>q[0]===w);if(!N)return;
+  if(todStory()){if(ENV.wx===w)return;ENV.wx=w;ENV.wxT=rnd(2.5,4);if(G.story)wxFade(()=>{const T=ENV_WX[w];ENV.cl=T.cl;ENV.rain=T.rain;ENV.storm=T.storm||0;envSurfRestore();todPalette();envSurfApply()});else WX.rush=12;envSave()}
+  else{const c=w==='sun'?null:w;if(WX.cur===c)return;WX.cur=c;if(G.mode==='play')wxFade(todSolo)}
+  const lv=wxStormOn()&&wxSizeOk()&&G.mode==='play';if(lv){WX.flT=rnd(5,8);wxSwell()}
+  if(!quiet&&!lv)toast(N[1],N[2],ROOM.on&&w==='storm'?'In a room the storm is your own view. The waves stay the same for everyone':'Press O for the next weather');todDraw()}
+function wxCycle(){const i=WX_LIST.findIndex(q=>q[0]===wxNow());wxSet(WX_LIST[(i+1)%WX_LIST.length][0])}
+const _wxCtl=todControls;todControls=function(){const w=_wxCtl(),r=danEl('div','todRow wxRow'),f=danEl('div','wxFoot');
+  for(const [k,i,n] of WX_LIST){const b=danEl('button');b.append(danEl('span',null,i),n);b.dataset.wx=k;b.onclick=()=>{wxSet(k,true);b.blur()};r.appendChild(b)}
+  const box=(t,c,fn)=>{const l=danEl('label',c),x=danEl('input');x.type='checkbox';x.onchange=()=>{fn(x.checked);x.blur()};l.append(x,t);f.appendChild(l)};
+  box('Weather changes by itself','wxAuto',v=>{WX.auto=v;WX.autoT=rnd(40,80)});box('Lightning flashes','wxFlash',v=>{WX.flashOn=v;save.flash=v;persist();if(!v)wxUnflash()});
+  w.append(r,f);return w};
+const _wxDraw=todDraw;todDraw=function(){_wxDraw();const c=wxNow(),b=$('todBtn');if(b&&c!=='sun'){const t=ENV_WX[c].ico,x=b.querySelector('.ti');if(x.textContent!==t)x.textContent=t}
+  for(const q of document.querySelectorAll('.wxRow button'))q.setAttribute('aria-pressed',q.dataset.wx===c);
+  for(const w of document.querySelectorAll('.wxFoot')){const a=w.querySelector('.wxAuto');a.hidden=todStory();a.querySelector('input').checked=WX.auto;w.querySelector('.wxFlash input').checked=WX.flashOn}};
+{const b=$('todBtn');b.title='Time of day (N) and weather (O)';b.setAttribute('aria-label','Change the time of day and the weather');b.querySelector('.tl').textContent='Sky';
+  $('stHelp').insertAdjacentHTML('beforeend',' <kbd>O</kbd>weather');const cp=[...document.querySelectorAll('#controls .ctl p')].find(x=>/Day \/ night/.test(x.textContent));if(cp)cp.insertAdjacentHTML('beforeend',' · <span class="kbd">O</span> Weather')}
+const _wxOpen=todOpen;todOpen=function(at){_wxOpen(at);const p=$('todPop');if(!p)return;p.firstChild.innerHTML='<b>Sky and weather</b> <span style="opacity:.8;font-size:12.5px;font-weight:700"><kbd>N</kbd> time <kbd>O</kbd> weather</span>'};
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')||e.key.toLowerCase()!=='o')return;
+  if(!(G.mode==='play'||G.mode==='story')||G.paused||RP.on||!$('stIntro').hidden)return;wxCycle()});
+
+/* ---------- lightning: one jagged bolt far out to sea, a soft glow in the cloud, thunder a moment later ---------- */
+function wxBolt(){if(WX.bolt)return WX.bolt;const N=170,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*18),3));g.setAttribute('aS',new THREE.BufferAttribute(new Float32Array(N*12),2));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uK:{value:0}},
+    vertexShader:`attribute vec2 aS;varying vec2 vS;void main(){vS=aS;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform float uK;varying vec2 vS;void main(){float x=abs(vS.x);float c=smoothstep(.2,.08,x)*1.6+pow(1.-x,3.)*.28;gl_FragColor=vec4(vec3(.80,.86,1.)*c*vS.y*uK,1.);
+      #include <encodings_fragment>
+    }`});
+  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.visible=false;o.renderOrder=4;o.userData.lushKeep=1;o.userData.N=N;return WX.bolt=o}
+function wxBoltShape(H,W0){const o=wxBolt(),P=o.geometry.attributes.position.array,S=o.geometry.attributes.aS.array,N=o.userData.N;let n=0;P.fill(0);S.fill(0);
+  const seg=(a,b,w,k)=>{if(n>=N)return;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*w,ny=dx/l*w,e=.12,ax=a[0]-dx*e,ay=a[1]-dy*e,bx=b[0]+dx*e,by=b[1]+dy*e;
+    const v=[[ax-nx,ay-ny,-1],[ax+nx,ay+ny,1],[bx+nx,by+ny,1],[ax-nx,ay-ny,-1],[bx+nx,by+ny,1],[bx-nx,by-ny,-1]];v.forEach((q,i)=>{const p=n*18+i*3,s=n*12+i*2;P[p]=q[0];P[p+1]=q[1];S[s]=q[2];S[s+1]=k});n++};
+  const run=(x,y,yEnd,lean,w,k,lvl)=>{const st=lvl?9:26,dy=(y-yEnd)/st;let a=[x,y];for(let i=0;i<st;i++){const b=[a[0]+lean*dy+rnd(-1,1)*dy*.75,a[1]-dy*rnd(.75,1.25)];if(i===st-1||b[1]<yEnd)b[1]=yEnd;seg(a,b,w*(1-.35*i/st),k*(lvl?1-i/st*.8:1));
+      if(lvl<2&&i>3&&Math.random()<(lvl?.12:.26))run(b[0],b[1],Math.max(0,b[1]-H*rnd(.16,.34)),(Math.random()<.5?-1:1)*rnd(.5,1.1),w*.5,k*.5,lvl+1);a=b;if(a[1]<=yEnd)break}};
+  run(0,H,0,rnd(-.18,.18),W0,1,0);o.geometry.attributes.position.needsUpdate=true;o.geometry.attributes.aS.needsUpdate=true;return o}
+function wxStrike(scn){const story=scn!==scene,cam=camera.position,f=new THREE.Vector3();camera.getWorldDirection(f);let a=Math.atan2(f.x,f.z)+rnd(-.55,.55);
+  if(!story&&Math.cos(a)>-.25)a=Math.PI+rnd(-1.1,1.1);// surf spots: always over the open sea, never on the beach
+  const D=story?rnd(1500,2600):rnd(520,900),H=D*rnd(.55,.75),o=wxBoltShape(H,D*.016);if(o.parent!==scn){o.parent&&o.parent.remove(o);scn.add(o)}
+  o.position.set(cam.x+Math.sin(a)*D,0,cam.z+Math.cos(a)*D);o.rotation.set(0,a+Math.PI,0);WXU.uFlash.value.set(Math.sin(a),.24,Math.cos(a),0);WX.flA=.0001;WX.flT=rnd(8,18);WX.flD=D;
+  const near=1-(D-(story?1500:520))/(story?1100:380);setTimeout(()=>{if(G.mode!=='menu'&&!G.paused&&(ENV.storm>.2||WX.storm>.2))wxThunder(near)},rnd(700,1300)+(1-near)*1800)}
+function wxUnflash(){WX.fl=0;WX.flA=0;WXU.uFlash.value.w=0;if(WX.bolt)WX.bolt.visible=false;if(WX.base&&G.mode==='play'){hemi.intensity=WX.base[0];COL.sky.copy(WX.base[1]);COL.horizon.copy(WX.base[2])}}
+function wxLightning(dt,scn,s){if(s<.55){if(WX.flA)wxUnflash();return}
+  if(!WX.flA){WX.flT-=dt;if(WX.flT<=0){if(WX.flashOn)wxStrike(scn);else{WX.flT=rnd(8,18);wxThunder(Math.random())}}return}
+  WX.flA+=dt;const t=WX.flA,rise=CALM?.5:.14,len=CALM?2.2:1.15,k=t<rise?t/rise:Math.pow(Math.max(0,1-(t-rise)/(len-rise)),1.7);WX.fl=k*(CALM?.35:.8)*(1-.35*envNightAt(todNow()));/* gentler after dark, where a flash stands out more */WXU.uFlash.value.w=WX.fl;const o=WX.bolt;o.visible=true;o.material.uniforms.uK.value=k*(CALM?.6:1.25);if(t>=len)wxUnflash()}
+function wxNoise(){if(WX.nz)return WX.nz;const len=AC.sampleRate*5,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.03*(Math.random()*2-1))/1.03;d[i]=l*4}return WX.nz=b}
+function wxThunder(near){if(!AC||muted)return;try{const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=wxNoise();s.playbackRate.value=rnd(.7,1);f.type='lowpass';f.frequency.setValueAtTime(180+520*near,t);f.frequency.exponentialRampToValueAtTime(90,t+3.6);
+  const v=.35+.4*near;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.12+.35*(1-near));let q=t+.6;for(let i=0;i<4;i++){g.gain.linearRampToValueAtTime(v*rnd(.25,.75)*(1-i*.18),q);q+=rnd(.35,.7)}g.gain.exponentialRampToValueAtTime(.001,t+4.6);s.connect(f).connect(g).connect(AC._out||AC.destination);s.start(t);s.stop(t+4.8)}catch(e){}}
+function wxWind(s){if(!AC)return;if(!WX.wind){if(s<.05)return;try{const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=wxNoise();b.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=.8;g.gain.value=0;b.connect(f).connect(g).connect(AC._out||AC.destination);b.start();WX.wind={f,g}}catch(e){return}}
+  WX.gust+=(G.dt||.016);const u=.5+.3*Math.sin(WX.gust*.7)+.2*Math.sin(WX.gust*1.9+1);WX.wind.g.gain.value=muted?0:s*(.10+.16*u);WX.wind.f.frequency.value=300+260*u}
+
+/* ---------- drops hitting the sea around you ---------- */
+function wxRings(dt,scn,k){let o=WX.rings;if(!o){if(k<.05)return;const N=150;o=new THREE.InstancedMesh(new THREE.RingGeometry(.62,1,9).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#dfe9ee',transparent:true,opacity:.34,depthWrite:false,fog:false,side:THREE.DoubleSide}),N);o.frustumCulled=false;o.renderOrder=5;o.userData={N,p:Array.from({length:N},()=>({x:0,y:0,z:0,t:rnd(0,.4)}))};WX.rings=o}
+  if(k<.05){o.visible=false;return}if(o.parent!==scn)scn.add(o);o.visible=true;const U=o.userData,M=o.instanceMatrix.array,c=camera.position,n=Math.floor(U.N*k);M.fill(0);
+  for(let i=0;i<n;i++){const p=U.p[i];p.t-=dt;if(p.t<=0){p.t=rnd(.25,.45);p.d=p.t;const a=rnd(0,TAU),r=2+Math.pow(Math.random(),.7)*20;p.x=c.x+Math.cos(a)*r;p.z=c.z+Math.sin(a)*r;p.y=p.z>SHORE_Z-4?-99:heightAt(p.x,p.z);if(p.y>.55)p.y=-99}
+    if(p.y<-50)continue;const s=.03+.16*(1-p.t/p.d),j=i*16;M[j]=M[j+5]=M[j+10]=s;M[j+12]=p.x;M[j+13]=p.y+.03;M[j+14]=p.z;M[j+15]=1}o.instanceMatrix.needsUpdate=true}
+function wxOff(){WX.fade=null;WX.rain=WX.storm=0;ENV.solo=false;wxUnflash();if(WX.rings)WX.rings.visible=false;wxWind(0);if(ENV.rainObj)ENV.rainObj.visible=false;if(ENV.audio)ENV.audio.g.gain.value=0}
+
+/* ---------- every frame of a surf ---------- */
+const _wxSurf=envSurfTick;envSurfTick=function(dt){const s=!!G.story;if(G.mode!=='play'){_wxSurf(dt);return}
+  if(!s&&WX.auto&&!G.paused&&!ROOM.on&&(WX.autoT-=dt)<=0){WX.autoT=rnd(75,150);const r=Math.random(),w=WX.cur||'sun';wxSet(w==='sun'?(r<.8?'cloud':'rain'):w==='cloud'?(r<.6?'rain':'sun'):w==='rain'?(r<.6?'storm':'cloud'):(r<.6?'rain':'cloud'))}
+  if(G.paused){_wxSurf(dt);wxWind(0);return}
+  // only ever lift the light from its resting level, so a flash can never build up
+  if(WX.fl>0&&WX.base){hemi.intensity=WX.base[0];COL.sky.copy(WX.base[1]);COL.horizon.copy(WX.base[2])}
+  _wxSurf(dt);if(s&&!WX.base)wxHold();wxFadeTick(dt);
+  if(!s){const T=WX.cur?ENV_WX[WX.cur]:ENV_WX.sun,k=1-Math.exp(-dt/1.8);WX.rain=lerp(WX.rain,T.rain,k);WX.storm=lerp(WX.storm,T.storm||0,k);if(WX.rain<.015&&!T.rain)WX.rain=0;if(WX.storm<.01&&!T.storm)WX.storm=0;
+    ENV.solo=WX.rain>0;const o=[ENV.rain,ENV.storm,ENV.night];ENV.rain=WX.rain;ENV.storm=WX.storm;ENV.night=envNightAt(todNow());const f=ENV.fog.clone();ENV.fog.copy(scene.fog.color);try{if(WX.rain>0||(ENV.rainObj&&ENV.rainObj.visible))envRainTick(dt,scene,camera.position,null);envAudio()}finally{ENV.rain=o[0];ENV.storm=o[1];ENV.night=o[2];ENV.fog.copy(f)}}
+  const st=s?ENV.storm*isleDry():WX.storm,rn=s?ENV.rain*isleDry():WX.rain;wxLightning(dt,scene,st);wxWind(st);wxRings(dt,scene,G.duckDv>0||RP.on?0:rn);
+  if(WX.fl>0&&WX.base){const f=WX.fl;hemi.intensity=WX.base[0]+.4*f;COL.sky.copy(WX.base[1]).lerp(wxFlashC,.10*f);COL.horizon.copy(WX.base[2]).lerp(wxFlashC,.10*f)}};
+const wxFlashC=new THREE.Color('#c9d6ff');
+window.__wx={WX,WXU,wxSet,wxCycle,wxStrike:()=>wxStrike(G.mode==='story'?ST.scene:scene),wxSize,wxStormFt};
+/*/WX-JS*/
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
 G.camPos.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);G.camLook.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
 requestAnimationFrame(t=>{last=t;$('loading').remove();requestAnimationFrame(frame)});
+/*SHOP-JS*/
+// Shell Shop: real-money shell packs + season pass via Stripe Checkout.
+// The game never adds bought shells itself: Stripe tells our server (signed webhook), the server
+// adds them to shell_grant, and claimGrant() collects them like any other server grant.
+// A parent/guardian must give their email, birth year (18+) and tick approval before checkout.
+var SHOP={packs:[
+  {sku:'shells_s',shells:3000,price:'A$1.99'},
+  {sku:'shells_m',shells:8500,price:'A$4.99',bonus:'+13% bonus'},
+  {sku:'shells_l',shells:18000,price:'A$9.99',bonus:'+20% bonus'}],
+  pass:{sku:'pass',price:'A$4.99'},
+  testMode:true,// set false when Stripe live keys go in
+  status:{premium:false,until:null,dev:false},pick:null,busy:false,msg:'',hist:null};
+window.passStatus=()=>SHOP.status;
+window.passBuy=()=>openShop('pass');
+async function shopPass(){if(!NET.token){SHOP.status={premium:false,until:null,dev:false};return SHOP.status}
+  try{SHOP.status=await rpc('surf_pass_status',{p_token:NET.token})||SHOP.status;window.dispatchEvent(new Event('passchange'))}catch(e){}return SHOP.status}
+function openShop(sku){if(G.mode==='play')return;SHOP.pick=sku||null;SHOP.msg='';showOnly('shop');setNav(null);$('nameTag').hidden=true;renderShop();
+  shopPass().then(renderShop);if(NET.token)rpc('surf_my_purchases',{p_token:NET.token}).then(h=>{SHOP.hist=h||[];renderShop()}).catch(()=>{})}
+function shopEnd(d){return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+function renderShop(){const c=$('shopCard');if(!c||$('shop').hidden)return;c.innerHTML='';
+  const el=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
+  const btn=(cl,tx,fn)=>{const b=el('button','btn '+cl,tx);b.type='button';b.onclick=fn;return b};
+  c.append(el('h2',null,'Shell Shop'),el('p','tip','Shells buy boards, paint, stickers and outfits. Everything here is for looks only: nothing makes you surf better, and you can earn every shell by surfing too.'));
+  if(SHOP.testMode!==false)c.appendChild(el('div','shTest','TEST MODE: no real money is taken. Use Stripe’s test card 4242 4242 4242 4242.'));
+  if(!NET.token){c.append(el('p','small','Sign in first so your shells go to your account. The shop only works on the online game.'),btn('gold','Sign in',()=>openAccount()));c.appendChild(btn('ghost','Back to the beach',()=>go('home')));return}
+  // season pass (only once the season page with its premium track is in the game)
+  const hasSzn=!!(window.__onl&&window.__onl.SZN);const st=SHOP.status,ps=el('div','shPass');ps.appendChild(el('b',null,'Season Pass'));
+  if(st.premium)ps.appendChild(el('div','shBonus',st.dev&&!st.until?'Developer account: premium track unlocked':'Active until '+shopEnd(st.until)));
+  ps.appendChild(el('p','small','Unlocks the premium reward track for this season: extra shells and exclusive cosmetics. The free track stays free for everyone. One payment, never renews by itself.'));
+  if(!st.premium||(st.until&&new Date(st.until)-Date.now()<7*864e5)){ps.appendChild(el('div','shPrice',SHOP.pass.price));ps.appendChild(btn('gold',st.premium?'Extend to next season':'Get the Season Pass',()=>{SHOP.pick='pass';SHOP.msg='';renderShop()}))}
+  if(hasSzn)c.appendChild(ps);
+  // shell packs
+  const g=el('div','shGrid');for(const p of SHOP.packs){const d=el('div','shPack');d.append(el('b',null,'🐚 '+p.shells.toLocaleString()),el('div','shPrice',p.price));if(p.bonus)d.appendChild(el('div','shBonus',p.bonus));d.appendChild(btn('',SHOP.pick===p.sku?'Selected':'Buy',()=>{SHOP.pick=p.sku;SHOP.msg='';renderShop()}));g.appendChild(d)}
+  c.appendChild(g);
+  // parent / guardian step
+  if(SHOP.pick){const it=SHOP.pick==='pass'?{name:'Season Pass',price:SHOP.pass.price}:(p=>({name:p.shells.toLocaleString()+' shells',price:p.price}))(SHOP.packs.find(x=>x.sku===SHOP.pick));
+    const gt=el('div','shGate');gt.append(el('b',null,'👪 Grown-up needed'),el('p','small','A parent or guardian has to finish this: '+it.name+' for '+it.price+'. They pay on Stripe’s secure page and the receipt goes to their email. Spending is capped at A$50 per 30 days per player.'));
+    const em=el('input');em.type='email';em.placeholder='Parent or guardian email';em.autocomplete='email';
+    const yr=el('input');yr.type='number';yr.placeholder='Parent’s year of birth';yr.min=1920;yr.max=new Date().getFullYear()-18;
+    const lb=el('label'),ck=el('input');ck.type='checkbox';lb.append(ck,el('span',null,'I am the parent or guardian, I am 18 or older, and I approve this purchase.'));
+    const msg=el('div','amsg err',SHOP.msg);const row=el('div','row2');
+    const go2=btn('gold','Continue to secure payment',()=>shopCheckout(SHOP.pick,em.value,yr.value,ck.checked,go2));go2.disabled=SHOP.busy;
+    row.append(go2,btn('ghost','Cancel',()=>{SHOP.pick=null;SHOP.msg='';renderShop()}));gt.append(em,yr,lb,row,msg);c.appendChild(gt)}
+  if(SHOP.hist&&SHOP.hist.length){const h=el('div','shHist');h.appendChild(el('span','lbl','Your purchases'));for(const x of SHOP.hist)h.appendChild(el('div',null,shopEnd(x.paid_at||x.created_at)+' · '+(x.kind==='pass'?'Season Pass':x.shells.toLocaleString()+' shells')+' · A$'+(x.amount_cents/100).toFixed(2)+(x.status==='refunded'?' · refunded':'')));c.appendChild(h)}
+  c.appendChild(btn('ghost','Back to the beach',()=>go('home')))}
+async function shopCheckout(sku,email,year,ok,b){
+  const say=t=>{SHOP.msg=t;renderShop()};email=String(email||'').trim();const y=+year,ny=new Date().getFullYear();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return say('Please enter the grown-up’s email address.');
+  if(!(y>=ny-100&&y<=ny-18))return say('The person paying must be 18 or older.');
+  if(!ok)return say('Please tick the box to approve the purchase.');
+  SHOP.busy=true;if(b)b.disabled=true;await cloudPush();
+  let r,j={};try{r=await fetch(NET.url+'/functions/v1/shop-checkout',{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify({token:NET.token,sku,parent_email:email,parent_birth_year:y,parent_ok:true})});j=await r.json().catch(()=>({}))}
+  catch(e){SHOP.busy=false;return say('Couldn’t reach the shop. Check the internet and try again.')}
+  SHOP.busy=false;if(j.url){try{sessionStorage.setItem('shellbreak.shopPending',sku)}catch(_){}location.href=j.url;return}
+  say({not_configured:'The shop isn’t open yet. Check back soon!',cap:'This account has reached the A$50 limit for the last 30 days.',too_many:'Too many tries. Wait 10 minutes and try again.',not_signed_in:'Please sign in again.',parent_needed:'A grown-up needs to fill in this step.'}[j.error]||'Something went wrong. No money was taken. Try again.')}
+// back from Stripe: collect the shells/pass (the webhook usually lands within a few seconds)
+(function shopReturn(){let q=null;try{q=new URLSearchParams(location.search).get('shop')}catch(e){}if(!q)return;
+  try{const u=new URL(location.href);u.searchParams.delete('shop');history.replaceState(null,'',u)}catch(e){}
+  let sku=null;try{sku=sessionStorage.getItem('shellbreak.shopPending');sessionStorage.removeItem('shellbreak.shopPending')}catch(_){}
+  if(q==='cancel'){setTimeout(()=>toast('🛒','Purchase cancelled','No money was taken'),1500);return}
+  if(q!=='ok')return;setTimeout(()=>toast('✅','Thanks! Payment received',sku==='pass'?'Your Season Pass is switching on…':'Your shells will land in a few seconds…'),1500);
+  let n=0;const tick=async()=>{n++;if(NET.token){await claimGrant();const s=await shopPass();if(sku==='pass'&&s.premium){try{if(window.__onl&&window.__onl.SZN)window.__onl.SZN.at=0;refreshMeta()}catch(e){}toast('🎟️','Season Pass active!','Premium rewards unlocked until '+shopEnd(s.until));return}}if(n<8)setTimeout(tick,n<4?3000:8000)};setTimeout(tick,2500)})();
+setTimeout(()=>{if(NET.token)shopPass()},4000);
+$('shopBtn').addEventListener('click',()=>openShop());
+$('shellHud').style.cursor='pointer';$('shellHud').addEventListener('click',()=>openShop());
+window.__shop={net:(t,n)=>{NET.token=t;NET.name=n},open:openShop};
+/*SHOP-JS-END*/
+
 })();
 </script>
 
