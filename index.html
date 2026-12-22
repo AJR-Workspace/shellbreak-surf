@@ -1326,10 +1326,10 @@ sunLight.shadow.bias=-.0005;sunLight.shadow.normalBias=.03;scene.add(sunLight.ta
 const waterUniforms={uTime:{value:0},uSunDir:{value:SUN_DIR},uSunCol:{value:COL.sun},uSky:{value:COL.sky},uHor:{value:COL.horizon},
   uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uCrest:{value:-999},uLace:{value:0},uUW:{value:0}};
 const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.DoubleSide,
- vertexShader:`attribute float aFoam;attribute float aThin;varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
- void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vFoam=aFoam;vThin=aThin;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ vertexShader:`attribute float aFoam;attribute float aThin;attribute float aTube;varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;varying float vTube;
+ void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vFoam=aFoam;vThin=aThin;vTube=aTube;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform float uTime,uFogNear,uFogFar,uAlpha,uCrest,uLace,uUW;uniform vec3 uSunDir,uSunCol,uSky,uHor,uDeep,uBody,uGlass,uFoam,uFogCol;
- varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
+ varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;varying float vTube;
  #ifdef OCEAN
  uniform vec4 uHole;
  #endif
@@ -1337,17 +1337,23 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.07+vec2(1.7,9.2);a*=.5;}return v;}
+ // distance to the walls between bubbles
+ float cells(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=vec2(h(i+g),h(i+g+41.7));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
  float rip(vec2 p){return fbm(p*.45+vec2(uTime*.06,uTime*.13))*.65+fbm(p*1.6-vec2(uTime*.21,-uTime*.08))*.35;}
  void main(){
   #ifdef OCEAN
   if(vW.x>uHole.x&&vW.x<uHole.y&&vW.z>uHole.z&&vW.z<uHole.w)discard;
   #endif
+  #ifdef LIP
+  if(uUW<.5&&uAlpha>.95)if(vFoam>.86&&n(vec2(vW.x*3.4,uTime*2.2+vW.y*.6))*.65+n(vec2(vW.x*9.,uTime*4.))*.35<(vFoam-.86)*4.2)discard; // the lip's edge is torn into fingers, never a ruled line
+  #endif
   vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
   vec3 V=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
   vec2 q=vW.xz+vec2(0.,vW.y*2.2);float e=.12;float r0=rip(q),rx=rip(q+vec2(e,0.)),rz=rip(q+vec2(0.,e));
-  float k=mix(.95,.22,smoothstep(20.,160.,dist));
-  float streak=n(vec2(vW.x*1.3,vW.y*.25-uTime*.5))*.5+n(vec2(vW.x*3.1,vW.y*.6-uTime*.9))*.5;
-  float calm=mix(1.,.1,smoothstep(.3,2.5,vW.y)*(1.-vFoam));vec3 pert=vec3(r0-rx,0.,r0-rz)*k*1.6*calm;pert.z+=sin(vW.z*.33-uTime*1.1+n(vW.xz*.04)*5.)*.045*calm*(1.-vThin);pert.x+=(streak-.5)*.05*vThin;
+  float gust=n(vW.xz*.021+vec2(uTime*.03,uTime*.05));// wind patches: glassier in places, ruffled in others
+  float k=mix(.95,.16,smoothstep(20.,190.,dist))*mix(.62,1.25,gust);
+  float bend=vW.x+vW.y*.55,streak=.5,fine=.5;if(vW.y>.3||uUW>.5){streak=n(vec2(bend*.62,vW.y*.2-uTime*.28))*.6+n(vec2(bend*1.7,vW.y*.36-uTime*.5))*.4;fine=n(vec2(bend*4.6,vW.y*.8-uTime*.9));}
+  float calm=mix(1.,.1,smoothstep(.3,2.5,vW.y)*(1.-vFoam));vec3 pert=vec3(r0-rx,0.,r0-rz)*k*1.6*calm;pert.z+=sin(vW.z*.33-uTime*1.1+n(vW.xz*.04)*5.)*.045*calm*(1.-vThin);float wall=smoothstep(.5,2.,vW.y)*(1.-vFoam);pert.x+=((streak-.5)*.16+(fine-.5)*.07*(1.-smoothstep(15.,70.,dist)))*wall;pert.y+=(streak-.5)*.05*wall;
   vec3 Np=normalize(N+pert-N*dot(pert,N));
   float ndl=max(dot(Np,uSunDir),0.);
   if(uUW>.5){
@@ -1362,33 +1368,72 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
    col=mix(col,wc,1.-exp(-dist*dist/200.));
    gl_FragColor=vec4(col,1.);
   }else{
-  float hgt=clamp(vW.y/4.2,0.,1.);
-  vec3 col=mix(uDeep,uBody,smoothstep(.0,.55,hgt));
-  col=mix(col,uGlass,vThin*.75);col*=mix(.75,1.,smoothstep(.0,.35,hgt));
+  float hgt=clamp(vW.y/4.2,0.,1.),face=smoothstep(.12,.5,hgt)*(1.-clamp(vFoam*1.6,0.,1.));
+  // light: sun coming through the thin top of the wave, strongest looking toward it
   float back=pow(max(dot(V,-uSunDir)*.5+.5,0.),3.);
-  col+=uGlass*vThin*(.16+.45*back)*(.8+.2*streak);
-  col+=uGlass*vThin*pow(hgt,1.3)*.22;
+  vec3 col=mix(uDeep,uBody,smoothstep(.0,.55,hgt));
+  col=mix(col,uGlass,vThin*.72);col*=mix(.72,1.,smoothstep(.0,.35,hgt));
+  col*=1.+face*((streak-.5)*.34+(fine-.5)*.2);// darker and lighter water drawn up the wall
+  col+=uGlass*vThin*(.14+.5*back)*(.72+.42*streak);
+  col+=uGlass*vThin*pow(hgt,1.3)*.2;
   float shw=smoothstep(28.,76.,vW.z)*(1.-hgt);col=mix(col,uGlass*1.08+vec3(.06,.07,.02),shw*.42);
-  col*=.62+.55*ndl;
-  float fr=.03+.97*pow(1.-max(dot(Np,V),0.),5.);
+  col*=.6+.58*ndl;
+  // inside the barrel: shaded water, with green daylight glowing through the roof
+  float inn=vTube;
+  #ifdef LIP
+  inn*=smoothstep(.25,-.25,N.y);
+  #endif
+  col=mix(col,col*vec3(.42,.6,.66),inn*.75);
+  col+=uGlass*inn*(.10+.16*fine)*(.35+.65*streak)*(.5+.9*back);
+  // reflections: sky above, darker sea below the horizon, so the wall reads as polished water
+  float fr=.025+.975*pow(1.-max(dot(Np,V),0.),5.);
   vec3 R=reflect(-V,Np);vec3 sk=mix(uHor,uSky,clamp(R.y*1.4,0.,1.));
-  col=mix(col,sk,clamp(fr,0.,1.)*.88);
-  vec3 H=normalize(V+uSunDir);float sp=pow(max(dot(Np,H),0.),500.)*2.6+pow(max(dot(Np,H),0.),60.)*.16;
-  col+=uSunCol*sp;
-  float gl=smoothstep(.86,.97,n(vW.xz*9.+uTime*vec2(.9,1.4)))*smoothstep(.45,.7,n(vW.xz*17.+uTime*2.));col+=uSunCol*gl*pow(max(dot(R,uSunDir),0.),140.)*.9*(1.-smoothstep(120.,450.,dist));
-  float lf=1.-smoothstep(.0,.022,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.13*uLace*smoothstep(uCrest+3.,uCrest-8.,vW.z)*smoothstep(uCrest-45.,uCrest-10.,vW.z)*(1.-smoothstep(25.,90.,dist))*smoothstep(10.,30.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
+  sk=mix(sk,uHor*1.04,smoothstep(.45,.8,n(R.xz/(abs(R.y)+.22)*1.6+uTime*.01))*.4*smoothstep(.02,.3,R.y));
+  #ifdef LIP
+  vec3 low=mix(uBody,uGlass,.55)*.85;
+  #else
+  vec3 low=mix(uDeep,uBody,.6)*.9;
+  #endif
+  sk=mix(low,sk,smoothstep(-.22,.1,R.y));
+  float rf=clamp(fr,0.,1.)*.86*(1.-.75*inn);
+  #ifdef LIP
+  rf*=.55;// the lip is thin and churned up, so it shows its own colour more than the sky
+  #endif
+  col=mix(col,sk,rf);
+  vec3 H=normalize(V+uSunDir);float nh=max(dot(Np,H),0.);
+  col+=uSunCol*(pow(nh,500.)*2.4+pow(nh,60.)*.15+pow(nh,14.)*.05*face)*(1.-inn);
+  float gs=pow(max(dot(R,uSunDir),0.),110.);if(gs>.004)col+=uSunCol*gs*smoothstep(.86,.97,n(vW.xz*9.+uTime*vec2(.9,1.4)))*smoothstep(.45,.7,n(vW.xz*17.+uTime*2.))*1.1*(1.-smoothstep(120.,450.,dist));// sun glitter
+  float cut=0.;
+  #ifdef LIP
+  // the throwing lip: strings of water running down it, tearing into white toward the edge
+  float s1=n(vec2(vW.x*2.3+n(vW.xz*.7)*1.3,vW.y*.55+uTime*1.3)),s2=n(vec2(vW.x*7.,vW.y*1.1+uTime*2.6)),str=s1*.62+s2*.38;
+  col*=.86+.3*str;col=mix(col,mix(uGlass,uFoam,.6),smoothstep(.56,.86,str)*.42*(1.-.5*inn));
+  cut=smoothstep(.35,.95,str+vFoam*.35);
+  #endif
   if(vFoam>.002){
-   float f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5),f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);
-   float fv=f1*.62+f2*.48;float solid=smoothstep(.96-vFoam*.95,1.4-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
-   float f3=n(vW.xz*2.6+vec2(0.,-uTime*.9)+vW.y*1.5),bub=smoothstep(.58,.8,n(vW.xz*6.5+vec2(uTime*.3,-uTime*1.3)+vW.y*3.))*(1.-smoothstep(12.,55.,dist));
-   col=mix(col,mix(col,uGlass*1.15+vec3(.12,.16,.16),.55),smoothstep(.35,.95,vFoam)*.55*smoothstep(.0,.3,m));// milky, aerated turquoise water under and between the foam
-   vec3 fc=uFoam*vec3(.92,.955,.98)*(.6+.32*max(dot(Np,uSunDir),0.)+.2*(f2-.5)+.12*f3);// lumpy, soft-shaded foam rather than flat white
-   fc=mix(fc,uGlass*.85+vec3(.22,.26,.28),.28*(1.-f2));fc*=1.-.24*bub*smoothstep(.2,.8,m);fc+=uSunCol*pow(max(dot(R,uSunDir),0.),18.)*.07*f3;// blue-grey in the hollows, bubble holes, a soft sheen
-   col=mix(col,fc,clamp(m,0.,1.)*(.78+.2*f3));
+   vec2 fp=vec2(vW.x,vW.z+vW.y*.8)+vec2(0.,-uTime*.8);
+   float f1=fbm(fp*.5),f2=fbm(M*fp*1.7+vec2(uTime*.2,uTime*.25)),near=1.-smoothstep(14.,60.,dist);
+   float f3=n(M*fp*3.7),web=cells(fp*.9+vec2(f1*3.2+f2*1.5,f2*2.4+f3*.6)),web2=near>.01?cells(fp*3.1+vec2(f2*2.6,f1*3.+f3)):.3;// foam breaks up into a torn net of bubbles, not smears
+   float fv=f1*.6+f2*.5,solid=smoothstep(1.-vFoam*.98,1.34-vFoam*.95,fv);
+   float lace=(1.-smoothstep(.0,(.06+.22*vFoam)*(.35+1.3*f2),web))*smoothstep(.0,.3,vFoam)*smoothstep(.22,.55,f1*.5+f2*.5);
+   lace=max(lace,(1.-smoothstep(.0,.05+.25*f3,web2))*near*.55*smoothstep(.12,.6,vFoam)*smoothstep(.35,.6,f1));
+   #ifdef LIP
+   solid=smoothstep(.5,1.05,vFoam+(str-.5)*.75+(f2-.5)*.4);lace=0.;
+   #endif
+   float m=clamp(max(solid,lace*.85)*min(1.,vFoam*2.5),0.,1.);
+   col=mix(col,uGlass*1.1+vec3(.12,.16,.16),smoothstep(.3,.95,vFoam)*.42*smoothstep(.0,.35,m));// milky water around the foam
+   float lump=fbm(fp*.5+uSunDir.xz*.35)-f1,lit=clamp(.74-lump*2.4+.24*ndl,.42,1.12);// lit side and shaded side of every lump
+   vec3 fc=mix(uGlass*.5+vec3(.30,.36,.40),uFoam*1.02,lit);
+   fc*=1.-.16*near*smoothstep(.55,.8,f3)*smoothstep(.3,.9,m);fc+=uSunCol*pow(max(dot(R,uSunDir),0.),18.)*.05;
+   col=mix(col,fc*(1.-.35*inn),m*(.86+.14*f2));cut=max(cut,m);
   }
-  col=mix(col,col*vec3(.55,.8,1.15),smoothstep(60.,500.,dist)*(1.-hgt)*(1.-clamp(vFoam*2.,0.,1.))*.55);
+  col=mix(col,col*vec3(.55,.8,1.15),smoothstep(60.,500.,dist)*(1.-hgt)*(1.-clamp(vFoam*2.,0.,1.))*.5);
   float fg=smoothstep(uFogNear,uFogFar,dist);col=mix(col,uFogCol,fg);
-  gl_FragColor=vec4(col,uAlpha);
+  float al=uAlpha;
+  #ifdef LIP
+  al=mix(1.,clamp(.10+cut*.42+fr*.3,0.,.62),smoothstep(1.,.5,uAlpha))*mix(1.,1.-.85*smoothstep(.72,1.,vFoam),smoothstep(1.,.5,uAlpha));// while you're in the barrel the lip clears between its strings of water, so you can see out
+  #endif
+  gl_FragColor=vec4(col,al);
   }
   #include <tonemapping_fragment>
   #include <encodings_fragment>
@@ -1704,26 +1749,33 @@ function heightAt(x,z){
 const NX=230,SPAN_BACK=70,SPAN_FWD=230;
 function stripGeom(rows){const g=new THREE.BufferGeometry(),n=NX*rows;
   const mk=sz=>new THREE.BufferAttribute(new Float32Array(n*sz),sz).setUsage(THREE.DynamicDrawUsage);
-  g.setAttribute('position',mk(3));g.setAttribute('normal',mk(3));g.setAttribute('aFoam',mk(1));g.setAttribute('aThin',mk(1));
+  g.setAttribute('position',mk(3));g.setAttribute('normal',mk(3));g.setAttribute('aFoam',mk(1));g.setAttribute('aThin',mk(1));g.setAttribute('aTube',mk(1));
   const idx=new Uint32Array((NX-1)*(rows-1)*6);let o=0;for(let i=0;i<NX-1;i++)for(let j=0;j<rows-1;j++){const a=i*rows+j,b=(i+1)*rows+j;idx[o++]=a;idx[o++]=b;idx[o++]=a+1;idx[o++]=b;idx[o++]=b+1;idx[o++]=a+1}
   g.setIndex(new THREE.BufferAttribute(idx,1));return g}
 const mainGeom=stripGeom(NMAIN),lipGeom=stripGeom(NLIP);
 // the lip gets its own material so it can turn see-through while you're in the barrel
 const lipUniforms=Object.assign({},waterUniforms,{uAlpha:{value:1}});
-const lipMat=new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,vertexShader:waterMat.vertexShader,fragmentShader:waterMat.fragmentShader});
+const lipMat=new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,depthFunc:THREE.LessEqualDepth,defines:{LIP:1},vertexShader:waterMat.vertexShader,fragmentShader:waterMat.fragmentShader});
 const mainMesh=new THREE.Mesh(mainGeom,waterMat),lipMesh=new THREE.Mesh(lipGeom,lipMat);
-mainMesh.frustumCulled=lipMesh.frustumCulled=false;scene.add(mainMesh,lipMesh);
+// drawn just before the lip, depth only: when the lip is see-through you see its nearest layer, never a stack of overlapping sheets
+const lipDepth=new THREE.Mesh(lipGeom,new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,colorWrite:false,vertexShader:waterMat.vertexShader,fragmentShader:`uniform float uTime,uUW,uAlpha;varying vec3 vW;varying float vFoam;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){if(uUW<.5&&uAlpha>.95)if(vFoam>.86&&n(vec2(vW.x*3.4,uTime*2.2+vW.y*.6))*.65+n(vec2(vW.x*9.,uTime*4.))*.35<(vFoam-.86)*4.2)discard;gl_FragColor=vec4(0.);}`}));
+lipDepth.renderOrder=1;lipMesh.renderOrder=1.1;
+mainMesh.frustumCulled=lipMesh.frustumCulled=lipDepth.frustumCulled=false;scene.add(mainMesh,lipDepth,lipMesh);
 const WAVE_HOLE=new THREE.Vector4(1,0,1,0);oceanUniforms.uHole.value=WAVE_HOLE;
-function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if(W.state==="idle")return;// between waves the open ocean carries the swell; an idle wave mesh on top of it only z-fights
+function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=lipDepth.visible=W.state!=="idle";if(W.state==="idle")return;// between waves the open ocean carries the swell; an idle wave mesh on top of it only z-fights
 
   const mp=mainGeom.attributes.position.array,mf=mainGeom.attributes.aFoam.array,mt=mainGeom.attributes.aThin.array;
-  const lp=lipGeom.attributes.position.array,lf=lipGeom.attributes.aFoam.array,lt=lipGeom.attributes.aThin.array;
+  const lp=lipGeom.attributes.position.array,lf=lipGeom.attributes.aFoam.array,lt=lipGeom.attributes.aThin.array,mu=mainGeom.attributes.aTube.array,lu=lipGeom.attributes.aTube.array;
   const HV=clamp(SP.heavy||.7,0,1.4)*.75,RL=Math.max(SP.roll||0,KD().soft||0),RS=KD().soft||0,ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
   const topRow=(NF-1)*SUB;
   for(let i=0;i<NX;i++){
     const x=x0+i*dx,p=waveAt(x);section(p);
     const edge=smooth(0,30,i*dx)*smooth(0,40,(NX-1-i)*dx);const H=p.H*edge;
     const pile=p.b*Math.exp(-Math.pow((p.d+4)/4.5,2));
+    const tipZ=secLip[(NLIP-1)*2],tubeK=smooth(.3,.9,p.c)*(1-p.b)*edge;
     for(let j=0;j<NMAIN;j++){
       const zr=secMain[j*2],yn=secMain[j*2+1],z=W.crestZ+zr;let y=yn*H;
       if(idle)y=idleSwell(x,z);
@@ -1739,15 +1791,15 @@ function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if
       if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
       if(RL&&front&&!idle&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));if(RS&&front&&!idle&&p.d>-4&&p.d<45)foam=Math.max(foam,.95*smooth(.5-.25*smooth(12,-2,p.d),.9,yn)*(1-smooth(16,45,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
       if(idle)foam=0;
-      mf[i*NMAIN+j]=foam*edge;mt[i*NMAIN+j]=thin;
+      mf[i*NMAIN+j]=foam*edge;mt[i*NMAIN+j]=thin;mu[i*NMAIN+j]=front?tubeK*smooth(tipZ+.6*WS,tipZ-1.8*WS,zr):0;
       if(yn<.12&&foam*edge<.25)mp[o+1]-=.14*(1-smooth(.02,.12,yn))*(1-foam*edge*4);// flat, foam-free rows tuck just under the open ocean so the two never z-fight
     }
     for(let j=0;j<NLIP;j++){
       const o=(i*NLIP+j)*3,u=j/(NLIP-1);lp[o]=x;lp[o+1]=secLip[j*2+1]*H;lp[o+2]=W.crestZ+secLip[j*2];
-      const lfo=clamp(smooth(.9-.4*HV,1,u)*p.c*(.8+.4*HV)+p.b*.8,0,1);lt[i*NLIP+j]=(.85-.45*u)*(1-p.b)*(1-.7*lfo)*edge;lf[i*NLIP+j]=lfo*edge;
+      const lfo=clamp(smooth(.9-.4*HV,1,u)*p.c*(.8+.4*HV)+p.b*.8,0,1);lt[i*NLIP+j]=(.85-.45*u)*(1-p.b)*(1-.7*lfo)*edge;lf[i*NLIP+j]=lfo*edge;lu[i*NLIP+j]=tubeK;
     }
   }
-  for(const g of [mainGeom,lipGeom]){g.attributes.position.needsUpdate=true;g.attributes.aFoam.needsUpdate=true;g.attributes.aThin.needsUpdate=true;g.computeVertexNormals()}
+  for(const g of [mainGeom,lipGeom]){g.attributes.position.needsUpdate=true;g.attributes.aFoam.needsUpdate=true;g.attributes.aThin.needsUpdate=true;g.attributes.aTube.needsUpdate=true;g.computeVertexNormals()}
 }
 
 /* ---------- under water (duck dives): one surface overhead seen from below, sunlight coming down through it, and blue-green water fading into the distance ---------- */
@@ -1769,13 +1821,26 @@ const NP=6500;const sGeo=new THREE.BufferGeometry();
 const sPos=new Float32Array(NP*3),sVel=new Float32Array(NP*3),sLife=new Float32Array(NP),sMax=new Float32Array(NP),sSize=new Float32Array(NP),sAlpha=new Float32Array(NP),sBase=new Float32Array(NP),sDrag=new Float32Array(NP),sGrow=new Float32Array(NP);
 sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3).setUsage(THREE.DynamicDrawUsage));
 sGeo.setAttribute('aSize',new THREE.BufferAttribute(sSize,1).setUsage(THREE.DynamicDrawUsage));
+{const r=new Float32Array(NP);for(let i=0;i<NP;i++)r[i]=(i*.61803)%1;sGeo.setAttribute('aSeed',new THREE.BufferAttribute(r,1))}
 sGeo.setAttribute('aAlpha',new THREE.BufferAttribute(sAlpha,1).setUsage(THREE.DynamicDrawUsage));
 const sprayMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uScale:{value:600},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR}},
- vertexShader:`attribute float aSize;attribute float aAlpha;uniform float uScale;varying float vA;varying float vD;
- void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vD=-mv.z;gl_PointSize=min(aSize*uScale/max(vD,.5),320.);vA=aAlpha;}`,
- fragmentShader:`uniform vec3 uFogCol;uniform float uFogNear,uFogFar;varying float vA;varying float vD;
- void main(){vec2 c=gl_PointCoord-.5;float r=dot(c,c)*4.;if(r>1.)discard;float a=(1.-r);a*=a*vA*smoothstep(1.5,6.,vD);
-  vec3 col=mix(vec3(.93,.97,1.),uFogCol,smoothstep(uFogNear,uFogFar,vD));gl_FragColor=vec4(col,a);
+ vertexShader:`attribute float aSize;attribute float aAlpha;attribute float aSeed;uniform float uScale;varying float vA;varying float vD;varying float vS;varying float vPx;
+ void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec4 c=projectionMatrix*mv;vD=-mv.z;vS=aSeed;
+  // a puff is round, so let it sit half its size in front of the water behind it instead of being sliced by it
+  vec4 b=projectionMatrix*vec4(0.,0.,min(mv.z+aSize*.45,-.3),1.);c.z=b.z/b.w*c.w;gl_Position=c;
+  float px=aSize*uScale/max(vD,.5);vPx=px;gl_PointSize=min(px*1.15,340.);vA=aAlpha*(1.-.6*smoothstep(160.,420.,px));}`,
+ fragmentShader:`uniform vec3 uFogCol;uniform float uFogNear,uFogFar;varying float vA;varying float vD;varying float vS;varying float vPx;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec2 c=gl_PointCoord-.5;float an=vS*6.283,cs=cos(an),sn=sin(an);vec2 q=mat2(cs,sn,-sn,cs)*c;float r=length(c)*2.;if(r>1.)discard;
+  float s=vS*97.,a=0.,sh=1.;
+  float big=smoothstep(5.,16.,vPx);
+  float w=n(q*5.+s)*.6+n(q*11.+s*1.7)*.4,rag=smoothstep(40.,130.,vPx),body=smoothstep(1.,.05,r+(w-.5)*mix(.45,1.1,rag));
+  vec2 g=q*9.+s,gi=floor(g),gf=fract(g)-.5;float rr=h(gi);float drops=smoothstep(.34*rr,.12*rr,length(gf-(vec2(h(gi+3.1),h(gi+7.7))-.5)*.5))*step(.35,rr)*smoothstep(1.,.55,r);
+  a=mix((1.-r*r),clamp(body*body*mix(.55+.4*w,.35+.9*w,rag)*.8+drops*.5*rag,0.,1.),big);
+  sh=mix(1.,.80+.26*smoothstep(-.5,.5,-c.y+(w-.5)*.8),big);// lit from above, shaded underneath
+  a*=vA*smoothstep(1.5,6.,vD);if(a<.004)discard;
+  vec3 col=mix(vec3(.93,.97,1.)*sh,uFogCol,smoothstep(uFogNear,uFogFar,vD));gl_FragColor=vec4(col,a);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
  }`});
