@@ -116,6 +116,7 @@ body.artOn #game{background:transparent}
 #metaCard #metaTabs{grid-template-columns:repeat(5,auto)}#metaCard #metaTabs button{padding:7px 7px;font-size:14px}
 #twistHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:7px 12px;font-weight:900;font-size:13.5px}
 #twistHud.low{box-shadow:0 0 0 2px #ff7a59,0 0 16px rgba(255,122,89,.6)}
+/*FILM-CSS*/#fmStage{position:fixed;inset:0;z-index:90;background:#02090d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;box-sizing:border-box}#fmStage[hidden]{display:none}#fmStage canvas{min-height:0;flex:0 1 auto;max-width:100%;max-height:calc(100% - 60px);object-fit:contain;border-radius:10px}.fmBar{display:flex;align-items:center;gap:12px;width:min(560px,100%);color:#fff;font:800 13px var(--body);font-variant-numeric:tabular-nums}.fmBar .rpProg{flex:1}.fmBar .btn{width:auto;padding:8px 14px;font-size:14px}.fmRow{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}.fmRow>*{flex:1 1 0;min-width:0}.fmRow .btn{font-size:13px;padding:9px 8px;white-space:nowrap}.fmRow select,.fmTitle{background:rgba(4,32,43,.75);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:8px;font:800 12.5px var(--body);width:100%;box-sizing:border-box}#metaBody:has(.fmClips){grid-template-columns:minmax(0,1fr)}.fmClips{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}.fmClip{background:rgba(255,255,255,.07);border-radius:11px;padding:8px 10px}.fmHead{display:flex;align-items:center;gap:8px}#metaBody>.fmRow,.fmTitle{min-width:0;max-width:100%}.fmHead b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmHead small{margin-left:auto;opacity:.75;white-space:nowrap}.fmHead .x{background:none;border:0;color:#fff;font-size:15px;cursor:pointer;min-width:28px;min-height:28px}.fmTrim{display:flex;gap:10px}.fmTrim label{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font:800 11px var(--body);opacity:.9}.fmTrim input{flex:1;min-width:0;accent-color:#ffc04d}.fmAdd{display:flex;flex-wrap:wrap;gap:5px;max-height:96px;overflow:auto}.fmChip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:99px;color:#fff;padding:6px 11px;font:800 12px var(--body);cursor:pointer}.fmOpen{margin-top:8px}
 /*AUS-CSS*/#auBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:3;width:auto;padding:10px 18px;white-space:nowrap}#auMap{position:absolute;z-index:2;left:14px;top:56px;bottom:76px;right:min(350px,38vw);padding:8px;background:linear-gradient(#1590a0,#07495a);display:grid}#spots .wrap.auOn .mapTools,#spots .wrap.auOn .mapHint{visibility:hidden}#auMap[hidden]{display:none}#auMap svg{width:100%;height:100%;min-height:0}#auMap text{font:900 10.5px var(--body);fill:#fff;paint-order:stroke;stroke:#04202b;stroke-width:3px;stroke-linejoin:round}#auMap .ft{font-size:9px;fill:#7ff0d4}#auMap .auT{font-size:12px;fill:#ffd166}#auMap .auPin{cursor:pointer;outline:none}#auMap .auPin circle{fill:#f3fbff;stroke:#04202b;stroke-width:2}#auMap .auPin.lock circle{fill:#7d8e96}#auMap .auPin.on circle,#auMap .auPin:focus-visible circle{fill:#ffc04d}@media (max-width:760px){#auMap{left:8px;right:8px;top:46px;bottom:auto;height:calc(100% - 46px - 58% - 22px);min-height:150px;padding:4px}#spots .wrap.auOn #auBtn{top:52px}#auBtn{bottom:auto;top:76px;left:16px;transform:none;padding:6px 12px;font-size:12px}}
 /*LETTERS-CSS*/#lsHud{z-index:4;top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:min(250px,44vw);display:grid;gap:4px;padding:9px 11px;font-size:12.5px}#lsHud[hidden]{display:none}#lsHud .lh{display:flex;justify-content:space-between;align-items:center}#lsHud .lh b{letter-spacing:.22em;color:var(--sun)}#lsHud .lt{font-weight:900}#lsHud .ll{font-weight:900;font-size:14px;line-height:1.2}#lsHud small{opacity:.8}#lsHud .lr{display:flex;align-items:center;gap:6px}#lsHud .lr.out{opacity:.45}#lsHud .lr.set .ln{color:var(--sun)}#lsHud .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}#lsHud .lw i{font-style:normal;font-weight:900;opacity:.25;margin-left:4px}#lsHud .lw i.on{opacity:1;color:#ff7a59}#lsHud .lr em{font-style:normal;width:22px;text-align:right}#lsHud .lp{display:grid;grid-template-columns:1fr 1fr;gap:4px;pointer-events:auto}#lsHud .lp button{border:0;border-radius:8px;padding:5px 6px;background:rgba(255,255,255,.12);color:inherit;font:800 11.5px var(--body);text-align:left;cursor:pointer}#lsHud .lp kbd{margin-right:5px;font-size:10px}.lsRoom{display:grid;gap:6px}
 /*SURV-CSS*/#svHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;gap:5px;align-items:center;padding:6px 9px;font-weight:900;font-size:12.5px}#svHud[hidden]{display:none}#svHud span,.svLad span{padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.1);opacity:.65}#svHud span.ok,.svLad span.ok{background:#2fc4a8;color:#06302d;opacity:1}#svHud span.now{background:var(--sun);color:#3a2500;opacity:1}#svHud em{font-style:normal;opacity:.7}.svLad{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}.svLad span{text-align:center;font-weight:900;font-size:11.5px;padding:6px 2px}#metaBody .svBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .svGo{width:100%;margin:6px 0}
@@ -2409,7 +2410,7 @@ $('sumReplay').addEventListener('click',()=>{if(G.lastRide&&G.lastRide.rec)repla
 $('sumFav').addEventListener('click',favAddLast);
 $('rpClose').addEventListener('click',replayStop);
 $('rpSlow').addEventListener('click',()=>{RP.speed=RP.speed<1?1:.35;$('rpSlow').classList.toggle('on',RP.speed<1)});
-window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase();if(e.key==='Escape'||e.key==='Enter')replayStop();else if(k>='1'&&k<='8')setRpCam(+k-1);else if(RP.cam===2&&'wasdqe'.includes(k)&&k.length===1)RPK[k]=true;else if(k==='s')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
+window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase();if(e.key==='Escape'||e.key==='Enter')replayStop();else if(k>='1'&&k<='9')setRpCam(+k-1);else if(RP.cam===2&&'wasdqe'.includes(k)&&k.length===1)RPK[k]=true;else if(k==='s')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
 window.addEventListener('keyup',e=>{if(RP.on){const k=e.key.toLowerCase();if(k.length===1)RPK[k]=false;e.stopImmediatePropagation()}},true);
 function updateRide(dt){
   const st=shapeStats();
@@ -8795,6 +8796,118 @@ const _auGo=go;go=function(id){const r=_auGo.apply(this,arguments);if(id==='spot
 const _auPanel=renderSpotPanel;renderSpotPanel=function(){_auPanel.apply(this,arguments);if(auOpen)auMap()};
 window.__aus={auWedge,auStepAt,auBoil,auMap};
 /*AUS-JS-END*/
+/*FILM-JS*/
+/* ---------- Surf films: join favourite waves into one video, with slow motion, drone and water cameras, music and a vertical shape for phones.
+   Everything plays through the normal replay. A second canvas (`FM.cv`) copies each finished frame, adds titles and fades, and is what gets recorded. ---------- */
+RP_CAMS.push(['Water photographer','🤿'],['Drone fly-by','🛸']);
+const FM={on:false,rec:null,i:0,cv:null,cx:null,music:null,own:null,fade:0,t:0,total:0,edit:-1};
+const FM_SHAPES={tall:['Vertical','9:16 · TikTok, Reels',720,1280],square:['Square','1:1',1080,1080],wide:['Wide','16:9 · YouTube',1280,720]};
+const FM_SPEED={normal:'Normal',slow:'Slow motion',ramp:'Cinematic'};// cinematic = full speed, then slows right down for the best moment
+const FM_CAMS=[0,3,9,8,4,5,6,7,1];
+const FM_TRACKS={golden:'Golden hour',bigset:'Big set',night:'Night tide',drift:'Slow drift',none:'No music'};
+const fmFilm=()=>{const f=save.film&&typeof save.film==='object'?save.film:(save.film={});if(!Array.isArray(f.clips))f.clips=[];if(!FM_SHAPES[f.shape])f.shape='tall';if(!FM_TRACKS[f.music]&&f.music!=='own')f.music='golden';if(f.music==='own'&&!FM.own)f.music='golden';if(typeof f.title!=='string')f.title='';return f};
+const fmFav=id=>favLoad().find(z=>z.id===id);
+// the two extra cameras. Water: treading water ahead of you as you ride past. Fly-by: a drone that starts behind the peak and sweeps out over the shoulder
+const _fmCam=replayCam;replayCam=function(dt){const c=RP.cam;const hol=waveAt(wx(G.x)).c>.35&&!G.wipeT?.38:1;RP.see=lerp(RP.see??1,hol,1-Math.exp(-dt*5));if(c!==8&&c!==9){_fmCam(dt);if(c===3)lipUniforms.uAlpha.value=RP.see;return}
+  const r=riderWorld(),dir=G.dir||1,tgt=new THREE.Vector3(r.x,r.y+.7*CAMS,r.z),cp=new THREE.Vector3();let fov=60;lipUniforms.uAlpha.value=c===9?RP.see:Math.max(.55,RP.see);// see through the lip to the surfer in the barrel
+  if(surfer.headG)surfer.headG.visible=true;
+  if(c===8){if(RP.wat==null||(r.x-RP.wat)*dir>7*CAMS||Math.abs(r.x-RP.wat)>40*CAMS||!G.wipeT&&(W.px-RP.wat)*dir>-1)RP.wat=r.x+dir*17*CAMS;const z=W.crestZ+9*WS+3.2*CAMS;cp.set(RP.wat,heightAt(RP.wat,z)+.55+Math.sin(RP.t*1.7)*.12,z);fov=clamp(2*Math.atan(3.4*CAMS/Math.max(2,cp.distanceTo(tgt)))*180/Math.PI,26,74)}
+  else{const a=RP.fly=((RP.fly||0)+dt*.16),u=.5-.5*Math.cos(Math.min(a,1)*Math.PI);cp.set(tgt.x+dir*lerp(-15,20,u)*CAMS,tgt.y+lerp(13,5.5,u)*CAMS,tgt.z+lerp(-5,15,u)*CAMS);fov=54}
+  cp.y=Math.max(cp.y,heightAt(cp.x,cp.z)+.4);const cut=dt>1||G.camPos.distanceTo(cp)>30*CAMS;
+  if(cut){G.camPos.copy(cp);G.camLook.copy(tgt)}else{G.camPos.lerp(cp,1-Math.exp(-dt*(c===8?9:5)));G.camLook.lerp(tgt,1-Math.exp(-dt*9))}
+  camera.position.copy(G.camPos);camera.lookAt(G.camLook);camera.fov=cut?fov:lerp(camera.fov,fov,1-Math.exp(-dt*4));camera.updateProjectionMatrix()};
+// a tall frame is narrow, so the chase camera turns to keep the surfer in the middle
+const _fmUC=updateCamera;updateCamera=function(dt){_fmUC(dt);if(FM.on&&RP.cam===0){const r=riderWorld(),k=FM.film.shape==='tall'?.8:.35;FM.lk=FM.lk||new THREE.Vector3();FM.lk.copy(G.camLook).lerp(new THREE.Vector3(r.x,r.y+CAMS,r.z),k);camera.lookAt(FM.lk)}};
+const _fmSet=setRpCam;setRpCam=function(i){if(FM.on&&!FM.cue)return;RP.wat=null;RP.fly=0;_fmSet(i)};
+
+/* ---------- picking the good bits ---------- */
+// the moment in a ride where the most points landed inside a window of `w` seconds; also used as the slow-motion moment
+function fmBest(rec,w,from=0,to=1e9){const F=rec.f;let best=-1,at=from,j=0;for(let i=0;i<F.length;i++){if(F[i][0]<from)continue;if(F[i][0]>to)break;while(j<i&&(F[i][0]-F[j][0]>w||F[j][0]<from))j++;const g=F[i][18]-F[j][18]+(F[i][11]>-900?40:0);if(g>best){best=g;at=F[i][0]}}return at}
+const fmLen=rec=>rec.f[rec.f.length-1][0],fmUp=rec=>{const w=rec.f.find(q=>q[15]>.6);return w&&w[0]>3?w[0]:fmLen(rec)};// fmUp: how long you stayed standing
+function fmClip(f,n){const end=fmUp(f.rec),w=Math.min(7,end),pk=fmBest(f.rec,3,Math.min(2.5,end/3)),a=clamp(pk-w*.7,0,Math.max(0,end-w));return{id:f.id,a:Math.round(a*10)/10,b:Math.round(Math.min(end,a+w)*10)/10,cam:(f.barrel>=1.5?[6,8,0,9]:[9,8,3,0,4])[n%(f.barrel>=1.5?4:5)],sp:n%2?'normal':'ramp'}}
+function fmAuto(){const list=favLoad().filter(f=>f.rec&&f.rec.f.length>20).sort((a,b)=>b.score-a.score).slice(0,5),F=fmFilm();// build up to the best wave
+  F.clips=list.reverse().map((f,i)=>fmClip(f,i));if(F.clips.length)F.clips[F.clips.length-1].sp='ramp';FM.edit=-1;persist();refreshMeta()}
+// how fast the replay runs at time t of a clip
+function fmRate(c,rec,t){if(c.sp==='slow')return .35;if(c.sp!=='ramp')return 1;const pk=c._pk??(c._pk=fmBest(rec,2,Math.min(Math.max(c.a,2.5),Math.max(c.a,c.b-2)),c.b)-.35),d=Math.abs(t-pk);return lerp(.22,1.12,smooth(.35,1.3,d))}
+function fmDur(c,rec){let t=c.a,s=0;while(t<c.b&&s<240){t+=fmRate(c,rec,t)/30;s+=1/30}return s}
+const fmValid=()=>fmFilm().clips.filter(c=>{const f=fmFav(c.id);if(!f||!f.rec)return false;const e=fmLen(f.rec);c.b=Math.min(c.b,e);c.a=clamp(c.a,0,Math.max(0,c.b-1));delete c._pk;return true}).slice(0,8);
+
+/* ---------- music: four short original loops played by the browser, so there is nothing to license ---------- */
+const fmHz=n=>440*Math.pow(2,(n-69)/12);
+const FM_SONG={
+ golden:{bpm:96,ch:[[57,60,64,67],[53,57,60,64],[48,55,60,64],[55,59,62,67]],drum:1,lead:[76,0,74,72,0,69,72,0,74,0,76,79,0,76,74,0],wave:'triangle',pad:.05,ld:.07},
+ bigset:{bpm:138,ch:[[52,59,64,68],[52,59,64,68],[57,64,69,73],[59,66,71,75]],drum:2,lead:[64,64,67,64,71,64,69,67,64,64,67,64,74,71,69,67],wave:'sawtooth',pad:.022,ld:.035},
+ night:{bpm:84,ch:[[50,57,60,65],[46,53,57,62],[53,57,60,64],[48,55,58,64]],drum:1,lead:[69,0,0,72,0,0,65,0,67,0,0,64,0,0,0,0],wave:'sine',pad:.06,ld:.09},
+ drift:{bpm:66,ch:[[48,55,62,64],[45,52,60,64],[53,60,64,69],[43,50,59,62]],drum:0,lead:[79,0,0,0,76,0,0,0,74,0,0,0,71,0,0,0],wave:'sine',pad:.08,ld:.06}};
+function fmMusic(id,out){if(!AC||id==='none')return{stop(){}};const bus=AC.createGain();bus.gain.value=.9;for(const o of out)bus.connect(o);
+  if(id==='own'){const s=AC.createBufferSource();s.buffer=FM.own.buf;s.loop=true;s.connect(bus);s.start();return{bus,stop(){fmFadeOut(bus,()=>{try{s.stop()}catch(e){}})}}}
+  const S=FM_SONG[id],st=60/S.bpm/4;let n=0,at=AC.currentTime+.08,noise=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate);{const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=id==='bigset'?3200:1800;lp.connect(bus);
+  const tone=(f,t,l,v,w,to=lp)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.03,l*.2));g.gain.exponentialRampToValueAtTime(.0008,t+l);o.connect(g).connect(to);o.start(t);o.stop(t+l+.02);return o};
+  const hit=(t,l,v,hp)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+l);s.connect(f).connect(g).connect(bus);s.start(t);s.stop(t+l)};
+  const step=(n,t)=>{const bar=Math.floor(n/16),k=n%16,ch=S.ch[bar%4];if(k===0)for(const m of ch){tone(fmHz(m),t,st*17,S.pad,S.wave==='sawtooth'?'sawtooth':'triangle');tone(fmHz(m)*1.004,t,st*17,S.pad*.6,'sine')}
+    if(S.drum?k%4===0||k===10:k===0)tone(fmHz(ch[0]-12),t,st*(S.drum?3:15),.2,'sine',bus);
+    if(S.drum){if(k===0||k===8||S.drum===2&&k===6){const o=tone(130,t,.22,.5,'sine',bus);o.frequency.exponentialRampToValueAtTime(42,t+.16)}if(k===4||k===12)hit(t,.17,.17,1400);if(k%2===0||S.drum===2)hit(t,.04,k%4===2?.06:.035,7000)}
+    const L=S.lead[(k+(bar%4===3?4:0))%16];if(L&&(bar%8>1||id!=='night'))tone(fmHz(L),t,st*(S.drum===2?1.6:5),S.ld,S.wave==='sawtooth'?'square':S.wave)};
+  const run=()=>{while(at<AC.currentTime+.9){step(n++,at);at+=st}};run();const iv=setInterval(run,150);return{bus,stop(){clearInterval(iv);fmFadeOut(bus)}}}
+function fmFadeOut(bus,then){try{const t=AC.currentTime;bus.gain.setValueAtTime(bus.gain.value,t);bus.gain.linearRampToValueAtTime(0,t+.5)}catch(e){}setTimeout(()=>{try{bus.disconnect()}catch(e){}then&&then()},650)}
+
+/* ---------- playing and recording a film ---------- */
+const fmTypes=()=>['video/mp4;codecs=avc1.64002A,mp4a.40.2','video/mp4;codecs=avc1.4D4028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>typeof MediaRecorder!=='undefined'&&MediaRecorder.isTypeSupported(t))||'';
+const fmCanRec=()=>typeof MediaRecorder!=='undefined'&&!!HTMLCanvasElement.prototype.captureStream&&!!fmTypes();
+function fmStage(){let s=$('fmStage');if(s)return s;s=retEl('div');s.id='fmStage';s.hidden=true;FM.cv=document.createElement('canvas');FM.cx=FM.cv.getContext('2d');const bar=retEl('div','fmBar'),p=retEl('div','rpProg');p.appendChild(FM.bar=retEl('i'));const x=retEl('button','btn ghost','Stop');x.type='button';x.addEventListener('click',()=>fmStop(true));FM.lab=retEl('span');bar.append(FM.lab,p,x);s.append(FM.cv,bar);document.body.appendChild(s);return s}
+function fmPlay(record){if(FM.on||G.mode==='play')return;const clips=fmValid();if(!clips.length){toast('🎥','Add a wave first','Tap Add on one of your favourites');return}if(record&&!fmCanRec()){retBanner('🎥','Video export not supported here','Try Chrome, Edge or Safari on a newer device');return}
+  initAudio();if(AC&&AC.state==='suspended')AC.resume();const F=fmFilm(),sh=FM_SHAPES[F.shape];fmStage().hidden=false;FM.cv.width=sh[2];FM.cv.height=sh[3];
+  Object.assign(FM,{on:true,rec:null,clips,i:-1,t:0,film:{title:F.title.trim(),shape:F.shape},home:SP.id,cam0:RP.cam||0,cancel:false,tab:document.title});
+  FM.recs=clips.map(c=>fmFav(c.id));FM.durs=clips.map((c,i)=>fmDur(c,FM.recs[i].rec));FM.total=FM.durs.reduce((a,b)=>a+b,0);
+  document.body.classList.add('filming');G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;viewShift=0;camera.clearViewOffset();fmSize();fmNext();
+  const outs=[];let dest=null;if(AC){if(record){dest=AC.createMediaStreamDestination();outs.push(dest)}if(!muted)outs.push(AC.destination);FM.music=fmMusic(F.music,outs)}
+  if(oceanGain&&AC){FM.ocean=AC.createGain();FM.ocean.gain.value=.5;oceanGain.connect(FM.ocean);if(dest)FM.ocean.connect(dest)}
+  if(record){const st=FM.cv.captureStream(30);if(dest)for(const t of dest.stream.getAudioTracks())st.addTrack(t);const type=fmTypes();let rec;try{rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:9e6,audioBitsPerSecond:160000})}catch(e){rec=new MediaRecorder(st)}
+    const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(!FM.cancel)fmDone(new Blob(chunks,{type:rec.mimeType||type}))};FM.rec=rec;rec.start(500)}}
+// draw the 3D scene at the film's own shape, whatever shape the window is
+function fmSize(){const w=FM.cv.width,h=FM.cv.height;FM.pr=FM.pr||renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h;G.baseFov=w<h?74:62;camera.updateProjectionMatrix();if(POST)POST.size(w,h);sprayMat.uniforms.uScale.value=h*.9}
+const _fmResize=resize;resize=function(){if(FM.on)return;_fmResize.apply(this,arguments)};window.addEventListener('resize',()=>{if(FM.on)fmSize()});
+function fmNext(){FM.i++;const c=FM.clips[FM.i];if(!c){fmStop(false);return}const f=FM.recs[FM.i];RP.on=false;replayStart(f.rec,true);RP.i=0;RP.t=c.a;FM.ct=0;$('replayBar').hidden=true;$('gameHud').hidden=true;FM.cue=true;setRpCam(c.cam);FM.cue=false;replayApply(c.a);if(typeof placeSurfer==='function')placeSurfer();updateCamera(9);updateCamera(9)}
+const _fmStep=replayStep;replayStep=function(dt){if(!FM.on)return _fmStep(dt);const c=FM.clips[FM.i],rec=FM.recs[FM.i].rec;RP.speed=fmRate(c,rec,RP.t);FM.ct+=dt;FM.t+=dt;if(RP.t+dt*RP.speed>=c.b){fmNext();return}_fmStep(dt)};
+const _fmRender=renderFrame;renderFrame=function(now){_fmRender(now);if(FM.on)fmDraw()};
+function fmText(g,s,x,y,px,a,al='center',max){g.globalAlpha=a;g.textAlign=al;g.font='italic 900 '+px+'px '+(getComputedStyle(document.body).getPropertyValue('--body')||'sans-serif');g.lineWidth=px*.14;g.lineJoin='round';g.strokeStyle='rgba(4,24,34,.6)';g.fillStyle='#fff';g.strokeText(s,x,y,max);g.fillText(s,x,y,max);g.globalAlpha=1}
+function fmDraw(){const g=FM.cx,w=FM.cv.width,h=FM.cv.height,c=FM.clips[FM.i],f=FM.recs[FM.i],D=FM.durs[FM.i],u=Math.min(w,h)/720;g.globalAlpha=1;g.drawImage(renderer.domElement,0,0,w,h);
+  if(FM.i===0&&FM.film.title){const a=smooth(0,.5,FM.t)*(1-smooth(2.4,3,FM.t));if(a>0)fmText(g,FM.film.title,w/2,h*.3,64*u,a,'center',w*.9)}
+  const a=smooth(.3,.8,FM.ct)*(1-smooth(2.6,3.2,FM.ct));if(a>0)fmText(g,f.spotName,34*u,h-(h>w?230:60)*u,38*u,a,'left',w*.8);
+  fmText(g,'HANG 10',w-30*u,54*u,26*u,.75,'right');
+  // quick dip to black between waves, longer at the very start and end
+  const last=FM.i===FM.clips.length-1,k=Math.max(1-smooth(0,FM.i?.18:.6,FM.ct),smooth(D-(last?.9:.18),D-.03,FM.ct));if(k>0){g.globalAlpha=Math.min(1,k);g.fillStyle='#02090d';g.fillRect(0,0,w,h);g.globalAlpha=1}
+  FM.lab.textContent=(FM.rec?'● Recording ':'Preview ')+Math.min(FM.t,FM.total).toFixed(0)+' / '+FM.total.toFixed(0)+'s'+(FM.rec?' · keep this tab open':'');FM.bar.style.width=100*Math.min(1,FM.t/FM.total)+'%'}
+function fmStop(cancel){if(!FM.on)return;FM.cancel=!!cancel;FM.on=false;if(FM.music)FM.music.stop();FM.music=null;if(FM.ocean){try{oceanGain.disconnect(FM.ocean)}catch(e){}FM.ocean=null}
+  const rec=FM.rec;FM.rec=null;if(rec&&rec.state!=='inactive')setTimeout(()=>rec.stop(),cancel?0:350);
+  renderer.setPixelRatio(FM.pr);FM.pr=0;resize();document.body.classList.remove('filming');$('fmStage').hidden=true;RP.on=true;RP.saved={spot:FM.home};RP.fromHome=true;RP.speed=1;_fmRS();RP.cam=FM.cam0>7?0:FM.cam0;metaTab='film';refreshMeta();const mc=$('metaCard');if(getComputedStyle(mc).display==='none')mc.classList.add('show');if(cancel&&rec)toast('🎥','Recording stopped','Nothing was saved')}
+async function fmDone(blob){const mp4=/mp4/.test(blob.type),easy=mp4&&!/vp0?9|vp8|av01/i.test(blob.type),name='hang10-film-'+dayKey()+'.'+(mp4?'mp4':'webm');FM.file=new File([blob],name,{type:blob.type.split(';')[0]});metaTab='film';if(!$('home').hidden)refreshMeta();fmSave();retBanner('🎥','Your film is ready',easy?name:name+'. If TikTok or Instagram won’t take it, export from Chrome or Safari on another device','gold')}
+function fmSave(){const f=FM.file;if(!f)return;const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+const _fmRS=replayStop;replayStop=function(){if(FM.on){fmStop(true);return}_fmRS.apply(this,arguments)};// Esc, Enter
+document.addEventListener('visibilitychange',()=>{if(FM.on&&FM.rec&&document.hidden){fmStop(true);retBanner('🎥','Recording stopped','The tab has to stay open while your film records')}});
+
+/* ---------- the editor page ---------- */
+const fmBtn=(t,cls,fn,label)=>{const b=retEl('button',cls,t);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b};
+function fmPick(opts,val,fn,label){const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)}s.value=val;s.addEventListener('change',()=>fn(s.value));return s}
+function fmPage(p){p.innerHTML='';document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.remove('on'));const F=fmFilm(),favs=favLoad().filter(f=>f.rec),clips=F.clips=fmValid(),set=()=>{persist();refreshMeta()};
+  p.appendChild(fmBtn('‹ Back','btn ghost svBack',()=>{metaTab='faves';refreshMeta()}));const hd=retEl('div','streak');hd.append(retEl('span','fl','🎥'),retEl('b',null,'Surf film'),retEl('small',null,'Join your favourite waves into one video with music.'));p.appendChild(hd);
+  if(!favs.length){p.appendChild(retEl('div','lbl','No saved waves yet. Finish a ride and tap ☆ Favourite, then come back.'));return}
+  const top=retEl('div','fmRow');top.append(fmBtn('✨ Auto edit','btn gold',fmAuto),fmBtn('▶ Preview','btn ghost',()=>fmPlay(false)),fmBtn('⬇ Export','btn ghost',()=>fmPlay(true)));p.appendChild(top);
+  const box=retEl('div','fmClips');clips.forEach((c,i)=>{const f=fmFav(c.id),end=fmLen(f.rec),row=retEl('div','fmClip'),h=retEl('div','fmHead');h.append(retEl('b',null,(i+1)+'. '+f.spotName),retEl('small',null,(c.b-c.a).toFixed(1)+'s of '+end.toFixed(0)+'s'));
+      if(i)h.appendChild(fmBtn('↑','x',()=>{F.clips.splice(i-1,0,F.clips.splice(i,1)[0]);set()},'Move earlier'));h.appendChild(fmBtn('✕','x',()=>{F.clips.splice(i,1);set()},'Remove clip'));row.appendChild(h);
+      const o=retEl('div','fmRow');o.append(fmPick(FM_CAMS.map(k=>[k,RP_CAMS[k][1]+' '+RP_CAMS[k][0]]),c.cam,v=>{c.cam=+v;set()},'Camera'),fmPick(Object.entries(FM_SPEED),c.sp,v=>{c.sp=v;set()},'Speed'));row.appendChild(o);
+      const tr=retEl('div','fmTrim'),lab=h.children[1];for(const [k,t] of [['a','Start'],['b','End']]){const l=retEl('label',null,t),r=document.createElement('input');r.type='range';r.min=0;r.max=end;r.step=.1;r.value=c[k];r.addEventListener('input',()=>{const v=+r.value;if(k==='a')c.a=Math.min(v,c.b-1);else c.b=Math.max(v,c.a+1);c.a=Math.max(0,c.a);c.b=Math.min(end,c.b);lab.textContent=(c.b-c.a).toFixed(1)+'s of '+end.toFixed(0)+'s'});r.addEventListener('change',set);l.appendChild(r);tr.appendChild(l)}row.appendChild(tr);box.appendChild(row)});
+  p.appendChild(box);if(clips.length)p.appendChild(retEl('div','lbl','Film length: '+clips.reduce((s,c)=>s+fmDur(c,fmFav(c.id).rec),0).toFixed(0)+' seconds'));
+  if(clips.length<8){const add=retEl('div','fmAdd');for(const f of favs){add.appendChild(fmBtn('+ '+f.spotName+' · '+f.score.toLocaleString(),'fmChip',()=>{F.clips.push(fmClip(f,F.clips.length));set()}))}p.append(retEl('div','lbl','Add a wave'),add)}
+  const o=retEl('div','fmRow');o.append(fmPick(Object.entries(FM_SHAPES).map(([k,s])=>[k,s[0]+' ('+s[1]+')']),F.shape,v=>{F.shape=v;set()},'Shape'),fmPick([...Object.entries(FM_TRACKS).map(([k,t])=>[k,'🎵 '+t]),...(FM.own?[['own','🎵 '+FM.own.name]]:[])],F.music,v=>{F.music=v;set()},'Music'));p.append(retEl('div','lbl','Shape and music'),o);
+  const t=document.createElement('input');t.type='text';t.maxLength=32;t.placeholder='Title (optional)';t.value=F.title;t.setAttribute('aria-label','Film title');t.className='fmTitle';t.addEventListener('change',()=>{F.title=t.value;persist()});p.appendChild(t);
+  const fi=document.createElement('input');fi.type='file';fi.accept='audio/*';fi.hidden=true;fi.addEventListener('change',async()=>{const f=fi.files[0];if(!f)return;initAudio();try{const buf=await AC.decodeAudioData(await f.arrayBuffer());FM.own={name:f.name.slice(0,24),buf};F.music='own';set()}catch(e){toast('🎵','That file didn’t work','Try an MP3 or M4A')}});
+  const b=retEl('div','fmRow');b.append(fi,fmBtn('Use my own music','btn ghost',()=>fi.click()));if(FM.file)b.appendChild(fmBtn('Download last film','btn ghost',fmSave));if(FM.file&&navigator.canShare&&navigator.canShare({files:[FM.file]}))b.appendChild(fmBtn('Share','btn gold',()=>navigator.share({files:[FM.file],title:'Hang 10'}).catch(()=>{})));p.appendChild(b)}
+const _fmRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='film'){const y=p.scrollTop,k=p.querySelector('.fmClips'),ky=k?k.scrollTop:0;fmPage(p);p.scrollTop=y;const n=p.querySelector('.fmClips');if(n)n.scrollTop=ky;return}return _fmRM.apply(this,arguments)};
+const _fmFavs=renderFavs;renderFavs=function(p){_fmFavs(p);if(favLoad().length)p.appendChild(fmBtn('🎥 Make a surf film','btn gold fmOpen',()=>{metaTab='film';if(!fmValid().length)fmAuto();else refreshMeta()}))};
+window.__film={FM,fmPlay,fmStop,fmAuto,fmBest,fmRate,fmDur,fmTypes,fmFilm};
+/*FILM-JS-END*/
 /*ONL-JS*/
 /* ---------- online extras, stage 1: the daily wave (same wave, size and board stats for everyone, 5 tries, world and friends boards, the winner's ghost and replay) and invite-a-mate bonuses ---------- */
 const onEl=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
