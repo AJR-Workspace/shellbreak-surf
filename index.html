@@ -116,6 +116,7 @@ body.artOn #game{background:transparent}
 #metaCard #metaTabs{grid-template-columns:repeat(5,auto)}#metaCard #metaTabs button{padding:7px 7px;font-size:14px}
 #twistHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:7px 12px;font-weight:900;font-size:13.5px}
 #twistHud.low{box-shadow:0 0 0 2px #ff7a59,0 0 16px rgba(255,122,89,.6)}
+/*LETTERS-CSS*/#lsHud{z-index:4;top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:min(250px,44vw);display:grid;gap:4px;padding:9px 11px;font-size:12.5px}#lsHud[hidden]{display:none}#lsHud .lh{display:flex;justify-content:space-between;align-items:center}#lsHud .lh b{letter-spacing:.22em;color:var(--sun)}#lsHud .lt{font-weight:900}#lsHud .ll{font-weight:900;font-size:14px;line-height:1.2}#lsHud small{opacity:.8}#lsHud .lr{display:flex;align-items:center;gap:6px}#lsHud .lr.out{opacity:.45}#lsHud .lr.set .ln{color:var(--sun)}#lsHud .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}#lsHud .lw i{font-style:normal;font-weight:900;opacity:.25;margin-left:4px}#lsHud .lw i.on{opacity:1;color:#ff7a59}#lsHud .lr em{font-style:normal;width:22px;text-align:right}#lsHud .lp{display:grid;grid-template-columns:1fr 1fr;gap:4px;pointer-events:auto}#lsHud .lp button{border:0;border-radius:8px;padding:5px 6px;background:rgba(255,255,255,.12);color:inherit;font:800 11.5px var(--body);text-align:left;cursor:pointer}#lsHud .lp kbd{margin-right:5px;font-size:10px}.lsRoom{display:grid;gap:6px}
 /*SURV-CSS*/#svHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;gap:5px;align-items:center;padding:6px 9px;font-weight:900;font-size:12.5px}#svHud[hidden]{display:none}#svHud span,.svLad span{padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.1);opacity:.65}#svHud span.ok,.svLad span.ok{background:#2fc4a8;color:#06302d;opacity:1}#svHud span.now{background:var(--sun);color:#3a2500;opacity:1}#svHud em{font-style:normal;opacity:.7}.svLad{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}.svLad span{text-align:center;font-weight:900;font-size:11.5px;padding:6px 2px}#metaBody .svBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .svGo{width:100%;margin:6px 0}
 #clipTip{top:calc(150px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:7px 12px;font-weight:800;font-size:13px;animation:retPop .25s}
 #clipTip kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--foam);color:var(--ink);font:900 .9em var(--body);box-shadow:0 2px 0 #8db8c4}
@@ -3540,6 +3541,7 @@ async function roomJoin(code,make){code=(code||'').toUpperCase().replace(/[^A-Z]
   ch.on('broadcast',{event:'c'},({payload})=>roomCatch(payload));
   ch.on('broadcast',{event:'r'},({payload})=>roomRide(payload));
   ch.on('broadcast',{event:'h'},({payload})=>heatStart(payload));
+  ch.on('broadcast',{event:'ls'},({payload})=>lsGot(payload));
   ch.on('broadcast',{event:'m'},({payload})=>chatGot(payload));
   ch.on('broadcast',{event:'dv'},({payload})=>devGot(payload));
   ch.on('broadcast',{event:'pq'},({payload})=>{if(payload&&save.paint&&payload.p===save.paint.id)roomSend('pt',{p:save.paint.id,d:save.paint.d})});
@@ -7532,6 +7534,88 @@ function svPage(p){p.innerHTML='';document.querySelectorAll('#metaTabs button').
 const _svTH=retTodayHooks;retTodayHooks=function(p){_svTH.apply(this,arguments);const box=p.querySelector('.hooks');if(!box)return;const B=svBest(),r=retEl('button','hk');r.type='button';r.append(retEl('span','hi','🏔️'),retEl('span','ht','Big-wave survival'),retEl('em',null,B.waves?'best '+B.ft+' ft':'6 to 60 ft'));r.addEventListener('click',()=>{metaTab='surv';refreshMeta()});box.appendChild(r)};
 const _svRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='surv'){svPage(p);return}return _svRM.apply(this,arguments)};
 /*SURV-JS-END*/
+/*LETTERS-JS*/
+/* ---------- SURF: the room trick challenge. One surfer calls a trick and lands it; everyone else gets one ride to copy it.
+   Miss and you take a letter; spell S-U-R-F and you're out. The setter keeps setting until they miss.
+   The room host referees. The whole state goes to everyone each time it changes, so if the host leaves the next one carries on. ---------- */
+const LS_WORD='SURF',LS_T={call:25,set:120,match:150};
+// each trick reads what the game reports when it is scored: its name, and the "2.1 seconds inside", "360° spin", "1 flip" detail
+const lsNum=(re,s)=>{const m=re.exec(s||'');return m?parseFloat(m[1]):0};
+const lsTube=(n,d)=>/closeout|didn.t make/i.test(n)?0:lsNum(/([\d.]+) seconds inside/,d),lsAir=(n,d)=>/in the air/.test(d||''),lsSpin=(n,d)=>lsAir(n,d)?lsNum(/(\d+)° spin/,d):0;
+const LS_TRICKS=[
+ ['snap','Snap',n=>/snap/i.test(n)],['cutback','Cutback',n=>/cutback/i.test(n)],['snap3','3 snaps in one ride',n=>/snap/i.test(n),3],
+ ['tube1','1 second barrel',(n,d)=>lsTube(n,d)>=1],['tube2','2.5 second barrel',(n,d)=>lsTube(n,d)>=2.5],['tube4','4 second barrel',(n,d)=>lsTube(n,d)>=4],
+ ['air','Any air',lsAir],['grab','Grab air',(n,d)=>lsAir(n,d)&&/grab|stalefish/i.test(n)],['super','Superman',(n,d)=>lsAir(n,d)&&/superman/i.test(n)],
+ ['rev','Air reverse',(n,d)=>lsSpin(n,d)>=180],['s360','360 or bigger',(n,d)=>lsSpin(n,d)>=360],['flip','Any flip',(n,d)=>lsAir(n,d)&&/\d flip/.test(d)]];
+const lsTrick=k=>LS_TRICKS.find(t=>t[0]===k);
+const LS={s:null,end:0,ride:null,sent:null,sentAt:0,gone:{},shown:''};
+const lsOn=()=>!!(ROOM.on&&LS.s&&LS.s.ph!=='over'),lsAlive=s=>s.p.filter(p=>p.l<4),lsMe=()=>LS.s&&LS.s.p.find(p=>p.id===myId),lsSetter=()=>LS.s&&LS.s.p[LS.s.i];
+const lsTurn=()=>{if(!lsOn())return false;const s=LS.s,me=lsMe();return !!me&&me.l<4&&(s.ph==='set'?lsSetter().id===myId:s.ph==='match'?lsSetter().id!==myId&&s.r[myId]===undefined:false)};
+// ---- referee (the room host)
+function lsPush(){const s=LS.s;s.n++;roomSend('ls',{k:'s',s:JSON.parse(JSON.stringify(s)),left:Math.max(0,LS.end-Date.now())});lsChanged()}
+function lsPhase(ph){const s=LS.s;s.ph=ph;s.rd++;s.r={};LS.end=Date.now()+(LS_T[ph]||0)*1000;lsPush()}
+function lsNextSetter(){const s=LS.s;for(let k=1;k<=s.p.length;k++){const j=(s.i+k)%s.p.length;if(s.p[j].l<4){s.i=j;break}}}
+function lsOver(){const s=LS.s,a=lsAlive(s);if(a.length>1)return false;s.win=a[0]?a[0].id:null;s.ph='over';s.rd++;LS.end=0;lsPush();return true}
+function lsBegin(){if(!ROOM.isHost()||lsOn()||(ROOM.heat&&!ROOM.heat.done))return;const m=roomMembers().filter(x=>!x.st);if(m.length<2){toast('🏄','You need a friend','SURF is for 2 to 6 surfers');return}
+  LS.gone={};LS.s={g:Math.random().toString(36).slice(2,9),n:0,rd:0,p:m.map(x=>({id:x.id,name:String(x.name||'Surfer').slice(0,20),l:0})),i:Math.floor(Math.random()*m.length),ph:'call',tr:'',r:{},msg:'',win:null};lsPhase('call')}
+function lsCall(id,k){const s=LS.s;if(!s||s.ph!=='call'||lsSetter().id!==id||!lsTrick(k))return;s.tr=k;s.msg='';lsPhase('set')}
+function lsResult(id,rd,ok){const s=LS.s;if(!s||s.rd!==rd)return;
+  if(s.ph==='set'&&lsSetter().id===id){if(ok){s.msg=lsSetter().name+' landed it';lsPhase('match')}else{s.msg=lsSetter().name+' missed their own trick';lsNextSetter();lsPhase('call')}}
+  else if(s.ph==='match'&&s.r[id]===undefined&&id!==lsSetter().id&&s.p.some(p=>p.id===id&&p.l<4)){s.r[id]=ok?1:0;lsPush();lsCheck()}}
+function lsCheck(force){const s=LS.s;if(!s||s.ph!=='match')return;const need=lsAlive(s).filter(p=>p.id!==lsSetter().id);if(!force&&need.some(p=>s.r[p.id]===undefined))return;
+  const miss=need.filter(p=>!s.r[p.id]);for(const p of miss)p.l++;const lost=miss.filter(p=>p.l>=4);
+  s.msg=(miss.length?miss.map(p=>p.name).join(', ')+(miss.length>1?' each take':' takes')+' a letter':'Everyone copied it')+(lost.length?'. '+lost.map(p=>p.name).join(', ')+(lost.length>1?' are':' is')+' out!':'');
+  if(!lsOver())lsPhase('call')}
+function lsReferee(){if(!lsOn()||!ROOM.isHost())return;const s=LS.s,now=Date.now(),here=new Set(roomMembers().map(m=>m.id));
+  for(const p of s.p){if(p.l>=4||here.has(p.id)){delete LS.gone[p.id];continue}if(!LS.gone[p.id])LS.gone[p.id]=now;else if(now-LS.gone[p.id]>8000){delete LS.gone[p.id];p.l=4;p.left=1;s.msg=p.name+' left';if(lsOver())return;if(lsSetter().id===p.id){lsNextSetter();lsPhase('call');return}lsPush();lsCheck()}}
+  if(now<LS.end)return;
+  if(s.ph==='call')lsCall(lsSetter().id,LS_TRICKS[Math.floor(Math.random()*LS_TRICKS.length)][0]);else if(s.ph==='set')lsResult(lsSetter().id,s.rd,false);else if(s.ph==='match')lsCheck(true)}
+// ---- everyone
+function lsClean(s){if(!s||typeof s!=='object'||!Array.isArray(s.p)||s.p.length<2||s.p.length>ROOM_MAX+2||!['call','set','match','over'].includes(s.ph))return null;const i=+s.i;if(!(Number.isInteger(i)&&i>=0&&i<s.p.length)||(s.ph!=='call'&&s.ph!=='over'&&!lsTrick(s.tr)))return null;
+  const r={};for(const p of s.p)if(s.r&&(s.r[p.id]===0||s.r[p.id]===1))r[p.id]=s.r[p.id];
+  return{g:String(s.g),n:+s.n||0,rd:+s.rd||0,p:s.p.map(p=>({id:String(p.id),name:String(p.name||'Surfer').slice(0,20),l:clamp(p.l|0,0,4),left:p.left?1:0})),i,ph:s.ph,tr:lsTrick(s.tr)?s.tr:'',r,msg:String(s.msg||'').slice(0,160),win:s.win==null?null:String(s.win)}}
+function lsGot(m){if(!m||!ROOM.on)return;const h=roomHost();
+  if(m.k==='s'){if(!h||m.id!==h.id)return;const s=lsClean(m.s);if(!s||(LS.s&&LS.s.g===s.g&&s.n<=LS.s.n))return;LS.s=s;LS.end=Date.now()+clamp(+m.left||0,0,200000);lsChanged();return}
+  if(!ROOM.isHost())return;
+  if(m.k==='c')lsCall(m.id,m.t);else if(m.k==='r')lsResult(m.id,+m.rd,!!m.ok);else if(m.k==='q'&&LS.s)lsPush()}
+function lsPick(k){if(!lsOn()||LS.s.ph!=='call'||lsSetter().id!==myId)return;if(ROOM.isHost())lsCall(myId,k);else roomSend('ls',{k:'c',t:k})}
+function lsReport(ok){const s=LS.s;if(LS.ride)LS.ride.done=true;LS.sent={rd:s.rd,ok:ok?1:0};LS.sentAt=Date.now();if(ROOM.isHost()){lsResult(myId,s.rd,ok)}else roomSend('ls',{k:'r',rd:s.rd,ok:ok?1:0});lsHud()}
+function lsChanged(){const s=LS.s,me=lsMe();if(!s)return;const key=s.g+s.rd+s.ph;
+  if(LS.shown!==key){LS.shown=key;const st=lsSetter(),mine=st&&st.id===myId,T=lsTrick(s.tr);
+    if(s.ph==='over'){const w=s.p.find(p=>p.id===s.win),won=s.win===myId;if(me){const sh=won?Math.min(150,30*s.p.length):10;addShells(sh);retBanner(won?'🏆':'🏄',won?'You win SURF!':(w?w.name:'Nobody')+' wins SURF',s.msg+' · +'+sh+' shells','gold')}LS.ride=null}
+    else if(me&&me.l<4){if(G.mode==='menu'){$('room').hidden=true;startGame()}
+      if(s.ph==='call')retBanner('🏄',mine?'Your turn: call a trick':st.name+' is calling a trick',s.msg||'Copy tricks. Miss and you take a letter','gold');
+      else if(s.ph==='set')retBanner('🏄',(mine?'Land it: ':st.name+' has to land: ')+T[1],mine?'You get one ride':'If they land it, you have to copy it','gold');
+      else if(!mine)retBanner('🏄','Your turn: '+T[1],'One ride to copy it, or take a letter','gold');else retBanner('✅','You landed it','Now the others have to copy you','gold');sfx('tap')}}
+  if(!$('room').hidden)renderRoom();lsHud()}
+// one ride counts per turn: the first one you catch after your turn starts
+function lsRide(){LS.ride=lsTurn()&&!(LS.sent&&LS.sent.rd===LS.s.rd)?{rd:LS.s.rd,hits:0,done:false}:null;lsHud()}
+const _lsSR=startRide;startRide=function(){_lsSR.apply(this,arguments);lsRide()};
+const _lsJR=joinRide;joinRide=function(){_lsJR.apply(this,arguments);lsRide()};
+const _lsTr=trick;trick=function(name,points,shells,detail){_lsTr.apply(this,arguments);const R=LS.ride;if(!R||R.done||!lsOn()||R.rd!==LS.s.rd)return;const T=lsTrick(LS.s.tr);if(T&&T[2](String(name),String(detail||''))&&++R.hits>=(T[3]||1)){lsReport(true);if(LS.s.ph!=='over')popup('✅ '+T[1]+'!',null,false)}};
+const _lsEnd=endRide;endRide=function(){const first=!G.endT;_lsEnd.apply(this,arguments);const R=LS.ride;if(first&&R&&!R.done&&lsOn()&&R.rd===LS.s.rd)lsReport(false);if(first)LS.ride=null};
+const _lsMenus=showMenus;showMenus=function(){const R=LS.ride;if(R&&!R.done&&G.phase==='ride'&&!G.endT&&lsOn()&&R.rd===LS.s.rd)lsReport(false);LS.ride=null;return _lsMenus.apply(this,arguments)};
+const _lsLeave=roomLeave;roomLeave=async function(){LS.s=null;LS.ride=null;LS.sent=null;LS.shown='';lsHud();return _lsLeave.apply(this,arguments)};
+function lsHud(){let h=$('lsHud');if(!h){h=retEl('div','hud card');h.id='lsHud';$('gameHud').appendChild(h)}const s=LS.s;h.hidden=!(ROOM.on&&s&&G.mode==='play'&&!G.story&&(s.ph!=='over'||Date.now()-LS.overAt<15000));if(s&&s.ph==='over'){if(LS.overG!==s.g){LS.overG=s.g;LS.overAt=Date.now();h.hidden=G.mode!=='play'}}
+  if(h.hidden){h._k='';return}
+  const st=lsSetter(),mine=st.id===myId,T=lsTrick(s.tr),left=Math.max(0,Math.ceil((LS.end-Date.now())/1000)),me=lsMe(),out=!me||me.l>=4,turn=lsTurn(),riding=turn&&G.phase==='ride'&&!G.endT;
+  let line=s.ph==='over'?((s.p.find(p=>p.id===s.win)||{}).name||'Nobody')+' wins!':s.ph==='call'?(mine?'Call a trick (click or press its number)':st.name+' is calling a trick'):s.ph==='set'?(mine?'Land it: ':st.name+' is setting: ')+T[1]:(turn?'Copy it: ':'Copying: ')+T[1];
+  const sub=s.ph==='over'?'':out?'You\'re out. Keep surfing or watch':turn?(LS.ride&&!LS.ride.done?(T[3]?LS.ride.hits+' of '+T[3]+' so far':'This ride counts!'):riding?'Finish this ride. Your next one counts':'Your next ride counts'):s.ph==='match'&&s.r[myId]!==undefined?(s.r[myId]?'You copied it ✓':'Missed: you take a letter'):s.msg;
+  const k=JSON.stringify([s.g,s.n,line,sub,left]);if(h._k===k)return;const pick=s.ph==='call'&&mine&&!out;h._k=k;if(h._pick===s.rd&&pick){h.querySelector('.lt').textContent=left+'s';return}h._pick=pick?s.rd:null;
+  h.innerHTML='';const hd=retEl('div','lh');hd.append(retEl('b',null,'SURF'),retEl('span','lt',s.ph==='over'?'':left+'s'));h.append(hd,retEl('div','ll',line));if(sub)h.appendChild(retEl('small',null,sub));
+  if(pick){const g=retEl('div','lp');LS_TRICKS.forEach((t,i)=>{const b=retEl('button',null,t[1]);b.type='button';b.prepend(retEl('kbd',null,'1234567890-='[i]));b.addEventListener('click',()=>{lsPick(t[0]);b.blur()});g.appendChild(b)});h.appendChild(g)}
+  for(const p of s.p){const r=retEl('div','lr'+(p.l>=4?' out':'')+(p.id===st.id&&s.ph!=='over'?' set':''));r.appendChild(retEl('span','ln',p.name+(p.id===myId?' (you)':'')));const w=retEl('span','lw');for(let i=0;i<4;i++)w.appendChild(retEl('i',i<p.l?'on':'',LS_WORD[i]));r.append(w,retEl('em',null,p.left?'left':s.ph==='match'&&s.r[p.id]!==undefined?(s.r[p.id]?'✓':'✕'):''));h.appendChild(r)}}
+window.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||e.repeat||!lsOn()||LS.s.ph!=='call'||lsSetter().id!==myId||G.mode!=='play'||G.paused||RP.on)return;const i='1234567890-='.indexOf(e.key);if(i>=0&&LS_TRICKS[i]){lsPick(LS_TRICKS[i][0]);e.preventDefault()}});
+let lsAsk=0;setInterval(()=>{if(!ROOM.on)return;lsReferee();const s=LS.s,now=Date.now();
+  if(lsOn()&&!ROOM.isHost()){if(LS.sent&&LS.sent.rd===s.rd&&now-LS.sentAt>3000&&(s.ph==='set'?lsSetter().id===myId:s.r[myId]===undefined)){LS.sentAt=now;roomSend('ls',{k:'r',rd:s.rd,ok:LS.sent.ok})}// resend a result that got lost
+    if(now>LS.end+4000&&now-lsAsk>5000){lsAsk=now;roomSend('ls',{k:'q'})}}
+  lsHud()},300);
+const _lsRR=renderRoom;renderRoom=function(){_lsRR.apply(this,arguments);if(!ROOM.on)return;const c=$('roomCard'),at=c&&c.querySelector('.row2');if(!at)return;const w=retEl('div','lsRoom');w.appendChild(retEl('span','lbl','SURF: copy the trick or take a letter'));
+  if(lsOn())w.appendChild(retEl('p','small','🏄 Game on: '+LS.s.p.map(p=>p.name+(p.l?' '+LS_WORD.slice(0,p.l):'')).join(' · ')));
+  else if(ROOM.isHost()){const b=retEl('button','btn','Start a game of SURF');b.type='button';b.disabled=roomMembers().length<2||!!(ROOM.heat&&!ROOM.heat.done);b.addEventListener('click',lsBegin);w.append(b,retEl('p','small',roomMembers().length<2?'You need at least one friend in the room.':'One surfer calls a trick and lands it. Everyone else gets one ride to copy it. Miss four times and you\'re out.'))}
+  else w.appendChild(retEl('p','small','The host can start a game of SURF.'));at.before(w)};
+window.__ls={LS,lsBegin,lsPick,lsTurn};
+/*LETTERS-JS-END*/
 /*ONL-JS*/
 /* ---------- online extras, stage 1: the daily wave (same wave, size and board stats for everyone, 5 tries, world and friends boards, the winner's ghost and replay) and invite-a-mate bonuses ---------- */
 const onEl=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
