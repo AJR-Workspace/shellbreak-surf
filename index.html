@@ -9251,6 +9251,60 @@ const _clubArtD=isleArt;isleArt=function(art,g){const k=Object.keys(CLUBS).find(
 function clubPhone(body){const h=retEl('div','phd');h.append(retEl('b',null,'Surf clubs'),retEl('small',null,clubN()+' of 5'));body.appendChild(h);for(const k in CLUBS){const C=CLUBS[k],m=clubIn(k),bar=clubBar(k),b=retEl('button','prow sm'+(m?' on':''));b.type='button';const L=retEl('div','pl');L.append(retEl('b',null,C.ico+' '+C.name),retEl('small',null,m?'Member'+((save.clubBox||{})[k]===dayKey()?'':' · chest ready'):bar?'🔒 '+(ladderIdx()<C.lvl?LADDER[C.lvl][0]+' and up':'Join the other four first'):'⚔️ Ready to challenge '+C.champ));b.append(L,retEl('div','pr',stDistTxt(Math.hypot(C.cp.cx-ST.V.x,C.cp.cz-ST.V.z))));b.onclick=()=>{const d=stDests().find(d=>d.id==='poi_club_'+k);if(d)stTpOpen(d)};body.appendChild(b)}}
 STORY_VER=13;window.__club={CLUBS,CLB,clubDuel,clubDoor,clubMenu,clubBar};
 /*/CLUB-JS*/
+/*FEEL-JS*/
+/* ================= Board and body feel =================
+   How the board and surfer answer the water: the board rolls onto its rail first and the body follows, the nose lifts and drops, knees soak up bumps
+   and the pull at the bottom of a turn, and the board cuts a white track into the wave.
+   It is all on top of the ride: speed, line, scoring and controls never read anything from here. */
+const FEEL={roll:0,rollV:0,trim:0,trimV:0,lift:0,liftV:0,slope:null,lastV:0,load:0,n:0,t:0};
+const trkA=new THREE.Vector3(),trkB=new THREE.Vector3();
+const feelOn=()=>G.mode==='play'&&G.phase==='ride'&&!G.wipeT&&!RP.on;
+function feelSpring(k,tgt,K,C,dt){const v=k+'V';FEEL[v]+=(K*(tgt-FEEL[k])-C*FEEL[v])*dt;FEEL[k]+=FEEL[v]*dt}
+const _flPlace=placeSurfer;placeSurfer=function(){
+  if(!feelOn()){_flPlace();FEEL.slope=null;FEEL.roll=FEEL.rollV=FEEL.trim=FEEL.trimV=FEEL.lift=FEEL.liftV=0;FEEL.lastV=G.V;return}
+  const dt=Math.min(.033,G.dt||.016),air=!!G.air;
+  if(!air){const f=riderWorld().f,a=Math.atan2(f.dy,Math.abs(f.dz)+1e-4),da=FEEL.slope==null?0:(a-FEEL.slope)/Math.max(dt,.004);FEEL.slope=a;
+    // the curve of the wave pushes back up through your legs: squash through the bottom turn, light over the top
+    FEEL.load=lerp(FEEL.load,clamp(da*G.V*.02+Math.abs(G.om)*G.V*.012,-.5,.8),1-Math.exp(-dt*14));BD.cv+=FEEL.load*dt*26;
+    // chop: small bumps that get quicker with speed, smoother up on the clean face
+    const q=G.x*1.7,b=Math.sin(q)*.5+Math.sin(q*2.3+1.7)*.32+Math.sin(q*4.9+.6)*.18,rough=(.35+.65*smooth(.45,.05,G.s))*smooth(6,15,G.V)*(G.inCurl?.6:1);
+    feelSpring('lift',b*.05*rough,240,16,dt);BD.cv-=b*rough*dt*7;
+    feelSpring('trim',clamp((G.V-FEEL.lastV)/Math.max(dt,.004)*.018,-.12,.12)-(keys['s']?.17:0)+(keys[' ']?.03:0)+b*.022*rough,90,13,dt)}
+  else{FEEL.slope=null;FEEL.load=0;feelSpring('lift',0,240,16,dt);feelSpring('trim',-.05,60,10,dt)}
+  FEEL.lastV=G.V;feelSpring('roll',air?0:clamp(G.om*G.V*.016,-.42,.42),130,15,dt);
+  _flPlace();
+  const S=surfer,H=S.holder,ff=riderWorld().f;trkA.set(1,0,0).applyQuaternion(S.root.quaternion);const side=trkA.y*ff.dy+trkA.z*ff.dz<=0?1:-1;// which rail faces up the wave
+  // rail and trim: the board and the feet on it tip together, the hips and shoulders lag behind and stay over the board
+  const roll=FEEL.roll*side;H.rotation.z+=roll;H.rotation.x+=FEEL.trim;S.body.rotation.x+=FEEL.trim*.6;S.body.position.x+=Math.sin(roll)*-.05;S.hips.position.x+=Math.sin(FEEL.trim)*.4;
+  S.root.position.y+=FEEL.lift*CAMS-.05*Math.abs(FEEL.roll)};// a buried rail sits a touch lower in the water
+
+/* ---------- the track your board cuts into the face ---------- */
+const TRK={N:44,p:[],t:0,geo:new THREE.BufferGeometry(),mesh:null};
+{const n=TRK.N*2;TRK.geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));TRK.geo.setAttribute('aT',new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
+  const ix=[];for(let i=0;i<TRK.N-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}TRK.geo.setIndex(ix);
+  TRK.mesh=new THREE.Mesh(TRK.geo,new THREE.ShaderMaterial({uniforms:{uFoam:{value:COL.foam},uLight:waterUniforms.uSunCol},side:THREE.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+   vertexShader:'attribute vec3 aT;varying vec3 vT;void main(){vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`uniform vec3 uFoam;varying vec3 vT;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){float a=vT.x,age=vT.y,e=abs(a);if(age>=1.)discard;// two thin lines of foam peeling away from a churned middle that fades first
+  float w=n(vec2(vT.z*2.4,a*3.))*.6+n(vec2(vT.z*6.,a*8.))*.4,edge=smoothstep(.5,.8,e)*smoothstep(1.,.86,e),mid=smoothstep(.75,0.,e)*(1.-smoothstep(0.,.45,age));
+  float m=smoothstep(.30+.4*age,.62+.4*age,w)*max(edge*.95,mid*.9);gl_FragColor=vec4(uFoam*(.82+.2*w),m*(1.-age)*(1.-age)*.9*smoothstep(0.,.04,age));
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+ }`}));TRK.mesh.frustumCulled=false;TRK.mesh.renderOrder=.5;TRK.mesh.visible=false;scene.add(TRK.mesh)}
+function trackTick(dt){const P=TRK.p,on=feelOn();if(!on){if(P.length){P.length=0;TRK.mesh.visible=false}return}
+  if(TRK.ride!==G.rideAt){TRK.ride=G.rideAt;P.length=0}
+  TRK.t-=dt;for(const q of P)q.a+=dt;while(P.length&&P[0].a>2.1)P.shift();
+  if(TRK.t<=0){TRK.t=.05;if(P.length>=TRK.N-1)P.shift();P.push({x:G.x-.55*G.dir*Math.cos(G.theta),s:clamp(G.s,.01,.97),a:0,u:(TRK.u=(TRK.u||0)+G.V*.05),v:G.air?0:smooth(4,9,G.V)*(1+Math.min(1,Math.abs(G.om)*.35))})}
+  const n=P.length;TRK.mesh.visible=n>2;if(n<3)return;const pos=TRK.geo.attributes.position.array,at=TRK.geo.attributes.aT.array;
+  for(const q of P){q.s=Math.min(.97,q.s+dt*.035);const x=wx(q.x),f=facePos(x,q.s),l=Math.hypot(f.dy,f.dz)||1;q.px=x;q.py=f.y;q.pz=W.crestZ+f.z;q.ny=Math.abs(f.dz)/l;q.nz=Math.abs(f.dy)/l}// the wave draws the foam up the face with it
+  for(let i=0;i<TRK.N;i++){const q=P[Math.min(i,n-1)],a=P[Math.max(0,Math.min(i,n-1)-1)],b=P[Math.min(n-1,i+1)];trkA.set(b.px-a.px,b.py-a.py,b.pz-a.pz);trkB.set(0,q.ny,q.nz);trkA.cross(trkB).normalize();
+    const w=(.2+.5*q.a)*CAMS*(q.v?.7+.3*q.v:0),o=.07*CAMS;for(let k=0;k<2;k++){const s=k?1:-1,j=(i*2+k)*3;pos[j]=q.px+trkA.x*w*s;pos[j+1]=q.py+trkA.y*w*s+q.ny*o;pos[j+2]=q.pz+trkA.z*w*s+q.nz*o;at[j]=s;at[j+1]=q.v?q.a/2.1:1;at[j+2]=q.u}}
+  TRK.geo.attributes.position.needsUpdate=TRK.geo.attributes.aT.needsUpdate=true}
+const _flTick=tick;tick=function(dt){_flTick(dt);if(!G.paused)trackTick(dt)};
+window.__feel={FEEL,TRK};
+/*/FEEL-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 /*SURV-JS*/
 /* ---------- big-wave survival: 6 ft, then 12, 20, 30, 40 and 60. Ride a wave to its closeout to move up; one wipeout ends the run ---------- */
