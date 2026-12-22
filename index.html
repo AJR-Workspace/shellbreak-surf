@@ -447,8 +447,10 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 @keyframes airPulse{50%{transform:translateX(-50%) scale(1.07)}}
 #homeReport{display:inline-block;font-size:12px;font-weight:900;color:var(--sun);margin-top:3px;background:rgba(4,32,43,.75);padding:1px 7px;border-radius:6px}
 @media (max-height:640px){#trickList{display:none}}
-#mapWrap{bottom:calc(16px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));padding:8px}
-#minimap{display:block;width:260px;height:147px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#mapWrap{bottom:calc(16px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));padding:0;width:276px;overflow:hidden}
+#mapWrap .lbl{padding:8px 12px 0}
+#mapTxt{padding:1px 12px 8px;font-size:15px;font-weight:900;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
+#minimap{display:block;width:100%;height:140px}
 #speedWrap{bottom:calc(16px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right,0px));padding:8px 14px 12px;width:180px;display:grid;gap:6px;background:linear-gradient(180deg,rgba(6,40,52,.78),rgba(4,26,36,.9))}
 #speedWrap .gauge{position:relative;margin:0 -4px -6px}
 #speedWrap svg{display:block;width:100%;height:auto;overflow:visible}
@@ -693,7 +695,7 @@ body.pad :focus{outline:4px solid #ffc04d;outline-offset:3px}
 #touchPad .tpR .s2{right:calc(100px + env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px))}#touchPad .tpR .s3{right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 #touchPad .tpR .s4{right:calc(182px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 #touchPad .tpP{width:42px;height:42px;top:calc(12px + env(safe-area-inset-top,0px));right:calc(118px + env(safe-area-inset-right,0px));font-size:14px}
-body.touch #mapWrap{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px));padding:4px}body.touch #mapWrap .lbl{display:none}body.touch #minimap{width:150px;height:85px}
+body.touch #mapWrap{bottom:auto;top:calc(78px + env(safe-area-inset-top,0px));width:158px}body.touch #mapWrap .lbl{display:none}body.touch #mapTxt{padding:3px 8px;font-size:11px}body.touch #minimap{height:80px}
 body.touch #speedWrap{right:auto;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:128px;padding:6px 10px 8px;gap:3px}body.touch #speedWrap .gauge{display:none}body.touch #speedWrap .bt kbd{display:none}
 body.touch #hint{bottom:auto;top:calc(74px + env(safe-area-inset-top,0px));left:50%;font-size:13px;max-width:min(330px,44vw)}body.touch.riding #hint{display:none}body.touch #beatBig{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}body.touch #coach{font-size:14px;bottom:calc(120px + env(safe-area-inset-bottom,0px));max-width:min(420px,calc(100vw - 32px))}body.touch #clipTip,body.touch #chatTip{display:none}
 @media (max-width:760px){body.touch #levelTag{display:none}body.touch #speedWrap{bottom:calc(210px + env(safe-area-inset-bottom,0px))}body.touch #hint{max-width:calc(100vw - 48px);top:calc(120px + env(safe-area-inset-top,0px))}body.touch #coach{bottom:calc(280px + env(safe-area-inset-bottom,0px))}body.touch #landGrade{bottom:calc(290px + env(safe-area-inset-bottom,0px))}#touchPad .tpL button{width:76px;height:76px;left:calc(12px + env(safe-area-inset-left,0px))}#touchPad .tpL button+button{left:calc(94px + env(safe-area-inset-left,0px))}}
@@ -1223,7 +1225,7 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
 
 
   <div class="hud card" id="hint"></div>
-  <div class="hud card" id="mapWrap"><div class="lbl" id="mapLbl" style="margin:0 0 5px 2px">Surf map · Pipeline</div><canvas id="minimap" width="520" height="294"></canvas></div>
+  <div class="hud card" id="mapWrap"><div class="lbl" id="mapLbl">Surf map · Pipeline</div><div id="mapTxt"></div><canvas id="minimap" width="552" height="280"></canvas></div>
   <div class="hud card" id="speedWrap">
     <div class="gauge"><svg viewBox="0 0 160 96" aria-hidden="true"><defs><linearGradient id="gGrad" x1="0" x2="1"><stop offset="0" stop-color="#2fc4a8"/><stop offset=".6" stop-color="#ffd166"/><stop offset="1" stop-color="#ff7a59"/></linearGradient></defs>
       <path class="gTrack" d="M18 86 A62 62 0 0 1 142 86" pathLength="100"/><path id="speedArc" class="gArc" d="M18 86 A62 62 0 0 1 142 86" pathLength="100"/>
@@ -3339,41 +3341,57 @@ function applyViewShift(dt){
 }
 
 /* ================= HUD ================= */
-const mm=$('minimap'),mg=mm.getContext('2d');const MAPX=[-60,340],MAPZ=[-80,95];
+/* The surf map. Beach at the bottom, open sea at the top. Sitting out the back it shows the whole lineup;
+   once you're riding it closes in on you, with the wave held at a fixed height so the beach slides up to meet you. */
+const mm=$('minimap'),mg=mm.getContext('2d');const MAPX=[-125,155],MAPZ=[-76,84];let mapK=0,mapTxt='';
 const mxy=(x,z)=>[(x-MAPX[0])/(MAPX[1]-MAPX[0])*mm.width,(z-MAPZ[0])/(MAPZ[1]-MAPZ[0])*mm.height];
 function drawMap(){
-  const w=mm.width,h=mm.height,ride=G.phase==='ride';
-  if(ride){const c=wx(G.x)+G.dir*90;MAPX[0]=c-165;MAPX[1]=c+165}else{MAPX[0]=ZONE.x-165;MAPX[1]=ZONE.x+165}
-  const g0=mg.createLinearGradient(0,0,0,h);g0.addColorStop(0,'#06334a');g0.addColorStop(.6,'#0b5e6c');g0.addColorStop(1,'#1a8f8c');mg.fillStyle=g0;mg.fillRect(0,0,w,h);
-  mg.strokeStyle='rgba(255,255,255,.05)';mg.lineWidth=1;for(let gx=Math.ceil(MAPX[0]/25)*25;gx<MAPX[1];gx+=25){const [px]=mxy(gx,0);mg.beginPath();mg.moveTo(px,0);mg.lineTo(px,h);mg.stroke()}
-  for(const r of [[-25,-10,90,25,'rgba(30,160,150,.45)'],[90,0,260,40,'rgba(22,130,128,.4)'],[-200,5,-40,40,'rgba(22,130,128,.35)']]){const [ax,az]=mxy(r[0],r[1]),[bx,bz]=mxy(r[2],r[3]);mg.fillStyle=r[4];mg.beginPath();mg.ellipse((ax+bx)/2,(az+bz)/2,Math.abs(bx-ax)/2,(bz-az)/2,0,0,TAU);mg.fill()}
-  const [,sz]=mxy(0,SHORE_Z);mg.fillStyle='rgba(255,255,255,.35)';mg.fillRect(0,sz-3,w,3);mg.fillStyle='#ecd9a6';mg.fillRect(0,sz,w,h-sz);mg.fillStyle='#2e6b45';mg.fillRect(0,sz+14,w,h);
-  mg.fillStyle='#3f8a52';for(let px=8;px<w;px+=19){mg.beginPath();mg.arc(px+(px*7%5),sz+16,6,0,TAU);mg.fill()}
-  if(treasure.on){const [tx,tz]=mxy(treasure.x,treasure.z),pl=1+.25*Math.sin(G.time*6);mg.fillStyle='#ffd166';mg.strokeStyle='#04202b';mg.lineWidth=2;mg.beginPath();for(let i=0;i<10;i++){const a=i/10*TAU-Math.PI/2,r=(i%2?4:9)*pl;mg.lineTo(tx+Math.cos(a)*r,tz+Math.sin(a)*r)}mg.closePath();mg.fill();mg.stroke()}
-  if(G.phase!=='ride')for(let i=0;i<ridges.length;i++){const R=ridges[i];if(!R.on)continue;const [ax,az]=mxy(R.peak-45,R.z),[bx]=mxy(R.peak+45,R.z),yy=Math.max(6,az);mg.strokeStyle=`rgba(190,245,255,${.55*R.a})`;mg.lineWidth=3;mg.setLineDash([7,5]);mg.beginPath();mg.moveTo(ax,yy);mg.lineTo(bx,yy);mg.stroke();mg.setLineDash([])}
-  for(const L of LINEUP){const [lx,lz]=mxy(L.x,L.z);mg.fillStyle='rgba(255,255,255,.85)';mg.strokeStyle='#04202b';mg.lineWidth=2;mg.beginPath();mg.arc(lx,lz,4.5,0,TAU);mg.fill();mg.stroke()}
-  for(const P of Object.values(ROOM.peers)){if(!P.vis)continue;const [px,pz]=mxy(P.cur.x,P.cur.z);mg.fillStyle=P.col;mg.strokeStyle='#fff';mg.lineWidth=2.5;mg.beginPath();mg.arc(px,pz,6.5,0,TAU);mg.fill();mg.stroke()}
-  // takeoff zone
-  const [tx,tz]=mxy(ZONE.x,ZONE.z),zr=ZONE.r/(MAPX[1]-MAPX[0])*w;
-  mg.fillStyle='rgba(255,209,102,.16)';mg.beginPath();mg.arc(tx,tz,zr,0,TAU);mg.fill();
-  mg.setLineDash([6,5]);mg.strokeStyle='rgba(255,209,102,.95)';mg.lineWidth=2.5;mg.beginPath();mg.arc(tx,tz,zr,0,TAU);mg.stroke();mg.setLineDash([]);
-  mg.font='900 18px Nunito, sans-serif';mg.textAlign='center';mg.fillStyle='#ffd166';const [,wcz]=mxy(0,W.crestZ);if(W.state==='idle'||Math.abs(wcz-(tz-zr-7))>40)mg.fillText('TAKEOFF',tx,tz-zr-7);
-  // wave
-  if(W.state!=='idle'&&W.crestZ<SHORE_Z){const [,cz]=mxy(0,W.crestZ),step=(MAPX[1]-MAPX[0])/115;
-    for(let x=MAPX[0];x<MAPX[1];x+=step){const p=waveAt(x),[px]=mxy(x,0),[px2]=mxy(x+step,0);
-      if(p.b>.4){mg.fillStyle='rgba(255,255,255,'+(.35*p.b)+')';mg.fillRect(px,cz,px2-px+.5,Math.min(40,h-cz))}
-      mg.strokeStyle=p.b>.5?'#ffffff':p.c>.3?'#9ffcff':'rgba(140,230,225,.95)';mg.lineWidth=p.b>.5?7:p.c>.3?8:5;mg.beginPath();mg.moveTo(px,cz);mg.lineTo(px2+.5,cz);mg.stroke();
-      if(W.state!=='approach'&&p.b<.3&&p.d>12&&airSectionAt(Math.abs(x-W.peak))&&(!SP.dir||(x-W.peak)*SP.dir>0)){mg.fillStyle='#ffc04d';mg.fillRect(px,cz-12,px2-px+.5,5)}}
-    if(W.state==='approach'){const [kx]=mxy(W.peak,0);mg.fillStyle='#ffd166';mg.beginPath();mg.moveTo(kx,cz-14);mg.lineTo(kx-7,cz-26);mg.lineTo(kx+7,cz-26);mg.fill();mg.fillText('PEAK',kx,cz-31)}}
-  // rider
-  const rx=ride?wx(G.x):G.px,rz=ride?riderWorld().z:G.pz,[qx,qz]=mxy(rx,rz);
-  mg.fillStyle='rgba(255,209,102,.3)';mg.beginPath();mg.arc(qx,qz,15,0,TAU);mg.fill();
-  mg.save();mg.translate(qx,qz);mg.rotate(ride?G.dir*Math.PI/2:-G.heading+Math.PI);mg.fillStyle='#ffd166';mg.strokeStyle='#04202b';mg.lineWidth=2.5;
-  mg.beginPath();mg.moveTo(0,-12);mg.lineTo(9,9);mg.lineTo(0,4);mg.lineTo(-9,9);mg.closePath();mg.fill();mg.stroke();mg.restore();
-  // readout
-  let txt;if(ride){const d=waveAt(wx(G.x)).d;txt=(G.dir>0?'GOING LEFT':'GOING RIGHT')+' · CURL '+Math.max(0,Math.round(d))+' m'}
-  else if(W.state==='idle')txt=W.queue.length?'SET '+(W.setI+1)+'/'+W.setN+' · NEXT WAVE '+Math.max(1,Math.ceil(W.timer))+'s':'LULL · NEXT SET '+Math.max(1,Math.ceil(W.timer))+'s';else if(W.state==='approach')txt='WAVE '+W.setI+'/'+W.setN+(W.hs>1.06?' BIG':'')+' · '+Math.max(0,Math.round(G.pz-W.crestZ))+' m';else txt='PADDLE TO THE BUOYS';
-  mg.font='900 17px Nunito, sans-serif';const tw=mg.measureText(txt).width+18;mg.fillStyle='rgba(4,32,43,.7)';mg.fillRect(8,8,tw,26);mg.fillStyle='#e9fbff';mg.textAlign='left';mg.fillText(txt,17,27);
+  const w=mm.width,h=mm.height,ride=G.phase==='ride',big=document.body.classList.contains('touch')?1.45:1;
+  mapK=ride?Math.min(1,mapK+.05):Math.max(0,mapK-.05);
+  {const k=smooth(0,1,mapK),half=60*clamp(WSF,1,1.5),zh=half*h/w,cx=ride?wx(G.x)+G.dir*half*.45:MAPX.c||ZONE.x,cz=W.crestZ+zh*.15;MAPX.c=cx;
+    MAPX[0]=lerp(ZONE.x-140,cx-half,k);MAPX[1]=lerp(ZONE.x+140,cx+half,k);MAPZ[0]=lerp(-76,cz-zh,k);MAPZ[1]=lerp(84,cz+zh,k)}
+  const sx=w/(MAPX[1]-MAPX[0]),X=x=>mxy(x,0)[0],Y=z=>mxy(0,z)[1];
+  const label=(t,x,y)=>{mg.font='900 '+Math.round(21*big)+'px Nunito, sans-serif';mg.textAlign='center';mg.lineJoin='round';mg.lineWidth=5;mg.strokeStyle='rgba(4,40,54,.75)';mg.strokeText(t,x,y);mg.fillStyle='#ffd166';mg.fillText(t,x,y)};
+  // water, then the beach
+  const g0=mg.createLinearGradient(0,Y(-76),0,Y(SHORE_Z));g0.addColorStop(0,'#0a4560');g0.addColorStop(1,'#1f8f95');mg.fillStyle=g0;mg.fillRect(0,0,w,h);
+  if(MAPZ[1]>SHORE_Z-4){const edge=o=>{mg.beginPath();mg.moveTo(0,h+9);for(let px=0;px<=w;px+=12){const x=MAPX[0]+px/sx;mg.lineTo(px,Y(SHORE_Z+o+Math.sin(x*.07)*.9+Math.sin(x*.19)*.4))}mg.lineTo(w,h+9);mg.fill()};
+    mg.fillStyle='rgba(255,255,255,.4)';edge(-2);mg.fillStyle='#ecd9a6';edge(0)}
+  // sets marching in from out the back
+  if(!ride){let far=false;mg.lineCap='round';for(const R of ridges){if(!R.on)continue;let y=Y(R.z);if(y>h)continue;if(y<8){if(far)continue;far=true;y=8}mg.strokeStyle=`rgba(190,245,255,${.5*R.a})`;mg.lineWidth=4;mg.beginPath();mg.moveTo(X(R.peak-40),y);mg.lineTo(X(R.peak+40),y);mg.stroke()}}
+  // takeoff zone, only while you're looking for a wave
+  if(!ride){const tx=X(ZONE.x),tz=Y(ZONE.z),zr=ZONE.r*sx,wy=W.state==='idle'?-99:Y(W.crestZ);
+    mg.fillStyle='rgba(255,209,102,.14)';mg.strokeStyle='rgba(255,209,102,.8)';mg.lineWidth=3;mg.beginPath();mg.arc(tx,tz,zr,0,TAU);mg.fill();mg.stroke();
+    if(W.state==='idle'||W.state==='approach'&&wy<tz-zr-78*big)label('Takeoff',tx,tz-zr-10)}
+  // the wave: a green face, a bright barrel, whitewater behind the curl and gold over the ramps you can launch from
+  if(W.state!=='idle'&&W.crestZ<SHORE_Z){const cy=Math.max(9,Y(W.crestZ)),sy=h/(MAPZ[1]-MAPZ[0]),n=92,P=[];
+    for(let i=0;i<=n;i++){const x=lerp(MAPX[0],MAPX[1],i/n);P.push([i/n*w,waveAt(x),x])}
+    const band=(fill,depth)=>{mg.fillStyle=fill;mg.beginPath();mg.moveTo(0,cy);for(const p of P)mg.lineTo(p[0],cy+depth(p[1],p[2]));mg.lineTo(w,cy);mg.closePath();mg.fill()};
+    const face=11*WSF*sy;
+    band('rgba(122,232,214,.6)',p=>face*clamp(p.H/SPH,.15,1.2));
+    band('#c4fbff',p=>face*.75*smooth(.25,.6,p.c)*(1-p.b));
+    band('rgba(255,255,255,.45)',(p,x)=>p.b*face*(1.5+.16*Math.sin(x*.55+G.time*2)));
+    band('#ffffff',(p,x)=>p.b*face*(1+.12*Math.sin(x*.8-G.time*3)));
+    mg.fillStyle='#ffffff';mg.fillRect(0,cy-2,w,4);
+    if(W.state!=='approach'){mg.strokeStyle='#ffc04d';mg.lineWidth=8*big;mg.lineCap='round';let a=null;
+      for(let i=0;i<=n+1;i++){const q=P[i],on=q&&q[1].b<.3&&q[1].d>12&&airSectionAt(Math.abs(q[2]-W.peak))&&(!SP.dir||(q[2]-W.peak)*SP.dir>0);
+        if(on&&a==null)a=q[0];else if(!on&&a!=null){const e=P[i-1][0];if(e-a>8){mg.beginPath();mg.moveTo(a+4,cy-13);mg.lineTo(e-4,cy-13);mg.stroke()}a=null}}}
+    else{const kx=X(W.peak);mg.strokeStyle='#ffd166';mg.lineWidth=9*big;mg.lineCap='round';mg.beginPath();mg.moveTo(kx-20*big,cy);mg.lineTo(kx+20*big,cy);mg.stroke();if(Y(ZONE.z)-ZONE.r*sx-cy>42*big)label('Peak',kx,cy+27*big)}}
+  if(treasure.on){const tx=X(treasure.x),tz=Y(treasure.z),pl=big*(1+.2*Math.sin(G.time*6));mg.fillStyle='#ffd166';mg.strokeStyle='#04202b';mg.lineWidth=2.5;mg.beginPath();for(let i=0;i<10;i++){const a=i/10*TAU-Math.PI/2,r=(i%2?6:13)*pl;mg.lineTo(tx+Math.cos(a)*r,tz+Math.sin(a)*r)}mg.closePath();mg.fill();mg.stroke()}
+  // everyone else
+  const dot=(x,z,r,col,line)=>{mg.fillStyle=col;mg.strokeStyle=line;mg.lineWidth=2.5;mg.beginPath();mg.arc(X(x),Y(z),r*big,0,TAU);mg.fill();mg.stroke()};
+  for(const L of LINEUP)dot(L.x,L.z,6,'#e9fbff','#04202b');
+  for(const P of Object.values(ROOM.peers))if(P.vis)dot(P.cur.x,P.cur.z,9,P.col,'#fff');
+  // you
+  const rx=ride?wx(G.x):G.px,rz=ride?riderWorld().z:G.pz,m=20*big,k=1.55*big;
+  mg.save();mg.translate(clamp(X(rx),m,w-m),clamp(Y(rz),m,h-m));mg.rotate(ride?G.dir*Math.PI/2:-G.heading+Math.PI);
+  mg.beginPath();mg.moveTo(0,-13*k);mg.lineTo(10*k,10*k);mg.lineTo(0,5*k);mg.lineTo(-10*k,10*k);mg.closePath();mg.lineJoin='round';mg.strokeStyle='#04202b';mg.lineWidth=7;mg.stroke();mg.fillStyle='#ffb300';mg.fill();mg.restore();
+  // one line of words above the map
+  let txt;const s=Math.max(1,Math.ceil(W.timer));
+  if(ride){const d=waveAt(wx(G.x)).d;txt=d>1?'Curl '+Math.round(d)+' m behind':d>-6?'Right at the curl':'Behind the curl'}
+  else if(W.state==='idle')txt=W.queue.length?'Wave '+(W.setI+1)+' of '+W.setN+' in '+s+' s':'Next set in '+s+' s';
+  else if(W.state==='approach')txt=(W.hs>1.06?'Big wave':'Wave')+' '+W.setI+' of '+W.setN+', '+Math.max(0,Math.round(G.pz-W.crestZ))+' m out';
+  else txt='Paddle to the circle';
+  if(txt!==mapTxt)$('mapTxt').textContent=mapTxt=txt;
 }
 function hint(html){if(G.wipeT&&G.beachBail)html='You rode it all the way to the sand!';if(G.walk)html='Walk down to the water <kbd>W</kbd> · turn <kbd>A</kbd> <kbd>D</kbd> · jog <kbd>Shift</kbd> · wade in and you jump on your board';const h=$('hint');if(h._last!==html){h.innerHTML=html;h._last=html}}
 function updateHud(){
