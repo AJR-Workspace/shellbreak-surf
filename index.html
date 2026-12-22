@@ -638,6 +638,31 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #stGarage .gbody>.btn{width:100%;margin-top:12px}#stGarage .gsh{font-size:12.5px;color:#ffd166;margin:8px 0 4px;text-align:center}#stGarage #stGarClose{width:100%;margin-top:6px}
 @media (max-width:760px){#stGarage{place-items:end center;padding:0 0 12px}#stGarage .card{max-height:62vh}#stGarage .gsw{grid-template-columns:repeat(9,1fr);gap:4px}}
 body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #stHelp{display:none!important}
+/*DAN-CSS*/
+#todBtn{position:absolute;left:calc(100% + 8px);top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--foam);font:800 14px var(--body);cursor:pointer;min-height:40px}
+#todBtn:hover,#storyHud #stClock:hover{background:rgba(20,70,88,.9)}#todBtn kbd,#todPop kbd,#stClock kbd{padding:0 6px;border-radius:5px;background:var(--foam);color:var(--ink);font:900 11px/17px var(--body)}
+#stClock{pointer-events:auto;cursor:pointer}#stClock::after{content:'▾';margin-left:7px;opacity:.7}
+#todPop{position:fixed;z-index:60;width:min(300px,calc(100vw - 32px));box-sizing:border-box;padding:12px;display:grid;gap:10px;color:var(--foam);font-family:var(--body);background:rgba(4,32,43,.94)}
+.todRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.todRow button{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.09);color:inherit;font:800 12.5px var(--body);cursor:pointer}
+.todRow button span{font-size:21px;line-height:1.1}.todRow button:hover{background:rgba(255,255,255,.18)}.todRow button[aria-pressed=true]{border-color:var(--sun);background:rgba(255,192,77,.18)}
+.todSl{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}.todSl input{flex:1;min-width:0;accent-color:var(--sun)}.todSl b{min-width:70px;text-align:right}
+.todFoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700}.todFoot label{display:flex;gap:6px;align-items:center;cursor:pointer}.todFoot button{border:0;border-radius:9px;padding:6px 10px;background:rgba(255,255,255,.12);color:inherit;font:800 12.5px var(--body);cursor:pointer}
+@media(max-width:760px){#todBtn kbd{display:none}#todBtn .tl{display:none}#todBtn{left:0;top:calc(100% + 8px)}}
+#adminPanel .card{box-sizing:border-box;width:min(456px,calc(100vw - 24px))}#adminPanel .card.wide{width:min(760px,calc(100vw - 24px))}#adminPanel .sec{grid-template-columns:minmax(0,1fr)}#adminPanel .row input[type=text]{width:0}#adminPanel .row .btn{flex-shrink:0}
+#adminPanel .atabs{display:flex;gap:6px;margin-top:12px}#adminPanel .atabs button{flex:1;border:0;border-radius:12px;padding:10px;background:rgba(255,255,255,.08);color:#fff;font:900 15px Nunito,sans-serif;cursor:pointer}#adminPanel .atabs button[aria-selected=true]{background:#ffc04d;color:#04202b}
+.dan{margin-top:12px;display:grid;gap:12px;font:700 13.5px Nunito,sans-serif}
+.dan .danBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dan .danBar button{border:0;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.09);color:#fff;font:800 13px Nunito,sans-serif;cursor:pointer}.dan .danBar button[aria-pressed=true]{background:#f3fbff;color:#04202b}.dan .live{margin-left:auto;font-weight:800}
+.dan .danTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dan .danTile{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}.dan .danTile b{display:block;font:900 27px/1.1 Nunito,sans-serif;margin:2px 0}.dan .danTile small{opacity:.78;font-size:12px}
+.dan .box{background:#0a2f3d;border-radius:14px;padding:12px;position:relative;min-width:0}.dan h4{margin:0 0 8px;font:900 15px Nunito,sans-serif}
+.dan .leg{display:flex;gap:14px;font-size:12.5px;margin-bottom:6px}.dan .leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dan svg{display:block;width:100%;height:auto}.dan svg text{fill:#c7dbe2;font:700 11px Nunito,sans-serif}
+.dan .tip{position:absolute;pointer-events:none;background:#04202b;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.5;white-space:nowrap;z-index:2}.dan .tip[hidden]{display:none}
+.dan .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dan .hb{margin-top:7px}.dan .hb div{display:flex;justify-content:space-between;gap:8px;font-size:13px}.dan .hb i{display:block;height:8px;border-radius:0 4px 4px 0;background:#3987e5;margin-top:3px;min-width:3px}
+.dan .scr{max-height:230px;overflow:auto}.dan table{width:100%;border-collapse:collapse;font-size:13px}.dan th{position:sticky;top:0;background:#0a2f3d;text-align:left;font-weight:800;opacity:1;color:#c7dbe2;padding:4px 8px 6px 0}.dan td{padding:5px 8px 5px 0;border-top:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dan summary{cursor:pointer;margin-top:8px;font-size:12.5px;color:#c7dbe2}.dan .note{opacity:.78;font-size:12.5px;line-height:1.45}
+@media(max-width:620px){#adminPanel .row input[type=number]{width:76px}.dan .danTiles{grid-template-columns:repeat(2,1fr)}.dan .cols{grid-template-columns:1fr}}
+/*/DAN-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -7611,6 +7636,103 @@ function lushTick(dt){LUSH.t+=dt;lushPlantTick(dt);if((LUSH.cullT=(LUSH.cullT||0
 window.__lush={lushJungle,islCoastR,islRoadR,islRangeH,islN,RANGES,ENV,ENV_KEYS,LAKE,TER,VEG,stTerrTick,LUSH,camera};
 
 /*/LUSH-JS*/
+/*DAN-JS*/
+/* ---------- day and night, easily: N flips it, the clock button opens sunrise / day / sunset / night and a slider ---------- */
+const TOD={h:null,hold:false,T:[['🌅','Sunrise',6.5],['☀️','Day',11],['🌇','Sunset',18.75],['🌙','Night',21.5]]};
+const todStory=()=>G.mode==='story'||!!G.story;
+const todNow=()=>todStory()?ENV.tod:TOD.h==null?(TW.on==='night'?21.6:11):TOD.h;
+const todNight=()=>envNightAt(todNow())>.5;
+const todIco=()=>{const h=todNow();return todNight()?'🌙':h<8?'🌅':h>=17.5?'🌇':'☀️'};
+// put the spot's own colours back without rebuilding the beach, so the time can change in the middle of a surf
+function todPalette(){const pl=PAL[SP.pal];COL.deep.set(pl.deep);COL.body.set(pl.body);COL.glass.set(pl.glass);COL.sky.set(pl.sky);COL.horizon.set(pl.hor);COL.fog.set(pl.fog);scene.fog.color.set(pl.fog);
+  skyMat.uniforms.uCloud.value=pl.cloud;sunLight.intensity=pl.sun;hemi.intensity=.5+pl.cloud*.2;scene.fog.near=90*CAMS;scene.fog.far=900*CAMS}
+// solo surfs borrow the island's sky, then hand its clock and weather back untouched
+function todSolo(){envSurfRestore();todPalette();if(TOD.h==null){ENV.night=0;buildEnv();return}
+  const k={tod:ENV.tod,wx:ENV.wx,cl:ENV.cl,rain:ENV.rain};Object.assign(ENV,{tod:TOD.h,wx:'sun',cl:.12,rain:0});try{envSurfApply()}finally{Object.assign(ENV,k)}}
+function todApply(){try{if(todStory()){ENV.envT=99;ENV.envLight=-1;ST.frame-=ST.frame%15;/* the clock text updates every 15th frame: make it this one */if(G.story){todPalette();envSurfApply()}}else todSolo()}catch(e){console.warn(e)}todDraw()}
+let todT=0;
+function todSet(h,quiet){if(h!=null)h=((h%24)+24)%24;if(todStory()){if(h==null)return;ENV.tod=h;ENV.lightsAuto=true}else TOD.h=h;
+  clearTimeout(todT);if(quiet){todDraw();todT=setTimeout(()=>{todApply();if(todStory())envSave()},90)}else{todApply();if(todStory())envSave()}}
+function todFlip(){const n=todNight();todSet(n?11:21.5);toast(n?'☀️':'🌙',n?'Day time':'Night time','Press N to switch back')}
+const _danAS=applySpot;applySpot=function(sp){_danAS(sp);if(!G.story&&TOD.h!=null)todSolo()};
+const _danET=envStoryTick;envStoryTick=function(dt){const t=ENV.tod;_danET(dt);if(TOD.hold)ENV.tod=t};
+const _danEU=envSurfTick;envSurfTick=function(dt){const t=ENV.tod;_danEU(dt);if(TOD.hold&&G.story)ENV.tod=t};
+const danEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==='button')e.type='button';return e};
+// the same controls sit in the pop-up and in the admin panel
+function todControls(){const w=danEl('div','todCtl');w.style.cssText='display:grid;gap:10px';const r=danEl('div','todRow');
+  for(const [i,n,h] of TOD.T){const b=danEl('button');b.append(danEl('span',null,i),n);b.dataset.h=h;b.onclick=()=>{todSet(h);b.blur()};r.appendChild(b)}
+  const s=danEl('div','todSl'),sl=danEl('input'),lb=danEl('b');sl.type='range';sl.min=0;sl.max=23.9;sl.step=.1;sl.setAttribute('aria-label','Time of day');sl.oninput=()=>todSet(+sl.value,true);sl.onchange=()=>sl.blur();s.append(sl,lb);
+  const f=danEl('div','todFoot');const l=danEl('label'),c=danEl('input');c.type='checkbox';c.onchange=()=>{TOD.hold=c.checked;c.blur()};l.append(c,'Stop the clock');l.className='tHold';const n=danEl('button','tNorm','Back to normal');n.onclick=()=>todSet(null);f.append(l,n);
+  w.append(r,s,f);return w}
+function todDraw(){const h=todNow(),st=todStory();const b=$('todBtn');if(b){const t=todIco(),x=b.querySelector('.ti');if(x.textContent!==t)x.textContent=t}
+  for(const w of document.querySelectorAll('.todCtl')){for(const q of w.querySelectorAll('.todRow button'))q.setAttribute('aria-pressed',Math.abs(+q.dataset.h-h)<(st?.75:.06)&&(st||TOD.h!=null));
+    const sl=w.querySelector('.todSl input');if(document.activeElement!==sl)sl.value=h;w.querySelector('.todSl b').textContent=stClock(h);
+    w.querySelector('.tHold').hidden=!st;w.querySelector('.tHold input').checked=TOD.hold;w.querySelector('.tNorm').hidden=st||TOD.h==null;w.querySelector('.todFoot').hidden=!st&&TOD.h==null}}
+function todClose(){const p=$('todPop');if(p)p.remove()}
+function todOpen(at){if($('todPop')){todClose();return}const p=danEl('div','card');p.id='todPop';const h=danEl('div');h.innerHTML='<b>Time of day</b> <span style="opacity:.8;font-size:12.5px;font-weight:700">press <kbd>N</kbd> for day or night</span>';p.append(h,todControls());document.body.appendChild(p);
+  const r=at.getBoundingClientRect();p.style.left=Math.max(16,Math.min(r.left,innerWidth-p.offsetWidth-16))+'px';p.style.top=(r.bottom+8)+'px';todDraw()}
+{const b=danEl('button');b.id='todBtn';b.title='Change the time of day (N)';b.setAttribute('aria-label','Change the time of day');b.append(danEl('span','ti','☀️'),danEl('span','tl','Time'),danEl('kbd',null,'N'));b.onclick=()=>{todOpen(b);b.blur()};$('levelTag').appendChild(b);
+  const c=$('stClock');c.title='Change the time of day (N)';c.setAttribute('role','button');c.addEventListener('click',()=>todOpen(c));
+  $('stHelp').insertAdjacentHTML('beforeend',' <kbd>N</kbd>day / night');const cp=[...document.querySelectorAll('#controls .ctl p')].find(x=>/Pause/.test(x.textContent)&&/Sound/.test(x.textContent));if(cp)cp.insertAdjacentHTML('beforeend',' · <span class="kbd">N</span> Day / night')}
+document.addEventListener('pointerdown',e=>{const p=$('todPop');if(p&&!p.contains(e.target)&&!e.target.closest('#todBtn,#stClock'))todClose()});
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')||e.key.toLowerCase()!=='n')return;
+  if(!(G.mode==='play'||G.mode==='story')||G.paused||RP.on||!$('stIntro').hidden)return;todFlip()});
+setInterval(()=>{if(G.mode==='menu'||RP.on)todClose();if($('todPop')||document.querySelector('#adminPanel .todCtl')||G.mode==='play')todDraw()},500);
+
+/* ---------- anonymous visit counts: a random id this browser makes for itself; no names, no accounts, no addresses ---------- */
+const VIS={v:null,who:null,last:0,fails:0,off:SANDBOX||location.protocol!=='https:'||/claude/i.test(location.hostname)||!!navigator.webdriver};if(window.__visTest&&!SANDBOX)VIS.off=false;
+const visId=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+function visSource(){try{const q=new URLSearchParams(location.search);if(q.has('join')||q.has('ref'))return 'invite';const r=(document.referrer||'').toLowerCase(),u=navigator.userAgent.toLowerCase()+' '+(q.get('utm_source')||'').toLowerCase()+' '+(r?new URL(r).hostname:'');
+  if(/tiktok|musical_ly|bytedance/.test(u))return 'tiktok';if(/instagram/.test(u))return 'instagram';if(/youtube|youtu\.be/.test(u))return 'youtube';if(!r||new URL(r).host===location.host)return 'direct';const h=new URL(r).hostname;return /(^|\.)google\./.test(h)?'google':/(^|\.)github\.com$/.test(h)?'github':'other'}catch(_){return 'direct'}}
+function visDevice(){const t=matchMedia('(pointer:coarse)').matches,m=Math.min(screen.width,screen.height);return t?(m<600?'phone':'tablet'):'computer'}
+function visNew(){VIS.v={id:visId(),at:Date.now(),src:visSource(),waves:0,spots:{}}}
+function visKeep(){try{sessionStorage.setItem('shellbreak.visit',JSON.stringify(VIS.v))}catch(_){}}
+function visSend(){if(VIS.off||VIS.fails>3)return;const now=Date.now();if(now-VIS.last<3000)return;VIS.last=now;if(now-VIS.v.at>18e5)visNew();const v=VIS.v;v.at=now;
+  if(G.mode==='story'||G.story)v.story=true;if(ROOM.on)v.room=true;let dev=amDev();try{if(dev)localStorage.setItem('shellbreak.devbox','1');else dev=localStorage.getItem('shellbreak.devbox')==='1'}catch(_){}visKeep();
+  fetch(NET.url+'/rest/v1/rpc/surf_visit',{method:'POST',keepalive:true,headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify({p_visit:v.id,p_visitor:VIS.who,p_info:{waves:Math.min(v.waves,9999),spots:v.spots,device:visDevice(),source:v.src,acct:!!NET.token,joined:!!v.joined,story:!!v.story,room:!!v.room,dev}})}).then(r=>{VIS.fails=r.ok?0:VIS.fails+1},()=>{VIS.fails++})}
+if(!VIS.off){try{VIS.who=localStorage.getItem('shellbreak.visitor');if(!/^[0-9a-f-]{36}$/.test(VIS.who||'')){VIS.who=visId();localStorage.setItem('shellbreak.visitor',VIS.who)}}catch(_){VIS.who=VIS.who||visId()}
+  try{const o=JSON.parse(sessionStorage.getItem('shellbreak.visit')||'null');if(o&&o.id&&o.spots&&Date.now()-o.at<18e5)VIS.v=o}catch(_){}if(!VIS.v)visNew();
+  setTimeout(visSend,4000);setInterval(()=>{if(!document.hidden)visSend()},60000);document.addEventListener('visibilitychange',visSend);window.addEventListener('pagehide',visSend);
+  const _danSR=startRide;startRide=function(){const r=_danSR.apply(this,arguments);if(!RP.on){const v=VIS.v,id=String(SP.id).toLowerCase();v.waves++;v.spots[id]=(v.spots[id]||0)+1;visKeep()}return r};
+  const _danAI=afterSignIn;afterSignIn=function(res,isNew){if(isNew){VIS.v.joined=true;VIS.last=0;setTimeout(visSend,600)}return _danAI.apply(this,arguments)}}
+
+/* ---------- the Analytics slide in the admin panel (the server only answers the two developer accounts) ---------- */
+const DAN={days:30,tab:'cmd',req:0};
+const danNum=n=>(+n||0).toLocaleString(),danPct=(a,b)=>b>0?Math.round(a/b*100)+'%':'–',danDur=s=>s<60?(s||0)+' s':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
+const danDay=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const DAN_SRC={tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube',google:'Google',github:'GitHub',invite:'Friend’s invite',direct:'Typed or saved link',other:'Another site'},DAN_DEV={phone:'📱 Phone',tablet:'📱 Tablet',computer:'💻 Computer'};
+function danSpot(id){const s=SPOTS.concat(typeof STORY_SPOTS!=='undefined'?STORY_SPOTS:[]).find(z=>z.id===id||(z.sp&&z.sp.id===id));return s?s.name:/^st_pool/.test(id)?'Wave Park':id}
+function danTable(head,rows){const t=danEl('table'),h=danEl('tr');for(const x of head)h.appendChild(danEl('th',null,x));const th=danEl('thead');th.appendChild(h);const b=danEl('tbody');for(const r of rows){const tr=danEl('tr');for(const x of r)tr.appendChild(danEl('td',null,x));b.appendChild(tr)}t.append(th,b);return t}
+function danBars(title,rows,name){const b=danEl('div','box');b.appendChild(danEl('h4',null,title));if(!rows||!rows.length){b.appendChild(danEl('div','note','Nothing yet'));return b}const mx=Math.max(...rows.map(r=>+r.n));for(const r of rows){const h=danEl('div','hb'),l=danEl('div');l.append(danEl('span',null,name(r.k)),danEl('b',null,danNum(r.n)));const i=danEl('i');i.style.width=(r.n/mx*100)+'%';h.append(l,i);b.appendChild(h)}return b}
+function danChart(D){const box=danEl('div','box');box.appendChild(danEl('h4',null,'Players each day'));const lg=danEl('div','leg');for(const [c,t] of [['#3987e5','New players'],['#d95926','Returning players']]){const s=danEl('span'),i=danEl('i');i.style.background=c;s.append(i,t);lg.appendChild(s)}box.appendChild(lg);
+  const NS='http://www.w3.org/2000/svg',W=innerWidth<620?340:680,H=170,L=30,B=20,T=8,mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');svg.setAttribute('aria-label','New and returning players each day');
+  const top=Math.max(4,...D.map(d=>d.fresh+d.ret)),raw=top/4,p=Math.pow(10,Math.floor(Math.log10(raw))),st=Math.max(1,[1,2,5,10].map(m=>m*p).find(v=>v>=raw)),mx=Math.ceil(top/st)*st,y=v=>H-B-(H-B-T)*v/mx,cw=(W-L)/D.length,bw=Math.max(1.5,Math.min(24,cw-2));
+  for(let v=0;v<=mx;v+=st){mk('line',{x1:L,x2:W,y1:y(v),y2:y(v),stroke:'#fff','stroke-opacity':v?.1:.3},svg);mk('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},svg).textContent=danNum(v)}
+  const tip=danEl('div','tip');tip.hidden=true;const every=Math.ceil(D.length/(W<400?4:7));
+  // each stack: new at the bottom, returning on top, a 2px gap between, only the top end rounded
+  const col=(x,a,b,c,round)=>{const h=a-b,r=round?Math.min(4,bw/2,h):0;if(h>0)mk('path',{d:'M'+x+','+a+'V'+(b+r)+'Q'+x+','+b+' '+(x+r)+','+b+'H'+(x+bw-r)+'Q'+(x+bw)+','+b+' '+(x+bw)+','+(b+r)+'V'+a+'Z',fill:c},svg)};
+  D.forEach((d,i)=>{const x=L+i*cw+(cw-bw)/2;const hl=mk('rect',{x:L+i*cw,y:T,width:cw,height:H-B-T,fill:'#fff','fill-opacity':0},svg);const y1=y(d.fresh),gap=d.fresh&&d.ret?2:0;col(x,y(0),y1,'#3987e5',!d.ret);col(x,y1-gap,Math.min(y1-gap,y(d.fresh+d.ret)),'#d95926',true);
+    if((D.length-1-i)%every===0)mk('text',{x:i===D.length-1?W:L+i*cw+cw/2,y:H-5,'text-anchor':i===D.length-1?'end':'middle'},svg).textContent=danDay(d.d);
+    const hit=mk('rect',{x:L+i*cw,y:0,width:cw,height:H,fill:'transparent'},svg);const on=()=>{hl.setAttribute('fill-opacity',.08);tip.replaceChildren(danEl('b',null,danDay(d.d)));for(const t of [danNum(d.fresh)+' new',danNum(d.ret)+' returning',danNum(d.visits)+' visits',danNum(d.joined)+' accounts made'])tip.appendChild(danEl('div',null,t));tip.hidden=false;const s=svg.getBoundingClientRect(),q=box.getBoundingClientRect(),px=s.left-q.left+(L+i*cw+cw/2)/W*s.width;tip.style.left=Math.max(4,Math.min(px+10,q.width-tip.offsetWidth-6))+'px';if(px+10+tip.offsetWidth>q.width)tip.style.left=Math.max(4,px-tip.offsetWidth-10)+'px';tip.style.top=(s.top-q.top+4)+'px'};
+    hit.addEventListener('pointerenter',on);hit.addEventListener('pointerdown',on);hit.addEventListener('pointerleave',()=>{hl.setAttribute('fill-opacity',0);tip.hidden=true})});
+  box.append(svg,tip);const dt=danEl('details'),sc=danEl('div','scr');dt.appendChild(danEl('summary',null,'Show as a table'));sc.appendChild(danTable(['Day','New','Returning','Visits','Accounts made'],D.slice().reverse().map(d=>[danDay(d.d),danNum(d.fresh),danNum(d.ret),danNum(d.visits),danNum(d.joined)])));dt.appendChild(sc);box.appendChild(dt);return box}
+function danRender(w,A){w.replaceChildren();const R=A.range,bar=danEl('div','danBar');for(const n of [7,30,90]){const b=danEl('button',null,n+' days');b.setAttribute('aria-pressed',DAN.days===n);b.onclick=()=>{DAN.days=n;danLoad(w)};bar.appendChild(b)}const rf=danEl('button',null,'↻ Refresh');rf.onclick=()=>danLoad(w);bar.append(rf,danEl('span','live',(A.live?'🟢 ':'⚪ ')+danNum(A.live)+' playing now'));w.appendChild(bar);
+  const tl=danEl('div','danTiles');for(const [t,v,s] of [['New players',danNum(R.fresh),'first visit in the last '+A.days+' days'],['All players',danNum(R.people),danNum(A.all.people)+' since counting began'],['Visits',danNum(R.visits),danNum(R.waves)+' waves ridden'],
+    ['Accounts made',danNum(A.joined),danNum(A.accounts)+' in total'],['New players who surfed',danPct(R.new_surfed,R.fresh),'caught at least one wave'],['Came back',danPct(A.back.n,A.back.base),'new players who returned another day'],
+    ['Typical visit',R.visits?danDur(R.med_secs):'–','half stay longer than this'],['Tried story mode',danPct(R.story,R.visits),'of visits'],['Played with friends',danPct(R.room,R.visits),'of visits']]){const d=danEl('div','danTile');d.append(danEl('small',null,t),danEl('b',null,v),danEl('small',null,s));tl.appendChild(d)}w.appendChild(tl);
+  w.appendChild(danChart(A.daily||[]));
+  const c=danEl('div','cols');c.append(danBars('Top spots (waves)',A.spots,danSpot),danBars('New players came from',A.sources,k=>DAN_SRC[k]||k),danBars('Playing on',A.devices,k=>DAN_DEV[k]||k));w.appendChild(c);
+  const nb=danEl('div','box');nb.appendChild(danEl('h4',null,'New player visits'));if(A.newest&&A.newest.length){const sc=danEl('div','scr');sc.appendChild(danTable(['When','Stayed','Waves','Device','Came from','Account'],A.newest.map(n=>[new Date(n.at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),danDur(n.secs),danNum(n.waves),DAN_DEV[n.device]||n.device,DAN_SRC[n.source]||n.source,n.joined?'✓ Made one':'–'])));nb.appendChild(sc);if(R.fresh>A.newest.length)nb.appendChild(danEl('div','note','Showing the latest '+A.newest.length+' of '+danNum(R.fresh)+'.'))}else nb.appendChild(danEl('div','note','No new players in this time yet.'));w.appendChild(nb);
+  w.appendChild(danEl('div','note',(A.since?'Visits counted since '+new Date(A.since).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+'. ':'Visit counting has only just started. ')+'Days are Sydney time. Gman and Chicken Joe aren’t counted. One browser counts as one player, and nobody’s name or address is stored.'))}
+async function danLoad(w){const q=++DAN.req;if(!w.firstChild)w.appendChild(danEl('div','note','Loading…'));else w.style.opacity=.55;try{const A=await rpc('surf_analytics',{p_token:NET.token,p_days:DAN.days});if(q===DAN.req&&w.isConnected)danRender(w,A)}
+  catch(e){if(q===DAN.req){const b=danEl('button','btn','Try again');b.onclick=()=>danLoad(w);w.replaceChildren(danEl('div','note',e.code==='not_dev'?'Analytics is only for the developer accounts.':'Couldn’t load the numbers. Check the connection.'),b)}}finally{w.style.opacity=''}}
+const _danAO=adminOpen;adminOpen=function(){_danAO();const P=$('adminPanel');if(!P)return;todClose();const card=P.querySelector('.card'),cmd=danEl('div');
+  const s0=danEl('div','sec');s0.append(danEl('b',null,'🌗 Day and night'),danEl('small',null,'Changes the sky for you, here and now. While playing, N flips it without opening this.'),todControls());cmd.appendChild(s0);for(const s of [...card.querySelectorAll('.sec,.msg')])cmd.appendChild(s);
+  const an=danEl('div','dan'),tabs=danEl('div','atabs');tabs.setAttribute('role','tablist');const B={cmd:danEl('button',null,'🛠️ Commands'),an:danEl('button',null,'📊 Analytics')};
+  const show=t=>{DAN.tab=t;for(const k in B)B[k].setAttribute('aria-selected',k===t);cmd.hidden=t!=='cmd';an.hidden=t!=='an';card.classList.toggle('wide',t==='an');card.scrollTop=0;if(t==='an')danLoad(an)};
+  for(const k in B){B[k].setAttribute('role','tab');B[k].onclick=()=>show(k);tabs.appendChild(B[k])}card.append(tabs,cmd,an);todDraw();show(DAN.tab)};
+/*/DAN-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
