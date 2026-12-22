@@ -4845,10 +4845,10 @@ function stCab(g,ud){const C=new THREE.Group();g.add(C);ud.cab=C;const DX=-.45;/
   const plas=stStd('#2b2d30',.75),plas2=stStd('#3a3c40',.7),fab=stStd('#cdbfa6',.95,{emissive:'#4a4032'}),trim=stStd('#e4dccb',.8);
   const dashT=stTex(256,256,(c,w,h)=>noiseFill(c,w,h,'#3a3b3e',18,0),true);dashT.repeat.set(3,1);const dashM=new THREE.MeshStandardMaterial({color:'#ffffff',map:dashT,roughness:.85});
   const dash=new THREE.Mesh(stBodyGeo([[1.86,.92,.04],[2.38,1.0,.04],[2.4,1.15,.05],[2.12,1.24,.08],[1.94,1.2,.06],[1.86,1.08,.04]],1.86,.02),dashM);C.add(dash);
-  const hood=new THREE.Mesh(new THREE.BoxGeometry(.52,.03,.2),plas);hood.position.set(DX,1.445,2.05);hood.rotation.x=-.1;hood.scale.set(1,1,.9);C.add(hood);{const bk=new THREE.Mesh(new THREE.BoxGeometry(.54,.26,.03),plas);bk.position.set(DX,1.315,2.075);bk.rotation.x=-.32;C.add(bk);for(const sx of [-1,1]){const sd=new THREE.Mesh(new THREE.BoxGeometry(.025,.25,.2),plas);sd.position.set(DX+sx*.265,1.33,2.0);sd.rotation.x=-.32;C.add(sd)}}
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(.52,.03,.2),plas);hood.position.set(DX,1.395,2.05);hood.rotation.x=-.1;hood.scale.set(1,1,.9);C.add(hood);{const bk=new THREE.Mesh(new THREE.BoxGeometry(.54,.2,.03),plas);bk.position.set(DX,1.295,2.075);bk.rotation.x=-.32;C.add(bk);for(const sx of [-1,1]){const sd=new THREE.Mesh(new THREE.BoxGeometry(.025,.19,.2),plas);sd.position.set(DX+sx*.265,1.305,2.0);sd.rotation.x=-.32;C.add(sd)}}
   // instrument cluster drawn on a canvas: speedo, tacho, fuel, temp and warning lights
   const ic=document.createElement('canvas');ic.width=512;ic.height=256;const ict=new THREE.CanvasTexture(ic);ict.encoding=THREE.sRGBEncoding;ud.ic=ic;ud.ict=ict;
-  const clus=new THREE.Mesh(new THREE.PlaneGeometry(.44,.22),new THREE.MeshBasicMaterial({map:ict,toneMapped:false}));clus.position.set(DX,1.315,2.055);clus.rotation.set(-.32,Math.PI,0,'YXZ');C.add(clus);
+  const clus=new THREE.Mesh(new THREE.PlaneGeometry(.37,.185),new THREE.MeshBasicMaterial({map:ict,toneMapped:false}));clus.position.set(DX,1.298,2.05);clus.rotation.set(-.32,Math.PI,0,'YXZ');C.add(clus);
   // steering wheel on a raked column
   const col=new THREE.Group();col.position.set(DX,1.12,1.8);col.rotation.x=.6;C.add(col);
   const colm=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.5,10),plas);colm.rotation.x=Math.PI/2;colm.position.z=.26;col.add(colm);
@@ -4862,12 +4862,12 @@ function stCab(g,ud){const C=new THREE.Group();g.add(C);ud.cab=C;const DX=-.45;/
   // mirrors: the centre one and both door mirrors show the road behind through a render target
   const rt=new THREE.WebGLRenderTarget(512,170);ud.mirRT=rt;const mirCam=new THREE.PerspectiveCamera(48,3,.5,1200);ud.mirCam=mirCam;
   const cm=new THREE.Mesh(new THREE.PlaneGeometry(.3,.09),new THREE.MeshBasicMaterial({map:rt.texture,toneMapped:false}));rt.texture.repeat.set(-1,1);rt.texture.offset.set(1,0);
-  const ch=new THREE.Mesh(new THREE.BoxGeometry(.33,.11,.04),plas);ch.position.set(0,1.82,2.16);cm.position.set(0,1.82,2.138);cm.rotation.set(-.12,Math.PI,0,'YXZ');const stem=new THREE.Mesh(new THREE.BoxGeometry(.02,.1,.02),plas);stem.position.set(0,1.9,2.18);C.add(ch,cm,stem);
+  const ch=new THREE.Mesh(new THREE.BoxGeometry(.33,.11,.04),plas);ch.position.set(0,1.865,2.16);cm.position.set(0,1.865,2.138);cm.rotation.set(-.12,Math.PI,0,'YXZ');const stem=new THREE.Mesh(new THREE.BoxGeometry(.02,.1,.02),plas);stem.position.set(0,1.935,2.18);C.add(ch,cm,stem);
   ud.dmRT={};ud.dmCam=new THREE.PerspectiveCamera(30,.65,.3,900);
   for(const sx of [-1,1]){const drt=new THREE.WebGLRenderTarget(200,300);ud.dmRT[sx]=drt;drt.texture.repeat.set(-1,1);drt.texture.offset.set(1,0);const mp=new THREE.Mesh(new THREE.PlaneGeometry(.15,.23),new THREE.MeshBasicMaterial({map:drt.texture,toneMapped:false}));mp.position.set(sx*(W2c()+.25),1.45,2.028);mp.rotation.y=Math.PI;C.add(mp)}
   function W2c(){return 1.96/2+.005}
   // freshener hanging off the mirror
-  const fr=new THREE.Group();fr.position.set(0,1.76,2.15);const fs=new THREE.Mesh(new THREE.CylinderGeometry(.002,.002,.12,4),plas);fs.position.y=-.06;const ft=new THREE.Mesh(new THREE.CircleGeometry(.04,5),stStd('#4fae6a',.8,{side:THREE.DoubleSide}));ft.position.y=-.15;fr.add(fs,ft);C.add(fr);ud.fresh=fr;
+  const fr=new THREE.Group();fr.position.set(0,1.81,2.15);const fs=new THREE.Mesh(new THREE.CylinderGeometry(.002,.002,.12,4),plas);fs.position.y=-.06;const ft=new THREE.Mesh(new THREE.CircleGeometry(.04,5),stStd('#4fae6a',.8,{side:THREE.DoubleSide}));ft.position.y=-.15;fr.add(fs,ft);C.add(fr);ud.fresh=fr;
   // pillars, header, roof lining, door cards, B-pillars
   const ws=Math.atan2(2.47-2.24,1.86-1.12);for(const sx of [-1,1]){const ap=new THREE.Mesh(new THREE.BoxGeometry(.09,.8,.1),plas2);ap.position.set(sx*.92,1.52,2.28);ap.rotation.x=-ws;C.add(ap);
     const dc=new THREE.Mesh(new THREE.BoxGeometry(.05,.72,1.12),trim);dc.position.set(sx*.95,.82,1.7);C.add(dc);const ar=new THREE.Mesh(new THREE.BoxGeometry(.09,.06,.5),plas2);ar.position.set(sx*.9,1.0,1.6);C.add(ar);
@@ -4876,10 +4876,10 @@ function stCab(g,ud){const C=new THREE.Group();g.add(C);ud.cab=C;const DX=-.45;/
     for(const [z0,z1] of [[2.05,2.36],[.83,1.19],[-.93,-.33],[-2.5,-2.18]]){const p=new THREE.Mesh(new THREE.BoxGeometry(.06,1.5,z1-z0),plas2);p.position.set(sx*.93,1.2,(z0+z1)/2);C.add(p)}
     const up=new THREE.Mesh(new THREE.BoxGeometry(.05,.18,4.9),trim);up.position.set(sx*.94,1.87,-.1);C.add(up)}
   for(const [w,h,x,y] of [[1.9,.84,0,.84],[1.9,.18,0,1.87],[.2,.6,.85,1.52],[.2,.6,-.85,1.52]]){const rw=new THREE.Mesh(new THREE.BoxGeometry(w,h,.05),trim);rw.position.set(x,y,-2.45);C.add(rw)}
-  const hdr=new THREE.Mesh(new THREE.BoxGeometry(1.86,.1,.16),plas2);hdr.position.set(0,1.9,2.15);C.add(hdr);
+  const hdr=new THREE.Mesh(new THREE.BoxGeometry(1.86,.06,.16),plas2);hdr.position.set(0,1.945,2.15);C.add(hdr);
   const roof=new THREE.Mesh(new THREE.PlaneGeometry(1.9,4.7),fab);roof.rotation.x=Math.PI/2;roof.position.set(0,1.95,-.15);C.add(roof);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(1.9,4.7),stStd('#232427',.95));floor.rotation.x=-Math.PI/2;floor.position.set(0,.5,-.15);C.add(floor);
-  const visor=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.2),fab);visor.position.set(DX,1.9,2.02);visor.rotation.x=.25;C.add(visor);
+  const visor=new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.2),fab);visor.position.set(DX,1.935,2.0);visor.rotation.x=.1;C.add(visor);
   // seats with a retro stripe
   const seatT=stTex(128,128,(c,w,h)=>{c.fillStyle='#3d3a36';c.fillRect(0,0,w,h);const cs=['#d9733f','#f2d38a','#5fb8a6'];for(let y=0;y<h;y+=24){c.fillStyle=cs[(y/24)%3];c.fillRect(0,y+6,w,10)}});
   const seatM=new THREE.MeshStandardMaterial({map:seatT,roughness:.95});for(const sx of [-1,1]){const base=new THREE.Mesh(new THREE.BoxGeometry(.52,.16,.52),seatM);base.position.set(sx*.45,.78,1.2);const back=new THREE.Mesh(new THREE.BoxGeometry(.52,.72,.13),seatM);back.position.set(sx*.45,1.2,.93);back.rotation.x=-.12;
@@ -5783,7 +5783,7 @@ function stCamera(dt){const V=ST.V,van=ST.van;van.updateMatrixWorld(true);
   if(ST.view==='cab'){const L=ST.look;if(!L.drag){const back=keys['c']?Math.PI*.82:0;L.yaw=lerp(L.yaw,back,1-Math.exp(-dt*(keys['c']?6:2.2)));L.pitch=lerp(L.pitch,0,1-Math.exp(-dt*2.2))}
     // your head lags the van a touch: leans out in corners, nods under braking, jiggles on rough ground
     ST.eyeLag.x=lerp(ST.eyeLag.x,clamp(-V.lat*.006,-.06,.06),1-Math.exp(-dt*6));ST.eyeLag.z=lerp(ST.eyeLag.z,clamp(-V.acc*.006,-.05,.05),1-Math.exp(-dt*6));
-    {const VS=stVS();stE.set(-.45+ST.eyeLag.x,1.6+VS.dy+(V.bump?(Math.random()-.5)*V.bump*.04:0),1.24+VS.dz+ST.eyeLag.z)}van.localToWorld(stE);
+    {const VS=stVS();stE.set(-.45+ST.eyeLag.x,1.73+VS.dy+(V.bump?(Math.random()-.5)*V.bump*.04:0),1.24+VS.dz+ST.eyeLag.z)}van.localToWorld(stE);
     stF.set(Math.sin(L.yaw)*Math.cos(L.pitch),Math.sin(L.pitch)-.1,Math.cos(L.yaw)*Math.cos(L.pitch)).normalize();stQ.setFromRotationMatrix(van.matrixWorld);stF.applyQuaternion(stQ);
     stU.set(0,1,0).applyQuaternion(stQ).lerp(new THREE.Vector3(0,1,0),.55).normalize();
     camera.position.copy(stE);if(G.shake>0){const k=G.shake*.4;camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k);G.shake=Math.max(0,G.shake-dt*1.2)}
@@ -7088,7 +7088,7 @@ function stVehicle(id,player,mods){id=VEH[id]?id:'van';const m=mods||{};let g,ud
     if(!m.rack&&mods){g.children.filter(o=>o.position.y>2.05&&o!==ud.cab).forEach(o=>o.visible=false)}stVehAddons(g,ud,id,Object.assign({},m,{rack:0}),2.0,4.6,0)}
   else{const B=stVehBody(id,m.pa||VEH[id].pa,m.pb||VEH[id].pb,m);g=B.g;ud=B.ud;
     // the driver's seat comes from the camper's cab, moved to where this vehicle's driver sits; hidden door and gate keep the get-out animation happy
-    if(player){const tmp={};stCab(g,tmp);const V=VEH[id];tmp.cab.position.set(0,V.eye-1.6+(m.lift||0)*.09,V.eyeZ-1.24);Object.assign(ud,tmp);if(ud.open&&tmp.cab){/* open buggy: no roof lining */}}
+    if(player){const tmp={};stCab(g,tmp);const V=VEH[id];tmp.cab.position.set(0,V.eye-1.6,V.eyeZ-1.24)/* the lift kit is added to every part below, cab included */;Object.assign(ud,tmp);if(ud.open&&tmp.cab){/* open buggy: no roof lining */}}
     const door=new THREE.Group(),gate=new THREE.Group();g.add(door,gate);ud.door=door;ud.gate=gate;ud.doorPanel=new THREE.Object3D();ud.gatePanel=new THREE.Object3D();ud.spare=new THREE.Group();g.add(ud.spare);
     ud.boardTop=new THREE.Object3D();const rk=VEH[id].rk;stVehAddons(g,ud,id,m,rk[0],rk[2],rk[1])}
   if(m.lift&&id==='van'){for(const w of ud.wheels){w.w.scale.setScalar(1+.12*m.lift);w.pv.position.y=.37*(1+.12*m.lift)}}
