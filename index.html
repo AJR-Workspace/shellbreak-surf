@@ -2768,7 +2768,7 @@ function doCutback(){if(G.cutT>0||G.cutCD>0)return;if(G.V<8){popup('Need more sp
 const vA=new THREE.Vector3(),vB=new THREE.Vector3(),vC=new THREE.Vector3(),vR=new THREE.Vector3(),mtx=new THREE.Matrix4(),qAir=new THREE.Quaternion(),eAir=new THREE.Euler();
 const wx=x=>W.peak+G.dir*(x-W.peak);// rider physics run in a right-going frame; this maps them onto the chosen side of the peak
 function riderWorld(){const f=facePos(wx(G.x),G.s);return{x:wx(G.x),y:f.y,z:W.crestZ+f.z,f}}
-function startRide(){G.nose=0;G.noseT=0;G.h5=G.h10=0;{const sh=save.eq.shape;if((sh==='longboard'||sh==='bodyboard')&&!G['tip_'+sh]){G['tip_'+sh]=1;setTimeout(()=>{if(G.phase==='ride')popup(sh==='longboard'?'Longboard: hold '+keyName('w')+' to walk to the nose. Hang Ten!':'Bodyboard: kick with '+keyName('w')+', and you can sit deep in the barrel',null,false)},900)}}$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.duckDv=0;G.duckRoll=0;G.washT=0;
+function startRide(){G.nose=0;G.noseT=0;G.h5=G.h10=0;{const sh=save.eq.shape;if((sh==='longboard'||sh==='bodyboard')&&!G['tip_'+sh]){G['tip_'+sh]=1;setTimeout(()=>{if(G.phase==='ride')popup(sh==='longboard'?'Hang Ten!':'Bodyboard',(sh==='longboard'?'Hold '+keyName('w')+' to walk to the nose':'Hold '+keyName('w')+' to kick for speed'),false)},900)}}$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.duckDv=0;G.duckRoll=0;G.washT=0;
   G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
   G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6*(SP.run||1);W.peak=G.px-G.dir*9;W.px=W.peak;W.owner=myId;
