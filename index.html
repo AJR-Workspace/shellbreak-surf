@@ -116,6 +116,7 @@ body.artOn #game{background:transparent}
 #metaCard #metaTabs{grid-template-columns:repeat(5,auto)}#metaCard #metaTabs button{padding:7px 7px;font-size:14px}
 #twistHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:7px 12px;font-weight:900;font-size:13.5px}
 #twistHud.low{box-shadow:0 0 0 2px #ff7a59,0 0 16px rgba(255,122,89,.6)}
+/*AUS-CSS*/#auBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:3;width:auto;padding:10px 18px;white-space:nowrap}#auMap{position:absolute;z-index:2;left:14px;top:56px;bottom:76px;right:min(350px,38vw);padding:8px;background:linear-gradient(#1590a0,#07495a);display:grid}#spots .wrap.auOn .mapTools,#spots .wrap.auOn .mapHint{visibility:hidden}#auMap[hidden]{display:none}#auMap svg{width:100%;height:100%;min-height:0}#auMap text{font:900 10.5px var(--body);fill:#fff;paint-order:stroke;stroke:#04202b;stroke-width:3px;stroke-linejoin:round}#auMap .ft{font-size:9px;fill:#7ff0d4}#auMap .auT{font-size:12px;fill:#ffd166}#auMap .auPin{cursor:pointer;outline:none}#auMap .auPin circle{fill:#f3fbff;stroke:#04202b;stroke-width:2}#auMap .auPin.lock circle{fill:#7d8e96}#auMap .auPin.on circle,#auMap .auPin:focus-visible circle{fill:#ffc04d}@media (max-width:760px){#auMap{right:14px;bottom:auto;height:min(300px,38vh)}#auBtn{bottom:auto;top:calc(72px + min(300px,38vh));padding:7px 14px;font-size:14px}}
 /*LETTERS-CSS*/#lsHud{z-index:4;top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));width:min(250px,44vw);display:grid;gap:4px;padding:9px 11px;font-size:12.5px}#lsHud[hidden]{display:none}#lsHud .lh{display:flex;justify-content:space-between;align-items:center}#lsHud .lh b{letter-spacing:.22em;color:var(--sun)}#lsHud .lt{font-weight:900}#lsHud .ll{font-weight:900;font-size:14px;line-height:1.2}#lsHud small{opacity:.8}#lsHud .lr{display:flex;align-items:center;gap:6px}#lsHud .lr.out{opacity:.45}#lsHud .lr.set .ln{color:var(--sun)}#lsHud .ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}#lsHud .lw i{font-style:normal;font-weight:900;opacity:.25;margin-left:4px}#lsHud .lw i.on{opacity:1;color:#ff7a59}#lsHud .lr em{font-style:normal;width:22px;text-align:right}#lsHud .lp{display:grid;grid-template-columns:1fr 1fr;gap:4px;pointer-events:auto}#lsHud .lp button{border:0;border-radius:8px;padding:5px 6px;background:rgba(255,255,255,.12);color:inherit;font:800 11.5px var(--body);text-align:left;cursor:pointer}#lsHud .lp kbd{margin-right:5px;font-size:10px}.lsRoom{display:grid;gap:6px}
 /*SURV-CSS*/#svHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;gap:5px;align-items:center;padding:6px 9px;font-weight:900;font-size:12.5px}#svHud[hidden]{display:none}#svHud span,.svLad span{padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.1);opacity:.65}#svHud span.ok,.svLad span.ok{background:#2fc4a8;color:#06302d;opacity:1}#svHud span.now{background:var(--sun);color:#3a2500;opacity:1}#svHud em{font-style:normal;opacity:.7}.svLad{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}.svLad span{text-align:center;font-weight:900;font-size:11.5px;padding:6px 2px}#metaBody .svBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .svGo{width:100%;margin:6px 0}
 #clipTip{top:calc(150px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:7px 12px;font-weight:800;font-size:13px;animation:retPop .25s}
@@ -2876,8 +2877,8 @@ function drawChart(){
   for(const poly of LAND){path(poly);g.save();g.translate(3,5);g.fillStyle='rgba(0,20,30,.28)';g.fill();g.restore()}
   for(const poly of LAND){path(poly);g.fillStyle=lg;g.fill();g.save();g.clip();g.strokeStyle='rgba(60,90,40,.25)';g.lineWidth=7;g.stroke();g.restore();g.strokeStyle='#f3e4b4';g.lineWidth=2.4;g.stroke()}
   for(const [lo,la] of [[-157.9,21.4],[-156.3,20.8],[-155.5,19.6],[-149.4,-17.7],[-159.5,22.05]]){const [x,y]=proj(lo,la,cw,ch);g.fillStyle='#9cc77e';g.beginPath();g.arc(x,y,Math.max(2,sc*.9),0,TAU);g.fill()}
-  chartPins=[];const placed=[],allPins=SPOTS.map(z=>proj(z.lon,z.lat,cw,ch));
-  for(const s of [...SPOTS].sort((a,b)=>(b.id===selSpot)-(a.id===selSpot))){const [x,y]=proj(s.lon,s.lat,cw,ch);const sel=s.id===selSpot;
+  chartPins=[];const placed=[],world=SPOTS.filter(z=>!z.au),allPins=world.map(z=>proj(z.lon,z.lat,cw,ch));
+  for(const s of world.sort((a,b)=>(b.id===selSpot)-(a.id===selSpot))){const [x,y]=proj(s.lon,s.lat,cw,ch);const sel=s.id===selSpot;
     const cur=s.id===SP.id,rp=surfReport(s),hc=rp.hi>=20?'#ff7a59':rp.hi>=10?'#ffd166':'#7ff0d4';
     if(sel){const ph=(tt*1.2)%1;g.strokeStyle=`rgba(255,209,102,${.8*(1-ph)})`;g.lineWidth=3;g.beginPath();g.arc(x,y,9+ph*22,0,TAU);g.stroke()}
     g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x+1,y+3,8,4,0,0,TAU);g.fill();
@@ -7618,6 +7619,107 @@ const _lsRR=renderRoom;renderRoom=function(){_lsRR.apply(this,arguments);if(!ROO
   else w.appendChild(retEl('p','small','The host can start a game of SURF.'));at.before(w)};
 window.__ls={LS,lsBegin,lsPick,lsTurn};
 /*LETTERS-JS-END*/
+/*AUS-JS*/
+/* ---------- Australian spots: ten real breaks, each with its own wave. `au` marks spots that live on the Australia map instead of the world map ---------- */
+Object.assign(KINDS,{
+ wedge:Object.assign({},KINDS.beach,{label:'Wedge',tip:'side waves bounce off the headland and stack up. Aim for the peaks ahead and launch.',power:1.18,bowl:.18,stand:.7,len:85}),
+ power:Object.assign({},KINDS.wall,{label:'Power wall',tip:'big open walls with grunt. Lay down long, hard carves.',face:1.28,power:1.25,bowl:.05,stand:1.2}),
+ step:Object.assign({},KINDS.slab,{label:'Step slab',tip:'ledges form in the face. Hold Space to stay low when you drop over a step.',face:.8,power:1.4,bowl:.45,close:1.3,stand:.5}),
+ deadly:Object.assign({},KINDS.slab,{label:'Below-sea-level slab',tip:'the hardest wave here. Tiny window, huge lip. Hold Space and do not hesitate.',face:.58,bowl:.85,close:2,peel:1.2,speed:1.14,stand:.2,len:80}),
+ reef:Object.assign({},KINDS.slab,{label:'Shallow slab',tip:'dark boils mark the shallow rock. Ride high over them or they grab your fins.',bowl:.6,close:1.55,stand:.4,len:110})});
+Object.assign(PAL,{
+ sydney:{deep:'#05344a',body:'#0d6276',glass:'#3fbfb4',sky:'#4f9fe2',hor:'#dcebf2',fog:'#cfe1e9',cloud:.12,sun:2.3},
+ tassie:{deep:'#062029',body:'#12403f',glass:'#3f8f7c',sky:'#7f97a6',hor:'#c5cfd4',fog:'#b3c0c6',cloud:.8,sun:1.35},
+ indian:{deep:'#023a55',body:'#04708c',glass:'#34d6cf',sky:'#3f98e6',hor:'#dbeef5',fog:'#cde5ee',cloud:0,sun:2.4},
+ bass:{deep:'#0a2f3a',body:'#1a5a60',glass:'#4fa797',sky:'#7fb0d4',hor:'#e2e8e6',fog:'#d2dbdc',cloud:.4,sun:1.9}});
+const AU_SAND='#edcf98',AU_ROCK='#b98f5e';
+Object.assign(SCENE,{
+ auBeach:{palms:0,jh:.27,js:.32,jl:.17,sand:AU_SAND,tower:1,beach:38,cliff:5,cliffW:34,mtn:46,rug:.9,veg:'#4b6f3f',rock:AU_ROCK,houses:1,rocks:0,trees:.75,pines:1,club:1},
+ auHeadland:{rockSlope:.34,palms:0,jh:.25,js:.3,jl:.18,sand:AU_SAND,beach:22,cliff:44,cliffW:15,mtn:44,rug:1,veg:'#56703f',rock:AU_ROCK,houses:0,rocks:1,trees:.6,pines:1},
+ auPoint:{rockSlope:.34,palms:0,jh:.27,js:.32,jl:.18,sand:AU_SAND,tower:1,beach:18,cliff:12,cliffW:22,mtn:40,rug:.9,veg:'#4f6f40',rock:'#a98258',houses:1,rocks:1,trees:.6,pines:1,club:1},
+ auSandstone:{rockSlope:.24,palms:0,jh:.22,js:.24,jl:.2,sand:'#a88a62',beach:4,cliff:46,cliffW:7,mtn:18,rug:1,veg:'#68744a',rock:'#c0935c',houses:0,rocks:1,trees:.45},
+ auTassie:{rockSlope:.22,palms:0,jh:.27,js:.25,jl:.12,sand:'#5b5c58',beach:5,cliff:120,cliffW:12,mtn:140,rug:1.5,veg:'#40573d',rock:'#5d625f',houses:0,rocks:1,trees:.8},
+ auScrub:{palms:0,jh:.2,js:.28,jl:.22,sand:'#f4ead0',beach:34,cliff:9,cliffW:26,dune:1,duneH:12,mtn:20,rug:.8,veg:'#74805a',rock:'#c9b48c',houses:0,rocks:1,trees:.45},
+ auBells:{rockSlope:.26,palms:0,jh:.2,js:.3,jl:.2,sand:'#d9b681',beach:20,cliff:40,cliffW:9,mtn:26,rug:.8,veg:'#7b7f4a',rock:'#b5703c',houses:0,rocks:1,trees:.35,stairs:1},
+ auGold:{palms:1,jh:.28,js:.4,jl:.2,sand:'#f5e4b8',tower:1,beach:44,cliff:5,cliffW:34,mtn:44,rug:.9,veg:'#437a47',rock:'#6f6352',houses:1,rocks:0,trees:.7,pines:1,club:1}});
+const AU_NSW='Northern Beaches, Sydney';
+SPOTS.push(
+ {id:'freshwater',au:1,kind:'roller',name:'Freshwater',where:AU_NSW,lat:-33.78,lon:151.29,dir:0,ft:[2,4],curl:.25,thick:.8,peel:9,spray:.3,heavy:.4,roll:1,pal:'sydney',scene:'auBeach',temp:21,desc:'A small, friendly beach tucked between two headlands. Soft rollers both ways, and the best place on this map to learn.',facts:['A-frame','Beach','Beginner']},
+ {id:'avalon',au:1,kind:'beach',name:'Avalon',where:AU_NSW,lat:-33.635,lon:151.333,dir:0,ft:[3,6],curl:.92,thick:1,peel:11,spray:.65,heavy:.8,pal:'sydney',scene:'auBeach',temp:21,desc:'Punchy peaks left and right off shifting sandbanks. Short, fast and lots of fun.',facts:['A-frame','Beach','Punchy']},
+ {id:'bungan',au:1,kind:'wedge',wedge:1,name:'Bungan Beach',where:AU_NSW,lat:-33.668,lon:151.319,dir:0,ft:[4,9],curl:.95,thick:1.1,peel:11,spray:.8,heavy:1,pal:'sydney',scene:'auHeadland',temp:21,desc:'Swell rebounds off the headland and doubles up into heavy wedges. Watch for the peaks standing up down the line.',facts:['A-frame','Wedges','Airs']},
+ {id:'narrabeen',au:1,kind:'wall',air:1,name:'North Narrabeen',where:AU_NSW,lat:-33.705,lon:151.307,dir:1,ft:[3,8],curl:.8,thick:1,peel:13,hold:.45,spray:.75,heavy:.85,pal:'sydney',scene:'auBeach',temp:21,desc:'The high-performance left. Sand from the lagoon builds a long, rippable wall with ramp after ramp.',facts:['Left','Sandbar','Performance']},
+ {id:'deewhy',au:1,kind:'wall',name:'Dee Why Point',where:AU_NSW,lat:-33.755,lon:151.3,dir:-1,ft:[3,8],curl:.85,thick:1.05,peel:13,run:.7,hold:.5,tube:1.15,spray:.75,heavy:.9,pal:'sydney',scene:'auPoint',temp:21,desc:'A right that wraps around the rock shelf beside the pool, with a sucky takeoff and a long run to the beach.',facts:['Right','Point','Long']},
+ {id:'solander',au:1,kind:'reef',boils:1,name:'Cape Solander',where:'Kurnell, Sydney',lat:-34.013,lon:151.232,dir:-1,ft:[7,14],curl:1.25,thick:1.5,peel:12,spray:.95,heavy:1.3,pal:'sydney',scene:'auSandstone',temp:20,desc:'Open-ocean swell trips over a shallow rock ledge right in front of the cliffs. The boils show you where the reef is.',facts:['Right','Shallow reef','Expert']},
+ {id:'kirra',au:1,kind:'barrel',name:'Kirra',where:'Gold Coast, Queensland',lat:-28.166,lon:153.52,dir:-1,ft:[3,7],curl:1,thick:1.05,peel:15,tube:1.55,hold:.85,run:.72,spray:.75,heavy:.9,pal:'gold',scene:'auGold',temp:24,desc:'Fast, sand-bottomed and hollow for hundreds of metres. Get in, get low and keep your speed.',facts:['Right','Point','Endless barrel']},
+ {id:'bells',au:1,kind:'power',carve:1.18,name:'Bells Beach',where:'Victoria',lat:-38.371,lon:144.281,dir:-1,ft:[5,12],curl:.55,thick:1,peel:11.5,run:.85,spray:.7,heavy:.85,roll:.15,pal:'bass',scene:'auBells',temp:16,desc:'Southern Ocean lines under red clay cliffs. Big, fat, powerful walls made for carving.',facts:['Right','Reef','Carves']},
+ {id:'shipstern',au:1,kind:'step',step:1,name:'Shipstern Bluff',where:'Tasmania',lat:-43.2,lon:147.75,dir:-1,ft:[12,25],curl:1.25,thick:1.6,peel:12,spray:1,heavy:1.4,pal:'tassie',scene:'auTassie',temp:13,desc:'A cold, black slab under giant cliffs. Steps rise out of the face in front of you, so you have to drop over them to get to the bottom.',facts:['Right','Steps','Expert']},
+ {id:'thebox',au:1,kind:'deadly',name:'The Box',where:'Margaret River, WA',lat:-33.97,lon:114.98,dir:-1,ft:[6,12],curl:1.3,thick:1.75,peel:13,spray:1,heavy:1.45,pal:'indian',scene:'auScrub',temp:20,desc:'Jumps out of deep water onto a square ledge and folds in half. Most people don\'t make it.',facts:['Right','Slab','Extreme']});
+FREE_SPOTS.push('freshwater');
+Object.assign(UNLOCK,{avalon:{cost:60},bungan:{cost:90},narrabeen:{cost:100},deewhy:{cost:110},kirra:{cost:180},bells:{cost:180},solander:{cost:300,ach:'barrel3'},shipstern:{cost:500,ach:'score5k'},thebox:{cost:500,ach:'barrel5'}});
+const auPlay=()=>G.mode==='play'&&!G.story;
+// ---- wedges: every so often along the wave a side wave stacks on top and the face jumps up into a ramp
+const auR=x=>Math.abs(x-W.peak),auWedge=r=>{if(r<22)return 0;const u=((r+W.seed*7)%46)-23;return Math.exp(-u*u/50)};
+const _auWave=waveAt;waveAt=function(x){const p=_auWave(x);if(SP.wedge&&W.state!=='idle'){const r=auR(x),w=auWedge(r)*(1-p.b)*smooth(4,16,p.d);if(w>.01)p.H*=1+.42*w}return p};
+const _auAir=airSectionAt;airSectionAt=function(r){if(SP.wedge)return auWedge(r)>.45;if(SP.air)return hollowAt(r)<.72;return _auAir(r)};
+const _auLaunch=launchAir;launchAir=function(v,st){const w=SP.wedge?auWedge(Math.abs(wx(G.x)-W.peak)):0;_auLaunch.apply(this,arguments);if(w>.45&&G.air){G.air.vy*=1.22;popup('Off the wedge!',null,false)}};
+const _auStats=shapeStats;shapeStats=function(){const o=_auStats.apply(this,arguments);if(SP&&SP.carve){o.turn*=SP.carve;o.grip=(o.grip||1)*1.12}return o};
+// ---- steps (Shipstern): part of the face drops away as a ledge. A flat shelf, then a sheer drop to the bottom of the wave
+const AU_STEP_S=.53,auStepR=r=>{if(r<24)return 0;const u=(r-24+W.seed*3%10)%54;return smooth(0,7,u)*(1-smooth(20,28,u))};
+const auStepAt=p=>SP.step&&p._r!=null?auStepR(p._r)*(1-p.b)*smooth(2,9,p.d)*smooth(.9,1,p.k)*(p.d>900?0:1):0;
+const _auWave2=waveAt;waveAt=function(x){const p=_auWave2(x);if(SP.step)p._r=auR(x);return p};
+const _auKey=keySection;keySection=function(p){_auKey(p);const st=auStepAt(p);if(st<.01)return;const k=(i,z,y)=>{keyBuf[i*2]+=(z*WS-keyBuf[i*2])*st;keyBuf[i*2+1]+=(y-keyBuf[i*2+1])*st};
+  const top=keyBuf[18]/WS;// the wall above the step stays where it is; the shelf sticks out from it
+  k(8,top+.7,.555);k(7,top+2.35,.52);k(6,top+2.62,.34);k(5,top+2.85,.17);k(4,top+3.9,.06);k(3,top+6,.02)};
+const auStepHere=()=>SP.step?auStepAt(waveAt(wx(G.x))):0;
+const _auRide=updateRide;updateRide=function(dt){const s0=G.s,ok=auPlay()&&!G.air&&!G.wipeT&&!G.endT;_auRide.apply(this,arguments);if(!ok||G.air||G.wipeT||G.endT)return;
+  if(SP.step){const st=auStepHere();if(st>.35&&!(G.stepWarn>G.time)&&s0>AU_STEP_S){G.stepWarn=G.time+6;popup('Step ahead! Hold Space to drop it',null,false)}
+    if(st>.55&&s0>=AU_STEP_S&&G.s<AU_STEP_S&&!(G.stepCD>G.time)){G.stepCD=G.time+1.2;const low=!!keys[' '],steep=G.theta<-.8;const r=faceFrame();fan(r,.2,.2,.8,1,90,7,1.4,.4*CAMS,.9,1,.6);shake(.22);sfx('land');kick(12);
+      if(low){G.V=Math.min(maxSpeed(),G.V+2.2);trick('Step drop',500,4,'Dropped clean over the ledge')}
+      else if(steep)wipeout('You caught the step. Hold Space to stay low over it.');
+      else{G.V*=.72;BD.sv+=(Math.random()<.5?-1:1)*7;popup('Bumpy! Hold Space over the steps',null,true)}}}
+  if(SP.boils){const b=auBoil(Math.abs(wx(G.x)-W.peak));if(b>.5&&G.s<.32){G.V=Math.max(4,G.V-9*dt);if(!(G.boilCD>G.time)){G.boilCD=G.time+2;popup('Boil! Ride higher over the shallow rock',null,true);BD.sv+=5;shake(.15)}}}};
+// ---- boils (Cape Solander): shallow rock under the wave throws up patches of churning water at fixed places
+const auBoil=r=>{if(r<18)return 0;const u=((r+W.seed*5)%38)-19;return Math.exp(-u*u/12)};
+function auBoilFx(dt){if(!SP.boils||W.state!=='breaking')return;const o=G.phase==='ride'?Math.abs(wx(G.x)-W.peak):W.px-W.peak,sd=SP.dir||1;for(let r=Math.max(0,o-10);r<o+75;r+=2){if(auBoil(r)<.6||Math.random()>dt*30)continue;const x=W.peak+sd*r,z=W.crestZ+rnd(4.5,9)*WS;emit(x+rnd(-1.5,1.5),heightAt(x,z)+.15,z,rnd(-.4,.4),rnd(.8,2.4),rnd(-.4,.4),rnd(.5,1.2)*CAMS,.75,rnd(.6,1.1),1.2,1)}}
+// white water runs along the lip of each step and spills down the drop, so you can see it coming
+function auStepFx(dt){if(!SP.step||W.state!=='breaking')return;const o=G.phase==='ride'?Math.abs(wx(G.x)-W.peak):W.px-W.peak,sd=SP.dir||1;for(let r=Math.max(0,o-14);r<o+80;r+=1.1){if(Math.random()>dt*42)continue;const x=W.peak+sd*r,p=waveAt(x),st=auStepAt(p);if(st<.35)continue;const f=facePos(x,.5),z=W.crestZ+f.z;emit(x+rnd(-.6,.6),f.y+.12,z+.2,rnd(-.5,.5),rnd(-.4,.8),rnd(1,3),rnd(.25,.6)*CAMS,.85,rnd(.5,.9),1,.8);if(Math.random()<.45)emit(x,f.y*.75,z+.5,rnd(-.4,.4),rnd(-3,-1),rnd(.5,1.5),rnd(.4,.9)*CAMS,.5,rnd(.4,.8),1.4,1)}}
+const _auSpray=waveSpray;waveSpray=function(dt){_auSpray.apply(this,arguments);auBoilFx(dt);auStepFx(dt)};
+// ---- scenery: Norfolk pines, a surf club, the stairs at Bells
+const AUS={pines:null,club:null,stairs:null};
+function auPineGeo(){const parts=[],col=(g,c)=>{const k=new THREE.Color(c);g.userData.col=[k.r,k.g,k.b];return g};const tr=new THREE.CylinderGeometry(.12,.34,13,7);tr.translate(0,6.5,0);parts.push(col(tr,'#5b4735'));
+  for(let i=0;i<11;i++){const u=i/10,r=2.9*(1-u)+.35,c=new THREE.ConeGeometry(r,.75+.25*(1-u),9,1,false,i*.7);c.translate(0,3+u*10.6,0);parts.push(col(c,i%2?'#1f4a35':'#28573d'))}return mergeGeoms(parts)}
+function auBuild(){AUS.pines=new THREE.InstancedMesh(auPineGeo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true}),60);AUS.pines.castShadow=true;AUS.pines.frustumCulled=false;scene.add(AUS.pines);
+  {const g=new THREE.Group(),b=(w,h,d,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),std(c,.7));m.position.set(x,y,z);m.castShadow=true;g.add(m)};b(20,4.2,9,0,1.6,0,'#f1ece0');b(20.6,.4,11.5,0,3.9,-1,'#d9503c');b(11,3.2,7,-3,5.6,.6,'#f7f3ea');b(12.4,.45,9,-3,7.4,.2,'#d9503c');b(18,.9,.12,0,4.6,-6.6,'#dfe7ea');
+   for(let i=0;i<5;i++)b(2.4,2.5,.1,-7.6+i*3.8,1.4,-4.55,'#3f6f86');for(let i=0;i<3;i++)b(2.6,1.5,.1,-6.4+i*3.4,5.8,-2.95,'#7fb6c9');b(.14,6,.14,8.5,6.5,-3,'#e8e8e8');
+   const fl=new THREE.Group();for(const x of [-7,7]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.4,6),std('#eeeeee'));p.position.set(x,1.7,0);const f1=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.45),new THREE.MeshStandardMaterial({color:'#e23b2e',side:THREE.DoubleSide})),f2=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.45),new THREE.MeshStandardMaterial({color:'#ffd21f',side:THREE.DoubleSide}));f1.position.set(x+.62,3.1,0);f2.position.set(x+.62,2.65,0);fl.add(p,f1,f2)}
+   AUS.flags=fl;AUS.club=g;scene.add(g,fl)}
+  {const g=new THREE.Group(),m=std('#a98a63',.85);AUS.stepMat=m;AUS.stairs=g;scene.add(g)}}
+function auScene(sc,x0){if(!AUS.pines){if(!(sc.pines||sc.club||sc.stairs))return;auBuild()}
+  const P=AUS.pines;let n=0;if(sc.pines){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),r=seeded('pines'+SP.id);r();for(let i=0;i<52&&n<60;i++){const x=-190+i*9.5+(r()-.5)*4,z=SHORE_Z+sc.beach+3+r()*5;if(Math.abs(x+45)<17&&sc.club||landSlope(x,z)>.55||r()<.14)continue;const k=.8+r()*.7;s.set(k,k*(.95+r()*.3),k);p.set(x,landY(x,z)-.3,z);q.setFromAxisAngle(up,r()*TAU);m.compose(p,q,s);P.setMatrixAt(n++,m)}}
+  P.count=n;P.visible=n>0;P.instanceMatrix.needsUpdate=true;
+  AUS.club.visible=AUS.flags.visible=!!sc.club;if(sc.club){const z=SHORE_Z+sc.beach-1;AUS.club.position.set(-45,landY(-45,z)+.2,z);AUS.club.rotation.y=.06;AUS.flags.position.set(-18,sandY(SHORE_Z+9),SHORE_Z+9)}
+  const S=AUS.stairs;S.visible=!!sc.stairs;if(sc.stairs&&!S.children.length){const x=-30,z0=SHORE_Z+sc.beach-6;let y=landY(x,z0);const st=[];for(let i=0;i<90;i++){const z=z0+i*.6;y=Math.max(y,landY(x,z)+.35);st.push([z,y])}for(let i=st.length-2;i>=0;i--)st[i][1]=Math.max(st[i][1],st[i+1][1]-.42);
+    const im=new THREE.InstancedMesh(new THREE.BoxGeometry(2.6,.14,.66),AUS.stepMat,st.length),pm=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,1.1,.12),AUS.stepMat,st.length),M4=new THREE.Matrix4();let k=0;st.forEach(([z,y],i)=>{M4.makeTranslation(x,y,z);im.setMatrixAt(i,M4);if(i%3===0){for(const d of [-1.25,1.25]){M4.makeTranslation(x+d,y+.55,z);pm.setMatrixAt(k++,M4)}}});pm.count=k;im.frustumCulled=pm.frustumCulled=false;S.add(im,pm)}}
+const _auApply=applySpot;applySpot=function(sp){const r=_auApply.apply(this,arguments);try{auScene(SCENE[sp.scene]||{})}catch(e){console.warn(e)}return r};
+// ---- the Australia map: a close-up over the world map, with Sydney's beaches zoomed in further
+const AU_TAS=[[144.7,-40.8],[148.2,-40.9],[148.3,-42.2],[147.5,-43.4],[146,-43.5],[145.2,-42.3]];
+const AU_PIN={avalon:[306,60],bungan:[296,96],narrabeen:[286,132],deewhy:[279,170],freshwater:[270,206],solander:[262,272]};
+let auOpen=false;
+function auMap(){let c=$('auMap');const wrap=document.querySelector('#spots .wrap');if(!wrap)return;let b=$('auBtn');if(!b){b=retEl('button','btn');b.id='auBtn';b.type='button';b.addEventListener('click',()=>{auOpen=!auOpen;if(auOpen&&!(SPOTS.find(s=>s.id===selSpot)||{}).au){selSpot='freshwater';drawChart()}auMap()});wrap.appendChild(b)}
+  b.textContent=auOpen?'‹ World map':'🇦🇺 Australia · '+SPOTS.filter(s=>s.au).length+' spots';if(!auOpen){if(c)c.hidden=true;wrap.classList.remove('auOn');return}
+  if(!c){c=retEl('div','card');c.id='auMap';wrap.appendChild(c)}c.hidden=false;wrap.classList.add('auOn');c.innerHTML='';const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 420 310');const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+  const X=lon=>(lon-111)*4.9+8,Y=lat=>(-9-lat)*6.4+34,path=L=>'M'+L.map(([lo,la])=>X(lo).toFixed(1)+' '+Y(la).toFixed(1)).join('L')+'Z';
+  for(const L of [LAND[4],AU_TAS]){mk('path',{d:path(L),fill:'#d9b478',stroke:'#f3e4b4','stroke-width':2.5,'stroke-linejoin':'round'})}
+  mk('rect',{x:228,y:22,width:184,height:276,rx:12,fill:'#0b6372',stroke:'rgba(255,255,255,.35)'});mk('path',{d:'M229 40Q229 23 246 23L316 23Q310 44 313 56Q300 74 303 92Q290 108 293 128Q283 146 286 166Q274 184 277 202Q266 214 270 226L258 236L262 246Q250 256 262 262L268 272L256 286L250 297L240 297Q229 297 229 284Z',fill:'#8fb56f',stroke:'#f3e4b4','stroke-width':2.5});
+  mk('path',{d:`M${X(151.2)} ${Y(-33.8)}L228 40M${X(151.2)} ${Y(-33.8)}L228 290`,stroke:'rgba(255,255,255,.35)','stroke-dasharray':'3 4',fill:'none'});const t=mk('text',{x:400,y:42,'text-anchor':'end',class:'auT'});t.textContent='Sydney';
+  for(const s of SPOTS.filter(z=>z.au)){const [x,y]=AU_PIN[s.id]||[X(s.lon),Y(s.lat)],open=spotOpen(s.id),rp=surfReport(s),left=s.id==='kirra'||s.id==='shipstern'||s.id==='bells',g=mk('g',{class:'auPin'+(s.id===selSpot?' on':'')+(open?'':' lock'),tabindex:0,role:'button','aria-label':s.name+', '+rp.lo+' to '+rp.hi+' feet'+(open?'':', locked')});
+    mk('circle',{cx:x,cy:y,r:s.id===selSpot?7:5.5},g);const a=mk('text',{x:left?x-10:x+11,y:y+(s.id==='bells'?-6:s.id==='shipstern'?8:2),'text-anchor':left?'end':'start'},g);a.textContent=(open?'':'🔒 ')+s.name;const f=mk('text',{x:left?x-10:x+11,y:y+(s.id==='bells'?5:s.id==='shipstern'?19:13),'text-anchor':left?'end':'start',class:'ft'},g);f.textContent=rp.lo+'–'+rp.hi+' ft';
+    const pick=()=>{selSpot=s.id;if(spotOpen(s.id))chooseSpot(s.id);drawChart();auMap();sfx('pump')};g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})}
+  c.appendChild(svg)}
+const _auGo=go;go=function(id){const r=_auGo.apply(this,arguments);if(id==='spots'){auOpen=!!(SPOTS.find(s=>s.id===selSpot)||{}).au;auMap()}return r};
+const _auPanel=renderSpotPanel;renderSpotPanel=function(){_auPanel.apply(this,arguments);if(auOpen)auMap()};
+window.__aus={auWedge,auStepAt,auBoil,auMap};
+/*AUS-JS-END*/
 /*ONL-JS*/
 /* ---------- online extras, stage 1: the daily wave (same wave, size and board stats for everyone, 5 tries, world and friends boards, the winner's ghost and replay) and invite-a-mate bonuses ---------- */
 const onEl=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
