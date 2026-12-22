@@ -1042,6 +1042,7 @@ body:has(#home[hidden]) .qBall{display:none}
         <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> in a steady rhythm to pump for speed</p>
         <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback (hold it, then <span class="kbd">Q</span> to bounce off the foam)</p>
         <p><span class="kbd">S</span> + <span class="kbd">Q</span> Layback snap · keep carving up on a crumbling lip for a floater</p>
+        <p>Hold <span class="kbd">Shift</span> through a snap to slide the tail out. Let go to grip again</p>
         <p>Hold <span class="kbd">Space</span> to tuck into the barrel. Deeper scores more · <span class="kbd">B</span> first person in the tube</p></div>
       <div class="ctl"><h3>3 · In the air</h3>
         <p>Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave. Airs only show up on some open sections (gold on the map), never near the barrel.</p>
@@ -2694,7 +2695,7 @@ function trick(name,points,shells,detail,silent){const n=name.toLowerCase();
   if(n.includes('snap'))flashTrick('snap');else if(n.includes('cutback'))flashTrick('cutback');else if(n.includes('barrel'))flashTrick('barrel');
   else if(G.air||n.includes('air')||n.includes('rotor')||n.includes('flip')||/\d{3}/.test(n)||n.includes('superman')){flashTrick('air');if(/\d{3}/.test(n))flashTrick('360');if(n.includes('flip'))flashTrick('flip');if(n.includes('rotor')||n.includes('reverse'))flashTrick('spin');if(n.includes('grab'))flashTrick('grab');if(n.includes('superman'))flashTrick('super')}
 G.score+=points;G.tricks.push([name,points]);metaTrick(name);$('rideScore').textContent=G.score.toLocaleString();
-  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end')||/floater|rebound|takeoff|rotation|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
+  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end')||/floater|rebound|takeoff|rotation|tail slide|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
 const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
@@ -2824,7 +2825,7 @@ function recStart(){REC.on=true;REC.f=[];REC.t=0;REC.acc=1;REC.rideAt=G.rideAt;
   REC.meta={spot:SP.id,SPH,WS,WSF,CAMS,END_Z,seed:W.seed,peak:W.peak,hs:W.hs||1,dir:G.dir,beach:!!G.beachRun,eq:Object.assign({},save.eq)}}
 function recTick(dt){if(!REC.on)return;REC.t+=dt;REC.acc+=dt;if(REC.acc<.05)return;REC.acc=0;const a=G.air,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
   const k=(keys['a']?1:0)|(keys['d']?2:0)|(keys[' ']?4:0)|(keys['q']?8:0);
-  REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0)]);
+  REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0),r2(G.slY||0)]);
   if(REC.f.length>20*90)REC.on=false}
 function recFinish(){REC.on=false;if(REC.f.length<10)return null;return{meta:REC.meta,f:REC.f}}
 const FAV_KEY='shellbreak.favs';
@@ -2858,7 +2859,7 @@ function replayApply(t){const F=RP.rec.f;let i=RP.i||0;if(i>=F.length-1||F[i][0]
   W.crestZ=L(1);W.px=L(2);W.cx=a[3]&&b[3]?L(3):N[3];W.t=L(4);W.state=N[5]===2?'done':'breaking';W.caught=true;
   G.x=L(6);G.s=L(7);G.theta=L(8);G.V=L(9);G.om=L(10);
   G.air=a[11]>-900&&b[11]>-900?{y:L(11),spin:L(12),flip:L(13),vy:L(14),t:0}:N[11]>-900?{y:N[11],spin:N[12],flip:N[13],vy:N[14],t:0}:null;
-  G.wipeT=a[15]&&b[15]?L(15):N[15];G.wipeV=N[20]||8;G.cutT=N[16];G.closed=!!N[19];G.inCurl=false;
+  G.wipeT=a[15]&&b[15]?L(15):N[15];G.wipeV=N[20]||8;G.slY=(a[21]||0)+((b[21]||0)-(a[21]||0))*u;G.cutT=N[16];G.closed=!!N[19];G.inCurl=false;
   const k=N[17];keys['a']=!!(k&1);keys['d']=!!(k&2);keys[' ']=!!(k&4);keys['q']=!!(k&8);
   $('rpInfo').textContent=N[18].toLocaleString()+' pts · '+Math.min(t,RP.end).toFixed(1)+'s';$('rpProg').style.width=(100*Math.min(1,t/RP.end))+'%'}
 function replayStep(dt){RP.t+=dt*RP.speed;if(RP.t>RP.end+1.2){RP.t=0;RP.i=0}// loops until you close it
@@ -8161,7 +8162,7 @@ const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
 window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TCH.set(true);else if(e.pointerType==='mouse')TCH.set(false)},true);
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)TCH.set(true);
 const _p2Tick=tick;tick=function(dt){_p2Tick(dt);TCH.tick()};
-{const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y 360 · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
+{const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y 360, or hold it through a snap for a tail slide · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
 Object.assign(window.__perf,{phys:dt=>{G.dt=dt;G.time+=dt;updateWaveTime(dt);updateRide(dt)},VK,PAD,TCH,padPoll,doSnap:()=>doSnap(),doCutback:()=>doCutback(),reboundReady,airName});
 /*/PERF2-JS*/
 /*PERF3-JS*/
@@ -10109,6 +10110,35 @@ const _bdPose=poseSurfer;poseSurfer=function(S,mode,t,o={}){
   _bdPose(S,mode,t,o);if(mode==='stand'&&o.nose>.01&&!o.air)bdNose(S,t,clamp(o.nose,0,1))};
 {const at=$('tlAirs'),d=retEl('div','tl');d.dataset.t='p2';d.innerHTML='<span>Hang Five, Hang Ten</span><span>longboard: hold <kbd>W</kbd></span>';at.parentNode.insertBefore(d,at)}
 /*/BOARDS-JS*/
+/*SLIDE-JS*/
+/* ================= Shift tail slide =================
+   Hold Shift through a snap and the tail lets go: the board swings side-on and skids down the face until you let go of Shift.
+   Nothing here runs unless Shift is held in a snap, so normal turns, speed and grip are untouched. */
+const SLIDE={max:1.1,min:.15,swing:1.3};// longest slide, shortest one that scores (seconds), how far the tail comes round (radians)
+// on a phone there's no spare button, so keep your thumb on Snap instead (a normal tap is over before this kicks in)
+const slideKey=()=>!!keys['shift']||(TCH.on&&!!keys['q']&&G.snapT<(G.snapDur||.32)*.35);
+function slideEnd(){const L=G.sl;G.sl=null;if(!L||L.t<SLIDE.min)return;kick(8);BD.wv-=3;
+  trick('Tail slide',Math.round(200+L.t*300),3,L.t.toFixed(1)+'s with the fins out')}
+function slideTick(dt){
+  if(!G.sl&&G.snapT>0&&!G.slUsed&&slideKey()){G.sl={t:0};G.slUsed=1;sfx('splash');BD.av-=4*G.dir}
+  if(!(G.snapT>0)&&!G.sl)G.slUsed=0;
+  const L=G.sl;if(L){L.t+=dt;G.slideT=0;G.slideDone=1;// the grip-loss tail slide can't score on top of this one
+    if(!(G.snapT>0)){// the snap has finished: skid across the face, scrubbing speed
+      G.om*=Math.exp(-dt*9);G.theta=lerp(G.theta,-.3,1-Math.exp(-dt*7));if(G.V>7)G.V=Math.max(7,G.V-2.4*dt)}
+    const r=faceFrame();fan(r,.25,.8,.7,.8,Math.round(dt*420),(6+G.V*.35)*Math.sqrt(CAMS),1.5,.4*CAMS,.9,.9,.5);
+    const held=G.snapT>0||keys['shift']||(TCH.on&&keys['q']);// a quick tap still slides to the end of the snap
+    if(!held||L.t>SLIDE.max||G.cutT>0||G.s<.06)slideEnd()}
+  G.slY=lerp(G.slY||0,G.sl?SLIDE.swing:0,1-Math.exp(-dt*(G.sl?9:7)));if(!G.sl&&G.slY<.01)G.slY=0}
+const slideReset=()=>{G.sl=null;G.slY=0;G.slUsed=0};
+const _slSR=startRide;startRide=function(){slideReset();return _slSR.apply(this,arguments)};
+const _slJR=joinRide;joinRide=function(){slideReset();return _slJR.apply(this,arguments)};
+const _slUR=updateRide;updateRide=function(dt){_slUR.apply(this,arguments);if(G.wipeT||G.endT||G.air){slideReset();return}slideTick(dt)};
+const _slPlace=placeSurfer;placeSurfer=function(){_slPlace.apply(this,arguments);if(G.slY>0&&G.mode==='play'&&G.phase==='ride'&&!G.wipeT&&!G.air)surfer.root.rotateY(-G.slY*G.dir)};
+const _slPose=poseSurfer;poseSurfer=function(S,mode,t,o){_slPose.apply(this,arguments);if(S!==surfer||mode!=='stand'||!(G.slY>0)||G.mode!=='play'||G.phase!=='ride'||G.air||S.dim&&S.dim.sponge)return;
+  const u=clamp(G.slY/SLIDE.swing,0,1);S.spine.rotation.y+=.55*u*G.dir;S.neck.rotation.y+=.45*u*G.dir;// board and hips go side-on, chest and eyes stay down the line
+  for(const [i,a] of S.arms.entries())a.sh.rotation.z=lerp(a.sh.rotation.z,(i?1:-1)*1.45,.7*u)};
+{const at=$('tlAirs'),d=retEl('div','tl');d.dataset.t='p2';d.innerHTML='<span>Tail slide</span><span>hold <kbd>Shift</kbd> through a snap</span>';at.parentNode.insertBefore(d,at)}
+/*/SLIDE-JS*/
 /*ART-JS*/
 /* ================= Island art pass =================
    One painterly look for the whole of story mode: a deep blue sky with proper puffy clouds, bright coloured shade instead of
