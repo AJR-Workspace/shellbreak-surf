@@ -96,10 +96,12 @@ body.artOn #game{background:transparent}
 #sumRet small{opacity:.8;font-weight:700}
 #summary .card{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 @media(max-height:760px){#summary ul{max-height:96px}#summary .big{font-size:44px}#summary .card{gap:9px}}
-#coach.tut{display:grid;justify-items:center;gap:6px;padding:12px 22px 14px}
+#coach.tut{padding:10px 18px;width:min(560px,calc(100vw - 32px))}body:not(.touch) #coach.tut{width:clamp(360px,calc(100vw - 620px),560px)}#coach.tut .cmsg{flex:1;min-width:0}#coach.tut .tbar{width:100%}
 #coach .tstep{font:900 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--sun)}
 #coach .tbar{display:block;width:min(320px,70vw);height:8px;border-radius:99px;background:rgba(4,32,43,.6);overflow:hidden}#coach .tbar i{display:block;height:100%;background:linear-gradient(90deg,#2fc4a8,#ffd166);transition:width .25s}
-#coach:not([hidden])~#hint{display:none!important}#coach .tmsg{line-height:1.5}
+#coach:not([hidden])~#hint{display:none!important}#coach .tmsg{line-height:1.5}#coach .cmsg{display:grid;justify-items:center;gap:6px}#coach:not(.tut) .cmsg{display:block}
+#coach kbd.next{background:var(--sun);animation:airPulse .7s ease-in-out infinite}
+#coach .skip{opacity:1;flex:none;font-size:13px;padding:7px 14px;background:rgba(4,32,43,.55)}#coach .skip[hidden]{display:none}#coach .skip.glow{background:var(--sun);color:var(--ink);border-color:var(--sun)}
 #goalBox{width:auto;min-width:150px;max-width:250px;padding:0;pointer-events:auto;overflow:hidden}
 #goalBox .qbtn{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;background:none;border:0;color:inherit;font:800 13px var(--body);cursor:pointer}
 #goalBox .qbtn b{margin-left:auto;color:var(--sun);font-weight:900}#goalBox .qbtn i{font-style:normal;opacity:.7}
@@ -1611,6 +1613,7 @@ function noise(x,z,t){return Math.sin(x*.9+t*3.1)*Math.sin(z*1.3-t*2.3)*.5+Math.
 function waveAt(x){
   if(W.state==='idle')return{H:0.2,c:0,b:0,k:0,d:999};
   const k=waveK(),K=KD();let H=SPH*(0.3+0.7*k)*(W.hs||1);
+  if(G.beachRun)H*=1-.85*smooth(END_Z-8,SHORE_Z-6,W.crestZ);
   const r=Math.abs(x-W.peak),side=x>=W.peak?1:-1,wrong=SP.dir!==0&&side!==SP.dir;x=W.peak+r;// mirror about the peak; one-way spots are just whitewater on the other side
   H*=(0.86+0.14*Math.exp(-Math.pow(r/45,2)))*(1-0.35*smooth(260,420,r));
   let c=0,b=0,d=999;
@@ -2141,7 +2144,7 @@ function updateZone(){const show=G.mode==='play'&&G.phase==='paddle';zoneGrp.vis
   const y=idleSwell(ZONE.x,ZONE.z);zoneRing.position.y=y+.08;zoneFill.position.y=y+.07;
   for(const g of buoys){const u=g.userData,h=heightAt(u.x,u.z);g.position.set(u.x,h,u.z);g.rotation.set(Math.sin(G.time*1.3+u.ph)*.12,u.ph,Math.cos(G.time*1.1+u.ph)*.12)}}
 function paddleOutOn(){return roomOpt('paddleOut')||(!ROOM.on&&!!save.paddleOut)||!!G.story}
-function resetSession(){if(TOW.on&&!towAvail())towStop();else if(TOW.on){TOW.st='come';TOW.t=0;TOW.x=ZONE.x+rnd(-20,20);TOW.z=ZONE.z-30}G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.duckDv=0;G.duckRoll=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
+function resetSession(){if(TOW.on&&!towAvail())towStop();else if(TOW.on){TOW.st='come';TOW.t=0;TOW.x=ZONE.x+rnd(-20,20);TOW.z=ZONE.z-30}G.beachRun=false;G.beachBail=null;G.om=0;G.airReady=0;G.phase='paddle';G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;G.pspeed=0;G.duckT=0;G.washT=0;G.duckDv=0;G.duckRoll=0;G.prevRel=99;G.walk=false;G.surge=0;G.duckQ=0;
   if(G.story&&G.storyArrive){G.storyArrive=false;G.walk=true;G.paddlingOut=false;const sc=SCENE[SP.scene]||{};const PK=typeof stPark==='function'&&stPark();if(PK){G.px=PK.x-2.4;G.pz=PK.vz-1.5}else{G.px=ZONE.x+rnd(-6,6);G.pz=SHORE_Z+Math.max(5,Math.min(14,(sc.beach||20)-3))}G.heading=Math.PI;G.vanAt={x:G.px,z:G.pz};setTimeout(()=>{if(G.walk)popup('Walk down to the water (W). Wade in to jump on your board',null,false)},700)}else if(paddleOutOn()){G.pz=ZONE.z+58;G.px=ZONE.x+rnd(-8,8);G.heading=Math.PI;G.paddlingOut=true;setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle')popup('Paddle out to the buoys. E to duck-dive the whitewater',null,true)},600)}else G.paddlingOut=false;W.state='idle';W.crestZ=-90;W.timer=W.queue&&W.queue.length?1:6;W.px=-999;W.caught=false;W.cx=0;G.closed=false;
   G.score=0;G.tricks=[];G.earned=0;G.air=null;G.wipeT=0;G.endT=0;G.missFlag=false;G.caughtInside=false;G.lastHit=-1;$('rideScore').textContent='0'}
 let rogueAt=performance.now()/1000+rnd(240,300);// a rogue wave turns up about every 5 minutes, slotted into a set
@@ -2273,14 +2276,14 @@ function updatePieces(dt){if(!PIECES.length)return;if(!G.wipeT||G.mode!=='play')
     else{g.position.y+=(h+.05-g.position.y)*Math.min(1,dt*6);g.rotation.x*=1-Math.min(1,dt*3);g.rotation.z*=1-Math.min(1,dt*3);g.position.z+=1.2*dt}}}
 function wipeout(reason){if(G.wipeT)return;if(G.closed){}else if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;trick('Barrel '+t.toFixed(1)+'s (didn’t make it)',Math.round((300+G.barrelPts*TUBE_PT)/2),0,null,true);metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}G.barrelT=0;G.wipeT=.0001;G.wipeV=G.V;G.wipeSplash=0;G.wipeReason=reason;G.air=null;G.wipeBig=!!(G.closed||G.wipeV>=13||(W.hs||1)*SPH>=10||/closed on you/.test(reason||''));G.wipeDur=G.wipeBig?2.9:1.9;G.snapBoard=G.wipeBig&&!RP.on&&(G.story&&G.story.reef?(W.hs||1)*SPH>=6&&Math.random()<.45:(W.hs||1)*SPH>=12&&Math.random()<.2);G.snapDone=0;G.popSp=0;popup(G.closed?'Closed out!':'Wipeout!',null,true);const p=riderWorld();burst(p.x,p.y,p.z,0,5,2,180,5,.8);burst(p.x,p.y,p.z,0,2,0,40,3,2.2);shake(.45);sfx('wipe')}
 function endRide(complete){
-  if(G.endT)return;if(G.barrelT>=.3&&!G.closed&&!G.wipeT)bankBarrel('still inside at the end');G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':'Rode it to the end',500,5,null,true);
+  if(G.endT)return;if(G.barrelT>=.3&&!G.closed&&!G.wipeT)bankBarrel('still inside at the end');G.endT=1;if(complete)trick(G.closed?'Rode it to the closeout':G.beachBail?'Rode it to the beach':'Rode it to the end',500,5,null,true);
   const best=save.best[SP.id]||0,nb=G.score>best;if(nb)save.best[SP.id]=G.score;metaRide(complete,G.score);persist();if(ROOM.on)roomRideDone(G.score,G.bestBarrel||0);careerRide(G.score);if(NET.token&&G.score>0&&lbQualifies(G.score))lbAdd(save.name,G.score,G.bestBarrel||0);
   setTimeout(()=>{
     if(G.mode!=='play')return;
     {const rec=recFinish(),top=G.tricks.filter(t=>t[0]!=='Takeoff').sort((a,b)=>b[1]-a[1])[0];G.lastRide=rec?{id:Date.now(),spot:SP.id,spotName:SP.name.replace(/ \(.*\)/,''),score:G.score,barrel:G.bestBarrel||0,top:top?top[0]:'',closed:!!G.closed,rec}:null;
      $('sumReplay').hidden=!rec;$('sumFav').hidden=!rec;$('sumFav').classList.remove('on');$('sumFav').textContent='☆ Favourite'}
     $('sumTitle').textContent=G.closed?'Closed out!':complete?'Ride complete':'Wipeout';
-    $('sumReason').textContent=G.closed?'You rode it all the way into the closeout':complete?'You made it all the way to the inside':G.wipeReason;
+    $('sumReason').textContent=G.closed?'You rode it all the way into the closeout':complete?(G.beachBail?'You rode it all the way onto the sand':'You made it all the way to the inside'):G.wipeReason;
     $('sumScore').textContent=G.score.toLocaleString();
     $('sumBest').textContent=nb&&G.score>0?'New best ride at '+SP.name:'Best ride here '+(save.best[SP.id]||0).toLocaleString();
     const ul=$('sumList');ul.innerHTML='';for(const [n,p] of G.tricks.slice(-12)){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=n;b.textContent='+'+p;li.append(a,b);ul.appendChild(li)}
@@ -2294,7 +2297,7 @@ function nextWave(){$('summary').hidden=true;$('hint').hidden=false;resetSession
 // every ride is recorded at 20 fps (wave + rider state), so it can be played back with the normal chase camera
 const REC={on:false,f:[],t:0,acc:0,rideAt:0,meta:null},RP={on:false};
 function recStart(){REC.on=true;REC.f=[];REC.t=0;REC.acc=1;REC.rideAt=G.rideAt;
-  REC.meta={spot:SP.id,SPH,WS,WSF,CAMS,END_Z,seed:W.seed,peak:W.peak,hs:W.hs||1,dir:G.dir,eq:Object.assign({},save.eq)}}
+  REC.meta={spot:SP.id,SPH,WS,WSF,CAMS,END_Z,seed:W.seed,peak:W.peak,hs:W.hs||1,dir:G.dir,beach:!!G.beachRun,eq:Object.assign({},save.eq)}}
 function recTick(dt){if(!REC.on)return;REC.t+=dt;REC.acc+=dt;if(REC.acc<.05)return;REC.acc=0;const a=G.air,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
   const k=(keys['a']?1:0)|(keys['d']?2:0)|(keys[' ']?4:0)|(keys['q']?8:0);
   REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0)]);
@@ -2321,7 +2324,7 @@ function watchFav(id){const f=favLoad().find(z=>z.id===id);if(!f||G.mode==='play
   G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;viewShift=0;camera.clearViewOffset();replayStart(f.rec,true)}
 function replayStart(rec,fromHome){if(!rec||!rec.f||rec.f.length<2)return;const m=rec.meta;
   RP.saved={spot:SP.id};if(m.spot!==SP.id){const sp=SPOTS.find(z=>z.id===m.spot);if(sp)applySpot(sp)}
-  SPH=m.SPH;WS=m.WS;WSF=m.WSF;CAMS=m.CAMS;END_Z=m.END_Z;W.seed=m.seed;W.peak=m.peak;W.hs=m.hs;G.dir=m.dir;
+  SPH=m.SPH;WS=m.WS;WSF=m.WSF;CAMS=m.CAMS;END_Z=m.END_Z;W.seed=m.seed;W.peak=m.peak;W.hs=m.hs;G.dir=m.dir;G.beachRun=!!m.beach;G.beachBail=m.bail||null;
   if(JSON.stringify(m.eq)!==JSON.stringify(save.eq))rebuildSurfer(m.eq);
   Object.assign(RP,{on:true,rec,t:0,speed:1,fromHome,end:rec.f[rec.f.length-1][0]});
   G.phase='ride';G.endT=1;$('summary').hidden=true;document.body.classList.add('replaying');$('replayBar').hidden=false;$('rpSlow').classList.remove('on');
@@ -2375,7 +2378,7 @@ window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase
 window.addEventListener('keyup',e=>{if(RP.on){const k=e.key.toLowerCase();if(k.length===1)RPK[k]=false;e.stopImmediatePropagation()}},true);
 function updateRide(dt){
   const st=shapeStats();
-  if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.snapBoard&&!G.snapDone&&G.wipeT>.3)snapBoard();if(G.wipeT>(G.wipeDur||1.3))endRide(!!G.closed);return}
+  if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.snapBoard&&!G.snapDone&&G.wipeT>.3)snapBoard();if(G.beachBail)W.crestZ=Math.min(W.crestZ,G.beachBail.cz+1.5);if(G.wipeT>(G.wipeDur||1.3))endRide(!!(G.closed||G.beachBail));return}
   if(G.endT)return;
   const pre=waveAt(wx(G.x)),d=pre.d;
   if(G.air){updateAir(dt,st);return}
@@ -2427,10 +2430,18 @@ function updateRide(dt){
   if(KD().soft&&d<-4&&!G.air){G.V=Math.max(4,G.V-dt*1.6);if(Math.random()<dt*20){const q=riderWorld();burst(q.x,q.y+.3,q.z+.4,0,1.5,1,6,1.2,.6)}}// a soft roller: the foam just pushes you along
   if(d<(KD().soft?-20:-8))wipeout('The whitewater caught you. Pump with A and D to stay ahead of the curl.');
   // the end of every wave is a closeout: the wall ahead throws all at once and closes back toward you
-  if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
+  if(G.beachRun){if(!G.air&&riderWorld().z>=SHORE_Z-3)beachBail()}
+  else if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
   if(W.cx){W.cx-=(5+3*WSF)*dt;const gap=W.cx-G.x;
     if((gap<1.2||W.cx-W.px<5||W.crestZ>END_Z+14)&&!G.air)closeoutCrash()}
 }
+// G.beachRun: this wave never closes out. It shrinks as it nears the sand, the nose digs in and you go tumbling up the beach
+function beachBail(){if(G.wipeT)return;if(G.barrelT>=.3)bankBarrel('all the way to the sand');retComboCash();const p=riderWorld();G.beachBail={x:p.x,z:p.z,cz:W.crestZ,v:Math.max(G.V,8)};if(REC.meta)REC.meta.bail=G.beachBail;
+  G.wipeT=.0001;G.wipeV=G.beachBail.v;G.wipeSplash=1;G.wipeReason='';G.wipeBig=false;G.wipeDur=2.6;G.snapBoard=false;G.snapDone=0;G.popSp=1;G.air=null;G.barrelT=0;
+  popup('You hit the beach!',null,false);hint('You rode it all the way to the sand!');sandPuff(p.x,p.z,70);shake(.5);sfx('wipe')}
+function sandPuff(x,z,n){const y=sandY(z);for(let i=0;i<n;i++)emit(x+rnd(-.6,.6),y+.15,z+rnd(-.5,.5),rnd(-1,4)*G.dir,rnd(1.5,5),rnd(-.5,4),rnd(.12,.4),.9,rnd(.4,.9),.75,.3)}
+function bailPlace(S){const B=G.beachBail,T=G.wipeT,u=1-Math.exp(-2.6*T),z=B.z+6.5*u,x=B.x+G.dir*B.v*.42*u,h=T<1.3?Math.abs(Math.sin(T*Math.PI/.65))*1.1*Math.exp(-1.6*T):0;// two bounces, then flat out on the sand
+  S.root.position.set(x,Math.max(sandY(z),-.15)+(T<1.3?.45:.12)+h,z);const hop=Math.floor(T/.65);if(hop!==B.hop&&T<1.4){B.hop=hop;if(hop)sandPuff(x,z,35)}}
 function closeoutCrash(){if(G.wipeT)return;
   if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;const pts=Math.round(400+G.barrelPts*TUBE_PT),sh=3+Math.floor(t);trick(t>=2?'Closeout tube':'Closeout barrel',pts,sh,t.toFixed(1)+' seconds inside before it shut');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}
   G.barrelT=0;G.closed=true;wipeout('The closeout landed on you.');const p=riderWorld();burst(p.x,p.y+1,p.z,0,7,2,260,7,1.2);shake(.6)}
@@ -2654,13 +2665,14 @@ function placeSurfer(){
   if(G.wipeT&&G.wipeT>(G.wipeDur||1.3)-1.3){vA.y=0;vA.normalize();vC.set(0,1,0);vR.crossVectors(vC,vA).normalize()}// floating at the surface: sit level on the water
   mtx.makeBasis(vR,vC,vA);S.root.quaternion.setFromRotationMatrix(mtx);
   if(G.air){y=G.air.y;eAir.set(G.air.flip,G.air.spin,0,'YXZ');qAir.setFromEuler(eAir);S.root.quaternion.multiply(qAir)}
-  S.root.position.set(r.x,y+.03,r.z);if(G.wipeT)S.root.position.addScaledVector(vA,(G.wipeV||8)*.42*(1-Math.exp(-3*G.wipeT)));
+  S.root.position.set(r.x,y+.03,r.z);if(G.wipeT)S.root.position.addScaledVector(vA,(G.wipeV||8)*.42*(1-Math.exp(-3*G.wipeT)));if(G.wipeT&&G.beachBail)bailPlace(S);
   const dt=G.dt||.016,steer=(keys['a']?1:keys['d']?-1:0)*G.dir,gT=clamp((G.om||0)*G.V*.045,-1,1);
   let cT=keys[' ']?1:G.inCurl?.78:.3+.25*Math.abs(gT)+.1*(keys['a']||keys['d']?1:0);
   if(G.air){const vy=G.air.vy||0;cT=vy>2?.55:vy<-3?.15:.35}
   spr('c',cT,70,9,dt);spr('k',keys[' ']&&!G.air&&!G.wipeT?1:0,40,11,dt);spr('t',G.air?0:gT*.38,38,8,dt);spr('w',G.air?0:-gT*.55,26,6,dt);
   spr('f',clamp((G.V-10)*.04,-.4,.5)+(G.s>.8?-.2:0),20,7,dt);spr('s',0,30,4,dt);spr('a',G.air?0:gT,14,3.2,dt);
-  if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,tPop=D-(G.wipeBig?1.25:.95);// the board pops up and floats first, then you surface and climb back on
+  if(G.wipeT&&G.beachBail){if(G.wipeT<1.3)poseSurfer(S,'wipe',G.wipeT);else poseSurfer(S,'paddle',G.time,{ph:0});S.holder.visible=true}
+  else if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,tPop=D-(G.wipeBig?1.25:.95);// the board pops up and floats first, then you surface and climb back on
     if(T>D-.42)poseSurfer(S,'paddle',G.time,{ph:0});else{poseSurfer(S,'wipe',T);if(T>tPop){const u=smooth(tPop,tPop+.35,T),hS=heightAt(S.root.position.x,S.root.position.z);S.holder.position.y=lerp(S.holder.position.y,hS-S.root.position.y+.05,u);S.holder.rotation.x*=1-u;S.holder.rotation.z*=1-u;if(!G.popSp&&u>.5){G.popSp=1;if(!G.snapDone){const q=S.root.position;burst(q.x,hS,q.z,0,2.5,0,24,1.5,.7)}}}}
     S.holder.visible=!G.snapDone;updatePieces(G.dt||.016)}else{S.holder.visible=true;if(PIECES.length)updatePieces(0)}
   if(G.wipeT){}else if(G.air&&(keys[' ']||keys['q']))poseSurfer(S,keys['q']?'super':'grab',G.time,{crouch:.8});
@@ -6961,31 +6973,34 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
 /* ---------- the tutorial wave: a new player's first wave never ends until they've pumped, been barrelled and landed an air ---------- */
 const TUT={on:false,step:0,t:0,fast:0,spLen:null,falls:0,startAt:0};
 const TUT_STEPS=['pump','barrel','air','out'];
-function retTutStart(){if(RET.ftue!==1||TUT.on)return;TUT.on=true;TUT.step=0;TUT.t=0;TUT.fast=0;TUT.falls=0;TUT.startAt=G.time;TUT.spLen=SP.len;SP.len=1e9;RT.coachStep=20}
+function retTutStart(){if(RET.ftue!==1||TUT.on)return;TUT.on=true;TUT.step=0;TUT.t=0;TUT.fast=0;TUT.dir=0;TUT.gap=0;TUT.falls=0;TUT.done=0;G.beachRun=true;TUT.startAt=G.time;TUT.spLen=SP.len;SP.len=1e9;RT.coachStep=20}
 function retTutStop(){if(!TUT.on)return;TUT.on=false;SP.len=TUT.spLen;G.tutCurl=false}
-function retTutNext(){TUT.step++;TUT.t=0;sfx('shell');const s=TUT_STEPS[TUT.step];
-  if(s==='barrel')retBanner('⚡','Flying!','Step 2 of 3: get barrelled','gold');
-  else if(s==='air')retBanner('🌀','Barrelled!','Step 3 of 3: hit an air off the gold ramp','gold');
-  else if(s==='out'){retBanner('🛫','You landed it!','Tutorial done. Ride it out','gold');G.tutCurl=false;TUT.done=1;SP.len=TUT.spLen;}}
+function retTutNext(late){TUT.step++;TUT.t=0;sfx('shell');const s=TUT_STEPS[TUT.step];
+  if(s==='barrel')retBanner(late?'👍':'⚡',late?'Good try!':'Flying!','Step 2 of 3: get barrelled','gold');
+  else if(s==='air')retBanner(late?'👍':'🌀',late?'Good try!':'Barrelled!','Step 3 of 3: hit an air off the gold ramp','gold');
+  else if(s==='out'){retBanner(late?'👍':'🛫',late?'Good try!':'You landed it!','Tutorial done. Ride it to the beach','gold');G.tutCurl=false;TUT.done=1;SP.len=TUT.spLen;}}
 // called before the ride physics every frame while the tutorial wave is running
+const TUT_MAX=45,TUT_PUMPS=6;// no step can hold anyone longer than TUT_MAX seconds
 function retTutTick(dt){if(!TUT.on)return;if(G.phase!=='ride'){retTutStop();return}TUT.t+=dt;const s=TUT_STEPS[TUT.step];
-  if(s!=='out'){W.crestZ=Math.min(W.crestZ,END_Z-10*WSF-25);W.cx=0}// hold the wave: no reaching the beach, no closeout
+  if(s!=='out'){W.crestZ=Math.min(W.crestZ,END_Z-10*WSF-25);W.cx=0}// hold the wave until the steps are done
   G.tutCurl=s==='barrel';
-  if(s==='out'&&TUT.t>1.5&&!W.cx&&!G.endT&&!G.wipeT&&!G.air){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');TUT.t=-99}
-  if(s==='pump'){const fast=G.pumpMeter>.5&&G.V>=maxSpeed()*.6;TUT.fast=fast?TUT.fast+dt:Math.max(0,TUT.fast-dt*.4);if(TUT.fast>=1.5)retTutNext()}
-  if(s==='barrel'&&G.inCurl&&G.barrelT>=1.6){bankBarrel('you made it out');if(TUT_STEPS[TUT.step]==='barrel')retTutNext()}
-  if(G.time-TUT.startAt>300&&s!=='out'){TUT.step=TUT_STEPS.length-2;retTutNext()}}// safety net: never trap anyone on it
+  if(s==='pump'){if(G.lastDir&&G.lastDir!==TUT.dir){if(TUT.dir){TUT.gap=G.lastSwitch-TUT.at;TUT.fast++}TUT.dir=G.lastDir;TUT.at=G.lastSwitch}// every swap between A and D counts, whatever the rhythm
+    if(TUT.fast>=TUT_PUMPS)retTutNext()}
+  if(s==='barrel'&&G.inCurl&&G.barrelT>=(TUT.t>20?.8:1.6)){bankBarrel('you made it out');if(TUT_STEPS[TUT.step]==='barrel')retTutNext()}
+  if(TUT.t>TUT_MAX&&!G.air&&s!=='out'&&TUT_STEPS[TUT.step]===s)retTutNext(true)}
 // falling off on the tutorial wave just puts you back on, ahead of the curl
 function retTutRecover(){TUT.falls++;const d=waveAt(wx(G.x)).d;G.x+=(10-d);G.V=Math.max(G.V,10);G.s=.6;G.theta=-.2;G.om=0;G.air=null;G.lipT=0;G.barrelT=0;G.barrelPts=0;G.slip=0;
   popup(TUT.falls<3?'Back on! Try again':'Keep going, you\'ve got this',null,true);shake(.15)}
 function retTutCoach(){const s=TUT_STEPS[TUT.step],c=['<span class="tstep">Step 1/3</span>','<span class="tstep">Step 2/3</span>','<span class="tstep">Step 3/3</span>',''][TUT.step];
   const bar=v=>'<span class="tbar"><i style="width:'+Math.round(clamp(v,0,1)*100)+'%"></i></span>';
   const m=(x,b)=>c+'<div class="tmsg">'+x+'</div>'+(b==null?'':bar(b));
-  if(s==='pump')return m('<b>Pump down the line!</b> Tap <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd> fast to build speed',TUT.fast/1.5);
-  if(s==='barrel'){if(G.inCurl)return m('<b>You\'re in the barrel!</b> Stay low, hold <kbd>Space</kbd> to tuck',G.barrelT/1.6);
-    const d=waveAt(wx(G.x)).d;return m('<b>Get barrelled.</b> '+(d>14?'Hold <kbd>S</kbd> to stall and let the curl catch up':'Stay low in the curl, just ahead of the whitewater'),0)}
-  if(s==='air')return m(G.air?'<b>Airborne!</b> Land it straight':G.airNow?'<b>GOLD RAMP!</b> Carve up off the top with '+(G.dir>0?'<kbd>A</kbd>':'<kbd>D</kbd>'):'<b>Now hit an air.</b> Pump for speed and find the gold ramp, then carve up off the top');
-  return '<b>Tutorial done!</b> Ride it to the end'}
+  const nk=k=>'<kbd class="next">'+k+'</kbd>',up=G.dir>0?'A':'D';
+  if(s==='pump')return m('<b>Build speed.</b> Tap '+(TUT.dir===1?'<kbd>A</kbd> then '+nk('D'):nk('A')+' then <kbd>D</kbd>')+', one after the other, about 3 taps a second'+(TUT.fast&&TUT.gap<.13?'<br>A bit slower, let each turn finish':TUT.fast&&TUT.gap>.95?'<br>A bit quicker':''),TUT.fast/TUT_PUMPS);
+  if(s==='barrel'){if(G.inCurl)return m('<b>You\'re in the barrel!</b> Hold '+nk('Space')+' to tuck and stay there',G.barrelT/1.6);
+    const d=waveAt(wx(G.x)).d;return m('<b>Get barrelled.</b> '+(d>9?'You\'re too far ahead. Hold '+nk('S')+' to slow down until the wave curls over you':d<0?'Too deep! Tap <kbd>A</kbd> <kbd>D</kbd> to get ahead of the whitewater':'Perfect spot. Let go of the keys and let it curl over you'),0)}
+  if(s==='air')return m(G.air?'<b>You\'re flying!</b> Let go of every key to land it':G.airNow?'<b>NOW!</b> Hold '+nk(up)+' to launch off the top':'<b>Jump off the top.</b> Tap <kbd>A</kbd> <kbd>D</kbd> to build speed. When this says NOW, hold <kbd>'+up+'</kbd>');
+  if(G.beachBail)return '<div class="tmsg"><b>You made it all the way to the beach!</b></div>';
+  return '<div class="tmsg"><b>Tutorial done!</b> Tap <kbd>A</kbd> <kbd>D</kbd> to stay ahead and ride it to the beach</div>'}
 /* ================= Retention: first wave fast, session goals, combo meter, rank bar after every ride, next unlock =================
    Self-contained. It hooks the game by wrapping a few existing functions (trick, meta*, endRide, careerRide, updateHud...),
    so the rest of the code stays as it was. State lives in save.ret. */
@@ -6998,10 +7013,12 @@ function retBanner(icon,title,sub,cls){const b=$('retBanner');if(!b)return;b.cla
 
 /* ---------- 1. First wave inside 10 seconds for a brand new player ---------- */
 function retIsNew(){return !RET.ftue&&!(save.waves>0)&&!(M.stats&&M.stats.rides)&&!location.search}
-function retFtueStart(){if(G.mode!=='menu'||ROOM.on||ST.on)return;RET.ftue=1;persist();RT.coachStep=1;save.spot='pipeline';applySpot(SPOTS.find(z=>z.id==='pipeline')||SPOTS[0]);
+function retFtueStart(){if(G.mode!=='menu'||ROOM.on||ST.on)return;RET.ftue=1;persist();RT.ftueAt=G.time;RT.coachStep=1;save.spot='pipeline';applySpot(SPOTS.find(z=>z.id==='pipeline')||SPOTS[0]);
   startGame();W.timer=1.2;retCoach('A wave is on its way. Face the beach and get ready to paddle','big')}
-function retCoach(html,cls){const c=$('coach');if(!c)return;if(!html){c.hidden=true;return}c.hidden=false;c.className='hud card '+(cls||'');c.innerHTML=html;
-  if(!c.querySelector('.skip')&&RET.ftue===1){const s=retEl('button','skip','Skip tips');s.type='button';s.addEventListener('click',retFtueDone);c.appendChild(s)}}
+function retCoach(html,cls){const c=$('coach');if(!c)return;if(!html){c.hidden=true;return}c.hidden=false;
+  if(!c._m){c._m=retEl('div','cmsg');const b=c._s=retEl('button','skip','Skip tutorial');b.type='button';b.tabIndex=-1;b.addEventListener('pointerdown',e=>{e.preventDefault();retFtueDone()});c.append(c._m,b)}
+  const k='hud card '+(cls||'');if(c.className!==k)c.className=k;if(c._h!==html){c._h=html;c._m.innerHTML=html}
+  c._s.hidden=RET.ftue!==1||!!G.beachBail;const stuck=TUT.on?TUT.t>30&&TUT_STEPS[TUT.step]!=='out':G.time-(RT.ftueAt||0)>60;c._s.classList.toggle('glow',stuck)}// the button lights up when someone looks stuck
 function retFtueDone(){if(RET.ftue===2)return;retTutStop();RET.ftue=2;RT.coachStep=0;persist();retCoach(null);
   retBanner('🤙','You can surf!','Every ride climbs the rank ladder. Daily quests pay bonus shells','gold')}
 function retCoachTick(){if(RET.ftue!==1||G.mode!=='play'||!$('summary').hidden){retCoach(null);return}
@@ -7012,7 +7029,8 @@ function retCoachTick(){if(RET.ftue!==1||G.mode!=='play'||!$('summary').hidden){
   else if(s===20&&TUT.on)retCoach(retTutCoach(),'big tut'+(G.airNow&&TUT_STEPS[TUT.step]==='air'?' pulse':''))
   else if(s===20)retCoach(TUT.done?'Nice work! Next wave':'Catch the next wave to finish the tutorial. Hold <kbd>W</kbd> as it reaches you','big')}
 // the very first wave: if they are holding W when it arrives, they make it
-function retAssist(){if(RET.ftue!==1||RT.coachStep!==1||G.phase!=='paddle'||W.state!=='approach')return;const rel=G.pz-W.crestZ;
+function retAssist(){if(RET.ftue===1&&G.phase==='paddle'&&!G.caughtInside&&(W.state==='idle'||W.state==='approach')&&G.pz>Math.max(ZONE.z,W.state==='idle'?-99:W.crestZ+8)){G.pz=Math.max(ZONE.z,W.state==='idle'?-99:W.crestZ+8);G.px=clamp(G.px,ZONE.x-12,ZONE.x+12)}// holding W too early can't carry a new player out of the takeoff spot
+  if(RET.ftue!==1||G.phase!=='paddle'||W.state!=='approach')return;const rel=G.pz-W.crestZ;
   if(rel>0&&rel<9&&(keys.w||keys.arrowup)){G.pspeed=Math.max(G.pspeed,2.6);G.heading*=.8}}
 
 /* ---------- 2. Daily quests: five a day (same five for everyone), each pays shells, all five pays a bonus ---------- */
@@ -7097,8 +7115,9 @@ const _retPlace=careerPlace;careerPlace=function(place,n,what,dm){const before=l
 const _retPaddle=updatePaddle;updatePaddle=function(dt){retAssist();_retPaddle(dt);if(RET.ftue===1&&(RT.coachStep===20||RT.coachStep===1)&&G.phase==='ride'&&!TUT.done)retTutStart()};
 const _retHud=updateHud;updateHud=function(){_retHud();RT.hudT-=G.dt||.016;retComboHud();if(RT.hudT<=0){RT.hudT=.25;retGoalHud();retCoachTick()}};
 const _retSS=stSumStory;stSumStory=function(){_retSS.apply(this,arguments);try{retSummary()}catch(e){console.warn(e)}};
+if(RET.ftue===1){RET.ftue=save.waves>0?2:0;persist()}// refreshed halfway through the tutorial: don't leave quests and modes locked
 setTimeout(()=>{if(retIsNew())retFtueStart()},700);
-window.__retD=()=>({GH,ghostPack,ghostStart});window.__ret={metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
+window.__retD=()=>({GH,ghostPack,ghostStart});window.__ret={tutStart:()=>retTutStart(),coachTick:()=>retCoachTick(),metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
 const _retGo=go;go=function(id){_retGo(id);if((id==='home'||!id)&&G.mode==='menu'&&RET.ftue===2&&!RET.dailyAsked){RET.dailyAsked=1;setTimeout(()=>{try{dailyCheck()}catch(e){}},700)}};
 /* ---------- daily and weekly hooks on the home screen: spot of the day, daily reward, quest streak, weekly cup ---------- */
 function retDailySpot(){const open=SPOTS.filter(s=>spotOpen(s.id));if(!open.length)return SPOTS[0];const r=seeded('sotd'+dayKey());r();return open[Math.floor(r()*open.length)]}
@@ -7425,7 +7444,7 @@ const _pfWipe=wipeout;wipeout=function(r){const was=G.wipeT;if(!was&&G.closed)re
 
 /* ---------- retry: the very same wave, straight from the drop ---------- */
 function canRetry(){return !!PF.wave&&PF.wave.spot===SP.id&&G.mode==='play'&&!RP.on&&!ROOM.on&&!CT.on&&!SP.pool&&!G.noRetry&&!G.noRecord&&TW.on!=='heat'}
-const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;
+const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=false;G.beachBail=null;
   if(PF.retry){R.n++}else PF.wave={spot:SP.id,seed:W.seed,peak:W.peak,hs:W.hs,rogue:W.rogue,z:W.crestZ,px:G.px,pz:G.pz,h:G.heading,q:W.queue.slice(),setN:W.setN,setI:W.setI,n:1,best:0};
   _pfSR()};
 function retryWave(){if(!canRetry())return;const R=PF.wave;$('summary').hidden=true;$('hint').hidden=false;resetSession();G.walk=false;G.paddlingOut=false;
@@ -7504,7 +7523,7 @@ window.addEventListener('blur',()=>{VK.n={};PAD.held={}});
 const PADK={A:'◀',D:'▶',W:'RT',S:'LT',Space:'Ⓐ',Q:'Ⓧ',E:'Ⓑ',Shift:'Ⓨ',G:'RB',B:'LB',C:'View',Esc:'Menu',V:'R3',R:'Ⓧ'};
 const PAD={on:false,held:{},nav:0};
 function keyName(k){const K=k===' '?'Space':k.toUpperCase();return PAD.on?PADK[K]||K:TCH.on?TCH.name(k)||K:K}
-const swapKeys=h=>PAD.on||TCH.on?h.replace(/<kbd>([^<]+)<\/kbd>/g,(m,k)=>'<kbd>'+keyName(k==='Space'?' ':k.toLowerCase())+'</kbd>'):h;
+const swapKeys=h=>PAD.on||TCH.on?h.replace(/<kbd([^>]*)>([^<]+)<\/kbd>/g,(m,c,k)=>'<kbd'+c+'>'+keyName(k==='Space'?' ':k.toLowerCase())+'</kbd>'):h;
 const _p2Hint=hint;hint=function(h){_p2Hint(swapKeys(h))};const _p2Coach=retCoach;retCoach=function(h,c){_p2Coach(h?swapKeys(h):h,c)};
 function rumble(s,w,ms){if(!PAD.on||!PAD.gp)return;const v=PAD.gp.vibrationActuator;if(v&&v.playEffect)try{const p=v.playEffect('dual-rumble',{duration:ms,strongMagnitude:clamp(s,0,1),weakMagnitude:clamp(w,0,1)});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 const _p2Shake=shake;shake=function(a){_p2Shake(a);const n=performance.now();if(PAD.on&&a>.02&&n-(PAD.rt||0)>(a>.1?60:140)){PAD.rt=n;rumble(a*1.8,a*1.2,a>.1?220:150)}};
@@ -7625,7 +7644,7 @@ const _p4Trick=trick;trick=function(name,points,shells,detail,silent){let nm=PF.
 // the same move twice in a row keeps a combo alive but doesn't build it
 const _p4CA=retComboAdd;retComboAdd=function(name,pts){const c=RT.combo,f=famOf(name);if(c.n>0&&c.fam===f&&G.time-c.t<=COMBO_WIN){c.t=G.time;retComboHud();return}_p4CA(name,pts);if(c.n>0&&!/^(takeoff|rode it|combo)/.test(f))c.fam=f};
 const _p4SR=startRide;startRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};_p4SR()};
-const _p4JR=joinRide;joinRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;PF.wave=null;_p4JR()};
+const _p4JR=joinRide;joinRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=false;G.beachBail=null;PF.wave=null;_p4JR()};
 const _p4UR=updateRide;updateRide=function(dt){if(!G.wipeT&&!G.endT){J.t+=dt;J.vs+=G.V/maxSpeed()*dt;J.fs+=(G.flow||0)*dt}_p4UR(dt)};
 const _p4MB=metaBarrel;metaBarrel=function(t){J.tubeT+=t;J.tube+=t*.6+(G.depthSum||0)*1.1;_p4MB(t)};
 
