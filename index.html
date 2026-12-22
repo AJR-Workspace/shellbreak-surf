@@ -669,6 +669,12 @@ body.touch #speedWrap{right:auto;left:50%;transform:translateX(-50%);bottom:calc
 body.touch #hint{bottom:auto;top:calc(74px + env(safe-area-inset-top,0px));left:50%;font-size:13px;max-width:min(330px,44vw)}body.touch.riding #hint{display:none}body.touch #beatBig{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}body.touch #coach{font-size:14px;bottom:calc(120px + env(safe-area-inset-bottom,0px));max-width:min(420px,calc(100vw - 32px))}body.touch #clipTip,body.touch #chatTip{display:none}
 @media (max-width:760px){body.touch #levelTag{display:none}body.touch #speedWrap{bottom:calc(210px + env(safe-area-inset-bottom,0px))}body.touch #hint{max-width:calc(100vw - 48px);top:calc(120px + env(safe-area-inset-top,0px))}body.touch #coach{bottom:calc(280px + env(safe-area-inset-bottom,0px))}body.touch #landGrade{bottom:calc(290px + env(safe-area-inset-bottom,0px))}#touchPad .tpL button{width:76px;height:76px;left:calc(12px + env(safe-area-inset-left,0px))}#touchPad .tpL button+button{left:calc(94px + env(safe-area-inset-left,0px))}}
 /*/PERF2-CSS*/
+/*PERF3-CSS*/
+#secHud{top:calc(78px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:8px 14px 9px;display:grid;gap:6px;min-width:150px}#secHud[hidden],#secHud .nx[hidden]{display:none}
+#secHud small{display:block;font-size:11px;font-weight:900;opacity:.7}#secHud b{display:block;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.1}#secHud span{font-size:13px;font-weight:800;color:#9ff5e1}#secHud .nx b{font-size:16px}#secHud .nx.ramp b{color:#ffd166}#secHud.epic{box-shadow:0 0 0 2px #ffd166,0 0 24px rgba(255,192,77,.5)}#secHud.epic small{color:#ffd166;opacity:1}
+#trickList:not(.off)~#secHud{display:none}
+body.touch #secHud{top:calc(168px + env(safe-area-inset-top,0px));padding:5px 10px;min-width:0}body.touch #secHud div:first-child{display:none}@media (max-width:760px){body.touch #secHud{top:calc(14px + env(safe-area-inset-top,0px))}}
+/*/PERF3-CSS*/
 /*DAN-CSS*/
 #todBtn{position:absolute;left:calc(100% + 8px);top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--foam);font:800 14px var(--body);cursor:pointer;min-height:40px}
 #todBtn:hover,#storyHud #stClock:hover{background:rgba(20,70,88,.9)}#todBtn kbd,#todPop kbd,#stClock kbd{padding:0 6px;border-radius:5px;background:var(--foam);color:var(--ink);font:900 11px/17px var(--body)}
@@ -888,6 +894,7 @@ body.touch #hint{bottom:auto;top:calc(74px + env(safe-area-inset-top,0px));left:
         <p>Going left: <span class="kbd">A</span> carves up the face, <span class="kbd">D</span> carves down</p>
         <p>Going right it flips: <span class="kbd">D</span> up, <span class="kbd">A</span> down</p>
         <p><span class="kbd">S</span> Stall to slow down and let the barrel catch up</p>
+        <p>The card on the left shows the section you’re on and the next one. The right move in the right section pays a bonus</p>
         <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> on the gold part of the beat bar to pump. Rhythm beats mashing</p>
         <p>Drop low, then carve hard back up for a power turn. Stay near the curl: the shoulder is slow</p>
         <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback (hold it, then <span class="kbd">Q</span> to bounce off the foam)</p>
@@ -7596,6 +7603,60 @@ const _p2Tick=tick;tick=function(dt){_p2Tick(dt);TCH.tick()};
 {const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y 360 · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
 Object.assign(window.__perf,{phys:dt=>{G.dt=dt;G.time+=dt;updateWaveTime(dt);updateRide(dt)},VK,PAD,TCH,padPoll,doSnap:()=>doSnap(),doCutback:()=>doCutback(),reboundReady,airName});
 /*/PERF2-JS*/
+/*PERF3-JS*/
+/* ================= Performance Update 3: every wave is a line-up of sections, and now and then one is epic =================
+   The whole plan comes from the wave's seed and the spot, so rooms, replays, ghosts and Retry all see exactly the same wave.
+   h = how hollow, H = height, c = how far the lip pitches, p = how fast it breaks */
+const SEC=[
+ {k:'steep',n:'Steep takeoff',tip:'late drop',h:.5,H:1.06,c:1,p:1,len:[12,16]},
+ {k:'hollow',n:'Hollow section',tip:'pull in',h:1,H:1.04,c:1,p:1.03,len:[26,44]},
+ {k:'crumble',n:'Crumbling lip',tip:'floater',h:.42,H:.97,c:.82,p:1.02,len:[16,24]},
+ {k:'wall',n:'Open wall',tip:'big carves',h:.2,H:1.02,c:.9,p:.98,len:[16,28]},
+ {k:'fast',n:'Fast section',tip:'pump!',h:.6,H:.98,c:1,p:1.2,len:[18,30]},
+ {k:'wedge',n:'Wedge',tip:'launch an air',h:.05,H:1.2,c:.7,p:.97,len:[24,34],ramp:1},
+ {k:'flat',n:'Flat section',tip:'cut back',h:0,H:.84,c:.55,p:.76,len:[12,18]}];
+const SECI=Object.fromEntries(SEC.map((s,i)=>[s.k,i])),SECMIX={// hollow, crumble, wall, fast, wedge, flat
+ roller:[.1,1.6,1.5,.4,.9,1.5],wall:[.7,.9,1.7,1,1.1,.8],barrel:[2,.6,.8,1,.9,.4],slab:[2.6,.4,.5,1,.7,.3],beach:[1.2,1,.7,.9,1.5,.6]};
+const SP3={seed:null,sp:null,kd:null,plan:[],N:460,h:new Float32Array(462),H:new Float32Array(462),c:new Float32Array(462),p:new Float32Array(462),r:new Uint8Array(462),i:new Uint8Array(462),epic:false,told:0};
+const epicSeed=s=>{const f=Math.sin(s*91.7+4.1)*4371.13;return f-Math.floor(f)<.075};// about one wave in thirteen
+function secPlan(){if(SP3.seed===W.seed&&SP3.sp===SP&&SP3.kd===SP.kind)return SP3;SP3.seed=W.seed;SP3.sp=SP;SP3.kd=SP.kind;const key=W.seed+'|'+SP.id+'|'+(SP.kind||'');const rr=seeded('sec'+key);for(let i=0;i<4;i++)rr();const epic=SP3.epic=!SP.pool&&epicSeed(W.seed),kind=Object.keys(KINDS).find(k=>KINDS[k]===KD()),P=SP3.plan=[];
+  let r=0;const put=(k,m=1)=>{const S=SEC[SECI[k]],l=(S.len[0]+rr()*(S.len[1]-S.len[0]))*m*lerp(1,WSF,.5);P.push({i:SECI[k],a:r,b:r+l});r+=l};put('steep');
+  // each wave leans its own way: one is all barrel, the next is a skatepark of ramps
+  const names=['hollow','crumble','wall','fast','wedge','flat'],w=SECMIX[kind].map(v=>v*(.35+1.5*rr()));if(epic){const o=kind==='roller'?['wall','wedge','crumble','wall','wedge']:['hollow','wedge','wall','hollow','fast','wedge'];for(const k of o)put(k,1.15)}
+  let sinceRamp=epic?0:20,last='steep';while(r<SP3.N){let k;if(sinceRamp>75)k='wedge';else{let t=0;const ww=names.map((n,i)=>n===last?0:w[i]*(n==='flat'&&r<40?0:1)*(n==='wedge'&&sinceRamp<22?.15:1));for(const v of ww)t+=v;let u=rr()*t,i=0;while(i<ww.length-1&&(u-=ww[i])>0)i++;k=names[i]}
+    const a=r;put(k);sinceRamp=k==='wedge'?0:sinceRamp+(r-a);last=k}
+  // one value per metre, blended over about ten metres so the wall never has a step in it
+  let j=0;for(let m=0;m<=SP3.N+1;m++){while(j<P.length-1&&m>=P[j].b)j++;SP3.i[m]=j;const A=SEC[P[j].i];let B=A,u=0;const da=m-P[j].a,db=P[j].b-m;if(db<5&&P[j+1]){B=SEC[P[j+1].i];u=.5*smooth(5,0,db)}else if(da<5&&j>0){B=SEC[P[j-1].i];u=.5*smooth(5,0,da)}
+    for(const q of ['h','H','c','p'])SP3[q][m]=lerp(A[q],B[q],u);if(epic){SP3.H[m]*=1.05;SP3.p[m]=Math.min(SP3.p[m],1.04)}SP3.r[m]=A.ramp&&da>2&&db>2?1:0}
+  return SP3}
+const secVal=(q,r)=>{r=clamp(r,0,SP3.N);const i=Math.floor(r);return lerp(SP3[q][i],SP3[q][i+1],r-i)};
+function secAt(r){const S=secPlan();return S.plan[S.i[Math.floor(clamp(r,0,S.N))]]}
+const secOn=()=>!SP.pool;
+const _p3H=hollowAt;hollowAt=function(r){if(!secOn())return _p3H(r);secPlan();return secVal('h',r)};
+const _p3A=airSectionAt;airSectionAt=function(r){if(!secOn())return _p3A(r);return !!secPlan().r[Math.floor(clamp(r,0,SP3.N))]};
+const _p3W=waveAt;waveAt=function(x){const p=_p3W(x);if(!secOn()||W.state==='idle')return p;secPlan();const r=Math.abs(x-W.peak);p.H*=lerp(1,secVal('H',r),p.k*(1-.6*p.b));if(W.state!=='approach'&&!W.cx)p.c*=secVal('c',r);return p};
+const _p3T=updateWaveTime;updateWaveTime=function(dt){_p3T(dt);if(secOn()&&W.state==='breaking'&&!W.cx){secPlan();const m=secVal('p',W.px-W.peak);let v=W.peelSpeed*(m-1);if(W.caught)v=Math.min(v,Math.max(0,maxSpeed()*.84-W.peelSpeed));W.px+=v*dt}};
+// ---- riding them: flats drag, wedges throw you higher, and doing the right move in the right section pays a bonus
+const mySec=()=>secAt(Math.abs(wx(G.x)-W.peak));
+const _p3UR=updateRide;updateRide=function(dt){if(secOn()&&!G.air&&!G.wipeT&&!G.endT&&SEC[mySec().i].k==='flat'&&G.V>7)G.V-=1.1*dt;_p3UR(dt)};
+const _p3L=launchAir;launchAir=function(v,st){const sec=secOn()?mySec():null;_p3L(v,st);if(sec&&SEC[sec.i].ramp&&G.air)G.air.vy*=1.1;PF.airSec=sec};
+const SECMOVE={hollow:/barrel|tube/i,crumble:/floater/i,wall:/snap/i,flat:/cutback|roundhouse/i,wedge:/./};
+const _p3Trick=trick;trick=function(name,points,shells,detail,silent){const airborne=PF.airSec;_p3Trick(name,points,shells,detail,silent);if(!secOn()||G.phase!=='ride'||G.wipeT||points<100||/^(rode it|combo|takeoff|under-the-lip|manual)/i.test(name))return;
+  const isAir=!!airborne&&/air|360|\d{3}|flip|rotor|alley/i.test(name),sec=isAir?airborne:mySec(),S=SEC[sec.i];if(isAir)PF.airSec=null;if(S.ramp&&!isAir)return;const re=SECMOVE[S.k];if(!re||!re.test(name)||sec.done===G.rideAt)return;sec.done=G.rideAt;
+  _retTrick('Read the section',Math.max(60,Math.min(600,Math.round(points*.15))),0,null,true)};
+// ---- epic waves and massive sets
+const _p3S=spawnWave;spawnWave=function(rq){_p3S(rq);if(G.mode!=='play'||!secOn())return;secPlan();if(SP3.epic&&!W.rogue){trickCard('barrel','Epic wave coming!',0,0,'Clean, hollow and made to be ridden. Get on this one');sfx('shell');rumble(.4,.6,300)}};
+let setsN=0,bigSetAt=3+Math.floor(Math.random()*4);
+const _p3N=newSet;newSet=function(){_p3N();if(SP.pool||ROOM.on||CT.on||G.mode!=='play'||RET.ftue===1)return;if(++setsN<bigSetAt)return;setsN=0;bigSetAt=5+Math.floor(Math.random()*4);
+  const n=W.queue.length;W.queue.forEach((q,i)=>{q.hs=Math.max(q.hs,Math.min(1.5,lerp(1.15,1.42,n>1?i/(n-1):1)*DEVW.mul))});retBanner('🌊','Massive set on the horizon!',n+' waves, each bigger than the last','gold');sfx('wipe');rumble(.5,.3,500)};
+const _p3SR=startRide;startRide=function(){_p3SR();if(secOn()&&secPlan().epic&&!PF.retry){popup('You got the epic one!','+5 shells',false);addShells(5)}};
+// ---- what you're on and what's coming
+const secEl=retEl('div','hud card');secEl.id='secHud';secEl.hidden=true;secEl.innerHTML='<div><small>Now</small><b></b><span></span></div><div class="nx"><small>Next</small><b></b><span></span></div>';$('gameHud').appendChild(secEl);
+function secHud(){const on=secOn()&&G.phase==='ride'&&!G.wipeT&&!G.endT&&!TUT.on;secEl.hidden=!on;if(!on)return;const r=Math.abs(wx(G.x)-W.peak),S=secPlan(),j=S.i[Math.floor(clamp(r,0,S.N))],A=S.plan[j],B=S.plan[j+1],cx=!!W.cx,m=B?Math.max(5,Math.round((B.a-r)/5)*5):0,key=[j,cx,m,S.epic].join();if(secEl._k===key)return;secEl._k=key;
+  const [a,b]=secEl.children,set=(e,n,t)=>{e.children[1].textContent=n;e.children[2].textContent=t};a.children[0].textContent=S.epic?'Epic wave · now':'Now';if(cx)set(a,'Closing section','last big move');else set(a,SEC[A.i].n,SEC[A.i].tip);b.hidden=cx||!B;if(B)set(b,SEC[B.i].n,m+' m · '+SEC[B.i].tip);secEl.classList.toggle('epic',S.epic);b.classList.toggle('ramp',!!(B&&SEC[B.i].ramp))}
+const _p3Hud=updateHud;updateHud=function(){_p3Hud();secHud()};
+Object.assign(window.__perf,{SP3,SEC,secPlan,secAt,epicSeed,newSet:()=>newSet()});
+/*/PERF3-JS*/
 /*LUSH-JS*/
 /* ================= Lush island: a tropical makeover for Driftwood Island =================
    Steep fluted emerald ridges with mist on the tops, jungle canopy over the hills, palm-lined roads with flowers,
