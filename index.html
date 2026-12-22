@@ -903,9 +903,7 @@ body.touch #secHud{top:calc(168px + env(safe-area-inset-top,0px));padding:5px 10
         <p>Going left: <span class="kbd">A</span> carves up the face, <span class="kbd">D</span> carves down</p>
         <p>Going right it flips: <span class="kbd">D</span> up, <span class="kbd">A</span> down</p>
         <p><span class="kbd">S</span> Stall to slow down and let the barrel catch up</p>
-        <p>The card on the left shows the section you’re on and the next one. The right move in the right section pays a bonus</p>
-        <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> on the gold part of the beat bar to pump. Rhythm beats mashing</p>
-        <p>Drop low, then carve hard back up for a power turn. Stay near the curl: the shoulder is slow</p>
+        <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> in a steady rhythm to pump for speed</p>
         <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback (hold it, then <span class="kbd">Q</span> to bounce off the foam)</p>
         <p><span class="kbd">S</span> + <span class="kbd">Q</span> Layback snap · keep carving up on a crumbling lip for a floater</p>
         <p>Hold <span class="kbd">Space</span> to tuck into the barrel. Deeper scores more · <span class="kbd">B</span> first person in the tube</p></div>
@@ -1272,81 +1270,71 @@ sunLight.shadow.bias=-.0005;sunLight.shadow.normalBias=.03;scene.add(sunLight.ta
 
 /* ================= Water shader ================= */
 const waterUniforms={uTime:{value:0},uSunDir:{value:SUN_DIR},uSunCol:{value:COL.sun},uSky:{value:COL.sky},uHor:{value:COL.horizon},
-  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uH:{value:6},uUW:{value:0}};
+  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uCrest:{value:-999},uLace:{value:0},uUW:{value:0}};
 const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.DoubleSide,
- vertexShader:`attribute float aFoam;attribute float aThin;attribute vec2 aFlow;varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;varying vec2 vFlow;
- void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vFoam=aFoam;vThin=aThin;vFlow=aFlow;gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uTime,uFogNear,uFogFar,uAlpha,uH,uUW;uniform vec3 uSunDir,uSunCol,uSky,uHor,uDeep,uBody,uGlass,uFoam,uFogCol;
- varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;varying vec2 vFlow;
+ vertexShader:`attribute float aFoam;attribute float aThin;varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
+ void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vFoam=aFoam;vThin=aThin;gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uTime,uFogNear,uFogFar,uAlpha,uCrest,uLace,uUW;uniform vec3 uSunDir,uSunCol,uSky,uHor,uDeep,uBody,uGlass,uFoam,uFogCol;
+ varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
  #ifdef OCEAN
  uniform vec4 uHole;
  #endif
- float h(vec2 p){p=fract(p*vec2(.1031,.1030)+vec2(.11,.37));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.3);}
- float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
- const mat2 M=mat2(.8,.6,-.6,.8);// turn each octave so the grid never shows
- float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=M*p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
- float rip(vec2 p,float fine){return n(p*.3+vec2(uTime*.10,uTime*.16))*1.5+n(M*p*.75-vec2(uTime*.22,-uTime*.12))*.6+fine*n(M*M*p*2.1+vec2(uTime*.4,uTime*.3))*.2;}
+ const mat2 M=mat2(.8,.6,-.6,.8);
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.07+vec2(1.7,9.2);a*=.5;}return v;}
+ float rip(vec2 p){return fbm(p*.45+vec2(uTime*.06,uTime*.13))*.65+fbm(p*1.6-vec2(uTime*.21,-uTime*.08))*.35;}
  void main(){
   #ifdef OCEAN
   if(vW.x>uHole.x&&vW.x<uHole.y&&vW.z>uHole.z&&vW.z<uHole.w)discard;
   #endif
   vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
   vec3 V=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
-  float hgt=clamp(vW.y/uH,0.,1.),face=smoothstep(.05,.35,hgt)*(1.-clamp(vFoam*1.5,0.,1.));
-  // surface ripples: long soft undulations on the flats, close to glass on the face
-  float fine=1.-smoothstep(8.,45.,dist);vec2 q=vW.xz+vec2(0.,vW.y*1.4);float e=.16;
-  float r0=rip(q,fine),rx=rip(q+vec2(e,0.),fine),rz=rip(q+vec2(0.,e),fine);
-  float k=mix(.62,.10,smoothstep(10.,220.,dist))*mix(1.,.3,face);
-  vec3 pert=vec3(r0-rx,0.,r0-rz)*k*.55/e*.35;
-  // water drawn up the face: broad silky bands that follow the curve of the wave
-  float band=n(vec2(vW.x*.55+vFlow.x*.16,vFlow.x*.10-uTime*.35))*.65+n(vec2(vW.x*1.5+vFlow.x*.4,vFlow.x*.22-uTime*.6))*.35;
-  pert.x+=(band-.5)*.07*face;
+  vec2 q=vW.xz+vec2(0.,vW.y*2.2);float e=.12;float r0=rip(q),rx=rip(q+vec2(e,0.)),rz=rip(q+vec2(0.,e));
+  float k=mix(.95,.22,smoothstep(20.,160.,dist));
+  float streak=n(vec2(vW.x*1.3,vW.y*.25-uTime*.5))*.5+n(vec2(vW.x*3.1,vW.y*.6-uTime*.9))*.5;
+  float calm=mix(1.,.1,smoothstep(.3,2.5,vW.y)*(1.-vFoam));vec3 pert=vec3(r0-rx,0.,r0-rz)*k*1.6*calm;pert.z+=sin(vW.z*.33-uTime*1.1+n(vW.xz*.04)*5.)*.045*calm*(1.-vThin);pert.x+=(streak-.5)*.05*vThin;
   vec3 Np=normalize(N+pert-N*dot(pert,N));
   float ndl=max(dot(Np,uSunDir),0.);
   if(uUW>.5){
    // from below: a bright round window of sky straight up, mirror-dark water outside it, foam as glowing clouds
    vec3 wc=mix(uDeep*.8,mix(uGlass,uSky,.5)*.62,clamp(.42-V.y*.55,0.,1.));
-   float ct=clamp(dot(Np,V),0.,1.),win=smoothstep(.5,.8,ct+(r0-1.1)*.12);
+   float ct=clamp(dot(Np,V),0.,1.),win=smoothstep(.5,.8,ct+(r0-.5)*.25);
    vec3 col=mix(mix(uDeep,uBody,.7)*1.05,mix(uGlass,mix(uHor,uSky,.6),.55)*1.05,win);
-   col+=uSunCol*pow(max(dot(-V,uSunDir),0.),24.)*.55*(.6+.8*band);
+   col+=uSunCol*pow(max(dot(-V,uSunDir),0.),24.)*.55*(.6+.8*streak);
    float ca=1.-abs(n(q*.9+uTime*.35)-n(M*q*.9-uTime*.3))*3.;col+=uGlass*smoothstep(.55,1.,ca)*.16;
    float f1=fbm(vW.xz*.4+vec2(0.,-uTime*.5)),fm=smoothstep(1.-vFoam*.95,1.45-vFoam*.95,f1*1.25+.2);
    col=mix(col,mix(mix(uGlass,uSky,.5)*.6,uFoam*.95,smoothstep(.25,.75,f1*.7+.3*n(q*1.7+uTime*.5))),fm*.85);
    col=mix(col,wc,1.-exp(-dist*dist/200.));
    gl_FragColor=vec4(col,1.);
   }else{
-  // body colour: deep blue-green at the foot, clear water higher up, sunlight glowing through where it's thin
-  vec3 col=mix(uDeep,uBody,smoothstep(0.,.5,hgt));
-  float glow=vThin*(.55+.45*smoothstep(.3,1.,hgt));
-  col=mix(col,uGlass,smoothstep(0.,1.,glow)*.7);
-  col*=mix(.78,1.,smoothstep(0.,.4,hgt));
+  float hgt=clamp(vW.y/4.2,0.,1.);
+  vec3 col=mix(uDeep,uBody,smoothstep(.0,.55,hgt));
+  col=mix(col,uGlass,vThin*.75);col*=mix(.75,1.,smoothstep(.0,.35,hgt));
   float back=pow(max(dot(V,-uSunDir)*.5+.5,0.),3.);
-  col+=uGlass*glow*(.12+.42*back)*(.88+.24*band);
-  col*=1.+(band-.5)*.2*face;
-  // the falling lip: silky sheets of water streaming down it, going white where it thins
-  if(vFlow.y>.01){float st=n(vec2(vW.x*1.9+n(vW.xz*.5)*1.2,vFlow.x*.22-uTime*1.1))*.6+n(vec2(vW.x*5.2,vFlow.x*.45-uTime*1.9))*.4;col*=mix(1.,.8+.36*st,vFlow.y*(1.-vFoam*.6));col=mix(col,mix(uHor,uFoam,.5)*.8,vFlow.y*smoothstep(.35,1.,st)*.2);}
-  float shw=smoothstep(28.,76.,vW.z)*(1.-smoothstep(0.,.3,hgt));col=mix(col,uGlass*1.08+vec3(.06,.07,.02),shw*.42);
-  col*=.66+.5*ndl;
-  // reflections: sky above, darker sea low down, so the curve of the wall reads as polished glass
-  float fr=.02+.98*pow(1.-max(dot(Np,V),0.),5.);
-  vec3 R=reflect(-V,Np);vec3 sk=mix(uHor,uSky,clamp(R.y*1.4,0.,1.));sk=mix(uBody*.75+uGlass*.12,sk,smoothstep(-.18,.16,R.y));
-  col=mix(col,sk,clamp(fr,0.,1.)*mix(.86,.6,max(vThin,face*.7)));
-  vec3 H=normalize(V+uSunDir);float nh=max(dot(Np,H),0.),calm=1.-smoothstep(60.,260.,dist);
-  col+=uSunCol*(pow(nh,320.)*1.5*(.3+.7*calm)+pow(nh,42.)*mix(.04,.13,face));
+  col+=uGlass*vThin*(.16+.45*back)*(.8+.2*streak);
+  col+=uGlass*vThin*pow(hgt,1.3)*.22;
+  float shw=smoothstep(28.,76.,vW.z)*(1.-hgt);col=mix(col,uGlass*1.08+vec3(.06,.07,.02),shw*.42);
+  col*=.62+.55*ndl;
+  float fr=.03+.97*pow(1.-max(dot(Np,V),0.),5.);
+  vec3 R=reflect(-V,Np);vec3 sk=mix(uHor,uSky,clamp(R.y*1.4,0.,1.));
+  col=mix(col,sk,clamp(fr,0.,1.)*.88);
+  vec3 H=normalize(V+uSunDir);float sp=pow(max(dot(Np,H),0.),500.)*2.6+pow(max(dot(Np,H),0.),60.)*.16;
+  col+=uSunCol*sp;
+  float gl=smoothstep(.86,.97,n(vW.xz*9.+uTime*vec2(.9,1.4)))*smoothstep(.45,.7,n(vW.xz*17.+uTime*2.));col+=uSunCol*gl*pow(max(dot(R,uSunDir),0.),140.)*.9*(1.-smoothstep(120.,450.,dist));
+  float lf=1.-smoothstep(.0,.022,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.13*uLace*smoothstep(uCrest+3.,uCrest-8.,vW.z)*smoothstep(uCrest-45.,uCrest-10.,vW.z)*(1.-smoothstep(25.,90.,dist))*smoothstep(10.,30.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
   if(vFoam>.002){
-   vec2 fq=vec2(vW.x,vW.z+vW.y*.9);float f1=fbm(fq*.42+vec2(0.,-uTime*.55)),f2=fbm(M*fq*1.35+vec2(uTime*.2,-uTime*.5)),f3=n(fq*4.2+vec2(uTime*.3,-uTime*.9));
-   float fv=f1*.68+f2*.42+(f3-.5)*.1*fine;
-   float solid=smoothstep(1.-vFoam*.98,1.32-vFoam*.92,fv);
-   float lace=(1.-smoothstep(.0,.03+.07*vFoam,abs(f1-.48)))*smoothstep(.02,.3,vFoam)*(1.-smoothstep(20.,90.,dist));
-   float m=clamp(max(solid,lace*.6)*min(1.,vFoam*2.5),0.,1.);
-   col=mix(col,uGlass*1.05+vec3(.14,.18,.18),smoothstep(.3,.95,vFoam)*.5);// milky, aerated water under the foam
-   float lit=.66+.34*max(dot(normalize(Np+vec3(f2-.5,0.,f1-.5)*.9),uSunDir),0.);
-   vec3 fc=mix(uGlass*.55+vec3(.34,.40,.43),uFoam*1.02,smoothstep(.25,.75,f2*.6+f1*.5))*lit*(.95+.1*f3);
-   col=mix(col,fc,m*.96);
+   float f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5),f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);
+   float fv=f1*.62+f2*.48;float solid=smoothstep(.96-vFoam*.95,1.4-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
+   float f3=n(vW.xz*2.6+vec2(0.,-uTime*.9)+vW.y*1.5),bub=smoothstep(.58,.8,n(vW.xz*6.5+vec2(uTime*.3,-uTime*1.3)+vW.y*3.))*(1.-smoothstep(12.,55.,dist));
+   col=mix(col,mix(col,uGlass*1.15+vec3(.12,.16,.16),.55),smoothstep(.35,.95,vFoam)*.55*smoothstep(.0,.3,m));// milky, aerated turquoise water under and between the foam
+   vec3 fc=uFoam*vec3(.92,.955,.98)*(.6+.32*max(dot(Np,uSunDir),0.)+.2*(f2-.5)+.12*f3);// lumpy, soft-shaded foam rather than flat white
+   fc=mix(fc,uGlass*.85+vec3(.22,.26,.28),.28*(1.-f2));fc*=1.-.24*bub*smoothstep(.2,.8,m);fc+=uSunCol*pow(max(dot(R,uSunDir),0.),18.)*.07*f3;// blue-grey in the hollows, bubble holes, a soft sheen
+   col=mix(col,fc,clamp(m,0.,1.)*(.78+.2*f3));
   }
-  col=mix(col,col*vec3(.6,.82,1.12),smoothstep(60.,500.,dist)*(1.-hgt)*(1.-clamp(vFoam*2.,0.,1.))*.5);
-  col=mix(col,uFogCol,smoothstep(uFogNear,uFogFar,dist));
-  gl_FragColor=vec4(col,mix(1.,uAlpha,vFlow.y));
+  col=mix(col,col*vec3(.55,.8,1.15),smoothstep(60.,500.,dist)*(1.-hgt)*(1.-clamp(vFoam*2.,0.,1.))*.55);
+  float fg=smoothstep(uFogNear,uFogFar,dist);col=mix(col,uFogCol,fg);
+  gl_FragColor=vec4(col,uAlpha);
   }
   #include <tonemapping_fragment>
   #include <encodings_fragment>
@@ -1354,8 +1342,7 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
 
 const oceanGeo=new THREE.PlaneGeometry(3000,3000,1,1);oceanGeo.rotateX(-Math.PI/2);
 oceanGeo.setAttribute('aFoam',new THREE.BufferAttribute(new Float32Array(4),1));oceanGeo.setAttribute('aThin',new THREE.BufferAttribute(new Float32Array(4),1));
-oceanGeo.setAttribute('aFlow',new THREE.BufferAttribute(new Float32Array(8),2));
-// the open sea; uHole is where the wave mesh takes over, so the two never lie on top of each other
+// the open sea; uHole cuts it away around the wave while the camera is under water (duck dives), so there is only ever one surface overhead
 const oceanUniforms=Object.assign({},waterUniforms,{uHole:{value:null}});
 const oceanMat=new THREE.ShaderMaterial({uniforms:oceanUniforms,side:THREE.DoubleSide,defines:{OCEAN:1},vertexShader:waterMat.vertexShader,fragmentShader:waterMat.fragmentShader});
 const ocean=new THREE.Mesh(oceanGeo,oceanMat);ocean.position.y=-0.04;ocean.frustumCulled=false;scene.add(ocean);
@@ -1659,98 +1646,63 @@ function heightAt(x,z){
   return idleSwell(x,z);
 }
 /*WAVE-JS*/
-/* ================= The wave you see =================
-   The wave is one continuous sheet of water per column: flat water, up the face, under the lip, round its tip, back over the top and down the back.
-   Each column is a natural cubic spline through the same key points the physics uses (section()), so it has no kinks and the rider still sits on it.
-   Columns are packed close together around the action and spread out far away. waveAt/section/facePos/heightAt (the physics) don't depend on any of this. */
-const NX=230,SPAN_BACK=70,SPAN_FWD=230,SEA_Y=-.04;
-const NIN=6,NOUT=5,RK=NF+NIN+NOUT+NB;// key points: front + underside of the lip + top of the lip + back
-const R_SUB=(()=>{const s=[];for(let i=0;i<RK-1;i++)s.push(i<2?2:i<3?3:i<NF-1?5:i<NF-1+NIN?4:i<NF-1+NIN+NOUT?4:i<NF+NIN+NOUT+2?4:i<NF+NIN+NOUT+5?3:2);return s})();
-const RROWS=R_SUB.reduce((a,b)=>a+b,0)+1,R_KEY=[];{R_SUB.forEach((n,i)=>{for(let k=0;k<n;k++)R_KEY.push([i,k/n])});R_KEY.push([RK-2,1])}
-const R_LIP0=R_KEY.findIndex(k=>k[0]===NF-1),R_LIP1=R_KEY.findIndex(k=>k[0]===NF+NIN+NOUT);// rows of the lip itself
-const waveGeom=(()=>{const g=new THREE.BufferGeometry(),n=NX*RROWS,mk=s=>new THREE.BufferAttribute(new Float32Array(n*s),s).setUsage(THREE.DynamicDrawUsage);
-  g.setAttribute('position',mk(3));g.setAttribute('normal',mk(3));g.setAttribute('aFoam',mk(1));g.setAttribute('aThin',mk(1));g.setAttribute('aFlow',mk(2));return g})();
-// the lip shares every vertex (and normal) with the body, so there's no seam; it's only a separate mesh so it can turn see-through while you're in the barrel
-function stripPart(j0,j1,skip0,skip1){const g=new THREE.BufferGeometry();for(const k in waveGeom.attributes)g.setAttribute(k,waveGeom.attributes[k]);const ix=[];
-  for(let i=0;i<NX-1;i++)for(let j=j0;j<j1;j++){if(j>=skip0&&j<skip1)continue;const a=i*RROWS+j,b=a+RROWS;ix.push(a,b,a+1,b,b+1,a+1)}
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix),1));return g}
-const mainGeom=stripPart(0,RROWS-1,R_LIP0,R_LIP1),lipGeom=stripPart(R_LIP0,R_LIP1,-1,-1);
+const NX=230,SPAN_BACK=70,SPAN_FWD=230;
+function stripGeom(rows){const g=new THREE.BufferGeometry(),n=NX*rows;
+  const mk=sz=>new THREE.BufferAttribute(new Float32Array(n*sz),sz).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position',mk(3));g.setAttribute('normal',mk(3));g.setAttribute('aFoam',mk(1));g.setAttribute('aThin',mk(1));
+  const idx=new Uint32Array((NX-1)*(rows-1)*6);let o=0;for(let i=0;i<NX-1;i++)for(let j=0;j<rows-1;j++){const a=i*rows+j,b=(i+1)*rows+j;idx[o++]=a;idx[o++]=b;idx[o++]=a+1;idx[o++]=b;idx[o++]=b+1;idx[o++]=a+1}
+  g.setIndex(new THREE.BufferAttribute(idx,1));return g}
+const mainGeom=stripGeom(NMAIN),lipGeom=stripGeom(NLIP);
+// the lip gets its own material so it can turn see-through while you're in the barrel
 const lipUniforms=Object.assign({},waterUniforms,{uAlpha:{value:1}});
-const lipMat=new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,depthFunc:THREE.LessEqualDepth,vertexShader:waterMat.vertexShader,fragmentShader:waterMat.fragmentShader});
+const lipMat=new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,vertexShader:waterMat.vertexShader,fragmentShader:waterMat.fragmentShader});
 const mainMesh=new THREE.Mesh(mainGeom,waterMat),lipMesh=new THREE.Mesh(lipGeom,lipMat);
-// drawn first, depth only: when the lip is see-through only its nearest layer shows, never a stack of overlapping sheets
-const lipDepth=new THREE.Mesh(lipGeom,new THREE.ShaderMaterial({uniforms:lipUniforms,side:THREE.DoubleSide,transparent:true,colorWrite:false,vertexShader:waterMat.vertexShader,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'}));
-lipDepth.renderOrder=1;lipMesh.renderOrder=1.1;
-mainMesh.frustumCulled=lipMesh.frustumCulled=lipDepth.frustumCulled=false;scene.add(mainMesh,lipDepth,lipMesh);
-const rkZ=new Float64Array(RK),rkY=new Float64Array(RK),rkT=new Float64Array(RK),rmZ=new Float64Array(RK),rmY=new Float64Array(RK),rcP=new Float64Array(RK);
-const rsZ=new Float32Array(RROWS),rsY=new Float32Array(RROWS);
-// natural cubic spline (continuous curvature) through the key points, spaced by distance; m = second derivatives
-function splineM(t,v,m){const n=RK;m[0]=0;rcP[0]=0;
-  for(let i=1;i<n-1;i++){const h0=t[i]-t[i-1],h1=t[i+1]-t[i],r=6*((v[i+1]-v[i])/h1-(v[i]-v[i-1])/h0),d=2*(h0+h1)-h0*rcP[i-1];rcP[i]=h1/d;m[i]=(r-h0*m[i-1])/d}
-  m[n-1]=0;for(let i=n-2;i>0;i--)m[i]-=rcP[i]*m[i+1]}
-// the path the lip throws along at full curl, from the ceiling of the barrel down to where it lands [across, height]
-const LIP_PATH=[[1.98,1.09],...L1.map(q=>q.slice())],lipQ=[0,0];LIP_PATH[1]=[2.62,1.155];
-function lipAt(u,kz){const f=clamp(u,0,1)*(LIP_PATH.length-1),i=Math.min(LIP_PATH.length-2,Math.floor(f)),t=f-i,n=LIP_PATH.length-1;
-  for(let a=0;a<2;a++){const g=k=>LIP_PATH[k][a]*(a||!k?1:kz),p1=g(i),p2=g(i+1),p0=i?g(i-1):2*p1-p2,p3=i+2>n?2*p2-p1:g(i+2);
-    lipQ[a]=.5*(2*p1+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t*t*t)-(a?LIP_PATH[0][1]:LIP_PATH[0][0])}}
-// key points for one column, in metres. With no curl the lip points lie along the rounded crest; as the wave pitches, the lip grows out of the crest along its path
-function renderSection(p,H){const c=p.c,w=smooth(.02,.2,c),f=smooth(0,1,c),hv=clamp(SP.heavy||.7,.3,1.4),kz=lerp(.7,SP.thick*KD().thick,Math.sqrt(f));
-  for(let i=0;i<NF-1;i++){rkZ[i]=keyBuf[i*2];rkY[i]=keyBuf[i*2+1]*H}
-  const cz=LIP_PATH[0][0]*c*WS,cy=lerp(1,LIP_PATH[0][1],c)*H;rkZ[NF-1]=cz;rkY[NF-1]=cy;
-  for(let i=1;i<=NIN;i++){const z0=-.07*i,k=NF-1+i;lipAt(f*i/NIN,kz);rkZ[k]=cz+lerp(z0,lipQ[0],w)*WS;rkY[k]=cy+lerp(-.055*z0*z0,lipQ[1],w)*H}
-  // top of the lip: the underside pushed out along its normal, thick at the root and thin at the tip
-  for(let j=0;j<NOUT;j++){const i=NIN-1-j,k=NF+NIN+j,ki=NF-1+i,z0=-.42-.13*(j+1),tz=rkZ[ki+1]-rkZ[ki-1],ty=rkY[ki+1]-rkY[ki-1],l=Math.hypot(tz,ty)||1,th=H*(.016+.062*Math.pow(1-i/NIN,1.2))*(.6+.55*hv)*(.25+.75*f);
-    rkZ[k]=lerp(cz+z0*WS,rkZ[ki]-ty/l*th,w);rkY[k]=lerp(cy-.055*z0*z0*H,rkY[ki]+tz/l*th,w)}
-  const b0=NF+NIN+NOUT;for(let i=0;i<NB;i++){rkZ[b0+i]=keyBuf[(NF+i)*2];rkY[b0+i]=keyBuf[(NF+i)*2+1]*H}
-  rkY[b0]+=.04*H*f;
-  rkT[0]=0;for(let i=1;i<RK;i++)rkT[i]=rkT[i-1]+Math.max(.02,Math.sqrt((rkZ[i]-rkZ[i-1])**2+(rkY[i]-rkY[i-1])**2));
-  splineM(rkT,rkZ,rmZ);splineM(rkT,rkY,rmY);
-  for(let j=0;j<RROWS;j++){const [i,t]=R_KEY[j],h=rkT[i+1]-rkT[i],a=1-t,q=h*h/6,A=(a*a*a-a)*q,B=(t*t*t-t)*q;
-    rsZ[j]=a*rkZ[i]+t*rkZ[i+1]+A*rmZ[i]+B*rmZ[i+1];rsY[j]=Math.max(i<3||i>RK-4?0:-.03,a*rkY[i]+t*rkY[i+1]+A*rmY[i]+B*rmY[i+1])}}
-// billowing whitewater: rounded, rolling lumps instead of spikes
-function billow(x,z,t){const a=Math.sin(x*.62+1.3*Math.sin(z*.41+t*.9)),b=Math.sin(z*.85-t*1.9+.9*Math.sin(x*.53-t*.7)),c=Math.sin(x*1.55-t*2.3+z*1.6);return Math.abs(a*b)*1.1+.18*c-.2}
+mainMesh.frustumCulled=lipMesh.frustumCulled=false;scene.add(mainMesh,lipMesh);
 const WAVE_HOLE=new THREE.Vector4(1,0,1,0);oceanUniforms.uHole.value=WAVE_HOLE;
-function updateWaveMesh(cx){const on=W.state!=='idle';mainMesh.visible=lipMesh.visible=lipDepth.visible=on;if(!on){WAVE_HOLE.set(1,0,1,0);return}
-  const mp=waveGeom.attributes.position.array,mn=waveGeom.attributes.normal.array,mf=waveGeom.attributes.aFoam.array,mt=waveGeom.attributes.aThin.array,ml=waveGeom.attributes.aFlow.array;
-  const HV=clamp(SP.heavy||.7,0,1.4)*.75,RL=Math.max(SP.roll||0,KD().soft||0),RS=KD().soft||0,ride=G.mode==='play'&&G.phase==='ride',t=W.t;
-  const L=!ride?150:G.dir>0?SPAN_BACK:SPAN_FWD,R=!ride?150:G.dir>0?SPAN_FWD:SPAN_BACK,A=34,v0=-Math.asinh(L/A),dv=(Math.asinh(R/A)-v0)/(NX-1),xL=cx-L,xR=cx+R;
-  const rise=W.state==='approach'?smooth(-74,-50,W.crestZ):1;// a new wave swells up out of a flat sea
-  waterUniforms.uH.value=Math.max(2.5,SPH*(W.hs||1));
+function updateWaveMesh(cx){mainMesh.visible=lipMesh.visible=W.state!=="idle";if(W.state==="idle")return;// between waves the open ocean carries the swell; an idle wave mesh on top of it only z-fights
+
+  const mp=mainGeom.attributes.position.array,mf=mainGeom.attributes.aFoam.array,mt=mainGeom.attributes.aThin.array;
+  const lp=lipGeom.attributes.position.array,lf=lipGeom.attributes.aFoam.array,lt=lipGeom.attributes.aThin.array;
+  const HV=clamp(SP.heavy||.7,0,1.4)*.75,RL=Math.max(SP.roll||0,KD().soft||0),RS=KD().soft||0,ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
+  const topRow=(NF-1)*SUB;
   for(let i=0;i<NX;i++){
-    const x=cx+A*Math.sinh(v0+dv*i),p=waveAt(x);keySection(p);
-    const edge=smooth(0,30,x-xL)*smooth(0,40,xR-x),H=p.H*edge*rise;renderSection(p,Math.max(H,.001));
-    const pile=p.b*Math.exp(-Math.pow((p.d+4)/4.5,2)),lipZ=lipKey[NIN*2],lipLow=smooth(.6,.2,lipKey[NIN*2+1])*smooth(.5,.9,p.c),bk=Math.min(1,H/2.5);
-    let flow=0;
-    for(let j=0;j<RROWS;j++){
-      const zr=rsZ[j],yh=rsY[j],yn=H>.01?yh/H:0,key=R_KEY[j][0],front=j<=R_LIP0,lip=j>R_LIP0&&j<R_LIP1;let z=W.crestZ+zr,y=yh;
-      if(p.b>0&&yn>.02){const q=p.b*bk*smooth(0,.35,yn),bl=billow(x,z,t);y+=q*.8*bl+pile*H*.45*smooth(.2,.9,yn);z+=q*(bl-.3)*(front?.5:.2)}
-      if(j){const a=rsZ[j]-rsZ[j-1],b=rsY[j]-rsY[j-1];flow+=Math.sqrt(a*a+b*b)}
-      const n=i*RROWS+j,o=n*3;mp[o]=x;mp[o+1]=y+SEA_Y;mp[o+2]=z;
-      let thin,foam;
-      if(lip){const k=key+R_KEY[j][1]-(NF-1),inn=k<=NIN,u=clamp(inn?k/NIN:1-(k-NIN)/(NOUT+1),0,1);// u: 0 at the root of the lip, 1 at its tip
-        thin=lerp(smooth(.55,1.05,yn)*.4,.8-.3*u-(inn?0:.3*(1-u)),smooth(.05,.4,p.c));foam=clamp(smooth(.94-.34*HV,1.02,u)*p.c*(.55+.5*HV)*(inn?.8:1)+p.b,0,1);ml[n*2+1]=smooth(.12,.45,p.c)*smooth(0,.22,u)}
-      else{thin=front?smooth(.35,1.05,yn)*(.4+.5*p.c):smooth(.72,1,yn)*.35;foam=p.b*(.6+.4*smooth(0,.5,yn))*(front?1:smooth(.86,.99,yn)*.45);ml[n*2+1]=0;
-        if(front&&p.b>0&&zr>4&&zr<26)foam=Math.max(foam,p.b*.5*(1-smooth(4,24,zr)));
-        if(front&&lipLow>0)foam=Math.max(foam,lipLow*.75*Math.exp(-Math.pow((zr-lipZ)/(1.1*WS),2)));// where the lip lands
-        if(front&&yn>.9)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn))}
-      thin*=(1-p.b)*edge;
-      if((front||lip)&&RL&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));
-      if((front||lip)&&RS&&p.d>-4&&p.d<45)foam=Math.max(foam,.95*smooth(.5-.25*smooth(12,-2,p.d),.9,yn)*(1-smooth(16,45,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
-      mf[n]=foam*edge;mt[n]=thin;ml[n*2]=flow}
+    const x=x0+i*dx,p=waveAt(x);section(p);
+    const edge=smooth(0,30,i*dx)*smooth(0,40,(NX-1-i)*dx);const H=p.H*edge;
+    const pile=p.b*Math.exp(-Math.pow((p.d+4)/4.5,2));
+    for(let j=0;j<NMAIN;j++){
+      const zr=secMain[j*2],yn=secMain[j*2+1],z=W.crestZ+zr;let y=yn*H;
+      if(idle)y=idleSwell(x,z);
+      else{
+        if(yn<0.03)y+=idleSwell(x,z)*(1-yn/0.03);
+        if(p.b>0)y+=p.b*.45*noise(x,z,t)*smooth(0,.35,yn)+pile*H*.45*smooth(.2,.9,yn);
+      }
+      const o=(i*NMAIN+j)*3;mp[o]=x;mp[o+1]=y;mp[o+2]=z;
+      const front=j<=topRow;
+      let thin=front?smooth(.55,1.05,yn)*(.35+.5*p.c):smooth(.8,1,yn)*.2;thin*=(1-p.b)*edge*(idle?0:1);
+      let foam=p.b*(.55+.45*smooth(0,.5,yn))*(front?1:smooth(.9,.99,yn)*.3);// behind a broken wave only the crest stays white; the flat water out the back just has trailing streaks
+      if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.45*(1-smooth(4,22,zr)));
+      if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
+      if(RL&&front&&!idle&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));if(RS&&front&&!idle&&p.d>-4&&p.d<45)foam=Math.max(foam,.95*smooth(.5-.25*smooth(12,-2,p.d),.9,yn)*(1-smooth(16,45,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
+      if(idle)foam=0;
+      mf[i*NMAIN+j]=foam*edge;mt[i*NMAIN+j]=thin;
+      if(yn<.12&&foam*edge<.25)mp[o+1]-=.14*(1-smooth(.02,.12,yn))*(1-foam*edge*4);// flat, foam-free rows tuck just under the open ocean so the two never z-fight
+    }
+    for(let j=0;j<NLIP;j++){
+      const o=(i*NLIP+j)*3,u=j/(NLIP-1);lp[o]=x;lp[o+1]=secLip[j*2+1]*H;lp[o+2]=W.crestZ+secLip[j*2];
+      const lfo=clamp(smooth(.9-.4*HV,1,u)*p.c*(.8+.4*HV)+p.b*.8,0,1);lt[i*NLIP+j]=(.85-.45*u)*(1-p.b)*(1-.7*lfo)*edge;lf[i*NLIP+j]=lfo*edge;
+    }
   }
-  // normals straight from the grid: smooth everywhere, and shared by the face and the lip
-  for(let i=0;i<NX;i++){const a=(i?i-1:0)*RROWS,b=(i<NX-1?i+1:i)*RROWS,r=i*RROWS;
-    for(let j=0;j<RROWS;j++){const ja=j?j-1:0,jb=j<RROWS-1?j+1:j,p0=(a+j)*3,p1=(b+j)*3,q0=(r+ja)*3,q1=(r+jb)*3,o=(r+j)*3;
-      const ux=mp[p1]-mp[p0],uy=mp[p1+1]-mp[p0+1],uz=mp[p1+2]-mp[p0+2],vx=mp[q1]-mp[q0],vy=mp[q1+1]-mp[q0+1],vz=mp[q1+2]-mp[q0+2];
-      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.sqrt(nx*nx+ny*ny+nz*nz);if(l>1e-7){mn[o]=nx/l;mn[o+1]=ny/l;mn[o+2]=nz/l}else{mn[o]=0;mn[o+1]=1;mn[o+2]=0}}}
-  for(const k in waveGeom.attributes)waveGeom.attributes[k].needsUpdate=true;
-  WAVE_HOLE.set(xL,xR,W.crestZ+B0[NB-1][0]*WS,W.crestZ+F0[0][0]*WS)}// the wave mesh is the sea here, so the open ocean leaves a hole for it: there's only ever one surface
+  for(const g of [mainGeom,lipGeom]){g.attributes.position.needsUpdate=true;g.attributes.aFoam.needsUpdate=true;g.attributes.aThin.needsUpdate=true;g.computeVertexNormals()}
+}
 
 /* ---------- under water (duck dives): one surface overhead seen from below, sunlight coming down through it, and blue-green water fading into the distance ---------- */
 const UW={k:0,fog:null,col:new THREE.Color(),tmp:new THREE.Color()};
 function underwaterTick(){const cam=camera.position;let k=0;
   if(G.mode==='play'&&!G.walk&&cam.y<SPH*2)k=smooth(.02,.3,heightAt(cam.x,cam.z)-cam.y-(G.duckDv>0?0:.4));
-  if(k===UW.k&&!k)return;UW.k=k;waterUniforms.uUW.value=skyMat.uniforms.uUW.value=k;
+  if(k===UW.k&&!k)return;UW.k=k;
+  // seen from above the wave sits on the open sea as always; from below, the sea leaves a hole for it so there is only one surface
+  if(k>0&&W.state!=='idle'){const mp=mainGeom.attributes.position.array;WAVE_HOLE.set(mp[0],mp[mp.length-3],W.crestZ+B0[NB-1][0]*WS,W.crestZ+F0[0][0]*WS)}else WAVE_HOLE.set(1,0,1,0);
+  waterUniforms.uUW.value=skyMat.uniforms.uUW.value=k;
   UW.col.copy(COL.sky).lerp(COL.glass,.5).multiplyScalar(.5).lerp(COL.deep,.35);if(k>.5)zoneRing.visible=zoneFill.visible=false;else zoneRing.visible=zoneFill.visible=true;
   // everything that isn't water fades into the same colour
   if(k>0&&!UW.fog)UW.fog={c:scene.fog.color.clone(),n:scene.fog.near,f:scene.fog.far,land:landMesh.visible,sf:shoreFoam.visible};
@@ -1765,7 +1717,7 @@ sGeo.setAttribute('aSize',new THREE.BufferAttribute(sSize,1).setUsage(THREE.Dyna
 sGeo.setAttribute('aAlpha',new THREE.BufferAttribute(sAlpha,1).setUsage(THREE.DynamicDrawUsage));
 const sprayMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uScale:{value:600},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR}},
  vertexShader:`attribute float aSize;attribute float aAlpha;uniform float uScale;varying float vA;varying float vD;
- void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vD=-mv.z;float ps=aSize*uScale/max(vD,.5);gl_PointSize=min(ps,320.);vA=aAlpha*(1.-.75*smoothstep(90.,320.,ps));vec4 f=projectionMatrix*vec4(mv.xy,min(mv.z+min(aSize*1.6+.25,1.),-.2),1.);gl_Position.z=f.z/f.w*gl_Position.w;}// sprites sit just in front of the water they touch, so its surface never slices them`,
+ void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vD=-mv.z;gl_PointSize=min(aSize*uScale/max(vD,.5),320.);vA=aAlpha;}`,
  fragmentShader:`uniform vec3 uFogCol;uniform float uFogNear,uFogFar;varying float vA;varying float vD;
  void main(){vec2 c=gl_PointCoord-.5;float r=dot(c,c)*4.;if(r>1.)discard;float a=(1.-r);a*=a*vA*smoothstep(1.5,6.,vD);
   vec3 col=mix(vec3(.93,.97,1.),uFogCol,smoothstep(uFogNear,uFogFar,vD));gl_FragColor=vec4(col,a);
@@ -1790,12 +1742,12 @@ function waveSpray(dt,cx){
   if(W.state!=='breaking'&&W.state!=='done')return;
   if(G.mode==='play'&&G.phase==='ride'){// the falling curtain at the lip edge around the rider
     for(let k=0;k<dt*90;k++){const lx=W.px+rnd(-2,16),x=wx(lx),p=waveAt(x);if(p.c<.35||p.b>.5)continue;section(p);const tz=secLip[(NLIP-1)*2],ty=secLip[(NLIP-1)*2+1]*p.H;
-      emit(x,ty,W.crestZ+tz+rnd(-.3,.3),rnd(-.4,.4),rnd(-2,0),rnd(0,1),rnd(.25,.6)*CAMS,.3,rnd(.4,.8),.4,.6)}}
+      emit(x,ty,W.crestZ+tz+rnd(-.3,.3),rnd(-.4,.4),rnd(-2,0),rnd(0,1),rnd(.25,.6)*CAMS,.55,rnd(.4,.8),.4,.6)}}
   const pAt=waveAt(W.px+2);if(pAt.H<.8)return;
   const rate=dt*60;
   for(const sd of [1,-1]){if(SP.dir&&sd!==SP.dir)continue;const px=W.peak+sd*(W.px-W.peak),mx=x=>W.peak+sd*(x-W.peak);if(Math.abs(px-cx)>260)continue;
   const KS=KD();if(KS.soft){const h=pAt.H;for(let k=0;k<rate*2;k++){const x=mx(W.px+rnd(-3,14));emit(x,h*rnd(.65,.95),W.crestZ+rnd(.8,2.4)*WS,rnd(-1,1),rnd(.2,1.2),rnd(1,2.5),rnd(.6,1.5)*CAMS,.8,rnd(.6,1.1),1.2,1.1)}}
-  for(let k=0;k<rate*1.2*(KS.soft?.25:KS.power);k++){const x=mx(W.px+rnd(-2,3));emit(x,rnd(.2,1.6)*CAMS,W.crestZ+rnd(3.5,5.5)*WS*SP.thick,rnd(-2,2),rnd(4,11),rnd(-1,3),rnd(.7,1.9),.5,rnd(.6,1.3),.6,1.2)}
+  for(let k=0;k<rate*1.2*(KS.soft?.25:KS.power);k++){const x=mx(W.px+rnd(-2,3));emit(x,rnd(.2,1.6)*CAMS,W.crestZ+rnd(3.5,5.5)*WS*SP.thick,rnd(-2,2),rnd(4,11),rnd(-1,3),rnd(.9,2.4),.85,rnd(.6,1.3),.6,1.2)}
   for(let k=0;k<rate*.5;k++){const x=mx(W.px+rnd(-12,0));emit(x,rnd(.5,2.8),W.crestZ+rnd(0,6)*WS,rnd(-1,1),rnd(1,3),rnd(-1,1),rnd(2,4),.35,rnd(1.2,2.2),1.5,1.5)}
   if((SP.heavy||.7)>=.9&&!(G.mode==='play'&&G.phase==='ride')){W.spitT=(W.spitT==null?rnd(2,4):W.spitT)-dt;if(W.spitT<=0){W.spitT=rnd(3,6);spitAt(mx(W.px+rnd(6,11)),sd,.9)}}// heavy barrels spit now and then even when nobody is in them
   const spr=SP.spray!=null?SP.spray:.6;
@@ -2210,7 +2162,7 @@ const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
 const maxSpeed=()=>17*shapeStats().speed*(1+.22*(CAMS-1))*KD().speed;
-const flowCap=()=>maxSpeed()*(1+.16*(G.flow||0));// good technique lifts your top speed
+const flowCap=()=>maxSpeed();
 const TUBE_PT=410;// barrel points per second at normal depth
 const airSpeed=()=>11.5/Math.sqrt(shapeStats().air)*(1+.15*(CAMS-1));
 
@@ -2296,8 +2248,8 @@ function joinRide(){G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0
   trickCard('turn','Party wave!',250,4,'Riding with '+(W.remote?W.remote.name:'a friend'));G.score=250;G.tricks.push(['Party wave',250]);addShells(4);$('rideScore').textContent='250';sfx('splash')}
 function spit(){const p=riderWorld();spitAt(p.x-G.dir*5,G.dir,1,G.V);sfx('splash')}// the blast comes from deep in the tube behind you and rushes past, out of the mouth
 // the barrel spits: the closing tube blasts a cone of spray and mist out of its mouth, down the line. Heavier spots spit harder
-function spitAt(x,dir,k,base=0){const p=waveAt(x);if(p.c<.15)return;section(p);const lz=secLip[(NLIP-1)*2],cz=W.crestZ+lz*.45,cy=p.H*.42,hv=clamp(SP.heavy||.7,.4,1.4)*k,n=Math.round((base?80:170)*hv);
-  for(let i=0;i<n;i++){const v=base+rnd(16,32)*(.7+.3*hv)*CAMS;emit(x+dir*rnd(-1,1.5),cy+rnd(-.35,.35)*p.H,cz+rnd(-.4,.4)*lz,dir*v,rnd(-1,3)*CAMS,rnd(0,4)*CAMS,rnd(.35,.9)*CAMS,base?.4:.2,rnd(.5,1.1),1.3,1.1)}
+function spitAt(x,dir,k,base=0){const p=waveAt(x);if(p.c<.15)return;section(p);const lz=secLip[(NLIP-1)*2],cz=W.crestZ+lz*.45,cy=p.H*.42,hv=clamp(SP.heavy||.7,.4,1.4)*k,n=Math.round(220*hv);
+  for(let i=0;i<n;i++){const v=base+rnd(16,32)*(.7+.3*hv)*CAMS;emit(x+dir*rnd(-1,1.5),cy+rnd(-.35,.35)*p.H,cz+rnd(-.4,.4)*lz,dir*v,rnd(-1,3)*CAMS,rnd(0,4)*CAMS,rnd(.4,1.1)*CAMS,.85,rnd(.5,1.1),1.3,1.6)}
   for(let i=0;i<n*.45;i++){const v=base*.8+rnd(8,20)*CAMS;emit(x+dir*rnd(0,3),cy+rnd(-.2,.5)*p.H,cz+rnd(-.3,.5)*lz,dir*v,rnd(0,2.5)*CAMS,rnd(1,5)*CAMS,rnd(2.5,5)*CAMS,.55,rnd(1.8,3),1.4,3.5)}}
 // a big wipeout can snap the board: two halves fly out of the whitewash and float, and a repair costs 100 shells
 const PIECES=[];
@@ -2744,7 +2696,7 @@ function updateCamera(dt){
     const ac=G.airCam,ox=wx(G.x-(7.5+3*ac)*CAMS),oy=ty+(3.4+1.5*ac)*CAMS,oz=Math.max(tgt.z+(5.8+4*ac)*CAMS,W.crestZ+lipZ+3.5*CAMS);
     const f=facePos(wx(G.x-2.8),.4);vC.set(0,-f.dz,f.dy).normalize();
     const ir=pr.H*.24,ix=wx(G.x-2.8),iy=f.y+vC.y*ir+.3,iz=W.crestZ+f.z+vC.z*ir;
-    want.set(ox,oy-1.3*b*CAMS,oz-1.2*b*CAMS);lipUniforms.uAlpha.value=1-.7*b;
+    want.set(ox,oy-1.3*b*CAMS,oz-1.2*b*CAMS);lipUniforms.uAlpha.value=1-.52*b;
     look.set(tgt.x+10*CAMS*G.dir,ty+lerp(.9,.7,b)*CAMS,tgt.z-lerp(1.6,.3,b));tubeCam(b,tgt);
     if(G.wipeT){want.y+=1.2;want.x-=G.dir}
   }
@@ -6988,6 +6940,7 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
     placeSurfer();if(surfer)updateLeash(surfer);updateSea(dt);towFrame(dt);if(ROOM.on)roomTick(dt);updateLineup(dt);updateTreasure(dt);updateRidges(dt);updateXmas(dt);updateZone();updateBirds(G.time);
     const cx=G.mode==='play'?(G.phase==='ride'?wx(G.x):G.px):MENU_POS.x-30;
     updateWaveMesh(cx);waveSpray(dt,cx);updateSpray(dt);updateCamera(dt);
+    {const br=W.state==='breaking'||W.state==='done';if(br)waterUniforms.uCrest.value=W.crestZ;waterUniforms.uLace.value=0}// foam lace only on water the broken wave has already rolled over
     waterUniforms.uTime.value=W.t;skyMat.uniforms.uTime.value=W.t;
     underwaterTick();ocean.position.x=camera.position.x;ocean.position.z=camera.position.z;sky.position.copy(camera.position);
     if(G.mode==='play')updateHud();
@@ -7380,38 +7333,21 @@ window.__stch={STCH,stchState,stchEv,stchCheck,stchTarget,stchHud};
 /*/RET-JS*/
 /*PERF-JS*/
 /* ================= The Performance Update: graded landings, rhythm pumping, barrel immersion, retry the same wave, honest scores =================
-   Self-contained like the block above: it wraps or replaces a few ride functions. Core hooks: pumpStroke (pump keys), flowCap (top speed),
+   Self-contained like the block above: it wraps or replaces a few ride functions. Core hooks: pumpStroke (pump keys), flowCap (top speed, same as maxSpeed),
    tubeRate (barrel points per second), tubeCam (camera in the tube). */
-const PF={hud:0,drops:[],mist:0,tube:0,bt:null,msg:'',msgT:-9,wave:null,grade:null};
+const PF={hud:0,drops:[],mist:0,tube:0,msg:'',msgT:-9,wave:null,grade:null};
 const CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function pfSay(t){PF.msg=t;PF.msgT=G.time}
 
 /* ---------- pumping: rhythm, wave face, flow ---------- */
 const BEAT={rush:.22,lo:.3,hi:.46,late:.6,max:.95};
 function pumpQuality(dt){return dt<BEAT.rush?0:dt<BEAT.lo?2:dt<=BEAT.hi?3:dt<=BEAT.late?2:1}// 0 rushed, 1 late, 2 good, 3 perfect
-function pumpStroke(k){const dir=k==='a'?1:-1,dt=G.time-G.lastSwitch;
-  if(G.lastDir&&dir!==G.lastDir&&dt>.06&&dt<BEAT.max){const q=pumpQuality(dt),up=(dir>0)===(G.dir>0),d=waveAt(wx(G.x)).d;
-    const band=Math.exp(-Math.pow((G.s-.6)/.3,2)),line=up?smooth(.8,.35,G.s):smooth(.2,.65,G.s);// extend going up from low on the face, compress coming down from high
-    const pocket=.35+.65*(1-smooth(18,42,d)),room=Math.sqrt(Math.max(0,1-G.V/flowCap()));
-    G.flow=clamp((G.flow||0)+[-.2,-.08,.05,.17][q],0,1);
-    G.V=Math.min(G.V+1.65*shapeStats().pump*[.2,.5,1,1.35][q]*(.4+.35*band+.25*line)*pocket*(.55+.45*room)*(1+.35*G.flow),Math.max(G.V,flowCap()));
-    G.om+=(up?1:-1)*.6;G.pumpMeter=Math.min(1,G.pumpMeter+[.08,.2,.3,.36][q]);kick(up?-6:8);BD.sv+=dir*2.5;
-    pfSay(pocket<.6?'Too far out':['Too fast','Too slow','Good','Perfect!'][q]);PF.q=q;sfx('pump');flashTrick('pump');
-    const r=faceFrame();fan(r,-.3,0,.7,1,q===3?60:30,4,1.2,.3*CAMS,.8,.5,.3)}
+function pumpStroke(k){const dir=k==='a'?1:-1,dt=G.time-G.lastSwitch;// the original pump: any steady A D rhythm builds speed (Andrew asked for the old speed back)
+  if(G.lastDir&&dir!==G.lastDir&&dt>.12&&dt<.95){const q=pumpQuality(dt),band=Math.exp(-Math.pow((G.s-.6)/.3,2)),rhythm=dt<.22?.55:dt<.6?1:.6,room=Math.sqrt(Math.max(0,1-G.V/maxSpeed()));
+    G.V=Math.min(G.V+1.65*shapeStats().pump*rhythm*(.5+.5*band)*(.55+.45*room),maxSpeed());G.om+=(G.dir>0?dir:-dir)*.6;G.pumpMeter=Math.min(1,G.pumpMeter+.34);kick(5);BD.sv+=dir*2.5;sfx('pump');flashTrick('pump');
+    G.flow=clamp((G.flow||0)+[-.2,-.08,.05,.17][q],0,1);PF.q=q;// flow only counts towards contest scores, never speed
+    const r=faceFrame();fan(r,-.3,0,.7,1,35,4,1.2,.3*CAMS,.8,.5,.3)}
   G.lastDir=dir;G.lastSwitch=G.time}
-// the bar under the speedo: the needle runs from your last tap, gold is the perfect moment for the next one
-function beatEl(big){const b=retEl('div','beat'+(big?' big':''));b.innerHTML='<div class="bk"><i class="good"></i><i class="perf"></i><i class="ndl"></i></div><div class="bt"><span></span><kbd>A</kbd><kbd>D</kbd></div>';
-  const z=(s,a,c)=>{const e=b.querySelector(s);e.style.left=(a/.8*100)+'%';e.style.width=((c-a)/.8*100)+'%'};z('.good',BEAT.rush,BEAT.late);z('.perf',BEAT.lo,BEAT.hi);return b}
-const beatS=beatEl(false),beatB=beatEl(true);beatB.id='beatBig';beatB.className+=' hud card';beatB.hidden=true;$('speedWrap').appendChild(beatS);$('gameHud').appendChild(beatB);
-function beatDraw(b,demo){const dt=demo?(G.time%.38):G.time-G.lastSwitch,on=demo||(G.lastDir&&dt<.8);const n=b.querySelector('.ndl');n.style.opacity=on?1:0;n.style.left=clamp(dt/.8,0,1)*100+'%';
-  const next=demo?(Math.floor(G.time/.38)%2?'A':'D'):(G.lastDir>0?'D':'A');for(const k of b.querySelectorAll('kbd'))k.classList.toggle('on',!!on&&k.textContent===next&&(demo||(dt>=BEAT.lo-.03&&dt<=BEAT.hi)));
-  const s=b.querySelector('span'),t=G.time-PF.msgT<.7?PF.msg:demo?'Tap on the gold':(G.flow||0)>.75?'In the flow':'';if(s.textContent!==t){s.textContent=t;s.className=t==='Perfect!'||t==='In the flow'?'p':/^Too/.test(t)?'b':''}}
-// powerful bottom turns: drop fast down the face, then lean hard back up it
-function bottomTurn(d){if(G.s<.34&&G.theta<-.25&&!PF.bt)PF.bt={v:G.V,t:G.time};const B=PF.bt;if(!B)return;B.v=Math.max(B.v,G.V);
-  if(G.time-B.t>1.3){PF.bt=null;return}
-  if(G.theta>.4&&G.s<.5){PF.bt=null;const p=clamp((B.v-7)/9,0,1)*clamp((1.3-(G.time-B.t))/.8,.3,1)*(1-smooth(20,42,d));if(p<.15)return;
-    G.V=Math.min(G.V+2.6*p,Math.max(G.V,flowCap()));G.flow=clamp((G.flow||0)+.14*p,0,1);kick(9*p);const r=faceFrame();fan(r,-.3,-.7,.9,.6,Math.round(120*p),7+G.V*.3,1.2,.4*CAMS,.9,.8,.5);if(p>.55){pfSay('Power turn!');shake(.06)}}}
-
 /* ---------- barrels: deeper scores more, and it feels like one ---------- */
 function tubeDepth(d){return clamp((7*(SP.tube||1)-d)/9,0,1)}// 0 at the mouth, 1 right back at the foam ball
 function tubeRate(d,crouch){const k=G.tubeK=tubeDepth(d);G.depthSum=(G.depthSum||0)+k*(G.dt||.016);return(.6+1.1*k)*(crouch?1.5:1)}
@@ -7461,24 +7397,25 @@ updateAir=function(dt,st){
   if(!g){G.air=null;G.s=.85;const off=Math.round(Math.max(e.yaw,e.flip)*180/Math.PI);wipeout(e.flip>e.yaw?'Landed '+off+'° short of level. Let go of W and S earlier to get the board under you.':'Landed '+off+'° sideways. Let go of the spin before you come down.');return}
   const name=airName(a,half,flips),raw=300+half*250+flips*900+Math.min(a.grabT,1.5)*300+Math.min(a.supT,1.5)*450+Math.min(a.stT||0,1.5)*340+a.t*100+(a.bonus||0),pts=Math.round(raw*GR.m),sh=Math.max(1,Math.round((4+half+flips*4+(a.grabT>.25?1:0)+(a.supT>.3?2:0)+(a.bonus?2:0))*(g===1?.5:1)))+(g===3?2:0);
   G.air=null;G.s=.88;G.theta=g===1?-.45:-.6;G.om=0;
-  if(g===1){G.V=Math.max(5,G.V*.6);G.flow=0;kick(12);BD.sv+=(Math.random()<.5?-1:1)*7;BD.tv+=2.5;shake(.18)}
-  else{const top=Math.min(maxSpeed(),Math.abs(a.vy)*.55);G.V=g===3?Math.min(flowCap(),Math.max(G.V*1.02,top)+1.2):Math.max(G.V*.93,top);G.flow=clamp((G.flow||0)+(g===3?.35:.08),0,1);kick(4+Math.abs(a.vy)*.5);BD.tv+=1.2}
+  const top=Math.min(maxSpeed(),Math.abs(a.vy)*.55),keep=Math.max(G.V*(.84+.13*(1-clamp(e.yaw/1.5,0,1)*.6-clamp(e.flip/1.4,0,1)*.4)),top);
+  if(g===1){G.V=keep;G.flow=0;kick(12);BD.sv+=(Math.random()<.5?-1:1)*7;BD.tv+=2.5;shake(.18)}
+  else{G.V=g===3?Math.min(flowCap(),Math.max(G.V*1.02,top)+1.2):keep;G.flow=clamp((G.flow||0)+(g===3?.35:.08),0,1);kick(4+Math.abs(a.vy)*.5);BD.tv+=1.2}
   if(half%2&&g>1)reverseStart(a.spin);metaAir(half,flips);trick(name,pts,sh,GR.n+' landing ×'+GR.m+' · '+a.t.toFixed(1)+'s'+(half?' · '+half*180+'° spin':'')+(flips?' · '+flips+' flip'+(flips>1?'s':''):''));
   {const c=$('popups').lastChild;if(c&&c.classList.contains('tcard'))c.classList.add('g'+g)}
   landSplash(g===1?.7:1);sfx('land');if(g===3)sfx('shell');for(let i=0;i<5;i++)lensDrop(.8)};
 const landEl=retEl('div','hud');landEl.id='landGrade';landEl.hidden=true;$('gameHud').appendChild(landEl);
 function landHud(){const a=G.phase==='ride'&&!G.wipeT&&G.air,on=!!a&&a.vy<2;landEl.hidden=!on;if(!on)return;const g=landGrade(a),e=landErr(a);if(landEl._g!==g){landEl._g=g;landEl.className='hud g'+g;landEl.innerHTML='<div><i></i></div><b>'+GRADES[g].n+'</b>'}landEl.querySelector('i').style.width=Math.round(100*(1-clamp(Math.max(e.yaw/1.5,e.flip/2),0,1)))+'%'}
 
-/* ---------- ride physics on top: flow fades, the shoulder is slow, bottom turns drive ---------- */
+/* ---------- flow (contest scoring) fades over time ---------- */
 const _pfUR=updateRide;updateRide=function(dt){if(!G.wipeT&&!G.endT){G.flow=Math.max(0,(G.flow||0)-dt*(G.air?0:.11));
-    if(!G.air){const d=waveAt(wx(G.x)).d;if(G.V>6)G.V-=2.4*smooth(22,50,d)*dt;bottomTurn(d)}if(PF.wave&&PF.wave.v==null)PF.wave.v=G.V}
+    if(PF.wave&&PF.wave.v==null)PF.wave.v=G.V}
   _pfUR(dt)};
 // a closeout banks your combo before it lands on you
-const _pfWipe=wipeout;wipeout=function(r){const was=G.wipeT;if(!was&&G.closed)retComboCash();_pfWipe(r);if(!was&&G.wipeT){G.flow=0;PF.bt=null;for(let i=0;i<16;i++)lensDrop(1.2)}};
+const _pfWipe=wipeout;wipeout=function(r){const was=G.wipeT;if(!was&&G.closed)retComboCash();_pfWipe(r);if(!was&&G.wipeT){G.flow=0;for(let i=0;i<16;i++)lensDrop(1.2)}};
 
 /* ---------- retry: the very same wave, straight from the drop ---------- */
 function canRetry(){return !!PF.wave&&PF.wave.spot===SP.id&&G.mode==='play'&&!RP.on&&!ROOM.on&&!CT.on&&!SP.pool&&!G.noRetry&&!G.noRecord&&TW.on!=='heat'}
-const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;PF.bt=null;
+const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;
   if(PF.retry){R.n++}else PF.wave={spot:SP.id,seed:W.seed,peak:W.peak,hs:W.hs,rogue:W.rogue,z:W.crestZ,px:G.px,pz:G.pz,h:G.heading,q:W.queue.slice(),setN:W.setN,setI:W.setI,n:1,best:0};
   _pfSR()};
 function retryWave(){if(!canRetry())return;const R=PF.wave;$('summary').hidden=true;$('hint').hidden=false;resetSession();G.walk=false;G.paddlingOut=false;
@@ -7505,10 +7442,7 @@ const _pfMR=metaRide;metaRide=function(c,s){_pfMR(c,G.noRecord?0:s)};
 const _pfLQ=lbQualifies;lbQualifies=function(s){return !G.noRecord&&_pfLQ(s)};
 const _pfWS=worldSubmit;worldSubmit=async function(a,b,c){if(G.noRecord){$('sumWorld').hidden=true;return}return _pfWS(a,b,c)};
 const _pfGU=ghostUpload;ghostUpload=async function(){if(!G.noRecord)return _pfGU()};
-// the tutorial teaches the beat instead of mashing
-const _pfTC=retTutCoach;retTutCoach=function(){return _pfTC().replace('</kbd> fast to build speed','</kbd> in time with the beat, not as fast as you can')};
-const _pfHud=updateHud;updateHud=function(){_pfHud();const ride=G.phase==='ride'&&!G.wipeT&&!G.endT;beatS.hidden=!ride;if(ride)beatDraw(beatS,false);
-  const big=TUT.on&&TUT_STEPS[TUT.step]==='pump'&&ride&&!G.air;beatB.hidden=!big;if(big)beatDraw(beatB,!(G.lastDir&&G.time-G.lastSwitch<1.2));landHud();
+const _pfHud=updateHud;updateHud=function(){_pfHud();landHud();
   if(!$('barrelBadge').hidden){const k=G.tubeK||0,l=$('barrelLbl');l.textContent=(k>.75?'Way back in it':k>.45?'Deep':'In the barrel')+(keys[' ']?' · tuck ×1.5':'');$('barrelBadge').classList.toggle('deep',k>.6||!!keys[' ']);const i=$('depthBar');if(i)i.style.width=Math.round(k*100)+'%'}};
 {const d=retEl('span','depth');d.innerHTML='<i id="depthBar"></i>';document.querySelector('#barrelBadge .bTxt').appendChild(d)}
 window.__perf={PF,coach:()=>{RT.coachStep=1},trickT:(...a)=>trick(...a),close:()=>closeoutCrash(),render:()=>renderFrame(performance.now()),pumpQuality,pumpStroke,landGrade,retryWave,canRetry,scoreLines,tubeDepth,flowCap,TUT,RET};
@@ -7527,7 +7461,7 @@ function reverseTick(dt){const R=G.rev;if(!R)return;if(G.wipeT||G.air||G.phase!=
   else{R.y-=Math.sign(R.y)*4*dt;if(Math.abs(R.y)<.1)G.rev=null}}
 // ---- floater: climb onto a crumbling lip and ride along the top of it
 function floaterStart(){const p=waveAt(wx(G.x));if(G.s<.93||G.theta<.15||G.V<7.5||G.airNow||G.snapT>0||G.cutT>0||G.time<(G.floatCD||0)||p.d>16||p.d<-4||p.c<.08||p.c>.8)return;G.floatT=.0001;pfSay('Floater!');sfx('splash');kick(-6)}
-function floaterTick(dt){const up=G.dir>0?'a':'d',d=waveAt(wx(G.x)).d;G.floatT+=dt;G.s=.985;G.theta=.03;G.om=0;G.V=Math.max(6.5,G.V-1.3*dt);const r=faceFrame();fan(r,-.7,.2,.3,.8,Math.round(dt*160),5,1.6,.4*CAMS,.85,.8,.6);
+function floaterTick(dt){const up=G.dir>0?'a':'d',d=waveAt(wx(G.x)).d;G.floatT+=dt;G.s=.985;G.theta=.03;G.om=0;G.V=Math.max(6.5,G.V);const r=faceFrame();fan(r,-.7,.2,.3,.8,Math.round(dt*160),5,1.6,.4*CAMS,.85,.8,.6);
   if(keys[up]&&G.floatT<1.9&&d>-5&&d<22&&!W.cx)return;const t=G.floatT;G.floatT=0;G.floatCD=G.time+1.6;G.theta=-.75;G.V=Math.min(flowCap(),G.V+1.4);kick(9);landSplash(.45);if(t>.35)trick(t>1.1?'Long floater':'Floater',Math.round(260+t*380),3+(t>1.1?2:0),t.toFixed(1)+'s along the top of the lip')}
 // ---- layback snap (hold S and press Q), roundhouse rebound (hold E in a cutback to come all the way back, then Q off the foam), late drops
 const _p2Trick=trick;trick=function(name,points,shells,detail,silent){if(PF.lay&&/snap/i.test(name)){name='Layback snap';points=Math.round(points*1.25)+150;shells+=2;detail='Laid right back into the wave'}_p2Trick(name,points,shells,detail,silent)};
@@ -7641,7 +7575,7 @@ function secPlan(){if(SP3.seed===W.seed&&SP3.sp===SP&&SP3.kd===SP.kind)return SP
   return SP3}
 const secVal=(q,r)=>{r=clamp(r,0,SP3.N);const i=Math.floor(r);return lerp(SP3[q][i],SP3[q][i+1],r-i)};
 function secAt(r){const S=secPlan();return S.plan[S.i[Math.floor(clamp(r,0,S.N))]]}
-const secOn=()=>!SP.pool;
+const secOn=()=>false;// off: Andrew wants the waves the way they were. Sections, epic waves and massive sets changed the wave's shape, height and speed; set to ()=>!SP.pool to bring them back
 const _p3H=hollowAt;hollowAt=function(r){if(!secOn())return _p3H(r);secPlan();return secVal('h',r)};
 const _p3A=airSectionAt;airSectionAt=function(r){if(!secOn())return _p3A(r);return !!secPlan().r[Math.floor(clamp(r,0,SP3.N))]};
 const _p3W=waveAt;waveAt=function(x){const p=_p3W(x);if(!secOn()||W.state==='idle')return p;secPlan();const r=Math.abs(x-W.peak);p.H*=lerp(1,secVal('H',r),p.k*(1-.6*p.b));if(W.state!=='approach'&&!W.cx)p.c*=secVal('c',r);return p};
@@ -7657,7 +7591,7 @@ const _p3Trick=trick;trick=function(name,points,shells,detail,silent){const airb
 // ---- epic waves and massive sets
 const _p3S=spawnWave;spawnWave=function(rq){_p3S(rq);if(G.mode!=='play'||!secOn())return;secPlan();if(SP3.epic&&!W.rogue){trickCard('barrel','Epic wave coming!',0,0,'Clean, hollow and made to be ridden. Get on this one');sfx('shell');rumble(.4,.6,300)}};
 let setsN=0,bigSetAt=3+Math.floor(Math.random()*4);
-const _p3N=newSet;newSet=function(){_p3N();if(SP.pool||ROOM.on||CT.on||G.mode!=='play'||RET.ftue===1)return;if(++setsN<bigSetAt)return;setsN=0;bigSetAt=5+Math.floor(Math.random()*4);
+const _p3N=newSet;newSet=function(){_p3N();if(!secOn()||ROOM.on||CT.on||G.mode!=='play'||RET.ftue===1)return;if(++setsN<bigSetAt)return;setsN=0;bigSetAt=5+Math.floor(Math.random()*4);
   const n=W.queue.length;W.queue.forEach((q,i)=>{q.hs=Math.max(q.hs,Math.min(1.5,lerp(1.15,1.42,n>1?i/(n-1):1)*DEVW.mul))});retBanner('🌊','Massive set on the horizon!',n+' waves, each bigger than the last','gold');sfx('wipe');rumble(.5,.3,500)};
 const _p3SR=startRide;startRide=function(){_p3SR();if(secOn()&&secPlan().epic&&!PF.retry){popup('You got the epic one!','+5 shells',false);addShells(5)}};
 // ---- what you're on and what's coming
@@ -8730,7 +8664,7 @@ FREE_SPOTS.push('freshwater');
 Object.assign(UNLOCK,{avalon:{cost:60},bungan:{cost:90},narrabeen:{cost:100},deewhy:{cost:110},kirra:{cost:180},bells:{cost:180},solander:{cost:300,ach:'barrel3'},shipstern:{cost:500,ach:'score5k'},thebox:{cost:500,ach:'barrel5'}});
 const auPlay=()=>G.mode==='play'&&!G.story;
 // ---- wedges: on wedge sections a side wave stacks on top and the face jumps up into a ramp
-const auR=x=>Math.abs(x-W.peak),auSec=typeof secPlan==='function',auWedge=r=>{if(auSec){if(r<8)return 0;const s=secAt(r);if(!SEC[s.i].ramp)return 0;const u=(r-(s.a+s.b)/2)/(s.b-s.a);return smooth(.5,.12,Math.abs(u))}if(r<22)return 0;const u=((r+W.seed*7)%46)-23;return Math.exp(-u*u/50)};
+const auR=x=>Math.abs(x-W.peak),auSec=typeof secPlan==='function'&&secOn(),auWedge=r=>{if(auSec){if(r<8)return 0;const s=secAt(r);if(!SEC[s.i].ramp)return 0;const u=(r-(s.a+s.b)/2)/(s.b-s.a);return smooth(.5,.12,Math.abs(u))}if(r<22)return 0;const u=((r+W.seed*7)%46)-23;return Math.exp(-u*u/50)};
 const _auWave=waveAt;waveAt=function(x){const p=_auWave(x);if(SP.wedge&&W.state!=='idle'){const r=auR(x),w=auWedge(r)*(1-p.b)*smooth(4,16,p.d);if(w>.01)p.H*=1+.42*w}return p};
 const _auAir=airSectionAt;airSectionAt=function(r){if(auSec)return _auAir(r);if(SP.wedge)return auWedge(r)>.45;if(SP.air)return hollowAt(r)<.72;return _auAir(r)};
 const _auLaunch=launchAir;launchAir=function(v,st){const w=SP.wedge?auWedge(Math.abs(wx(G.x)-W.peak)):0;_auLaunch.apply(this,arguments);if(w>.45&&G.air){G.air.vy*=1.22;popup('Off the wedge!',null,false)}};
