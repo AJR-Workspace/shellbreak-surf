@@ -133,7 +133,7 @@ body.artOn #game{background:transparent}
 #chapHud b{font-size:13px;color:var(--sun)}#chapHud .cr{display:flex;gap:6px;align-items:baseline;line-height:1.25}#chapHud .cr.done{opacity:.6;text-decoration:line-through}#chapHud .ck{width:12px;flex:none}
 #stPhone .chRow{display:grid;gap:3px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:5px;font-size:12.5px}#stPhone .chRow.on{box-shadow:inset 0 0 0 2px #ffd166}#stPhone .chRow.locked{opacity:.5}#stPhone .chRow.done{opacity:.75}
 #stPhone .chRow small.ok{opacity:.6;text-decoration:line-through}#stPhone .chBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}#stPhone .chBtns .btn{font-size:11.5px;padding:5px 9px}#stPhone .chCars{display:block;opacity:.8;margin-top:4px}
-/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}</style></head><body>
+/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}#metaBody .crwForm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#metaBody .crwForm .btn.full{flex:1 1 100%}#metaBody .crwTitle{font:400 20px var(--display)}#metaBody .crwForm input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:0;background:rgba(0,0,0,.25);color:#fff;font:700 13px var(--body)}#metaBody .crwForm input.tag{flex:0 0 70px;text-transform:uppercase}#metaBody .crwForm input.code{text-transform:uppercase}#metaBody .crwForm .btn{width:auto;padding:8px 12px;font-size:14px}#metaBody .crwCard{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin:6px 0}#metaBody .crwName{display:flex;align-items:center;gap:8px;font:400 20px var(--display)}#metaBody .crwTag{margin-left:6px;padding:1px 6px;border-radius:6px;background:#7fe3cf;color:#04202b;font:900 10.5px var(--body);vertical-align:middle}#metaBody .crwKick{border:0;padding:0 5px;font-size:11px;background:rgba(255,255,255,.1);color:#fff;border-radius:6px;cursor:pointer;margin-left:6px}#metaBody .crwLeave{width:100%;margin-top:4px;font-size:13px;padding:6px}#metaBody .crwMsg{color:#ffd166}#metaBody .sznBar{height:10px;border-radius:6px;background:rgba(0,0,0,.3);overflow:hidden;margin:2px 0 8px}#metaBody .sznBar i{display:block;height:100%;background:linear-gradient(90deg,#2fd3c4,#ffd166)}#metaBody .sznBuy{width:100%;margin:0 0 8px;font-size:14px;padding:7px}#metaBody .sznBuy:disabled{opacity:.6;cursor:default}#metaBody .sznGrid{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px;align-items:stretch}#metaBody .sznH{font:900 11px var(--body);opacity:.7;text-transform:uppercase;letter-spacing:.05em}#metaBody .sznN{display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.05);font:900 12px var(--body);opacity:.6}#metaBody .sznN.on{background:#2fd3c4;color:#04202b;opacity:1}#metaBody .sznCell{display:flex;align-items:center;gap:6px;padding:6px 7px;border:0;border-radius:9px;background:rgba(255,255,255,.06);color:inherit;font:800 11.5px var(--body);text-align:left;opacity:.55;min-height:34px}#metaBody .sznCell.prem{background:rgba(243,197,91,.08)}#metaBody .sznCell.ready{opacity:1;cursor:pointer;box-shadow:inset 0 0 0 1.5px #ffd166}#metaBody .sznCell.got{opacity:.85;color:#7fe3cf}#metaBody .sznSw{flex:0 0 12px;height:30px;border-radius:6px}.specAsk{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(6,30,40,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);font:800 14px var(--body);max-width:min(380px,calc(100vw - 32px))}.specAsk .row2{display:flex;gap:6px}.specAsk .btn{flex:1;font-size:14px;padding:7px}.flist .jn.wt{margin-left:4px}</style></head><body>
 <title>Hang 10</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1289,6 +1289,10 @@ const LOCKER={
 };
 const ITEM={},SLOT={};
 for(const k in LOCKER)for(const s of LOCKER[k].sections)for(const sl of s.slots){SLOT[sl.key]=sl;for(const it of sl.items){it.cat=sl.key;ITEM[it.id]=it}}
+/*ONL-SEASON-ITEMS*/{const sl=SLOT.art,MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],now=new Date(),endY=now.getUTCFullYear(),endM=now.getUTCMonth();
+  for(let y=2026,m=11;y<endY||(y===endY&&m<=endM);m===11?(y++,m=0):m++){const k=String(y).slice(2)+String(m+1).padStart(2,'0'),lab=MON[m]+' \''+String(y).slice(2);
+    for(const [v,nm,tr,pr] of [[0,'Season board',15,0],[1,'Season champ board',30,0],[2,'Pass board',1,1],[3,'Pass gold board',20,1],[4,'Pass legend board',30,1]]){const id='artSzn'+k+'v'+v;if(ITEM[id])continue;
+      const it={id,name:(pr?'🎟️ ':'🌊 ')+lab+' '+nm,price:1e9,excl:(pr?'the '+lab+' premium season pass':'the '+lab+' season pass')+' (tier '+tr+')',lock:'🔒 '+lab+' pass',hint:'A reward from the '+lab+' season pass'+(pr?' premium track':'')+'. Only that month.',szn:{k,v,y,m}};it.cat='art';sl.items.push(it);ITEM[id]=it}}}
 for(const k in defaultSave.eq)if(!save.eq[k]||!ITEM[save.eq[k]])save.eq[k]=defaultSave.eq[k];
 const owns=id=>!ITEM[id].price||save.owned.includes(id);
 // water temperature: how warm your suit is against how warm it needs to be today
@@ -4516,6 +4520,7 @@ async function friendRemove(name){try{await rpc('surf_friend_remove',{p_token:NE
 async function lobbyJoin(){if(!NET.token||FR.lobby)return;let sb;try{sb=await loadSupabase()}catch(e){return}if(FR.lobby||!NET.token)return;
   const ch=sb.channel('surf-lobby',{config:{presence:{key:myId}}});FR.lobby=ch;
   ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),on={};for(const k in st){const m=st[k][0];if(m&&m.name){const key=m.name.toLowerCase();if(!on[key]||m.room)on[key]=m}}FR.online=on;if(!$('room').hidden)renderRoom()});
+  ch.on('broadcast',{event:'wr'},({payload})=>onlWatchReq(payload));ch.on('broadcast',{event:'wa'},({payload})=>onlWatchOk(payload));
   ch.subscribe(st=>{if(st==='SUBSCRIBED')lobbyTrack()})}
 function lobbyTrack(){if(!FR.lobby)return;if(!NET.token){const ch=FR.lobby;FR.lobby=null;FR.online={};try{ch.untrack();sbClient.removeChannel(ch)}catch(_){}return}
   FR.lobby.track({name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play'}).catch(()=>{})}
@@ -4525,8 +4530,8 @@ function friendsBlock(el){const w=el('div','sect');w.appendChild(el('span','lbl'
   if(!FR.loaded&&!FR.loading){FR.loading=true;friendsLoad().then(()=>{FR.loading=false});lobbyJoin()}
   const ul=el('ul','plist flist');if(FR.loaded&&!FR.list.length)w.appendChild(el('p','small','No friends yet. Add one by their username, or tap + friend on someone in your room.'));
   for(const f of FR.list){const on=FR.online[f.name.toLowerCase()];const li=el('li');const d=el('span','on-dot'+(on?' on':''));li.append(d,el('span',null,f.name));
-    if(on&&on.room&&on.room!==ROOM.code){const j=el('button','jn','Join '+on.room);j.type='button';j.onclick=()=>roomJoin(on.room,false);li.appendChild(j)}
-    else li.appendChild(el('span','tag',on?(on.room?'in your room':'online'):(f.last_seen?'seen '+ago(f.last_seen):'')));
+    if(on&&on.room&&on.room!==ROOM.code){const j=el('button','jn','Join '+on.room);j.type='button';j.onclick=()=>roomJoin(on.room,false);li.appendChild(j);onlWatchBtn(li,f.name,on)}
+    else{li.appendChild(el('span','tag',on?(on.room?'in your room':'online'):(f.last_seen?'seen '+ago(f.last_seen):'')));if(on&&!on.room)onlWatchBtn(li,f.name,on)}
     const x=el('button','af','✕');x.type='button';x.title='Remove '+f.name;x.setAttribute('aria-label','Remove '+f.name);x.onclick=()=>friendRemove(f.name);li.appendChild(x);ul.appendChild(li)}
   w.appendChild(ul);
   const fm=el('form','joinRow');const i=el('input');i.maxLength=16;i.placeholder='Friend’s username';i.autocomplete='off';i.style.cssText='font:800 15px var(--body);letter-spacing:0;text-transform:none;text-align:left;padding:8px 10px';
@@ -10366,7 +10371,128 @@ const _onTH=retTodayHooks;retTodayHooks=function(p,after){_onTH.apply(this,argum
 const _onRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='dwave'){dwPage(p);return}if(p&&metaTab==='invite'){invPage(p);return}_onRM()};
 if(NET.token&&!SANDBOX){setTimeout(()=>{dwPending();invUse();invClaim();dwClaim();dwFetch(true)},5000)}
 setInterval(()=>{if(NET.token&&!document.hidden&&!SANDBOX)invClaim()},180000);
-window.__onl={dwWatch,dwPack,dwUnpack,dwFetch,dwChamp,DW,dwSpec,dwStart,dwTries,INV,endRide:c=>endRide(c),SP:()=>SP};
+// ---- crews: up to 4 mates, the crew's score is everyone's best ride this week added up (weekly crew cup) ----
+const CRW={me:undefined,top:null,at:0,claimed:false,msg:''};
+const CRW_ERR={already_in_crew:'You\'re already in a crew. Leave it first.',bad_name:'Crew names are 3 to 16 letters, numbers or spaces.',bad_tag:'Tags are 2 to 4 letters or numbers.',name_taken:'That crew name is taken.',no_crew:'No crew has that code.',crew_full:'That crew already has 4 surfers.',not_captain:'Only the captain can do that.'};
+async function crwFetch(force){if(!NET.token)return;if(!force&&Date.now()-CRW.at<45000)return;CRW.at=Date.now();
+  try{const [me,top]=await Promise.all([rpc('surf_crew_me',{p_token:NET.token}),rpc('surf_crew_top',{p_limit:20})]);CRW.me=me||null;CRW.top=top||[];if(!$('home').hidden)refreshMeta()}catch(e){}}
+async function crwClaim(){if(!NET.token||CRW.claimed)return;CRW.claimed=true;try{const r=await rpc('surf_crew_claim',{p_token:NET.token});
+  if(r&&r.prize>0){save.shells+=r.prize;persist();updateShellHud(true);sfx('shell');toast('👥',r.crew+': #'+r.rank+' of '+r.of+' crews','Last week\'s crew prize: +'+r.prize+' shells');cloudDirty()}}catch(e){CRW.claimed=false}}
+async function crwDo(fn,args){CRW.msg='…';refreshMeta();try{const r=await rpc(fn,Object.assign({p_token:NET.token},args||{}));CRW.msg='';CRW.at=0;await crwFetch(true);return r}
+  catch(e){CRW.msg=CRW_ERR[e.code]||errText(e);refreshMeta();return null}}
+function crwPage(p){p.innerHTML='';onTabsOff();onBack(p);
+  const head=onEl('div','streak');head.append(onEl('span','fl','👥'),onEl('b',null,'Crews'),onEl('small',null,'Team up with up to 4 mates. Your crew score is everyone\'s best ride this week added up, and every member gets the prize. Resets in '+retLeft(retWeekEnd()-Date.now())+'.'));p.appendChild(head);
+  const pr=onEl('div','wkPrizes');for(const [v,tx] of [[400,'1st'],[250,'Top 3'],[100,'Top 10'],[30,'Any crew']]){const c=onEl('div');c.append(onEl('b',null,'+'+v+' 🐚'),onEl('small',null,tx));pr.appendChild(c)}p.appendChild(pr);
+  if(!NET.token){const b=onEl('button','btn gold','Sign in to join a crew');b.type='button';b.addEventListener('click',()=>openAccount());p.appendChild(b);return}
+  if(CRW.me===undefined){p.appendChild(onEl('div','lbl','Loading…'));crwFetch(true);return}crwFetch();
+  if(CRW.msg)p.appendChild(onEl('div','lbl crwMsg',CRW.msg));
+  const C=CRW.me;
+  if(!C){const f=onEl('form','crwForm');const nm=onEl('input');nm.placeholder='Crew name';nm.maxLength=16;const tg=onEl('input');tg.placeholder='TAG';tg.maxLength=4;tg.className='tag';const F=CRW.f||(CRW.f={n:'',t:'',c:''});nm.value=F.n;tg.value=F.t;nm.oninput=()=>F.n=nm.value;tg.oninput=()=>F.t=tg.value;
+      const mk=onEl('button','btn gold full','Make a crew');mk.type='submit';f.append(nm,tg,mk);f.addEventListener('submit',e=>{e.preventDefault();crwDo('surf_crew_create',{p_name:nm.value,p_tag:tg.value})});p.appendChild(f);
+      const j=onEl('form','crwForm');const cd=onEl('input');cd.placeholder='Code';cd.maxLength=5;cd.className='code';cd.value=F.c;cd.oninput=()=>F.c=cd.value;const jb=onEl('button','btn','Join');jb.type='submit';j.append(cd,jb);
+      j.addEventListener('submit',e=>{e.preventDefault();crwDo('surf_crew_join',{p_code:cd.value})});p.appendChild(j)}
+  else{const card=onEl('div','crwCard');const t=onEl('div','crwName');t.append(onEl('span','crwTitle',C.name),onEl('span','crwTag',C.tag));card.appendChild(t);
+      card.appendChild(onEl('div','lbl',(C.rank?'#'+C.rank+' of '+C.of+' crews · ':'')+(+C.score).toLocaleString()+' this week'));
+      const ol=onEl('ol','lb');for(const m of C.members||[]){const li=onEl('li'),n=onEl('span','nm',m.name+(m.captain?' 👑':''));if(isDev(m.name))n.appendChild(devBadge());li.append(onEl('span','rk',m.me?'•':''),n,onEl('span','sc',m.best?(+m.best).toLocaleString():'no ride'));
+        if(C.captain&&!m.me){const k=onEl('button','crwKick','✕');k.type='button';k.title='Remove '+m.name;k.addEventListener('click',()=>{if(confirm('Remove '+m.name+' from the crew?'))crwDo('surf_crew_kick',{p_name:m.name})});n.appendChild(k)}ol.appendChild(li)}card.appendChild(ol);
+      const n=(C.members||[]).length;if(n<4){const row=onEl('div','invLink');row.append(onEl('code',null,'Crew code: '+C.code));const cb=onEl('button','btn gold','Copy code ('+(4-n)+' spot'+(4-n===1?'':'s')+' left)');cb.type='button';
+        cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(C.code);cb.textContent='✓ Copied'}catch(e){prompt('Crew code:',C.code)}});row.appendChild(cb);card.appendChild(row)}
+      const lv=onEl('button','btn ghost crwLeave','Leave crew');lv.type='button';lv.addEventListener('click',()=>{if(confirm('Leave '+C.name+'?'))crwDo('surf_crew_leave')});card.appendChild(lv);p.appendChild(card)}
+  p.appendChild(onEl('div','lbl','Top crews this week'));
+  if(!CRW.top||!CRW.top.length)p.appendChild(onEl('div','lbl','No crew has scored this week yet.'));
+  else{const ol=onEl('ol','lb');CRW.top.forEach((e,i)=>{const li=onEl('li'),nm=onEl('span','nm',e.name);nm.appendChild(onEl('span','crwTag',e.tag));li.append(onEl('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),nm,onEl('span','sc',(+e.score).toLocaleString()),onEl('small',null,e.members+'/4'));ol.appendChild(li)});p.appendChild(ol)}}
+{const _th=retTodayHooks;retTodayHooks=function(p,after){_th.apply(this,arguments);const box=p.querySelector('.hooks');if(!box)return;const C=CRW.me,r=onEl('button','hk');r.type='button';
+  r.append(onEl('span','hi','👥'),onEl('span','ht',C?'Crew: '+C.name:'Crews'),onEl('em',null,!NET.token?'sign in':C?(C.rank?'#'+C.rank+' this week':'no score yet'):'make or join'));r.addEventListener('click',()=>{metaTab='crew';refreshMeta()});box.appendChild(r)}}
+{const _rm=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='crew'){crwPage(p);return}_rm()}}
+if(NET.token&&!SANDBOX)setTimeout(()=>{crwClaim();crwFetch(true)},6000);
+// ---- season pass: a new pass every month (UTC). Rides earn season XP; 30 tiers; a free track for everyone and a premium track (bought through window.passBuy) ----
+const SZN={prem:null,until:null,at:0};const SZN_XP=60,SZN_TIERS=30;
+function sznId(){return new Date().toISOString().slice(0,7)}
+function sznKey(){return sznId().slice(2,4)+sznId().slice(5,7)}
+function sznLabel(){const d=new Date();return d.toLocaleString('en',{month:'long',timeZone:'UTC'})+' season'}
+function sznEnd(){const d=new Date();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)}
+function sznSave(){if(!save.season||save.season.id!==sznId())save.season={id:sznId(),xp:0,free:[],prem:[]};return save.season}
+function sznTier(){return Math.min(SZN_TIERS,Math.floor(sznSave().xp/SZN_XP))}
+function sznHue(k){const r=seeded('szn'+k);r();return Math.floor(r()*360)}
+function sznReward(t,prem){const k=sznKey();
+  if(!prem){if(t===15)return {item:'artSzn'+k+'v0'};if(t===30)return {item:'artSzn'+k+'v1'};return {shells:25+5*Math.floor(t/5)}}
+  if(t===1)return {item:'artSzn'+k+'v2'};if(t===20)return {item:'artSzn'+k+'v3'};if(t===30)return {item:'artSzn'+k+'v4'};return {shells:50+10*Math.floor(t/5)}}
+function sznAddXp(n,why){if(SANDBOX||n<=0)return 0;const S=sznSave(),before=sznTier();S.xp+=Math.round(n);persist();const after=sznTier();
+  if(after>before)setTimeout(()=>toast('🎟️','Season tier '+after+'!','A new reward is ready in the season pass'),1800);return n}
+async function sznStatus(force){if(!NET.token){SZN.prem=false;return}if(!force&&Date.now()-SZN.at<120000)return;SZN.at=Date.now();
+  try{const r=await rpc('surf_pass_status',{p_token:NET.token});SZN.prem=!!(r&&r.premium);SZN.until=r&&r.until}catch(e){SZN.prem=false}if(!$('home').hidden&&metaTab==='season')refreshMeta()}
+function sznClaim(t,prem){const S=sznSave(),list=prem?S.prem:S.free;if(list.includes(t)||sznTier()<t)return;if(prem&&!SZN.prem)return;const r=sznReward(t,prem);list.push(t);
+  if(r.shells){save.shells+=r.shells;updateShellHud(true);sfx('shell');toast('🎟️','Tier '+t+' reward','+'+r.shells+' shells')}
+  if(r.item&&ITEM[r.item]&&!save.owned.includes(r.item)){save.owned.push(r.item);sfx('shell');toast('🎟️',ITEM[r.item].name,'It\'s in your locker under Board > Artwork')}
+  persist();cloudDirty();refreshMeta()}
+// ride XP: 10 a ride plus 1 for every 1,000 points (up to +30)
+{const _e=endRide;endRide=function(complete){const first=!G.endT;_e.apply(this,arguments);if(!first||G.mode!=='play'||G.story)return;
+  const xp=sznAddXp(10+Math.min(30,Math.floor(Math.max(0,G.score)/1000)));if(!xp)return;const S=sznSave(),t=sznTier();
+  setTimeout(()=>{const w=$('sumWorld');if(w){w.hidden=false;w.appendChild(onEl('div',null,'🎟️ +'+xp+' season XP · tier '+t+(t<SZN_TIERS?' ('+(S.xp-t*SZN_XP)+'/'+SZN_XP+' to the next)':' (max)')))}},400)}}
+// season boards: a palette per month, five designs
+{const _bt=boardTexture;boardTexture=function(col,art,pnt){const it=ITEM[art];if(!it||!it.szn)return _bt.apply(this,arguments);
+  const {k,v}=it.szn,h=sznHue(k),c=document.createElement('canvas');c.width=128;c.height=512;const g=c.getContext('2d'),hs=(d,s,l,a)=>'hsla('+((h+d)%360)+','+s+'%,'+l+'%,'+(a==null?1:a)+')';
+  const gr=g.createLinearGradient(0,0,0,512);
+  if(v<2){gr.addColorStop(0,hs(0,70,55));gr.addColorStop(1,hs(v?60:30,75,v?42:62))}else{gr.addColorStop(0,'#0d1020');gr.addColorStop(.5,hs(0,60,v===4?30:22));gr.addColorStop(1,'#0d1020')}
+  g.fillStyle=gr;g.fillRect(0,0,128,512);
+  if(v===0){g.fillStyle=hs(180,70,92,.9);for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,80+i*70);g.lineTo(128,40+i*70);g.lineTo(128,52+i*70);g.lineTo(0,92+i*70);g.fill()}}
+  if(v===1){g.fillStyle=hs(180,80,90);g.fillRect(52,0,24,512);g.fillStyle=hs(200,80,35);g.fillRect(46,0,4,512);g.fillRect(78,0,4,512);g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<30;i++){g.beginPath();g.arc((i*41)%120+4,(i*83)%512,1.3,0,TAU);g.fill()}}
+  if(v>=2){const gold=v>=3?'#f3c55b':'#cfd6e6';g.fillStyle=gold;g.fillRect(6,0,3,512);g.fillRect(119,0,3,512);g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<(v===4?70:35);i++){const x=(i*47)%120+4,y=(i*89)%512;g.beginPath();g.arc(x,y,i%6===0?1.8:.8,0,TAU);g.fill()}
+    if(v===4){for(let i=0;i<9;i++){const y=-60+i*70;g.fillStyle=i%2?hs(40,90,65,.16):hs(320,90,70,.22);g.beginPath();g.moveTo(0,y);g.lineTo(128,y+50);g.lineTo(128,y+80);g.lineTo(0,y+30);g.fill()}}
+    g.save();g.translate(64,256);g.strokeStyle=gold;g.lineWidth=4;g.beginPath();g.arc(0,0,26,0,TAU);g.stroke();g.scale(1,-1);g.fillStyle=gold;g.font='900 22px "Arial Black",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(v===4?'★':'P',0,1);g.restore()}
+  g.save();g.translate(64,v>=2?380:256);g.scale(1,-1);g.rotate(-Math.PI/2);g.fillStyle=v>=2?'rgba(255,255,255,.85)':hs(200,80,20,.85);g.font='900 20px "Arial Black",Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][it.szn.m]+' '+String(it.szn.y).slice(2),0,0);g.restore();
+  g.fillStyle='rgba(120,90,60,.45)';g.fillRect(63,0,2,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}}
+{const _sw=swatch;swatch=function(it){if(it&&it.szn){const h=sznHue(it.szn.k),v=it.szn.v;return v<2?'background:linear-gradient(160deg,hsl('+h+',70%,55%),hsl('+((h+30)%360)+',75%,'+(v?42:62)+'%))':'background:linear-gradient(160deg,#0d1020,hsl('+h+',60%,'+(v===4?32:24)+'%) 50%,#0d1020);box-shadow:inset 0 0 0 2px '+(v>=3?'#f3c55b':'#cfd6e6')}return _sw.apply(this,arguments)}}
+function sznPage(p){p.innerHTML='';onTabsOff();onBack(p);const S=sznSave(),t=sznTier();
+  const head=onEl('div','streak');head.append(onEl('span','fl','🎟️'),onEl('b',null,sznLabel()+' pass'),onEl('small',null,'Every ride earns season XP (10, plus 1 for every 1,000 points). '+SZN_TIERS+' tiers. Ends in '+retLeft(sznEnd()-Date.now())+'.'));p.appendChild(head);
+  const bar=onEl('div','sznBar'),fill=onEl('i');fill.style.width=(t>=SZN_TIERS?100:((S.xp-t*SZN_XP)/SZN_XP*100))+'%';bar.appendChild(fill);p.appendChild(onEl('div','lbl','Tier '+t+' of '+SZN_TIERS+(t<SZN_TIERS?' · '+(S.xp-t*SZN_XP)+'/'+SZN_XP+' XP to tier '+(t+1):' · maxed out!')));p.appendChild(bar);
+  if(SZN.prem===null)sznStatus(true);
+  if(!SZN.prem){const b=onEl('button','btn sznBuy',typeof window.passBuy==='function'?'Get the premium track':'Premium track coming soon');b.type='button';b.disabled=typeof window.passBuy!=='function';b.addEventListener('click',()=>{try{window.passBuy()}catch(e){}});p.appendChild(b)}
+  const tb=onEl('div','sznGrid');tb.append(onEl('span','sznH','Tier'),onEl('span','sznH','Free'),onEl('span','sznH','Premium'+(SZN.prem?' ✓':' 🔒')));
+  const cell=(n,prem)=>{const r=sznReward(n,prem),got=(prem?S.prem:S.free).includes(n),open=t>=n&&(!prem||SZN.prem),b=onEl('button','sznCell'+(got?' got':open?' ready':'')+(prem?' prem':''));b.type='button';
+    const lab=r.shells?'+'+r.shells+' 🐚':ITEM[r.item].name.replace(/^\S+ /,'').replace(/^\w+ '\d+ /,'');if(r.item){const sw=onEl('i','sznSw');sw.setAttribute('style',swatch(ITEM[r.item]));b.appendChild(sw)}b.appendChild(onEl('span',null,got?'✓ '+lab:lab));
+    b.disabled=got||!open;if(open&&!got)b.addEventListener('click',()=>sznClaim(n,prem));return b};
+  for(let n=1;n<=SZN_TIERS;n++)tb.append(onEl('span','sznN'+(t>=n?' on':''),String(n)),cell(n,false),cell(n,true));p.appendChild(tb)}
+{const _th=retTodayHooks;retTodayHooks=function(p,after){_th.apply(this,arguments);const box=p.querySelector('.hooks');if(!box)return;const S=sznSave(),t=sznTier();let ready=0;for(let n=1;n<=t;n++){if(!S.free.includes(n))ready++;if(SZN.prem&&!S.prem.includes(n))ready++}
+  const r=onEl('button','hk'+(ready?' hot':''));r.type='button';r.append(onEl('span','hi','🎟️'),onEl('span','ht','Season pass · tier '+t),onEl('em',null,ready?ready+' to claim':(S.xp-t*SZN_XP)+'/'+SZN_XP+' XP'));r.addEventListener('click',()=>{metaTab='season';refreshMeta()});box.appendChild(r)}}
+{const _rm=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='season'){sznPage(p);return}_rm()}}
+{const _dr=dwRideDone;dwRideDone=function(){sznAddXp(15);return _dr.apply(this,arguments)}}
+if(NET.token&&!SANDBOX)setTimeout(()=>sznStatus(true),7000);
+// ---- spectate friends live: watch a friend in their room (or ask a solo friend, who opens a room for you), with a follow camera and no surfer of your own ----
+const SPEC={on:false,name:'',asked:{}};
+function onlWatchBtn(li,name,on){if(!on||!on.play)return;const b=onEl('button','jn wt',on.room?'👀 Watch':'👀 Ask to watch');b.type='button';b.title=on.room?'Watch '+name+' surf':'Ask '+name+' if you can watch them surf';
+  b.onclick=()=>{if(on.room)specStart(on.room,name);else specAsk(name)};li.appendChild(b)}
+function lobbySend(ev,payload){if(!FR.lobby)return false;FR.lobby.send({type:'broadcast',event:ev,payload}).catch(()=>{});return true}
+function specAsk(name){const k=name.toLowerCase();if(SPEC.asked[k]&&Date.now()-SPEC.asked[k]<20000){toast('👀','Already asked','Waiting for '+name+' to say yes');return}SPEC.asked[k]=Date.now();
+  if(lobbySend('wr',{to:k,from:NET.name}))toast('👀','Asked '+name,'You\'ll start watching as soon as they say yes')}
+// someone asked to watch me: a small yes/no card
+function onlWatchReq(m){if(!m||!NET.name||String(m.to)!==String(NET.name).toLowerCase())return;if(!FR.list.some(f=>f.name.toLowerCase()===String(m.from).toLowerCase()))return;
+  const old=$('specAsk');if(old)old.remove();const d=onEl('div','specAsk');d.id='specAsk';d.append(onEl('b',null,'👀 '+m.from+' wants to watch you surf'));
+  const y=onEl('button','btn gold','Let them watch'),n=onEl('button','btn ghost','No thanks');y.type=n.type='button';const row=onEl('div','row2');row.append(y,n);d.appendChild(row);document.body.appendChild(d);
+  const kill=setTimeout(()=>d.remove(),20000);n.onclick=()=>{clearTimeout(kill);d.remove()};
+  y.onclick=async()=>{clearTimeout(kill);d.remove();if(!ROOM.on){const playing=G.mode==='play';await roomJoin(newCode(),true);let k=0;while(!ROOM.on&&k++<40)await new Promise(r=>setTimeout(r,250));if(playing&&G.mode!=='play')startGame()}
+    if(ROOM.on)lobbySend('wa',{to:String(m.from).toLowerCase(),from:NET.name,room:ROOM.code})}}
+function onlWatchOk(m){if(!m||!NET.name||String(m.to)!==String(NET.name).toLowerCase()||!SPEC.asked[String(m.from).toLowerCase()])return;delete SPEC.asked[String(m.from).toLowerCase()];specStart(m.room,m.from)}
+async function specStart(code,name){if(G.story||G.mode==='story'){toast('👀','Leave story mode first','Then watch your mate');return}
+  SPEC.on=true;SPEC.live=false;SPEC.name=name;SPEC.pick=null;await roomJoin(code,false);let k=0;while(!ROOM.on&&k++<40)await new Promise(r=>setTimeout(r,250));
+  if(!ROOM.on){SPEC.on=false;toast('👀','Couldn\'t join','The room may have closed');return}
+  ROOM.me.spec=true;roomTrack();startGame();SPEC.live=true;CT.watch=true;setTimeout(()=>{if(SPEC.on)retBanner('👀','Watching '+name,'Tab: next surfer · Esc then Home: stop watching','gold')},800)}
+function specTarget(){const ps=Object.values(ROOM.peers).filter(P=>P.vis&&P.S&&P.k&&!(P.k.spec));if(!ps.length)return null;
+  if(SPEC.pick){const p=ps.find(P=>P===SPEC.pick);if(p)return p}const want=String(SPEC.name).toLowerCase();return ps.find(P=>String(P.name||'').toLowerCase()===want)||ps.find(P=>P.k.ph==='ride')||ps[0]}
+{const _wc=watchCam;watchCam=function(want,look){if(!SPEC.on)return _wc.apply(this,arguments);const P=specTarget();
+  if(!P){want.set(ZONE.x,6*CAMS,ZONE.z+26);look.set(ZONE.x,0,ZONE.z-20);return true}const p=P.S.root.position;
+  if(P.k.ph==='ride'&&P.k.k){const d=P.k.k[3]||1;want.set(p.x-d*8*CAMS,p.y+3.4*CAMS,p.z+7.5*CAMS);look.set(p.x+d*5*CAMS,p.y+.8*CAMS,p.z-1)}
+  else{want.set(p.x+2,p.y+3*CAMS,p.z+9*CAMS);look.set(p.x,p.y+.5,p.z-8)}return true}}
+// while watching: no surfer of your own, no positions sent, and new waves never replace the one your mate is on
+{const _rs=roomSend;roomSend=function(ev,payload){if(SPEC.on&&(ev==='p'||ev==='c'||ev==='r'))return;return _rs.apply(this,arguments)}}
+{const _ct=canTakeWave;canTakeWave=function(){if(!SPEC.on)return _ct.apply(this,arguments);return G.mode==='play'&&!peerOnWave()&&(W.state==='idle'||W.state==='done'||(W.state==='breaking'&&W.crestZ>12))}}
+{const _rt=roomTick;roomTick=function(dt){if(SPEC.on&&G.mode==='play'){for(const k in keys)keys[k]=false;G.phase='paddle';G.pz=-95;G.px=ZONE.x;G.pspeed=0;G.washT=0;CT.watch=true;if(surfer)surfer.root.visible=false}return _rt.apply(this,arguments)}}
+function specStop(){if(!SPEC.on)return;SPEC.on=false;SPEC.live=false;CT.watch=false;if(surfer)surfer.root.visible=true;roomLeave(true)}
+{const _sm=showMenus;showMenus=function(){specStop();return _sm.apply(this,arguments)}}
+setInterval(()=>{if(SPEC.on&&SPEC.live&&G.mode!=='play')specStop()},400);// the pause menu's Home button holds the original showMenus
+window.addEventListener('keydown',e=>{if(!SPEC.on||e.key!=='Tab'||G.mode!=='play')return;e.preventDefault();const ps=Object.values(ROOM.peers).filter(P=>P.vis&&P.k&&!P.k.spec);if(!ps.length)return;const cur=specTarget(),i=ps.indexOf(cur);SPEC.pick=ps[(i+1)%ps.length];popup('Watching '+(SPEC.pick.name||'a mate'),null,false)});
+window.__onl={CRW,SPEC,specStart,onlWatchReq,onlWatchOk,SZN,sznSave,sznTier,sznAddXp,dwWatch,dwPack,dwUnpack,dwFetch,dwChamp,DW,dwSpec,dwStart,dwTries,INV,endRide:c=>endRide(c),SP:()=>SP};
 /*ONL-JS-END*/
 /*HOME-JS*/
 /* ---------- tidy home screen: the quests panel opens from a Quests button with a red "!" ---------- */
