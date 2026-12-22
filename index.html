@@ -7541,12 +7541,14 @@ const _svRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaT
 const LS_WORD='SURF',LS_T={call:25,set:120,match:150};
 // each trick reads what the game reports when it is scored: its name, and the "2.1 seconds inside", "360° spin", "1 flip" detail
 const lsNum=(re,s)=>{const m=re.exec(s||'');return m?parseFloat(m[1]):0};
-const lsTube=(n,d)=>/closeout|didn.t make/i.test(n)?0:lsNum(/([\d.]+) seconds inside/,d),lsAir=(n,d)=>/in the air/.test(d||''),lsSpin=(n,d)=>lsAir(n,d)?lsNum(/(\d+)° spin/,d):0;
+const lsTube=(n,d)=>/closeout|didn.t make/i.test(n)?0:lsNum(/([\d.]+) seconds inside/,d),lsAir=(n,d)=>/in the air|landing ×/.test(d||''),lsSpin=(n,d)=>lsAir(n,d)?lsNum(/(\d+)° spin/,d):0;
 const LS_TRICKS=[
  ['snap','Snap',n=>/snap/i.test(n)],['cutback','Cutback',n=>/cutback/i.test(n)],['snap3','3 snaps in one ride',n=>/snap/i.test(n),3],
  ['tube1','1 second barrel',(n,d)=>lsTube(n,d)>=1],['tube2','2.5 second barrel',(n,d)=>lsTube(n,d)>=2.5],['tube4','4 second barrel',(n,d)=>lsTube(n,d)>=4],
  ['air','Any air',lsAir],['grab','Grab air',(n,d)=>lsAir(n,d)&&/grab|stalefish/i.test(n)],['super','Superman',(n,d)=>lsAir(n,d)&&/superman/i.test(n)],
  ['rev','Air reverse',(n,d)=>lsSpin(n,d)>=180],['s360','360 or bigger',(n,d)=>lsSpin(n,d)>=360],['flip','Any flip',(n,d)=>lsAir(n,d)&&/\d flip/.test(d)]];
+// tricks from the Performance Update join the list when that code is in the game
+if(typeof floaterStart==='function')LS_TRICKS.push(['float','Floater',n=>/floater/i.test(n)],['stale','Stalefish',(n,d)=>lsAir(n,d)&&/stalefish/i.test(n)],['alley','Alley-oop',(n,d)=>lsAir(n,d)&&/alley-oop/i.test(n)],['lay','Layback snap',n=>/layback/i.test(n)],['kerr','Kerrupt flip',(n,d)=>lsAir(n,d)&&/kerrupt/i.test(n)]);
 const lsTrick=k=>LS_TRICKS.find(t=>t[0]===k);
 const LS={s:null,end:0,ride:null,sent:null,sentAt:0,gone:{},shown:''};
 const lsOn=()=>!!(ROOM.on&&LS.s&&LS.s.ph!=='over'),lsAlive=s=>s.p.filter(p=>p.l<4),lsMe=()=>LS.s&&LS.s.p.find(p=>p.id===myId),lsSetter=()=>LS.s&&LS.s.p[LS.s.i];
@@ -7603,7 +7605,7 @@ function lsHud(){let h=$('lsHud');if(!h){h=retEl('div','hud card');h.id='lsHud';
   const sub=s.ph==='over'?'':out?'You\'re out. Keep surfing or watch':turn?(LS.ride&&!LS.ride.done?(T[3]?LS.ride.hits+' of '+T[3]+' so far':'This ride counts!'):riding?'Finish this ride. Your next one counts':'Your next ride counts'):s.ph==='match'&&s.r[myId]!==undefined?(s.r[myId]?'You copied it ✓':'Missed: you take a letter'):s.msg;
   const k=JSON.stringify([s.g,s.n,line,sub,left]);if(h._k===k)return;const pick=s.ph==='call'&&mine&&!out;h._k=k;if(h._pick===s.rd&&pick){h.querySelector('.lt').textContent=left+'s';return}h._pick=pick?s.rd:null;
   h.innerHTML='';const hd=retEl('div','lh');hd.append(retEl('b',null,'SURF'),retEl('span','lt',s.ph==='over'?'':left+'s'));h.append(hd,retEl('div','ll',line));if(sub)h.appendChild(retEl('small',null,sub));
-  if(pick){const g=retEl('div','lp');LS_TRICKS.forEach((t,i)=>{const b=retEl('button',null,t[1]);b.type='button';b.prepend(retEl('kbd',null,'1234567890-='[i]));b.addEventListener('click',()=>{lsPick(t[0]);b.blur()});g.appendChild(b)});h.appendChild(g)}
+  if(pick){const g=retEl('div','lp');LS_TRICKS.forEach((t,i)=>{const b=retEl('button',null,t[1]);b.type='button';b.prepend(retEl('kbd',null,'1234567890-='[i]||''));b.addEventListener('click',()=>{lsPick(t[0]);b.blur()});g.appendChild(b)});h.appendChild(g)}
   for(const p of s.p){const r=retEl('div','lr'+(p.l>=4?' out':'')+(p.id===st.id&&s.ph!=='over'?' set':''));r.appendChild(retEl('span','ln',p.name+(p.id===myId?' (you)':'')));const w=retEl('span','lw');for(let i=0;i<4;i++)w.appendChild(retEl('i',i<p.l?'on':'',LS_WORD[i]));r.append(w,retEl('em',null,p.left?'left':s.ph==='match'&&s.r[p.id]!==undefined?(s.r[p.id]?'✓':'✕'):''));h.appendChild(r)}}
 window.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||e.repeat||!lsOn()||LS.s.ph!=='call'||lsSetter().id!==myId||G.mode!=='play'||G.paused||RP.on)return;const i='1234567890-='.indexOf(e.key);if(i>=0&&LS_TRICKS[i]){lsPick(LS_TRICKS[i][0]);e.preventDefault()}});
 let lsAsk=0;setInterval(()=>{if(!ROOM.on)return;lsReferee();const s=LS.s,now=Date.now();
