@@ -3218,7 +3218,7 @@ function refreshMeta(){const p=$('metaBody');if(!p)return;ensureDaily();p.innerH
    The game talks to a private "surf" area through a handful of database functions. Accounts are a
    game username + password (no email). If the server can't be reached the game just plays offline. */
 const NET={url:'https://oueezojubdwmdcgfhjwd.supabase.co',key:'sb_publishable_3cUfPOnpvbvkiEJosSgI8A_VE0ALljm',token:null,name:null,reach:null};
-const PUBLIC_URL='https://ajr-workspace.github.io/shellbreak-surf/';
+const PUBLIC_URL='https://hang10.surf/';
 if(!SANDBOX)try{const a=JSON.parse(localStorage.getItem('shellbreak.acct')||'null');if(a&&a.token){NET.token=a.token;NET.name=a.name}}catch(_){}
 async function rpc(fn,args){let r;
   try{r=await fetch(NET.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}
