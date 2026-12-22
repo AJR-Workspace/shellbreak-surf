@@ -116,6 +116,7 @@ body.artOn #game{background:transparent}
 #metaCard #metaTabs{grid-template-columns:repeat(5,auto)}#metaCard #metaTabs button{padding:7px 7px;font-size:14px}
 #twistHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:7px 12px;font-weight:900;font-size:13.5px}
 #twistHud.low{box-shadow:0 0 0 2px #ff7a59,0 0 16px rgba(255,122,89,.6)}
+/*SURV-CSS*/#svHud{top:calc(116px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:flex;gap:5px;align-items:center;padding:6px 9px;font-weight:900;font-size:12.5px}#svHud[hidden]{display:none}#svHud span,.svLad span{padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.1);opacity:.65}#svHud span.ok,.svLad span.ok{background:#2fc4a8;color:#06302d;opacity:1}#svHud span.now{background:var(--sun);color:#3a2500;opacity:1}#svHud em{font-style:normal;opacity:.7}.svLad{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0}.svLad span{text-align:center;font-weight:900;font-size:11.5px;padding:6px 2px}#metaBody .svBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .svGo{width:100%;margin:6px 0}
 #clipTip{top:calc(150px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:7px 12px;font-weight:800;font-size:13px;animation:retPop .25s}
 #clipTip kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:var(--foam);color:var(--ink);font:900 .9em var(--body);box-shadow:0 2px 0 #8db8c4}
 #twistMenu{position:fixed;z-index:70;width:290px;padding:10px;display:grid;gap:5px}
@@ -7486,6 +7487,51 @@ window.__lush={lushJungle,islCoastR,islRoadR,islRangeH,islN,RANGES,ENV,ENV_KEYS,
 
 /*/LUSH-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,mainMesh,lipMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
+/*SURV-JS*/
+/* ---------- big-wave survival: 6 ft, then 12, 20, 30, 40 and 60. Ride a wave to its closeout to move up; one wipeout ends the run ---------- */
+const SV_STEPS=[{ft:6,spot:'uluwatu'},{ft:12,spot:'cloudbreak'},{ft:20,spot:'mavericks'},{ft:30,spot:'jaws'},{ft:40,spot:'jaws'},{ft:60,spot:'nazare'}];
+const SV={on:false,over:false,waves:0,score:0,back:null,me:null,top:null,mates:null,board:'world',at:0,msg:null,run:0};
+const svStep=()=>SV_STEPS[Math.min(SV.waves,SV_STEPS.length-1)];// past 60 ft the 60s just keep coming
+const svBest=()=>save.sv||{waves:0,ft:0,score:0};
+const svBeats=(a,b)=>a.waves>b.waves||a.waves===b.waves&&a.score>b.score;
+const svWaves=n=>n+' wave'+(n===1?'':'s');
+function svApply(){const s=svStep();if(SP.id!==s.spot)applySpot(SPOTS.find(z=>z.id===s.spot));setWaveSize(s.ft)}
+function svHud(){let h=$('svHud');if(!h){h=retEl('div','hud card');h.id='svHud';$('gameHud').appendChild(h)}h.hidden=!SV.on;if(!SV.on)return;h.innerHTML='';
+  SV_STEPS.forEach((s,i)=>h.appendChild(retEl('span',i<SV.waves?'ok':i===Math.min(SV.waves,SV_STEPS.length-1)?'now':'',s.ft+(i===5&&SV.waves>5?' ×'+(SV.waves-4):''))));h.appendChild(retEl('em',null,'ft'))}
+function svStart(){if(G.mode==='play')return;
+  if(ROOM.on){toast('🌊','Leave the room first','Survival is a solo run');return}
+  if(RET.ftue===1){toast('🌊','Catch your first wave first','Then come back for survival');return}
+  const tw=RET.twist,was=save.spot;SV.on=false;RET.twist='free';chooseSpot(SV_STEPS[0].spot,true);try{startGame()}finally{RET.twist=tw;save.spot=was;persist()}
+  Object.assign(SV,{on:true,over:false,waves:0,score:0,back:was,msg:null,run:SV.run+1});G.noRetry=true;svApply();W.queue=[];W.state='idle';W.timer=2.5;svHud();
+  setTimeout(()=>{if(SV.on)retBanner('🌊','Survival: '+svStep().ft+' ft','Ride it to the closeout to move up. One wipeout ends the run','gold')},600)}
+const _svSpawn=spawnWave;spawnWave=function(rq){if(SV.on&&(G.mode!=='play'||ROOM.on||G.story))SV.on=false;if(!SV.on||rq){W.sv=false;return _svSpawn.apply(this,arguments)}
+  W.queue=[{peak:ZONE.x+rnd(-10,10)-SP.dir*6,hs:1}];W.setN=1;W.setI=0;_svSpawn.call(this);W.rogue=false;W.sv=true;$('waveTag').textContent='Survival · '+svStep().ft+' ft'};
+const _svReset=resetSession;resetSession=function(){if(SV.over&&G.mode==='play'){showMenus();metaTab='surv';refreshMeta();return}
+  if(SV.on&&G.mode==='play')svApply();_svReset.apply(this,arguments);if(SV.on&&G.mode==='play'){W.queue=[];W.timer=2;svHud();if(SV.waves)retBanner('🌊',svStep().ft+' ft',svWaves(SV.waves)+' survived. Don\'t fall now','gold')}};
+const _svSpot=applySpot;applySpot=function(sp){const r=_svSpot.apply(this,arguments);if(SV.on&&sp.id===svStep().spot)setWaveSize(svStep().ft);return r};
+const _svEnd=endRide;endRide=function(complete){const mine=!G.endT&&SV.on&&W.sv&&G.mode==='play';_svEnd.apply(this,arguments);if(!mine)return;W.sv=false;const ft=svStep().ft;
+  if(complete){SV.waves++;SV.score+=G.score;const sh=ft*2;addShells(sh);SV.msg=['Survived '+ft+' ft!','Up next: '+svStep().ft+' ft · +'+sh+' bonus shells'];svHud()}
+  else svFinish('Out at '+ft+' ft',complete)};
+function svFinish(title,complete){const run={waves:SV.waves,ft:SV.waves?SV_STEPS[Math.min(SV.waves,SV_STEPS.length)-1].ft:0,score:SV.score},best=run.waves>0&&svBeats(run,svBest());if(best){save.sv=run;persist()}
+  SV.on=false;SV.over=true;SV.msg=[title,run.waves?svWaves(run.waves)+' survived, up to '+run.ft+' ft · '+run.score.toLocaleString()+' points'+(best?' · New personal best!':''):'No waves survived this time'];svHud();
+  if(run.waves&&NET.token&&!SANDBOX){const id=SV.run,ready=new Promise(r=>setTimeout(r,1900));rpc('surf_survival_submit',{p_token:NET.token,p_waves:run.waves,p_ft:run.ft,p_score:run.score}).then(async r=>{SV.me=r;SV.at=0;await ready;if(SV.run!==id||!SV.over||G.mode!=='play')return;const w=$('sumWorld');w.hidden=false;w.appendChild(retEl('div',null,'🌊 Survival: '+(r.improved?'your best run yet, ':'your best run is ')+'#'+r.rank+' of '+r.of))}).catch(()=>{})}}
+const _svSum=stSumStory;stSumStory=function(){_svSum.apply(this,arguments);if(!SV.msg)return;$('sumTitle').textContent=SV.msg[0];$('sumReason').textContent=SV.msg[1];SV.msg=null;const b=$('sumNext');if(!b.dataset.t)b.dataset.t='Next wave';b.textContent=SV.over?'See the board':'Paddle for '+svStep().ft+' ft'};
+const _svMenus=showMenus;showMenus=function(){if(SV.on&&SV.waves)svFinish('Run over');const back=SV.back;SV.on=SV.over=false;SV.back=null;SV.msg=null;if(back)G.noRetry=false;svHud();$('sumNext').textContent=$('sumNext').dataset.t||'Next wave';
+  const r=_svMenus.apply(this,arguments);if(back){applySpot(SPOTS.find(z=>z.id===back)||SPOTS[0]);drawSpotCard();refreshHome()}return r};
+async function svFetch(force){if(!force&&Date.now()-SV.at<45000)return;SV.at=Date.now();try{const a=[rpc('surf_survival_top',{p_limit:20})];if(NET.token)a.push(rpc('surf_survival_me',{p_token:NET.token}),rpc('surf_survival_friends',{p_token:NET.token}));const [t,m,f]=await Promise.all(a);SV.top=t||[];if(m)SV.me=m;SV.mates=f||[]}catch(e){SV.top=SV.top||[]}if(metaTab==='surv'&&!$('home').hidden)refreshMeta()}
+function svPage(p){p.innerHTML='';document.querySelectorAll('#metaTabs button').forEach(b=>b.classList.remove('on'));
+  const bk=retEl('button','btn ghost svBack','‹ Back');bk.type='button';bk.addEventListener('click',()=>{metaTab='today';refreshMeta()});p.appendChild(bk);
+  const hd=retEl('div','streak');hd.append(retEl('span','fl','🌊'),retEl('b',null,'Big-wave survival'),retEl('small',null,'Ride each wave to its closeout and the next one is bigger. One wipeout ends your run. Missing a wave costs nothing.'));p.appendChild(hd);
+  const B=svBest(),lad=retEl('div','svLad');SV_STEPS.forEach((s,i)=>lad.appendChild(retEl('span',i<B.waves?'ok':'',s.ft+' ft')));p.appendChild(lad);
+  const go=retEl('button','btn gold svGo','Start a run');go.type='button';go.addEventListener('click',svStart);p.appendChild(go);
+  p.appendChild(retEl('div','lbl',B.waves?'Your best: '+svWaves(B.waves)+', '+B.ft+' ft, '+B.score.toLocaleString()+' points'+(SV.me&&SV.me.rank?' · #'+SV.me.rank+' of '+SV.me.of:''):'No runs yet'));
+  if(!SV.top){p.appendChild(retEl('div','lbl','Loading the board…'));svFetch(true);return}svFetch();
+  const tabs=retEl('div','lbTabs');for(const [k,t] of [['world','World'],['mates','Friends']]){const b=retEl('button',SV.board===k?'on':'',t);b.type='button';b.addEventListener('click',()=>{SV.board=k;refreshMeta()});tabs.appendChild(b)}p.appendChild(tabs);
+  const rows=SV.board==='mates'?SV.mates||[]:SV.top;if(!rows.length)p.appendChild(retEl('div','lbl',SV.board==='mates'&&!NET.token?'Sign in to see your friends.':'No runs here yet. Be first!'));
+  const ol=retEl('ol','lb');rows.forEach((e,i)=>{const li=retEl('li'),nm=retEl('span','nm',e.name);if(isDev(e.name))nm.appendChild(devBadge());li.append(retEl('span','rk',i<3?['🥇','🥈','🥉'][i]:(i+1)+'.'),nm,retEl('span','sc',e.ft+' ft'),retEl('small',null,svWaves(e.waves)+' · '+(+e.score).toLocaleString()+' pts'));ol.appendChild(li)});p.appendChild(ol)}
+const _svTH=retTodayHooks;retTodayHooks=function(p){_svTH.apply(this,arguments);const box=p.querySelector('.hooks');if(!box)return;const B=svBest(),r=retEl('button','hk');r.type='button';r.append(retEl('span','hi','🏔️'),retEl('span','ht','Big-wave survival'),retEl('em',null,B.waves?'best '+B.ft+' ft':'6 to 60 ft'));r.addEventListener('click',()=>{metaTab='surv';refreshMeta()});box.appendChild(r)};
+const _svRM=refreshMeta;refreshMeta=function(){const p=$('metaBody');if(p&&metaTab==='surv'){svPage(p);return}return _svRM.apply(this,arguments)};
+/*SURV-JS-END*/
 /*ONL-JS*/
 /* ---------- online extras, stage 1: the daily wave (same wave, size and board stats for everyone, 5 tries, world and friends boards, the winner's ghost and replay) and invite-a-mate bonuses ---------- */
 const onEl=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!=null)e.textContent=tx;return e};
