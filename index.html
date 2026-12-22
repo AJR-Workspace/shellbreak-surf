@@ -3479,12 +3479,12 @@ function painterOpen(){const owned=save.owned.includes('artPaint');for(const k i
   P.addEventListener('keydown',e=>{if(e.key==='Escape')P.remove();e.stopPropagation()});P.addEventListener('keyup',e=>e.stopPropagation());
   document.body.appendChild(P);draw()}
 /* ---------- Sticker editor: drag stickers where you want them, resize them, pick their shape ---------- */
-function stickerEditor(){const stk=withStickers(save.eq).stk;if(!stk.some(Boolean)){toast('🏷️','No stickers yet','Pick your sponsor stickers in Career first');return}
+function stickerEditor(){const stk=withStickers(save.eq).stk;if(!stk.some(Boolean)){toast('🏷️','No stickers yet','Sign a sponsor or join a surf club to get your first one');return}
   for(const k in keys)keys[k]=false;let P=$('painter');if(P)P.remove();const h=(tg,c,x)=>{const e=document.createElement(tg);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   P=h('div');P.id='painter';const card=h('div','pcard');P.appendChild(card);
   const top=h('div','ptop');top.append(h('h3',null,'🏷️ Your stickers'),h('small',null,'Drag a sticker to move it · nose on the right'));card.appendChild(top);
   const W2=1024,H2=256;const wrap=h('div','pwrap');const cv=h('canvas','pc');cv.width=W2;cv.height=H2;wrap.appendChild(cv);card.appendChild(wrap);const g=cv.getContext('2d');
-  const lay=[0,1,2].map(i=>Object.assign({},stkPlace(CR.lay,i)));let sel=stk.findIndex(Boolean);
+  const lay=STK_BASE.map((_,i)=>Object.assign({},stkPlace(CR.lay,i)));let sel=stk.findIndex(Boolean);
   const outline=new Path2D();outline.moveTo(18,128);outline.bezierCurveTo(30,30,420,10,700,24);outline.bezierCurveTo(880,34,990,90,1008,128);outline.bezierCurveTo(990,166,880,222,700,232);outline.bezierCurveTo(420,246,30,226,18,128);outline.closePath();
   // the real board artwork, shown from above lying sideways, so what you see is what you ride
   function draw(){const t=boardTexture(ITEM[save.eq.deck].col,save.eq.art,save.paint&&save.paint.id);drawStickers(t,stk,withStickers(save.eq).rk,lay);const im=t.image;
@@ -3498,14 +3498,14 @@ function stickerEditor(){const stk=withStickers(save.eq).stk;if(!stk.some(Boolea
   const sizeRow=h('div','tl');const sl=h('input');sl.type='range';sl.min=.5;sl.max=1.6;sl.step=.05;sl.style.width='180px';const sz=h('b',null,'');sl.oninput=()=>{if(sel<0)return;lay[sel].s=+sl.value;sz.textContent=Math.round(sl.value*100)+'%';draw()};sizeRow.append(h('span',null,'Size'),sl,sz);
   const shapeRow=h('div','tl');const shb=[];for(const [k,t] of [['','Original'],['rect','Box'],['pill','Pill'],['oval','Oval'],['circle','Badge'],['shield','Shield'],['banner','Banner'],['diamond','Diamond'],['diecut','Letters']]){const b=h('button',null,t);b.type='button';b.onclick=()=>{if(sel<0)return;lay[sel].sh=k;sync()};shb.push([b,k]);shapeRow.appendChild(b)}
   tools.append(pickRow,sizeRow,shapeRow);
-  function sync(){for(const [b,i] of pick)b.classList.toggle('on',i===sel);if(sel>=0){sl.value=lay[sel].s;sz.textContent=Math.round(lay[sel].s*100)+'%';for(const [b,k] of shb)b.classList.toggle('on',k===lay[sel].sh)}draw()}
+  function sync(){shapeRow.style.display=sel>=0&&SPON_MAP[stk[sel]].club?'none':'';for(const [b,i] of pick)b.classList.toggle('on',i===sel);if(sel>=0){sl.value=lay[sel].s;sz.textContent=Math.round(lay[sel].s*100)+'%';for(const [b,k] of shb)b.classList.toggle('on',k===lay[sel].sh)}draw()}
   // drag
   let drag=-1,off=[0,0];const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W2/r.width,(e.clientY-r.top)*H2/r.height]};
-  cv.addEventListener('pointerdown',e=>{const [X,Y]=pos(e);let hit=-1;for(let i=2;i>=0;i--){if(!stk[i])continue;const q=lay[i];if(Math.abs(X-q.y*2)<STK_BASE[i][2]*q.s+6&&Math.abs(Y-(256-q.x*2))<STK_BASE[i][1]*q.s+6){hit=i;break}}
+  cv.addEventListener('pointerdown',e=>{const [X,Y]=pos(e);let hit=-1;for(let i=stk.length-1;i>=0;i--){if(!stk[i])continue;const q=lay[i];if(Math.abs(X-q.y*2)<STK_BASE[i][2]*q.s+6&&Math.abs(Y-(256-q.x*2))<STK_BASE[i][1]*q.s+6){hit=i;break}}
     if(hit>=0){sel=hit;drag=hit;off=[X-lay[hit].y*2,Y-(256-lay[hit].x*2)];cv.setPointerCapture(e.pointerId);sync()}e.preventDefault()});
   cv.addEventListener('pointermove',e=>{if(drag<0)return;const [X,Y]=pos(e);lay[drag].y=clamp((X-off[0])/2,20,492);lay[drag].x=clamp((256-(Y-off[1]))/2,8,120);draw()});
   const up=()=>{drag=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  const foot=h('div','pfoot');const btns=h('div','tl');const rs=h('button',null,'↺ Reset');rs.type='button';rs.onclick=()=>{for(let i=0;i<3;i++)lay[i]=Object.assign({},stkPlace(null,i));sync()};
+  const foot=h('div','pfoot');const btns=h('div','tl');const rs=h('button',null,'↺ Reset');rs.type='button';rs.onclick=()=>{for(let i=0;i<lay.length;i++)lay[i]=Object.assign({},stkPlace(null,i));sync()};
   const cancel=h('button',null,'Cancel');cancel.type='button';cancel.onclick=()=>P.remove();
   const ok=h('button','on','Save stickers ✓');ok.type='button';ok.onclick=()=>{CR.lay=lay.map(q=>({x:Math.round(q.x),y:Math.round(q.y),s:+(+q.s).toFixed(2),sh:q.sh}));persist();rebuildSurfer(save.eq);if(ROOM.on)roomTrack();if(typeof cloudPush==='function')cloudPush();toast('🏷️','Stickers saved','Fresh look');P.remove()};
   btns.append(rs,cancel,ok);foot.append(h('small',null,'Friends in your room see your stickers the same way.'),btns);card.appendChild(foot);
@@ -3532,7 +3532,7 @@ function renderLocker(){
     if(lockerKind==='board'){const sec=document.createElement('div');sec.className='sect';const own=save.owned.includes('artPaint');
       const pb=document.createElement('button');pb.type='button';pb.className='btn '+(own?'gold':'ghost');pb.style.width='100%';
       pb.textContent=own?'🖌️ Paint your board':'🖌️ Try painting your board · 2,000 shells to keep';pb.onclick=()=>painterOpen();
-      sec.appendChild(pb);if((CR.stk||[]).some(x=>x&&CR.signed[x])){const eb=document.createElement('button');eb.type='button';eb.className='btn ghost';eb.style.cssText='width:100%;margin-top:8px';eb.textContent='🏷️ Edit your stickers';eb.onclick=()=>stickerEditor();sec.appendChild(eb)}
+      sec.appendChild(pb);if(withStickers(save.eq).stk.some(Boolean)){const eb=document.createElement('button');eb.type='button';eb.className='btn ghost';eb.style.cssText='width:100%;margin-top:8px';eb.textContent='🏷️ Edit your stickers';eb.onclick=()=>stickerEditor();sec.appendChild(eb)}
       body.appendChild(sec);body.appendChild(statsBlock(save.eq.shape))}
     $('buyRow').hidden=true;return}
   const sl=SLOT[openSlot];
@@ -4031,13 +4031,13 @@ function drawLogo(g,sp,x,y,w,h){const L=sp.L;if(!L)return;let sh=L.sh;
     if(L.u){fitFont(g,'block',L.u,ih*.17,maxW*(sh==='oval'?.78:.95));g.fillStyle=L.ac;g.fillText(L.u,tx,yy+ih*.27)}}
   g.restore();g.restore()}
 // where each sticker sits (x across the deck, y along it; the nose is at y=512 here), its size and shape. Players can change all three.
-const STK_BASE=[[392,86,40],[318,76,34],[250,68,30]],STK_SHAPES=['','rect','pill','oval','circle','shield','banner','diamond','diecut'];
+const STK_BASE=[[392,86,40],[318,76,34],[250,68,30],[178,74,74]],STK_SHAPES=['','rect','pill','oval','circle','shield','banner','diamond','diecut'];
 function stkPlace(lay,i){const d={x:64,y:STK_BASE[i][0],s:1,sh:''},q=lay&&lay[i];if(!q)return d;
   return {x:clamp(+q.x||64,8,120),y:clamp(+q.y||d.y,20,492),s:clamp(+q.s||1,.5,1.6),sh:STK_SHAPES.includes(q.sh)?q.sh:''}}
 function drawStickers(tex,stk,rk,lay){const src=tex.image,c=document.createElement('canvas');c.width=src.width*2;c.height=src.height*2;const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
   g.save();g.scale(2,2);g.translate(0,512);g.scale(1,-1);// the deck's texture runs flipped, so draw upside down to read right way up
   // like a pro's board: the main sponsor big up the nose, the next two smaller below it
-  stk.forEach((id,i)=>{const sp=SPON_MAP[id];if(!sp)return;const q=stkPlace(lay,i);const L2=q.sh?Object.assign({},sp.L,{sh:q.sh}):sp.L;drawLogo(g,{L:L2},q.x,q.y,STK_BASE[i][1]*q.s,STK_BASE[i][2]*q.s)});
+  stk.forEach((id,i)=>{const sp=SPON_MAP[id];if(!sp)return;const q=stkPlace(lay,i);if(sp.club){clubDecal(g,sp.club,q.x,q.y,STK_BASE[i][1]*q.s);return}const L2=q.sh?Object.assign({},sp.L,{sh:q.sh}):sp.L;drawLogo(g,{L:L2},q.x,q.y,STK_BASE[i][1]*q.s,STK_BASE[i][2]*q.s)});
   if(rk>0){const y=96;g.fillStyle='#fff';g.beginPath();g.arc(64,y,40,0,TAU);g.fill();const gr=g.createRadialGradient(54,y-12,4,64,y,36);gr.addColorStop(0,'#ffe9a8');gr.addColorStop(1,rk===1?'#e3a21a':rk<=3?'#c9ccd2':'#ffc04d');g.fillStyle=gr;g.beginPath();g.arc(64,y,35,0,TAU);g.fill();
     g.fillStyle='#3a2300';g.textAlign='center';g.textBaseline='middle';g.font='900 '+(rk<10?40:rk<100?30:22)+'px "Arial Black",Nunito,sans-serif';g.fillText((rk<1000?'#':'')+rk,64,y+2,66)}
   g.restore();tex.image=c;tex.needsUpdate=true}
@@ -4191,7 +4191,8 @@ function renderCareer(){const c=$('careerCard');if($('career').hidden)return;c.i
   ['Sticker 1','Sticker 2','Sticker 3'].forEach((nm,i)=>{const lb=el('label',null,nm);const se=el('select');const o0=el('option',null,'None');o0.value='';se.appendChild(o0);
     for(const sp of SPONSORS)if(CR.signed[sp.id]){const o=el('option',null,sp.name);o.value=sp.id;se.appendChild(o)}se.value=CR.stk[i]||'';
     se.onchange=()=>{CR.stk[i]=se.value||null;persist();rebuildSurfer(save.eq);if(ROOM.on)roomTrack()};lb.appendChild(se);sr.appendChild(lb)});c.appendChild(sr);
-  if(n){const eb=el('button','btn ghost','🏷️ Move, resize and reshape your stickers');eb.type='button';eb.onclick=()=>stickerEditor();c.appendChild(eb)}
+  if(clubN()){const lb=el('label',null,'Club decal'),se=el('select'),o0=el('option',null,'None');o0.value='';se.appendChild(o0);for(const k in CLUBS)if(clubIn(k)){const o=el('option',null,CLUBS[k].name);o.value=k;se.appendChild(o)}se.value=clubDecalOn()||'';se.onchange=()=>clubDecalSet(se.value||null);lb.appendChild(se);sr.appendChild(lb)}
+  if(withStickers(save.eq).stk.some(Boolean)){const eb=el('button','btn ghost','🏷️ Move, resize and reshape your stickers');eb.type='button';eb.onclick=()=>stickerEditor();c.appendChild(eb)}
   if(!n)c.appendChild(el('p','small','Sign your first sponsor to unlock stickers. Finish their quest to sign.'));
   const ck=el('label','crChk');const cb=el('input');cb.type='checkbox';cb.checked=!!CR.showRank;cb.onchange=()=>{CR.showRank=cb.checked;persist();rebuildSurfer(save.eq);if(ROOM.on)roomTrack()};
   ck.append(cb,el('span',null,'Show my world rank number on my board'+(NET.token?'':' (sign in first)')));c.appendChild(ck);
@@ -4301,7 +4302,7 @@ function dropPeer(id){const P=ROOM.peers[id];if(!P)return;if(typeof stRoomDrop==
 function roomSync(){if(!ROOM.ch)return;const mem=roomMembers(),seen={};
   for(const m of mem){if(m.id===myId)continue;seen[m.id]=1;let P=ROOM.peers[m.id];const col=peerColor(m.id),ek=JSON.stringify(m.eq||{});
     if(P&&(P.ek!==ek||P.name!==m.name||P.col!==col)){dropPeer(m.id);P=null}
-    if(!P){let eq=Object.assign({},defaultSave.eq);for(const k in m.eq||{})if(ITEM[m.eq[k]])eq[k]=m.eq[k];if(m.eq&&Array.isArray(m.eq.stk))eq.stk=m.eq.stk.map(x=>SPON_MAP[x]?x:null).slice(0,3);if(m.eq&&m.eq.rk>0)eq.rk=Math.min(9999,m.eq.rk|0);if(m.eq&&Array.isArray(m.eq.lay))eq.lay=m.eq.lay.slice(0,3).map(q=>q&&typeof q==='object'?{x:+q.x,y:+q.y,s:+q.s,sh:String(q.sh||'')}:null);if(m.eq&&typeof m.eq.pnt==='string'&&/^[a-z0-9]{4,16}$/.test(m.eq.pnt)){eq.pnt=m.eq.pnt;if(eq.art==='artPaint'&&!PAINTS[eq.pnt])paintAsk(eq.pnt)}const S=buildSurfer(eq);scene.add(S.root);const label=nameSprite(m.name||'Surfer',col);scene.add(label);
+    if(!P){let eq=Object.assign({},defaultSave.eq);for(const k in m.eq||{})if(ITEM[m.eq[k]])eq[k]=m.eq[k];if(m.eq&&Array.isArray(m.eq.stk))eq.stk=m.eq.stk.map(x=>SPON_MAP[x]?x:null).slice(0,4);if(m.eq&&m.eq.rk>0)eq.rk=Math.min(9999,m.eq.rk|0);if(m.eq&&Array.isArray(m.eq.lay))eq.lay=m.eq.lay.slice(0,4).map(q=>q&&typeof q==='object'?{x:+q.x,y:+q.y,s:+q.s,sh:String(q.sh||'')}:null);if(m.eq&&typeof m.eq.pnt==='string'&&/^[a-z0-9]{4,16}$/.test(m.eq.pnt)){eq.pnt=m.eq.pnt;if(eq.art==='artPaint'&&!PAINTS[eq.pnt])paintAsk(eq.pnt)}const S=buildSurfer(eq);scene.add(S.root);const label=nameSprite(m.name||'Surfer',col);scene.add(label);
       P=ROOM.peers[m.id]={id:m.id,name:m.name||'Surfer',col,ek,S,label,cur:{x:ZONE.x,y:0,z:ZONE.z},d:{x:0,s:.5,th:0},k:null,mode:'',tgt:null,q:new THREE.Quaternion(),tq:new THREE.Quaternion(),pose:'sit',vis:false,t:0,last:0,c:0,sc:0,ph:'beach'};S.root.visible=false;label.visible=false}
     P.spot=m.spot;P.play=m.play;P.st=!!m.st;P.ss=m.ss||'';P.sv=m.sv||null}
   for(const id in ROOM.peers)if(!seen[id])dropPeer(id);if(typeof stRoomSync==='function')stRoomSync();
@@ -6443,7 +6444,8 @@ function stTpOpen(d){const el=$('stTp');if(!d){el.hidden=true;return}const V=ST.
 function stTeleport(d){if((save.shells||0)<ST_TP)return;save.shells-=ST_TP;persist();if(typeof updateShellHud==='function')updateShellHud(true);stTpOpen(null);stPhoneOpen(false);
   const f=$('stFade');f.classList.add('on');sfx('shell');
   setTimeout(()=>{const V=ST.V;if(d.s){stPlaceVan(d.s)}else{let cp=ISL.cps.find(c=>Math.hypot(c.cx-d.x,c.cz-d.z)<1);
-      if(cp){const lx=(ST.slot|0)*4.4,lz=-2.9;V.x=cp.cx-cp.tx*lx+cp.nx*lz;V.z=cp.cz-cp.tz*lx+cp.nz*lz;V.yaw=Math.atan2(-cp.nx,-cp.nz);V.y=cp.e}
+      if(cp&&cp.poi&&cp.poi.club)clubArrive(cp.poi.club);
+      else if(cp){const lx=(ST.slot|0)*4.4,lz=-2.9;V.x=cp.cx-cp.tx*lx+cp.nx*lz;V.z=cp.cz-cp.tz*lx+cp.nz*lz;V.yaw=Math.atan2(-cp.nx,-cp.nz);V.y=cp.e}
       else{const T=TOWNS.find(T=>'town_'+T.name===d.id),R=ISL.town.find(R=>R===ISL.high&&R.townOf===T.name)||ISL.town.find(R=>R.townOf===T.name&&/Main|High|Ocean|Bay|Market/.test(R.name))||ISL.town.find(R=>R.townOf===T.name),q=islNear(T.cx,T.cz,R),r=stRoadAt(q?q.s:R.len/2,{},R),lane=2.1+(ST.slot|0)*.0;
         V.x=r.x-r.tz*lane;V.z=r.z+r.tx*lane;V.yaw=Math.atan2(r.tx,r.tz);V.y=r.e}
       V.v=0;V.steer=0;V.vy=0;V.gear=1;ST.here=null;stPoseVan(0,true)}
@@ -9948,10 +9950,11 @@ function clubL(k,x,z){const cp=CLUBS[k].cp,c=Math.cos(cp.yaw),s=Math.sin(cp.yaw)
 /* ---------- at the gate, and inside ---------- */
 function clubCard(k,ic,lbl,h,ps,btns){const b=$('heatBody');b.innerHTML='';b.append(retEl('div','trophy',ic),retEl('span','lbl',lbl),retEl('h2',null,h));for(const p of ps)b.appendChild(typeof p==='string'?retEl('p','small',p):p);for(const [t,f,c] of btns){const q=retEl('button','btn '+(c||'ghost'),t);q.type='button';if(f===null)q.disabled=true;else q.onclick=()=>{$('heatCard').hidden=true;f&&f()};b.appendChild(q)}$('heatCard').hidden=false;sfx('tap')}
 function clubDoor(k){const C=CLUBS[k],bar=clubBar(k),s=clubSpot(k),tr=(save.clubTry||{})[k]||0;clubCard(k,C.ico,'Members only',C.name,[C.line,
-   (ladderIdx()>=C.lvl?'✅':'🔒')+' Rank: '+LADDER[C.lvl][0]+' or higher',...(C.all?[(clubN()>=4?'✅':'🔒')+' Member of the other four clubs ('+clubN()+' of 4)']:[]),'⚔️ Beat '+C.champ+' in a 1v1 at '+s.name+'. Four minutes, best two waves, five judges.','Members get '+C.shells.toLocaleString()+' shells, the club board, a daily chest and 25% more shells at '+s.name+'.',...(bar?[bar]:tr?['You’ve tried '+tr+' time'+(tr>1?'s':'')+'. They remember you.']:[])],
+   (ladderIdx()>=C.lvl?'✅':'🔒')+' Rank: '+LADDER[C.lvl][0]+' or higher',...(C.all?[(clubN()>=4?'✅':'🔒')+' Member of the other four clubs ('+clubN()+' of 4)']:[]),'⚔️ Beat '+C.champ+' in a 1v1 at '+s.name+'. Four minutes, best two waves, five judges.','Members get '+C.shells.toLocaleString()+' shells, the club board, the club decal, a daily chest and 25% more shells at '+s.name+'.',...(bar?[bar]:tr?['You’ve tried '+tr+' time'+(tr>1?'s':'')+'. They remember you.']:[])],
   [[ROOM.on?'Leave your room to challenge':bar?'You can’t challenge them yet':'Challenge '+C.champ,bar||ROOM.on?null:()=>clubDuel(k),'gold'],['Not today']])}
-function clubMenu(k){const C=CLUBS[k],M=save.clubs[k],got=(save.clubBox||{})[k]===dayKey(),fly=save.club===k,s=clubSpot(k);clubCard(k,C.ico,'Member since '+M.at,C.name,['Your winning heat: '+fmt10(M.score)+' against '+C.champ+'.','You earn 25% more shells at '+s.name+'. The '+C.name+' board is in your locker.'],
+function clubMenu(k){const C=CLUBS[k],M=save.clubs[k],got=(save.clubBox||{})[k]===dayKey(),fly=save.club===k,s=clubSpot(k);clubCard(k,C.ico,'Member since '+M.at,C.name,[clubDecalCanvas(k),'Your winning heat: '+fmt10(M.score)+' against '+C.champ+'.','You earn 25% more shells at '+s.name+'. The '+C.name+' board is in your locker.'],
   [[got?'Member chest opened · back tomorrow':'Open the member chest · '+C.box+' shells',got?null:()=>{(save.clubBox=save.clubBox||{})[k]=dayKey();addShells(C.box);persist();toast(C.ico,'Member chest','+'+C.box+' shells. There’s another one tomorrow');sfx('shell')},'gold'],
+   [clubDecalOn()===k?'Take the club decal off your board':'Put the club decal on your board',()=>{const off=clubDecalOn()===k;clubDecalSet(off?null:k);toast('🏷️',off?'Decal off':C.name+' decal on your board',off?'':'Move or resize it in Edit your stickers, in the locker')}],
    [fly?'Take the club flag off your van':'Fly the club flag on your van',()=>{save.club=fly?null:k;persist();clubFlag();toast('🚩',fly?'Flag down':'Flying '+C.name+' colours','')}],['Surf '+C.champ+' again for fun',ROOM.on?null:()=>clubDuel(k)],['Back to the party']])}
 const clubE=()=>{const n=CLB.near;if(!n)return false;if(Math.abs(ST.V.v)>=3){toast(CLUBS[n.k].ico,'Slow down first','Stop, then press E.');return true}if(clubIn(n.k))clubMenu(n.k);else clubDoor(n.k);return true};
 const _clubPark=stTryPark;stTryPark=function(){if(!ST.cine&&!GAR_OPEN()&&!(ST.boat&&ST.boat.on)&&$('heatCard').hidden&&!POIS.near&&clubE())return;return _clubPark.apply(this,arguments)};
@@ -9967,9 +9970,9 @@ const _clubClear=contestClear;contestClear=function(){CT.club=null;_clubClear()}
 const _clubFin=contestFinish;contestFinish=function(){const k=CT.club;if(!k)return _clubFin.apply(this,arguments);const C=CLUBS[k],rk=contestRanking(),me=rk.find(r=>r.id==='me'),op=rk.find(r=>r.id!=='me'),win=me.tot>op.tot,was=clubIn(k);contestClear();
   const ol=retEl('ol');rk.forEach((r,i)=>{const li=retEl('li',i?'':'win');li.append(retEl('span',null,i?'🥈':'🥇'),retEl('span',null,r.name),retEl('span','tot',fmt10(r.tot)),retEl('small',null,r.waves.length?r.waves.slice().sort((a,b)=>b-a).slice(0,2).map(fmt10).join(' + '):'no waves'));ol.appendChild(li)});
   const back=()=>stBackToVan(),art=clubArt(k);
-  if(win&&!was){(save.clubs=save.clubs||{})[k]={at:new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}),score:me.tot};if(!save.owned.includes(art))save.owned.push(art);save.club=k;addShells(C.shells);persist();clubFlag();sfx('shell')}
+  if(win&&!was){(save.clubs=save.clubs||{})[k]={at:new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}),score:me.tot};if(!save.owned.includes(art))save.owned.push(art);save.club=k;save.clubDecal=k;addShells(C.shells);persist();clubFlag();sfx('shell');rebuildSurfer(save.eq);if(ROOM.on)roomTrack()}
   else if(!win&&!was){const T=save.clubTry||(save.clubTry={});T[k]=(T[k]||0)+1;persist()}
-  clubCard(k,win?C.ico:'🌊',C.name+' 1v1',win?(was?'You beat '+C.champ+' again!':'You’re in!'):C.champ+' wins',[ol,win&&!was?'+'+C.shells.toLocaleString()+' shells, the '+C.name+' board, and their flag on your van. The gate is open.':win?'Still got it.':was?'You’re still a member. They’re just a bit smug now.':'So close to the gate. Come back any time for another go.'],[[win&&!was?'Drive in':'Back to the club',back,'gold'],['Keep surfing']])};
+  clubCard(k,win?C.ico:'🌊',C.name+' 1v1',win?(was?'You beat '+C.champ+' again!':'You’re in!'):C.champ+' wins',[ol,...(win&&!was?[clubDecalCanvas(k)]:[]),win&&!was?'+'+C.shells.toLocaleString()+' shells, the '+C.name+' board, their flag on your van, and the club decal on your board. The gate is open.':win?'Still got it.':was?'You’re still a member. They’re just a bit smug now.':'So close to the gate. Come back any time for another go.'],[[win&&!was?'Drive in':'Back to the club',back,'gold'],['Keep surfing']])};
 // after the heat you wake up back at the club, not at the beach
 // leaving before the result is in throws the heat away, so ask first
 function clubLeave(){const C=CLUBS[CT.club],rk=contestRanking(),me=rk.find(r=>r.id==='me').tot,op=rk.find(r=>r.id!=='me').tot,k=CT.club;
@@ -9979,11 +9982,52 @@ const _clubBack=stBackToVan;stBackToVan=function(){if(CT.on&&CT.club&&G.mode==='
 const _clubAdd=addShells;addShells=function(n){if(n>0&&G.story&&G.mode==='play')for(const k in CLUBS)if(CLUBS[k].spot===G.story.id&&clubIn(k)){n=Math.round(n*1.25);break}return _clubAdd(n)};
 /* ---------- the flag on your van ---------- */
 function clubFlag(){if(!ST.van)return;const ud=ST.van.userData;if(ud.clubF){ST.van.remove(ud.clubF);ud.clubF=null}const k=save.club;if(!k||!CLUBS[k]||!clubIn(k))return;const C=CLUBS[k],G2=new THREE.Group(),p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,1.5,6).translate(0,.75,0),new THREE.MeshStandardMaterial({color:'#d8dade',roughness:.4})),t=stTex(128,80,(g,w,h)=>{g.fillStyle=C.col;g.fillRect(0,0,w,h);g.fillStyle=C.col2;g.fillRect(0,h*.72,w,h*.28);g.font='46px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(C.ico,w/2,h*.4)}),f=new THREE.Mesh(new THREE.PlaneGeometry(.8,.5,8,1).translate(-.42,0,0),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.8}));f.position.y=1.22;f.rotation.y=-Math.PI/2;G2.add(p,f);G2.position.set(-.86,1.95,-2.1);G2.userData.f=f;ST.van.add(G2);ud.clubF=G2}
+// outside the gate, facing it; mates in a room line up beside and behind each other
+function clubArrive(k){const cp=CLUBS[k].cp,V=ST.V,n=ST.slot|0,[x,z]=poiW(cp,[0,-3.4,3.4][n%3],CLUBS[k].gz-7-6*Math.floor(n/3));V.x=x;V.z=z;V.yaw=cp.yaw;V.v=0;V.y=islSurf(x,z)}
 function clubTick(dt){const V=ST.V;if(!V||!CLUBS.tiki.cp)return;if(ST.van&&ST.van.userData.clubK!==(save.club||null)){ST.van.userData.clubK=save.club||null;clubFlag()}
   const F=ST.van&&ST.van.userData.clubF;if(F){const P=F.userData.f.geometry.attributes.position,t=ST.t*(5+Math.abs(V.v)*.5);for(let i=0;i<P.count;i++){const x=P.getX(i);P.setZ(i,Math.sin(t+x*7)*.07*Math.min(1,-x*2))}P.needsUpdate=true}
+  if(save.clubDecal===undefined&&clubN()&&!ST.cine){const k=clubDecalOn();clubDecalSet(k);toast('🏷️','New: '+CLUBS[k].name+' decal','It’s on your board now. Change it in Career or at the club')}
   let near=null;for(const k in CLUBS){const C=CLUBS[k],cp=C.cp;if(Math.abs(V.x-cp.cx)>90||Math.abs(V.z-cp.cz)>90)continue;const [lx,lz]=clubL(k,V.x,V.z),mem=clubIn(k),inside=Math.abs(lx)<cp.hw-2&&lz>C.gz&&lz<cp.hd-2;C.open=clamp((C.open||0)+(mem&&(inside||Math.hypot(lx,lz-C.gz)<24)?dt*.9:-dt*.7),0,1);if(C.gates)C.gates.forEach((g,i)=>{g.rotation.y=(i?-1:1)*1.9*smooth(0,1,C.open)*-1});
+    if(inside&&!mem&&lz>C.gz+1.5&&!(ST.boat&&ST.boat.on)){clubArrive(k);ST.here=null;stPoseVan(0,true);toast(C.ico,'Members only','The bouncers walked you back to the gate.')}// nobody gets stuck inside a club they haven't joined
     if(mem?inside:Math.abs(lx)<12&&lz>C.gz-13&&lz<C.gz)near={k}}CLB.near=near}
 const _clubTk=storyTick;storyTick=function(dt){_clubTk(dt);try{if(!G.paused)clubTick(dt)}catch(e){if(!CLB.err){CLB.err=1;console.error('club tick',e)}}};
+/*CLUBDECAL*/
+/* ---------- club decals: one badge per club for your board. You get it when you join; it sits below your sponsor stickers and can be moved in the sticker editor ---------- */
+const CLUB_DECAL={
+ tiki:{ring:'#17a398',ink:'#fff4dc',in:'#ff8a3d',sh:0},dust:{ring:'#8e2f1a',ink:'#ffe0a4',in:'#f0a044',sh:1},temple:{ring:'#17755c',ink:'#ffe09a',in:'#0f4a3d',sh:2},frost:{ring:'#1f5f9a',ink:'#f2fbff',in:'#8fd2f0',sh:3},ember:{ring:'#2a1a1c',ink:'#ffb060',in:'#7a1f14',sh:4}};
+// outline of each badge, radius r: circle, scalloped sun, octagon, snow hexagon, spiked ring
+function clubDecalPath(g,sh,r){g.beginPath();if(sh===0)g.arc(0,0,r,0,TAU);else{const n=[0,24,8,6,32][sh],m=sh===1||sh===4?n*2:n;for(let i=0;i<m;i++){const a=i/m*TAU-Math.PI/2+(sh===2?Math.PI/8:0),q=sh===1?(i%2?r*.94:r):sh===4?(i%2?r*.89:r):r;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.closePath()}}
+function clubDecal(g,k,x,y,w){const D=CLUB_DECAL[k];if(!D)return;g.save();g.translate(x,y);g.scale(w/200,w/200);g.lineJoin=g.lineCap='round';const big=D.sh===3?1:.98;
+  g.fillStyle='rgba(0,0,0,.28)';g.save();g.translate(3,5);clubDecalPath(g,D.sh,100*big);g.fill();g.restore();g.fillStyle='#fff';clubDecalPath(g,D.sh,100*big);g.fill();g.fillStyle=D.ring;clubDecalPath(g,D.sh,93*big);g.fill();
+  const R=D.sh===3?54:60;
+  g.save();g.beginPath();g.arc(0,0,R,0,TAU);g.fillStyle=D.in;g.fill();g.clip();
+  const P=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()},
+   // a barrelling wave: body, then foam lines following the curl
+   wave=(c,f,s,dx,dy)=>{g.save();g.translate(dx||0,dy||0);g.scale(s||1,s||1);g.fillStyle=c;g.beginPath();g.moveTo(-70,60);g.bezierCurveTo(-66,-6,-28,-52,22,-46);g.bezierCurveTo(46,-43,56,-26,52,-10);g.bezierCurveTo(40,-28,12,-26,4,-4);g.bezierCurveTo(-4,20,18,36,70,34);g.lineTo(70,70);g.lineTo(-70,70);g.closePath();g.fill();g.strokeStyle=f;g.lineWidth=5;g.beginPath();g.moveTo(-52,44);g.bezierCurveTo(-46,0,-20,-36,20,-37);g.stroke();g.beginPath();g.moveTo(-34,46);g.bezierCurveTo(-30,14,-14,-16,6,-24);g.stroke();for(const [a,b,r] of [[52,-8,6],[43,-20,5],[56,4,3.5]])dot(a,b,r,f);g.restore()};
+  if(k==='tiki'){// a grinning coconut in front of the sunset, boards crossed behind
+    for(let i=0;i<4;i++){g.fillStyle=['#ffd23a','#ffb347','#ff8a3d','#ff6a4a'][i];g.fillRect(-60,-60+i*24,120,24)}g.fillStyle='#17a398';g.fillRect(-60,36,120,30);for(const s of [-1,1]){g.save();g.rotate(s*.62);g.fillStyle=s>0?'#fff4dc':'#17a398';g.beginPath();g.ellipse(0,0,11,62,0,0,TAU);g.fill();g.strokeStyle=s>0?'#e4572e':'#fff4dc';g.lineWidth=3.5;g.beginPath();g.moveTo(0,-50);g.lineTo(0,50);g.stroke();g.restore()}
+    dot(0,8,33,'#4a2814');dot(0,8,29,'#8a5230');for(const s of [-1,1]){dot(s*11,2,8,'#fff');dot(s*10,3,4,'#20140e')}g.strokeStyle='#fff8e6';g.lineWidth=6;g.beginPath();g.arc(0,10,15,.35,Math.PI-.35);g.stroke();for(let i=-2;i<=2;i++)P(i%2?'#2f9a4a':'#4fb85a',i*7-6,-18,i*7+6,-18,i*13,-46+Math.abs(i)*7)}
+  else if(k==='dust'){// desert sunset: rays, a mesa and a cactus riding a dune that breaks like a wave
+    for(let i=0;i<14;i+=2){const a=Math.PI+i/14*Math.PI,b=Math.PI+(i+1)/14*Math.PI;P('#ffd27a',0,8,Math.cos(a)*90,8+Math.sin(a)*90,Math.cos(b)*90,8+Math.sin(b)*90)}dot(0,6,27,'#fff0b8');P('#b8502e',-60,24,-60,-4,-34,-4,-28,24);g.save();g.translate(0,18);wave('#d8522f','#ffe0a4',.82,0,2);g.restore();g.strokeStyle='#2f7a4a';g.lineWidth=11;g.beginPath();g.moveTo(-20,14);g.lineTo(-20,-30);g.stroke();g.lineWidth=7;g.beginPath();g.moveTo(-20,-4);g.lineTo(-35,-4);g.lineTo(-35,-18);g.moveTo(-20,-12);g.lineTo(-6,-12);g.lineTo(-6,-26);g.stroke()}
+  else if(k==='temple'){// a turtle swimming through a jade barrel
+    for(let i=0;i<5;i++){g.strokeStyle=['#8affd0','#4fe0b0','#2fae84','#228a68','#17705a'][i];g.lineWidth=5.5;g.beginPath();g.arc(i*2.4,-i*1.6,55-i*8,Math.PI*.7,Math.PI*2.05);g.stroke()}g.save();g.translate(6,14);g.rotate(-.35);for(const [a,b,r] of [[-19,-17,.7],[-19,17,-.7],[17,-19,-.7],[17,19,.7]]){g.save();g.translate(a,b);g.rotate(r);g.fillStyle='#f0d48a';g.beginPath();g.ellipse(0,0,14,7,0,0,TAU);g.fill();g.restore()}dot(35,0,9,'#f0d48a');dot(38,-3,2,'#0f3a30');g.fillStyle='#e0b04a';g.beginPath();g.ellipse(0,0,28,22,0,0,TAU);g.fill();g.fillStyle='#1f8a68';g.beginPath();g.ellipse(0,0,23,17,0,0,TAU);g.fill();g.strokeStyle='#f0d48a';g.lineWidth=2.6;for(const s of [-1,1]){g.beginPath();g.moveTo(s*8,-16);g.lineTo(s*13,0);g.lineTo(s*8,16);g.stroke()}g.beginPath();g.moveTo(-23,0);g.lineTo(-13,0);g.moveTo(13,0);g.lineTo(23,0);g.moveTo(-8,-16);g.lineTo(8,-16);g.moveTo(-8,16);g.lineTo(8,16);g.stroke();g.restore()}
+  else if(k==='frost'){// snowy peaks behind an ice wave
+    g.fillStyle='#123e63';g.fillRect(-60,-60,120,120);for(const [a,b,r] of [[-34,-36,2.4],[30,-44,2.6],[44,-24,2],[-8,-48,2]])dot(a,b,r,'#fff');P('#5a7fa6',-64,30,-26,-34,14,30);P('#fff',-26,-34,-39,-12,-30,-16,-24,-9,-17,-16,-12,-11);P('#46688f',-10,34,28,-26,64,34);P('#fff',28,-26,16,-7,24,-11,30,-4,36,-11,41,-7);wave('#8fe0fa','#ffffff',.8,-2,20)}
+  else{// a wave made of fire
+    const gr=g.createRadialGradient(0,20,6,0,0,62);gr.addColorStop(0,'#ff7a22');gr.addColorStop(1,'#5a1210');g.fillStyle=gr;g.fillRect(-62,-62,124,124);g.fillStyle='#ffb040';for(const [a,h,w] of [[-36,40,13],[-14,64,15],[10,74,15],[32,56,13]]){g.beginPath();g.moveTo(a-w,20);g.quadraticCurveTo(a-w,-h*.4,a+4,-h+14);g.quadraticCurveTo(a+w*1.2,-h*.3,a+w,20);g.fill()}wave('#1d1012','#ff6a1e',.86,0,16)}
+  g.restore();
+  g.strokeStyle=D.ink;g.lineWidth=4;g.beginPath();g.arc(0,0,R,0,TAU);g.stroke();
+  // the club's name round the top, "member" round the bottom
+  const arc=(t,r,mid,span,fs,dn)=>{g.font='900 '+fs+'px "Arial Black",Nunito,sans-serif';g.fillStyle=D.ink;g.textAlign='center';g.textBaseline='middle';const w=[...t].map(c=>g.measureText(c).width+fs*.08),tot=w.reduce((a,b)=>a+b,0),kk=Math.min(1,span*r/tot);let s=-tot/2;[...t].forEach((c,i)=>{const q=(s+w[i]/2)*kk/r;s+=w[i];g.save();if(dn){g.rotate(mid-q);g.translate(0,r);g.scale(kk,1)}else{g.rotate(mid+q);g.translate(0,-r);g.scale(kk,1)}g.fillText(c,0,0);g.restore()})},tr=D.sh===3?68:D.sh?74:76.5,fs=[23,19,18,21,18][D.sh];
+  arc({tiki:'TIKI TIDE',dust:'DUST DEVILS',temple:'TEMPLE BARREL',frost:'FROSTLINE',ember:'EMBER CIRCLE'}[k],tr,0,D.sh===2?2.5:2.7,fs);arc('MEMBER',tr,0,1.7,D.sh?15:17,1);for(const s of [-1,1])dot(Math.cos(.32)*tr*s,Math.sin(.32)*tr,3.4,D.ink);g.restore()}
+function clubDecalCanvas(k,s){const c=document.createElement('canvas');c.width=c.height=s||220;c.style.cssText='width:130px;height:130px;display:block;margin:4px auto 8px';clubDecal(c.getContext('2d'),k,c.width/2,c.height/2,c.width*.95);return c}
+for(const k in CLUBS)SPON_MAP['club_'+k]={id:'club_'+k,name:CLUBS[k].name,club:k,L:null};
+// which decal is on your board: the one you picked, or your newest club until you pick; null means you took it off
+function clubDecalOn(){const d=save.clubDecal;if(d===null)return null;if(d&&clubIn(d))return d;if(save.club&&clubIn(save.club))return save.club;return Object.keys(CLUBS).filter(clubIn).pop()||null}
+function clubDecalSet(k){save.clubDecal=k;persist();rebuildSurfer(save.eq);if(ROOM.on)roomTrack()}
+const _clubStk=withStickers;withStickers=function(eq){const e=_clubStk(eq),d=clubDecalOn();if(d)e.stk=[...e.stk,'club_'+d];return e};
+if(clubN()&&surfer)try{rebuildSurfer(save.eq)}catch(e){console.warn('club decal',e)}
+/*/CLUBDECAL*/
 /* ---------- club boards, and the clubs on your phone ---------- */
 const clubArt=k=>'artClub'+k[0].toUpperCase()+k.slice(1);
 const _clubArtD=isleArt;isleArt=function(art,g){const k=Object.keys(CLUBS).find(k=>clubArt(k)===art);if(!k)return _clubArtD(art,g);const C=CLUBS[k];g.fillStyle=C.col;g.fillRect(0,0,128,512);g.fillStyle=C.col2;for(let i=0;i<7;i++){g.globalAlpha=.9-.1*i;g.beginPath();g.moveTo(0,20+i*22);g.lineTo(64,64+i*22);g.lineTo(128,20+i*22);g.lineTo(128,30+i*22);g.lineTo(64,74+i*22);g.lineTo(0,30+i*22);g.fill()}g.globalAlpha=1;g.fillRect(0,400,128,14);g.fillRect(0,424,128,6);
