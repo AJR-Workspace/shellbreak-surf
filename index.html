@@ -9860,6 +9860,76 @@ function artTownTrees(SC){const L=ART.yard,r=seeded('avenue');
 {const _t=stBuildTown;stBuildTown=function(SC){ART.yard=[];_t(SC);try{artTownTrees(SC)}catch(e){console.error('town trees',e)}};
  const _l=lushPlantTick;lushPlantTick=function(dt){if(ART.town&&(ART.tt=(ART.tt||0)-dt)<0){ART.tt=.4;const c=camera.position;for(const m of ART.town){const d=Math.hypot(m.userData.c[0]-c.x,m.userData.c[1]-c.z);m.visible=d<900;m.castShadow=d<260}}_l(dt)}}
 /*/ART-JS*/
+/*DEER-JS*/
+/* ================= Reindeer =================
+   Small herds that wander the Christmas snow zone together: they stroll, dig for food and look around, and trot off when a
+   vehicle gets close. Each herd follows a leader with a red scarf, a gold bell and lights in the antlers. Only the ones near
+   the player move and draw. */
+const DEER={list:[],herds:[],im:null,R:320};
+function deerGeo(lead){const L=[],B='#8a6446',B2='#6f4e36',C='#e6dccb',D='#30261f',A='#b89a74',HD=3;
+  const sph=(rx,ry,rz,c,x,y,z,tilt,leg,s)=>{const g=new THREE.SphereGeometry(1,s||10,s?6:7);g.scale(rx,ry,rz);fpart(L,g,c,x,y,z,tilt||0,0,0,leg)};
+  const rod=(a,b,r0,r1,c,leg)=>{const p=new THREE.Vector3(...a),v=new THREE.Vector3(...b).sub(p),h=v.length(),g=new THREE.CylinderGeometry(r1,r0,h,6,1);g.translate(0,h/2,0);
+    const m=new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize())).setPosition(p);L.push({g,c,m,leg})};
+  // body: deep chest, tucked belly, pale rump and tail
+  sph(.31,.36,.62,B,0,1.06,-.05);sph(.29,.36,.36,B2,0,1.08,.36);sph(.27,.32,.34,B,0,1.1,-.42);sph(.2,.22,.12,C,0,1.1,-.7);sph(.06,.12,.07,C,0,1.2,-.78,.5);sph(.23,.2,.45,C,0,.88,-.02);
+  // legs: thigh, shin, pale sock and a wide dark hoof
+  for(const [x,z,l] of [[-.17,.4,1],[.17,.4,-1],[-.17,-.46,-1],[.17,-.46,1]]){rod([x,1.0,z],[x,.52,z+(z<0?-.07:0)],.13,.06,B2,l);rod([x,.54,z+(z<0?-.07:0)],[x,.09,z],.055,.042,D,l);sph(.052,.06,.052,C,x,.17,z,0,l,6);sph(.075,.055,.1,D,x,.045,z+.03,0,l,6)}
+  // neck with a shaggy pale mane, head, muzzle, ears, eyes
+  rod([0,1.12,.5],[0,1.56,.84],.2,.13,C,HD);sph(.13,.25,.13,C,0,1.2,.72,-.5,HD);sph(.13,.14,.2,B,0,1.64,.94,.3,HD);sph(.09,.09,.17,B2,0,1.56,1.13,.35,HD);sph(.07,.055,.05,D,0,1.53,1.28,.2,HD,6);
+  for(const s of [-1,1]){sph(.035,.05,.13,B,s*.17,1.7,.83,0,HD,6);sph(.022,.028,.028,'#0c0a09',s*.115,1.67,1.02,0,HD,6);
+    // antlers: a main beam sweeping back and up, then forward, with tines
+    const P=[[s*.07,1.75,.88],[s*.2,1.98,.68],[s*.36,2.26,.62],[s*.36,2.52,.8]];for(let i=0;i<3;i++)rod(P[i],P[i+1],.034-i*.006,.028-i*.007,A,HD);
+    const T=[[P[0],[s*.08,1.93,1.1]],[P[1],[s*.24,2.14,.92]],[P[2],[s*.24,2.5,.5]],[P[2],[s*.52,2.46,.54]],[[s*.36,2.4,.71],[s*.5,2.58,.82]]];for(const [a,b] of T)rod(a,b,.022,.009,A,HD);
+    if(lead)[[P[1],'#ff5a48'],[T[1][1],'#ffd24a'],[P[2],'#58e06a'],[T[3][1],'#5ab8ff'],[P[3],'#ffd24a'],[T[2][1],'#ff5a48'],[T[0][1],'#5ab8ff']].forEach(([p,c])=>{const g=new THREE.SphereGeometry(.042,6,5),m=new THREE.Matrix4().setPosition(...p);L.push({g,c,m,leg:4})})}
+  if(lead){const g=new THREE.TorusGeometry(.185,.055,6,12);fpart(L,g,'#c81f2c',0,1.32,.66,-.95,0,0,HD);fpart(L,fbox(.1,.34,.04),'#c81f2c',.13,1.14,.86,-.12,0,.12,HD);fpart(L,fbox(.105,.05,.045),'#ffffff',.147,1.0,.876,-.12,0,.12,HD);sph(.055,.06,.055,'#ffc53a',0,1.16,.9,0,HD,8)}
+  return fillMerge(L)}
+function deerMat(){if(DEER.mat)return DEER.mat;const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92});m.customProgramCacheKey=()=>'deer';
+  // aAnim: stride phase, stride size, how far the head is down. Parts marked 3 turn with the neck; 4 also glow.
+  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aLeg;attribute vec3 aAnim;varying float vLit;').replace('#include <begin_vertex>',`#include <begin_vertex>
+      vLit=aLeg>3.5?1.:0.;
+      if(aLeg>2.5){float a=aAnim.z*1.75+sin(aAnim.x*2.)*.05*aAnim.y,c=cos(a),s=sin(a);vec2 p=transformed.yz-vec2(1.16,.5);transformed.yz=vec2(1.16,.5)+vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+      else if(aLeg!=0.){float w=sin(aAnim.x)*aLeg*aAnim.y,k=max(0.,1.-position.y);transformed.z+=w*k*.42;transformed.y+=max(0.,cos(aAnim.x)*aLeg)*aAnim.y*k*.13;}
+      else transformed.y+=abs(sin(aAnim.x))*.03*aAnim.y;`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLit;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*vLit*1.6;')};return DEER.mat=m}
+function deerOK(x,z){if(isleZ(x,z).snow<.75)return false;const h=islH(x,z);if(h<3||stWaterDepth(x,z)>0)return false;if(Math.abs(islH(x+3,z)-h)>1.1||Math.abs(islH(x,z+3)-h)>1.1)return false;
+  const q=islNear(x,z);if(q&&Math.abs(q.d)<q.r.hw+5)return false;return !ISL.cps.some(cp=>islCPout(x,z,cp)<8)}
+function deerBuild(SC){const rr=seeded('reindeer');DEER.list=[];DEER.herds=[];
+  const herd=(x,z)=>{if(!deerOK(x,z)||DEER.herds.some(h=>Math.hypot(h.x-x,h.z-z)<95))return;const H={x,z,tx:x,tz:z,t:2+rr()*8},n=4+Math.floor(rr()*5),i0=DEER.list.length;
+    for(let k=0;k<n*3&&DEER.list.length-i0<n;k++){const a=rr()*TAU,r=k?3+rr()*9:0,ax=x+Math.cos(a)*r,az=z+Math.sin(a)*r;if(!deerOK(ax,az))continue;const lead=DEER.list.length===i0,calf=!lead&&rr()<.22,v=.86+rr()*.28;
+      DEER.list.push({H,lead,x:ax,z:az,ox:ax-x,oz:az-z,yaw:rr()*TAU,s:lead?1.14:calf?.62:.92+rr()*.16,ph:rr()*6,sp:0,head:0,st:'look',t:rr()*4,col:new THREE.Color(v,v*(.96+rr()*.05),v*(.92+rr()*.1))})}
+    if(DEER.list.length>i0)DEER.herds.push(H)};
+  // most herds stay where they can be seen from a road, the rest are out in the woods
+  for(const R of ISL.roads)for(let i=10;i<R.N-10;i+=6){const x=R.P[2*i],z=R.P[2*i+1];if(isleZ(x,z).snow<.75||rr()>.6)continue;const s=rr()<.5?1:-1,o=R.hw+13+rr()*22;herd(x+R.T[2*i+1]*s*o,z-R.T[2*i]*s*o)}
+  for(let k=0;k<900&&DEER.herds.length<34;k++){const th=4.3+rr()*1.25,r=1300+rr()*3800;herd(Math.cos(th)*r,Math.sin(th)*r)}
+  const mk=(lead,n)=>{const g=deerGeo(lead);g.setAttribute('aAnim',new THREE.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));const im=new THREE.InstancedMesh(g,deerMat(),n);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);
+    im.count=0;im.visible=false;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);SC.add(im);return im};
+  const n=DEER.list.length;DEER.im=n?[mk(false,n),mk(true,DEER.herds.length)]:null}
+const deerM=new THREE.Matrix4(),deerQ=new THREE.Quaternion(),deerE=new THREE.Euler(0,0,0,'YXZ'),deerS=new THREE.Vector3(),deerP=new THREE.Vector3();
+function deerTick(dt){if(!DEER.im||!ST.V)return;const V=ST.V,cam=camera.position,R2=DEER.R*DEER.R;dt=Math.min(dt,.1);
+  for(const H of DEER.herds){H.near=(H.x-cam.x)**2+(H.z-cam.z)**2<R2;if(!H.near)continue;if((H.t-=dt)<0){H.t=14+Math.random()*16;for(let k=0;k<8;k++){const a=Math.random()*TAU,r=10+Math.random()*24,x=H.x+Math.cos(a)*r,z=H.z+Math.sin(a)*r;if(deerOK(x,z)){H.tx=x;H.tz=z;break}}}}
+  const N=[0,0];
+  for(const a of DEER.list){const H=a.H;if(!H.near)continue;const dx=a.x-V.x,dz=a.z-V.z,dv=Math.hypot(dx,dz),cx=a.x-cam.x,cz=a.z-cam.z,dc=Math.hypot(cx,cz);a.t-=dt;let want=0,yaw=a.yaw,head=0;
+    const scare=dv<(Math.abs(V.v||0)>2?24:9)?1:dc<4.5?2:0;
+    if(scare&&a.st!=='run'){a.st='run';a.t=2+Math.random()*1.5;a.ry=scare===1?Math.atan2(dx,dz):Math.atan2(cx,cz);a.ry+=(Math.random()-.5)*.8}
+    if(a.st==='run'){want=scare||a.t>.8?6.2:2.5;yaw=a.ry;if(a.t<=0){a.st='look';a.t=1.5+Math.random()*2}}
+    else{const gx=H.tx+a.ox-a.x,gz=H.tz+a.oz-a.z,L=Math.hypot(gx,gz);
+      if(a.st==='walk'){if(L<1.2){a.st=Math.random()<.7?'graze':'look';a.t=3+Math.random()*6}else{want=a.lead?1.15:L>14?2:1.25;yaw=Math.atan2(gx,gz)}}
+      else{head=a.st==='graze'?1:0;if(a.t<=0){if(L>3){a.st='walk';a.t=1}else{a.st=a.st==='graze'?'look':'graze';a.t=2+Math.random()*6;if(Math.random()<.35){const r=Math.random()*TAU;a.ox=Math.cos(r)*(2+Math.random()*8);a.oz=Math.sin(r)*(2+Math.random()*8)}}}}}
+    a.sp+=(want-a.sp)*Math.min(1,dt*3);a.head+=(head-a.head)*Math.min(1,dt*2.2);
+    if(a.back)yaw=Math.atan2(H.x-a.x,H.z-a.z);// strayed too close to a road: head back to where the herd lives
+    if(a.sp>.05){let d=yaw-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*Math.min(1,dt*(a.st==='run'?5:2));const nx=a.x+Math.sin(a.yaw)*a.sp*dt,nz=a.z+Math.cos(a.yaw)*a.sp*dt;
+      // never onto a road, a car park, water or a steep bank: turn along the edge instead
+      // (the ground ahead is looked up a few times a second, not every frame)
+      if((a.chk=(a.chk||0)-dt)<=0){a.chk=a.sp>3?.12:.35;const ax=a.x+Math.sin(a.yaw)*a.sp*(a.chk+.1),az=a.z+Math.cos(a.yaw)*a.sp*(a.chk+.1);a.back=!deerOK(a.x,a.z);a.go=a.back||deerOK(ax,az)}
+      if(a.go){a.x=nx;a.z=nz;a.y=null}else{a.chk=0;a.sp*=.6;if(a.st==='run')a.ry+=1.1;else{a.st='look';a.t=2+Math.random()*2;a.ox=a.x-H.tx;a.oz=a.z-H.tz}}
+      a.ph+=dt*a.sp*(a.sp>3?2.1:3.6)/a.s}
+    const k=a.lead?1:0,im=DEER.im[k],i=N[k]++;
+    // height and lean only change while it moves: front and back feet, no more
+    if(a.y==null){const fx=Math.sin(a.yaw)*.5,fz=Math.cos(a.yaw)*.5,b=islH(a.x-fx,a.z-fz),f=islH(a.x+fx,a.z+fz);a.y=(b+f)/2;a.pit=Math.atan2(b-f,1)}
+    deerE.set(a.pit*.8,a.yaw,0);deerM.compose(deerP.set(a.x,a.y-.03,a.z),deerQ.setFromEuler(deerE),deerS.setScalar(a.s));im.setMatrixAt(i,deerM);im.setColorAt(i,a.col);im.geometry.attributes.aAnim.setXYZ(i,a.ph,Math.min(1.25,a.sp*.75),a.head)}
+  DEER.im.forEach((im,k)=>{im.count=N[k];im.visible=N[k]>0;if(N[k]){im.instanceMatrix.needsUpdate=im.instanceColor.needsUpdate=im.geometry.attributes.aAnim.needsUpdate=true}})}
+{const _b=stBuildFauna,_t=stFaunaTick;stBuildFauna=function(SC){_b(SC);try{deerBuild(SC)}catch(e){DEER.im=null;console.error('reindeer',e)}};stFaunaTick=function(dt){_t(dt);deerTick(dt)}}
+/*/DEER-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,waveMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
 /*SURV-JS*/
 /* ---------- big-wave survival: 6 ft, then 12, 20, 30, 40 and 60. Ride a wave to the beach to move up; one wipeout ends the run ---------- */
