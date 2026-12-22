@@ -654,6 +654,21 @@ body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #s
 #summary li.tot{border-top:1px solid var(--line);padding:4px 0;color:#ffd166;position:sticky;bottom:0;background:#08303d}
 .bootErr{max-width:min(460px,calc(100vw - 48px));text-align:center;display:grid;gap:14px;justify-items:center}.bootErr small{line-height:1.5}
 /*/PERF-CSS*/
+/*PERF2-CSS*/
+body.pad :focus{outline:4px solid #ffc04d;outline-offset:3px}
+#touchPad{position:fixed;inset:0;z-index:20;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}#touchPad[hidden]{display:none}
+#touchPad button{pointer-events:auto;touch-action:none;position:absolute;display:grid;place-content:center;justify-items:center;width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(4,32,43,.5);color:#fff;font:900 13px var(--body);padding:0;-webkit-tap-highlight-color:transparent}
+#touchPad button.on{background:rgba(255,192,77,.85);color:#3a2500;border-color:#fff}
+#touchPad .tpL button{width:84px;height:84px;font-size:26px;line-height:1;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:calc(18px + env(safe-area-inset-left,0px))}#touchPad .tpL button+button{left:calc(114px + env(safe-area-inset-left,0px))}#touchPad .tpL small{font-size:11px;margin-top:4px}
+#touchPad .tpR button{right:calc(108px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#touchPad .tpR .big{width:90px;height:90px;font-size:17px;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#touchPad .tpR .s2{right:calc(100px + env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px))}#touchPad .tpR .s3{right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+#touchPad .tpP{width:42px;height:42px;top:calc(12px + env(safe-area-inset-top,0px));right:calc(118px + env(safe-area-inset-right,0px));font-size:14px}
+body.touch #mapWrap{bottom:auto;top:calc(70px + env(safe-area-inset-top,0px));padding:4px}body.touch #mapWrap .lbl{display:none}body.touch #minimap{width:150px;height:85px}
+body.touch #speedWrap{right:auto;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:128px;padding:6px 10px 8px;gap:3px}body.touch #speedWrap .gauge{display:none}body.touch #speedWrap .bt kbd{display:none}
+body.touch #hint{bottom:auto;top:calc(74px + env(safe-area-inset-top,0px));left:50%;font-size:13px;max-width:min(330px,44vw)}body.touch.riding #hint{display:none}body.touch #beatBig{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}body.touch #coach{font-size:14px;bottom:calc(120px + env(safe-area-inset-bottom,0px));max-width:min(420px,calc(100vw - 32px))}body.touch #clipTip,body.touch #chatTip{display:none}
+@media (max-width:760px){body.touch #levelTag{display:none}body.touch #speedWrap{bottom:calc(210px + env(safe-area-inset-bottom,0px))}body.touch #hint{max-width:calc(100vw - 48px);top:calc(120px + env(safe-area-inset-top,0px))}body.touch #coach{bottom:calc(280px + env(safe-area-inset-bottom,0px))}body.touch #landGrade{bottom:calc(290px + env(safe-area-inset-bottom,0px))}#touchPad .tpL button{width:76px;height:76px;left:calc(12px + env(safe-area-inset-left,0px))}#touchPad .tpL button+button{left:calc(94px + env(safe-area-inset-left,0px))}}
+/*/PERF2-CSS*/
 /*DAN-CSS*/
 #todBtn{position:absolute;left:calc(100% + 8px);top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--foam);font:800 14px var(--body);cursor:pointer;min-height:40px}
 #todBtn:hover,#storyHud #stClock:hover{background:rgba(20,70,88,.9)}#todBtn kbd,#todPop kbd,#stClock kbd{padding:0 6px;border-radius:5px;background:var(--foam);color:var(--ink);font:900 11px/17px var(--body)}
@@ -875,13 +890,14 @@ body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #s
         <p><span class="kbd">S</span> Stall to slow down and let the barrel catch up</p>
         <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> on the gold part of the beat bar to pump. Rhythm beats mashing</p>
         <p>Drop low, then carve hard back up for a power turn. Stay near the curl: the shoulder is slow</p>
-        <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback</p>
+        <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback (hold it, then <span class="kbd">Q</span> to bounce off the foam)</p>
+        <p><span class="kbd">S</span> + <span class="kbd">Q</span> Layback snap · keep carving up on a crumbling lip for a floater</p>
         <p>Hold <span class="kbd">Space</span> to tuck into the barrel. Deeper scores more · <span class="kbd">B</span> first person in the tube</p></div>
       <div class="ctl"><h3>3 · In the air</h3>
         <p>Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave. Airs only show up on some open sections (gold on the map), never near the barrel.</p>
         <p><span class="kbd">A</span> <span class="kbd">D</span> Spin</p>
         <p><span class="kbd">W</span> <span class="kbd">S</span> Flip</p>
-        <p><span class="kbd">Space</span> Grab the rail · <span class="kbd">Q</span> Superman</p>
+        <p><span class="kbd">Space</span> Grab · <span class="kbd">G</span> Stalefish (both = double grab) · <span class="kbd">Q</span> Superman</p>
         <p>Let go before you land to square up. <b>Perfect</b> ×1.5 · <b>Clean</b> ×1 · <b>Sketchy</b> ×0.5 and you lose speed</p></div>
       <div class="ctl"><h3>With friends</h3>
         <p><b>Play with friends</b> on the home screen: make a room and share the 4-letter code</p>
@@ -2173,7 +2189,7 @@ function trick(name,points,shells,detail,silent){const n=name.toLowerCase();
   if(n.includes('snap'))flashTrick('snap');else if(n.includes('cutback'))flashTrick('cutback');else if(n.includes('barrel'))flashTrick('barrel');
   else if(G.air||n.includes('air')||n.includes('rotor')||n.includes('flip')||/\d{3}/.test(n)||n.includes('superman')){flashTrick('air');if(/\d{3}/.test(n))flashTrick('360');if(n.includes('flip'))flashTrick('flip');if(n.includes('rotor')||n.includes('reverse'))flashTrick('spin');if(n.includes('grab'))flashTrick('grab');if(n.includes('superman'))flashTrick('super')}
 G.score+=points;G.tricks.push([name,points]);metaTrick(name);$('rideScore').textContent=G.score.toLocaleString();
-  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end'))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
+  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end')||/floater|rebound|takeoff|rotation/.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
 const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
@@ -2785,7 +2801,7 @@ function updateHud(){
       if(rel<26)hint(!facing?'Turn to face the beach with <kbd>A</kbd> <kbd>D</kbd>!':'Wave behind you! Hold <kbd>W</kbd> and paddle hard. '+(SP.dir?'':'Angle with <kbd>A</kbd> <kbd>D</kbd> to pick left or right.'));
       else hint(`Wave ${W.setI} of ${W.setN}${W.hs>1.06?' (a big one!)':''} coming, ${Math.round(rel)} m out. ${W.queue.length?'Paddle to its peak, or let it go and wait for the next. ':'Last of the set. '}Hold <kbd>C</kbd> to look back.`)}
     else hint(G.caughtInside?'Caught inside. Heading back out…':'Missed that one. Paddle back to the takeoff zone.');
-  }else if(G.air)hint('<kbd>Shift</kbd> 360 · Spin <kbd>A</kbd> <kbd>D</kbd> · Flip <kbd>W</kbd> <kbd>S</kbd> · Grab <kbd>Space</kbd> · Superman <kbd>Q</kbd>');
+  }else if(G.air)hint('<kbd>Shift</kbd> 360 · Spin <kbd>A</kbd> <kbd>D</kbd> · Flip <kbd>W</kbd> <kbd>S</kbd> · Grab <kbd>Space</kbd> <kbd>G</kbd> · Superman <kbd>Q</kbd>');
   else{const p=waveAt(wx(G.x)),d=p.d;
     if(G.inCurl)hint('In the barrel! Hold <kbd>Space</kbd> to tuck · <kbd>S</kbd> stall deeper for more points · <kbd>B</kbd> first person');
     else if(d<4)hint('The curl is right behind you. Pump <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd>!');
@@ -7412,7 +7428,7 @@ const _pfCam=updateCamera;updateCamera=function(dt){const fp=G.fp;if(save.tubePo
 /* ---------- four landing grades ---------- */
 const GRADES=[{n:'Wipeout',m:0},{n:'Sketchy',m:.5},{n:'Clean',m:1},{n:'Perfect',m:1.5}];
 function landErr(a){const y=Math.abs(wrapAng(a.spin));return{yaw:Math.min(y,Math.abs(y-Math.PI)),flip:Math.abs(wrapAng(a.flip))}}
-function landGrade(a){const e=landErr(a);let g=e.yaw<.21&&e.flip<.26?3:e.yaw<.55&&e.flip<.6?2:e.yaw<1&&e.flip<1.1?1:0;if((keys[' ']||keys['q'])&&g>1)g--;if(g===3&&!(Math.abs(a.spin)>2||Math.abs(a.flip)>4||a.grabT>.25||a.supT>.3))g=2;return g}// still holding a grab as you touch down costs a grade; a plain hop with no trick tops out at Clean
+function landGrade(a){const e=landErr(a);let g=e.yaw<.21&&e.flip<.26?3:e.yaw<.55&&e.flip<.6?2:e.yaw<1&&e.flip<1.1?1:0;if((keys[' ']||keys['q']||keys['g'])&&g>1)g--;if(g===3&&!(Math.abs(a.spin)>2||Math.abs(a.flip)>4||a.grabT>.25||a.supT>.3||a.stT>.25))g=2;return g}// still holding a grab as you touch down costs a grade; a plain hop with no trick tops out at Clean
 function airName(a,half,flips){let name;if(flips&&half)name=half%2?'Rodeo flip':'Flip rotor';else if(flips)name=a.flip>0?'Front flip':'Backflip';else name=half===0?'Air':half===1?'Air reverse':half===2?'360':(half*180)+'';
   if(a.supT>.3)name='Superman '+name.toLowerCase();else if(a.grabT>.25)name='Grab '+name.toLowerCase();if(flips>1)name='Double '+name.toLowerCase();return name}
 updateAir=function(dt,st){
@@ -7422,15 +7438,15 @@ updateAir=function(dt,st){
   if(keys['a'])a.spin+=spin*dt;if(keys['d'])a.spin-=spin*dt;if(keys['w'])a.flip+=flip*dt;if(keys['s'])a.flip-=flip*dt;
   // let go on the way down and you square up for the landing: gently, so when you let go decides the grade (beginners get more help)
   if(a.vy<0){const k=Math.min(1,(TUT.on||(M.stats.airs||0)<3?5:1.6)*dt);if(!keys['a']&&!keys['d']&&!(a.auto>0))a.spin+=(Math.round(a.spin/Math.PI)*Math.PI-a.spin)*k;if(!keys['w']&&!keys['s'])a.flip+=(Math.round(a.flip/TAU)*TAU-a.flip)*k}
-  if(keys[' '])a.grabT+=dt;if(keys['q'])a.supT+=dt;
+  if(keys[' '])a.grabT+=dt;if(keys['q'])a.supT+=dt;if(keys['g'])a.stT=(a.stT||0)+dt;
   if(!(a.vy<0&&a.y<=facePos(wx(G.x),1).y))return;
   const g=landGrade(a),GR=GRADES[g],e=landErr(a),half=Math.round(Math.abs(a.spin)/Math.PI),flips=Math.round(Math.abs(a.flip)/TAU);PF.grade={g,t:G.time};(G.grades=G.grades||[]).push(g);
   if(!g){G.air=null;G.s=.85;const off=Math.round(Math.max(e.yaw,e.flip)*180/Math.PI);wipeout(e.flip>e.yaw?'Landed '+off+'° short of level. Let go of W and S earlier to get the board under you.':'Landed '+off+'° sideways. Let go of the spin before you come down.');return}
-  const raw=300+half*250+flips*900+Math.min(a.grabT,1.5)*300+Math.min(a.supT,1.5)*450+a.t*100,pts=Math.round(raw*GR.m),sh=Math.max(1,Math.round((4+half+flips*4+(a.grabT>.25?1:0)+(a.supT>.3?2:0))*(g===1?.5:1)))+(g===3?2:0),name=airName(a,half,flips);
+  const name=airName(a,half,flips),raw=300+half*250+flips*900+Math.min(a.grabT,1.5)*300+Math.min(a.supT,1.5)*450+Math.min(a.stT||0,1.5)*340+a.t*100+(a.bonus||0),pts=Math.round(raw*GR.m),sh=Math.max(1,Math.round((4+half+flips*4+(a.grabT>.25?1:0)+(a.supT>.3?2:0)+(a.bonus?2:0))*(g===1?.5:1)))+(g===3?2:0);
   G.air=null;G.s=.88;G.theta=g===1?-.45:-.6;G.om=0;
   if(g===1){G.V=Math.max(5,G.V*.6);G.flow=0;kick(12);BD.sv+=(Math.random()<.5?-1:1)*7;BD.tv+=2.5;shake(.18)}
   else{const top=Math.min(maxSpeed(),Math.abs(a.vy)*.55);G.V=g===3?Math.min(flowCap(),Math.max(G.V*1.02,top)+1.2):Math.max(G.V*.93,top);G.flow=clamp((G.flow||0)+(g===3?.35:.08),0,1);kick(4+Math.abs(a.vy)*.5);BD.tv+=1.2}
-  metaAir(half,flips);trick(name,pts,sh,GR.n+' landing ×'+GR.m+' · '+a.t.toFixed(1)+'s'+(half?' · '+half*180+'° spin':'')+(flips?' · '+flips+' flip'+(flips>1?'s':''):''));
+  if(half%2&&g>1)reverseStart(a.spin);metaAir(half,flips);trick(name,pts,sh,GR.n+' landing ×'+GR.m+' · '+a.t.toFixed(1)+'s'+(half?' · '+half*180+'° spin':'')+(flips?' · '+flips+' flip'+(flips>1?'s':''):''));
   {const c=$('popups').lastChild;if(c&&c.classList.contains('tcard'))c.classList.add('g'+g)}
   landSplash(g===1?.7:1);sfx('land');if(g===3)sfx('shell');for(let i=0;i<5;i++)lensDrop(.8)};
 const landEl=retEl('div','hud');landEl.id='landGrade';landEl.hidden=true;$('gameHud').appendChild(landEl);
@@ -7480,6 +7496,106 @@ const _pfHud=updateHud;updateHud=function(){_pfHud();const ride=G.phase==='ride'
 {const d=retEl('span','depth');d.innerHTML='<i id="depthBar"></i>';document.querySelector('#barrelBadge .bTxt').appendChild(d)}
 window.__perf={PF,coach:()=>{RT.coachStep=1},trickT:(...a)=>trick(...a),close:()=>closeoutCrash(),render:()=>renderFrame(performance.now()),pumpQuality,pumpStroke,landGrade,retryWave,canRetry,scoreLines,tubeDepth,flowCap,TUT,RET};
 /*/PERF-JS*/
+/*PERF2-JS*/
+/* ================= Performance Update 2: more tricks, controllers, touch controls ================= */
+// ---- names and bonuses for airs. Space = grab, G = stalefish, both together = double grab, Q = superman
+airName=function(a,half,flips){const gr=a.grabT>.25,sf=(a.stT||0)>.25,dbl=gr&&sf,alley=half===2&&!flips&&a.spin*G.dir<0,kf=flips===1&&half>=1&&(gr||sf);
+  a.bonus=(dbl?350:0)+(alley?300:0)+(kf?500:0);if(kf)return dbl?'Double grab kerrupt flip':'Kerrupt flip';
+  let n;if(flips&&half)n=half%2?'Rodeo flip':'Flip rotor';else if(flips)n=a.flip>0?'Front flip':'Backflip';else n=alley?'Alley-oop':half===0?(gr||sf||a.supT>.3?'Air':'Straight air'):half===1?'Air reverse':half===2?'360':(half*180)+'';
+  if(a.supT>.3)n='Superman '+n.toLowerCase();else if(dbl)n='Double grab '+n.toLowerCase();else if(sf)n='Stalefish '+n.toLowerCase();else if(gr)n='Grab '+n.toLowerCase();return flips>1?'Double '+n.toLowerCase():n};
+// ---- landed backwards? Keep holding the spin and slide the board the rest of the way round
+function reverseStart(spin){G.rev={y:Math.PI*Math.sign(spin),dir:Math.sign(spin),k:spin>0?'a':'d',t:0,live:!!keys[spin>0?'a':'d']}}
+function reverseTick(dt){const R=G.rev;if(!R)return;if(G.wipeT||G.air||G.phase!=='ride'){G.rev=null;return}R.t+=dt;if(R.t<.35&&keys[R.k])R.live=true;if(R.live&&!keys[R.k])R.live=false;
+  if(R.live){R.y+=R.dir*5.2*dt;const r=faceFrame();fan(r,-.4,.5,.6,.7,Math.round(dt*220),6,1.2,.35*CAMS,.85,.7,.4);if(Math.abs(R.y)>=TAU){G.rev=null;trick('Manual rotation',350,3,'Landed backwards and slid it all the way round')}}
+  else{R.y-=Math.sign(R.y)*4*dt;if(Math.abs(R.y)<.1)G.rev=null}}
+// ---- floater: climb onto a crumbling lip and ride along the top of it
+function floaterStart(){const p=waveAt(wx(G.x));if(G.s<.93||G.theta<.15||G.V<7.5||G.airNow||G.snapT>0||G.cutT>0||G.time<(G.floatCD||0)||p.d>16||p.d<-4||p.c<.08||p.c>.8)return;G.floatT=.0001;pfSay('Floater!');sfx('splash');kick(-6)}
+function floaterTick(dt){const up=G.dir>0?'a':'d',d=waveAt(wx(G.x)).d;G.floatT+=dt;G.s=.985;G.theta=.03;G.om=0;G.V=Math.max(6.5,G.V-1.3*dt);const r=faceFrame();fan(r,-.7,.2,.3,.8,Math.round(dt*160),5,1.6,.4*CAMS,.85,.8,.6);
+  if(keys[up]&&G.floatT<1.9&&d>-5&&d<22&&!W.cx)return;const t=G.floatT;G.floatT=0;G.floatCD=G.time+1.6;G.theta=-.75;G.V=Math.min(flowCap(),G.V+1.4);kick(9);landSplash(.45);if(t>.35)trick(t>1.1?'Long floater':'Floater',Math.round(260+t*380),3+(t>1.1?2:0),t.toFixed(1)+'s along the top of the lip')}
+// ---- layback snap (hold S and press Q), roundhouse rebound (hold E in a cutback to come all the way back, then Q off the foam), late drops
+const _p2Trick=trick;trick=function(name,points,shells,detail,silent){if(PF.lay&&/snap/i.test(name)){name='Layback snap';points=Math.round(points*1.25)+150;shells+=2;detail='Laid right back into the wave'}_p2Trick(name,points,shells,detail,silent)};
+function reboundReady(){return !!G.cutAt&&G.time-G.cutAt>.45&&G.time-G.cutAt<3&&!G.rebounded&&!G.air&&waveAt(wx(G.x)).d<8}
+const _p2Snap=doSnap;doSnap=function(){if(reboundReady()){G.rebounded=1;G.cutT=0;G.theta=-.35;G.om=-1.5;G.s=clamp(G.s,.5,.9);G.V=Math.min(flowCap(),G.V+2);G.flow=clamp((G.flow||0)+.25,0,1);G.snapCD=Math.max(G.snapCD,.8);kick(12);BD.wv+=5;shake(.2);const r=faceFrame();fan(r,-.2,.7,.6,1.3,190,10*Math.sqrt(CAMS),2,.55*CAMS,.95,1.2,.8);sfx('splash');trick('Roundhouse rebound',Math.round(600+G.V*12),5,'Full roundhouse, banked off the whitewater');return}
+  if(keys['s']&&!(G.snapCD>0)&&!(G.snapT>0)){PF.lay=1;const was=G.snapT;try{_p2Snap()}finally{PF.lay=0}if(G.snapT>0&&!(was>0))G.layT=.95;return}_p2Snap()};
+const _p2Cut=doCutback;doCutback=function(){const was=G.cutT>0;_p2Cut();if(!was&&G.cutT>0){G.cutAt=G.time;G.cutHold=0;G.rebounded=0;G.rbTip=0}};
+const _p2SR=startRide;startRide=function(){const rel=G.pz-W.crestZ,late=!TOW.on&&rel<2.6*WSF&&W.crestZ>-36;_p2SR();G.floatT=0;G.floatCD=0;G.layT=0;G.rev=null;G.cutAt=0;
+  if(late){G.theta=-1.15;G.V=12;G.s=.95;trick('Under-the-lip takeoff',400,4,'Late drop with the lip right over you');shake(.15)}};
+const _p2UR=updateRide;updateRide=function(dt){const live=!G.wipeT&&!G.endT;
+  if(live&&G.cutT>0&&G.cutT<.5&&keys['e']&&(G.cutHold||0)<1.5&&waveAt(wx(G.x)).d>3.5){G.cutHold=(G.cutHold||0)+dt;G.cutT+=dt}// hold E: keep driving back toward the foam
+  _p2UR(dt);if(G.wipeT||G.endT){G.floatT=0;G.layT=0;G.rev=null;return}if(G.layT>0)G.layT-=dt;reverseTick(dt);
+  if(!G.air){if(G.floatT>0)floaterTick(dt);else floaterStart()}else G.floatT=0;
+  if(!G.rbTip&&reboundReady()&&!(G.cutT>.3)){G.rbTip=1;popup('Hit the foam! Press '+keyName('q'),null,false)}};
+const _p2Place=placeSurfer;placeSurfer=function(){_p2Place();if(G.rev&&G.mode==='play'&&G.phase==='ride'&&!RP.on)surfer.root.rotateY(G.rev.y);if(G.floatT>0&&G.mode==='play'){const p=waveAt(wx(G.x));surfer.root.position.y+=smooth(0,.25,G.floatT)*(.15+p.H*.11)}};// up on the thick of the lip
+const _p2Pose=poseSurfer;poseSurfer=function(S,mode,t,o){_p2Pose(S,mode,t,o);if(S!==surfer||G.mode!=='play'||G.phase!=='ride'||G.wipeT)return;const {hips,spine,arms,neck}=S;
+  if(G.air&&keys['g']){const both=keys[' '];hips.position.y=.6;spine.rotation.set(.8,-.35,.25);neck.rotation.x=-.6;for(const [i,l] of S.legs.entries()){l.hp.rotation.x=-1;l.kn.rotation.x=1.8;l.hp.rotation.z=(i?-1:1)*.4}
+    arms[0].sh.rotation.set(.75,0,-.35);arms[0].el.rotation.x=-.15;if(both){arms[1].sh.rotation.set(-.9,0,.1);arms[1].el.rotation.x=-.2}else{arms[1].sh.rotation.set(-.4,0,1.9);arms[1].el.rotation.x=-.3}}// stalefish: back hand reaches behind the knees to the heel rail
+  else if(G.layT>0){const u=Math.sin(Math.PI*clamp(1-G.layT/.95,0,1));hips.position.y=lerp(hips.position.y,.5,u);hips.position.z-=.22*u;spine.rotation.x=lerp(spine.rotation.x,-.75,u);neck.rotation.x=lerp(neck.rotation.x,.35,u);arms[0].sh.rotation.set(lerp(arms[0].sh.rotation.x,.9,u),0,lerp(arms[0].sh.rotation.z,-1.1,u));arms[1].sh.rotation.z=lerp(arms[1].sh.rotation.z,1.7,u)}
+  else if(G.floatT>0){for(const [i,a] of arms.entries()){a.sh.rotation.z=(i?1:-1)*1.65;a.sh.rotation.x=Math.sin(t*9+i*2)*.18;a.el.rotation.x=-.2}}};
+{const L=$('trickList'),add=(before,rows)=>{const at=L.querySelector(before);for(const [n,k] of rows){const d=retEl('div','tl');d.dataset.t='p2';d.innerHTML='<span>'+n+'</span><span>'+k+'</span>';at.parentNode.insertBefore(d,at)}};
+ const airs=[...L.querySelectorAll('.tlSec')][1];airs.id='tlAirs';add('#tlAirs',[['Layback snap','<kbd>S</kbd> + <kbd>Q</kbd>'],['Floater','hold up on a crumbling lip'],['Roundhouse rebound','hold <kbd>E</kbd>, then <kbd>Q</kbd> on the foam'],['Late drop','catch it right under the lip']]);
+ const end=retEl('span');end.id='tlEnd';L.appendChild(end);add('#tlEnd',[['Stalefish','<kbd>G</kbd>'],['Double grab','<kbd>Space</kbd> + <kbd>G</kbd>'],['Alley-oop','360 back toward the curl'],['Kerrupt flip','flip + spin + grab'],['Manual rotation','land backwards, keep holding']])}
+
+/* ---------- one way in for controllers and touch: they press the same keys the keyboard does ---------- */
+const VK={n:{}};
+function vkDown(k){VK.n[k]=(VK.n[k]||0)+1;if(VK.n[k]===1)window.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}))}
+function vkUp(k){if(!VK.n[k])return;VK.n[k]--;if(!VK.n[k])window.dispatchEvent(new KeyboardEvent('keyup',{key:k,bubbles:true}))}
+window.addEventListener('blur',()=>{VK.n={};PAD.held={}});
+const PADK={A:'◀',D:'▶',W:'RT',S:'LT',Space:'Ⓐ',Q:'Ⓧ',E:'Ⓑ',Shift:'Ⓨ',G:'RB',B:'LB',C:'View',Esc:'Menu',V:'R3',R:'Ⓧ'};
+const PAD={on:false,held:{},nav:0};
+function keyName(k){const K=k===' '?'Space':k.toUpperCase();return PAD.on?PADK[K]||K:TCH.on?TCH.name(k)||K:K}
+const swapKeys=h=>PAD.on||TCH.on?h.replace(/<kbd>([^<]+)<\/kbd>/g,(m,k)=>'<kbd>'+keyName(k==='Space'?' ':k.toLowerCase())+'</kbd>'):h;
+const _p2Hint=hint;hint=function(h){_p2Hint(swapKeys(h))};const _p2Coach=retCoach;retCoach=function(h,c){_p2Coach(h?swapKeys(h):h,c)};
+function rumble(s,w,ms){if(!PAD.on||!PAD.gp)return;const v=PAD.gp.vibrationActuator;if(v&&v.playEffect)try{const p=v.playEffect('dual-rumble',{duration:ms,strongMagnitude:clamp(s,0,1),weakMagnitude:clamp(w,0,1)});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+const _p2Shake=shake;shake=function(a){_p2Shake(a);const n=performance.now();if(PAD.on&&a>.02&&n-(PAD.rt||0)>(a>.1?60:140)){PAD.rt=n;rumble(a*1.8,a*1.2,a>.1?220:150)}};
+// menus: the stick or d-pad moves between buttons, A presses, B goes back
+function menuBtns(){const open=['poolEnd','stGarage','stIntro','heatCard','pause','summary','controls','career','room','account','spots','locker'].map($).find(e=>e&&!e.hidden&&e.getClientRects().length);const root=open||(G.mode==='menu'?document.body:null);if(!root)return[];
+  return[...root.querySelectorAll('button,input[type=checkbox],a[href]')].filter(b=>{if(b.disabled||b.closest('#touchPad')||!b.getClientRects().length)return false;const r=b.getBoundingClientRect();return r.width>4&&getComputedStyle(b).visibility!=='hidden'})}
+function menuMove(dx,dy){const L=menuBtns();if(!L.length)return;const cur=L.includes(document.activeElement)?document.activeElement:null;if(!cur){(L.find(b=>b.classList.contains('gold'))||L[0]).focus();return}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;for(const b of L){if(b===cur)continue;const r=b.getBoundingClientRect(),x=r.left+r.width/2-ax,y=r.top+r.height/2-ay,f=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(f<=4)continue;const sc=f+s*2.2;if(sc<bs){bs=sc;best=b}}
+  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'})}}
+const inMenu=()=>G.mode==='menu'||G.paused||!$('summary').hidden||(!!$('heatCard')&&!$('heatCard').hidden);
+function padHold(id,k,on){const was=PAD.held[id];if(on&&!was){PAD.held[id]=k;vkDown(k)}else if(!on&&was){delete PAD.held[id];vkUp(was)}}
+function padPoll(){let gp=null;try{gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g&&g.connected&&g.buttons.length>=8)}catch(e){}
+  if(!gp){if(PAD.gp){for(const id in PAD.held)padHold(id,0,false);PAD.gp=null;padShow(false)}return}
+  PAD.gp=gp;const b=i=>!!gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.35),ax=gp.axes[0]||0,ay=gp.axes[1]||0,L=ax<-.45||b(14),R=ax>.45||b(15),U=ay<-.6||b(12),D=ay>.6||b(13);
+  if(!PAD.on&&(L||R||U||D||gp.buttons.some(x=>x.pressed)))padShow(true);if(!PAD.on)return;
+  const P=PAD.prev||{},hit=(n,v)=>{const r=v&&!P[n];P[n]=v;return r};PAD.prev=P;
+  if(hit('start',b(9))){if($('summary').hidden&&G.mode!=='menu')window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));else if(G.mode==='menu'&&!$('home').hidden)startGame()}
+  const aHit=hit('a',b(0)),bHit=hit('b',b(1)),xHit=hit('x',b(2));
+  if(inMenu()){for(const id in PAD.held)padHold(id,0,false);const n=performance.now(),dx=R?1:L?-1:0,dy=dx?0:D?1:U?-1:0;if(!dx&&!dy)PAD.nav=0;else if(n>PAD.nav){PAD.nav=n+(PAD.nav?170:340);menuMove(dx,dy)}
+    if(aHit){const f=document.activeElement;if(menuBtns().includes(f))f.click();else menuMove(0,1);PAD.lock=true}
+    else if(xHit&&!$('summary').hidden&&canRetry())retryWave();
+    else if(bHit){if(!$('summary').hidden)$('sumHome').click();else if(G.paused&&!$('pause').hidden)setPaused(false);else if(!$('controls').hidden)$('ctlBack').click();else if(G.mode==='menu'&&$('home').hidden)go('home');PAD.lock=true}
+    PAD.lock=PAD.lock||b(0)||b(1)||b(2);return}
+  if(PAD.lock){if(b(0)||b(1)||b(2))return;PAD.lock=false}// the press that closed a menu doesn't also do a trick
+  padHold('l','a',L);padHold('r','d',R);padHold('u','w',(U||b(7)));padHold('d','s',(D||b(6)));padHold('A',' ',b(0));padHold('B','e',b(1));padHold('X','q',b(2));padHold('Y',G.mode==='story'?'v':'shift',b(3));padHold('RB','g',b(5));padHold('LB','b',b(4));padHold('bk','c',b(8));padHold('R3','v',b(11))}
+function padShow(on){PAD.on=on;document.body.classList.toggle('pad',on);if(on){TCH.set(false);const L=menuBtns();if(inMenu()&&L.length&&!L.includes(document.activeElement))menuMove(0,1);retBanner('🎮','Controller connected','Stick to carve · RT paddle · A tuck or grab · X snap · B cutback')}}
+window.addEventListener('keydown',e=>{if(e.isTrusted&&PAD.on){PAD.on=false;document.body.classList.remove('pad')}});
+(function padLoop(){requestAnimationFrame(padLoop);try{padPoll()}catch(e){}})();
+
+/* ---------- touch: two thumbs. Left thumb carves (and pumps), right thumb does the tricks; the labels change with what you're doing ---------- */
+const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
+ sets:{paddle:[['w','Paddle',1],['e','Duck'],['c','Look']],ride:[[' ','Tuck',1],['q','Snap'],['e','Cutback'],['s','Stall']],air:[[' ','Grab',1],['g','Stalefish'],['w','Flip'],['shift','360']],walk:[['w','Walk',1],['e','Van']],story:[['w','Go',1],['s','Brake'],['e','Use'],['v','View']]},
+ set(on){if(TCH.on===on)return;TCH.on=on;document.body.classList.toggle('touch',on);if(!on)TCH.drop();TCH.ctx=''},
+ drop(){for(const id in TCH.ptr){vkUp(TCH.ptr[id].k);TCH.ptr[id].b.classList.remove('on')}TCH.ptr={}},
+ tick(){const el=$('touchPad'),show=TCH.on&&!inMenu()&&!RP.on;if(el.hidden===show){el.hidden=!show;if(!show)TCH.drop()}if(!show)return;
+  const c=G.mode==='story'?'story':G.phase==='ride'?(G.air?'air':'ride'):G.walk?'walk':'paddle',key=c+(c==='ride'?G.dir:'');document.body.classList.toggle('riding',G.mode==='play'&&G.phase==='ride');if(key===TCH.ctx)return;TCH.ctx=key;
+  for(const id in TCH.ptr)if(TCH.ptr[id].b.closest('.tpR')){vkUp(TCH.ptr[id].k);delete TCH.ptr[id]}
+  const R=el.querySelector('.tpR');R.innerHTML='';TCH.lab={a:'◀',d:'▶'};const up=c==='ride'?(G.dir>0?'a':'d'):'';
+  for(const b of el.querySelectorAll('.tpL button')){const k=b.dataset.k;b.innerHTML=(k==='a'?'◀':'▶')+(up?'<small>'+(k===up?'up':'down')+'</small>':'')}
+  TCH.sets[c].forEach(([k,n,big],i)=>{const b=retEl('button',big?'big':'s'+i,n);b.type='button';b.dataset.k=k;TCH.lab[k]=n;R.appendChild(b)})}};
+{const t=retEl('div');t.id='touchPad';t.hidden=true;t.innerHTML='<div class="tpL"><button type="button" data-k="a" aria-label="Left">◀</button><button type="button" data-k="d" aria-label="Right">▶</button></div><div class="tpR"></div><button type="button" class="tpP" aria-label="Pause">II</button>';document.body.appendChild(t);
+ t.addEventListener('contextmenu',e=>e.preventDefault());
+ t.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();initAudio();if(b.classList.contains('tpP')){setPaused(true);return}if(TCH.ptr[e.pointerId])return;TCH.ptr[e.pointerId]={k:b.dataset.k,b};b.classList.add('on');vkDown(b.dataset.k)});
+ // sliding the left thumb from one arrow to the other pumps too
+ t.addEventListener('pointermove',e=>{const P=TCH.ptr[e.pointerId];if(!P||!P.b.closest('.tpL'))return;const h=document.elementFromPoint(e.clientX,e.clientY),b=h&&h.closest&&h.closest('.tpL button');if(!b||b===P.b)return;P.b.classList.remove('on');vkUp(P.k);P.b=b;P.k=b.dataset.k;b.classList.add('on');vkDown(P.k)});
+ const up=e=>{const P=TCH.ptr[e.pointerId];if(!P)return;delete TCH.ptr[e.pointerId];P.b.classList.remove('on');vkUp(P.k)};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
+window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TCH.set(true);else if(e.pointerType==='mouse')TCH.set(false)},true);
+if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)TCH.set(true);
+const _p2Tick=tick;tick=function(dt){_p2Tick(dt);TCH.tick()};
+{const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y 360 · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
+Object.assign(window.__perf,{phys:dt=>{G.dt=dt;G.time+=dt;updateWaveTime(dt);updateRide(dt)},VK,PAD,TCH,padPoll,doSnap:()=>doSnap(),doCutback:()=>doCutback(),reboundReady,airName});
+/*/PERF2-JS*/
 /*LUSH-JS*/
 /* ================= Lush island: a tropical makeover for Driftwood Island =================
    Steep fluted emerald ridges with mist on the tops, jungle canopy over the hills, palm-lined roads with flowers,
