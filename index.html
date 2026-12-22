@@ -820,6 +820,10 @@ body:has(#home[hidden]) .qBall{display:none}
 @media (min-width:861px){body:has(#metaCard.show) .qBall{visibility:hidden}}@media (max-height:560px){#home:has(#metaCard.show){z-index:31}}
 @media (prefers-reduced-motion:reduce){#homeCol .hc *,.hc.career.near .bar i{animation:none!important}}
 /*/CARDS-CSS*/
+/*WX-CSS*/
+.todCtl .wxRow{border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.wxFoot{display:grid;gap:6px;font-size:12.5px;font-weight:700}.wxFoot label{display:flex;gap:6px;align-items:center;cursor:pointer}.wxFoot label[hidden]{display:none}
+/*/WX-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -5017,7 +5021,7 @@ function stUpdateWaves(t,camx,camz){const M=56,R=7,CY=44;
   for(const W2 of ST.waves){const TH=W2.th,base=islCoastR(TH)+W2.off,cx=Math.cos(TH)*base,cz=Math.sin(TH)*base;if(Math.hypot(cx-camx,cz-camz)>(W2.off?1600:900)){W2.mesh.visible=false;continue}
     const lt=((t-W2.w*9.5)%CY+CY)%CY,o0=190,v=6.2,o=o0-lt*v;if(o<-4){W2.mesh.visible=false;W2.peak=TH+(W2.off?rnd(-.1,.1):rnd(-.25,.25))*W2.span;continue}W2.mesh.visible=true;
     const P=W2.mesh.geometry.attributes.position,F=W2.mesh.geometry.attributes.aF,brk=W2.brk*(.85+.15*Math.sin(W2.w*1.7)),since=(brk-o)/v;// seconds since the peak broke
-    const H=W2.H0*(.8+.08*W2.w)*smooth(o0,brk+50,o),cr=base;
+    const H=W2.H0*(1+.7*(ENV.storm||0))*(.8+.08*W2.w)*smooth(o0,brk+50,o),cr=base;
     for(let i=0;i<M;i++){const th=TH+(i/(M-1)-.5)*2*W2.span,al=(th-W2.peak)*cr,dirAl=W2.dir===0?Math.abs(al):al*W2.dir;
       let broke=0;if(since>0){const front=since*7.5;broke=dirAl>=0?smooth(front,front-6,dirAl):smooth(front*.35,front*.35-6,-dirAl)}
       const age=Math.max(0,since-(Math.max(0,dirAl)/7.5)),hh=lerp(H,H*.42*Math.exp(-age*.08),broke)*smooth(-4,22,o),wd=8+H*4+broke*10;
@@ -5370,23 +5374,23 @@ function envSky(){const U=skyMat.uniforms;if(!U.uCl)return;const n=ENV.night,rn=
   U.uGlow.value.setRGB(1,.9,.7).lerp(new THREE.Color(.14,.16,.22),n).multiplyScalar(1-ENV.cl*.6);U.uDisc.value.setRGB(1,.95,.85).lerp(new THREE.Color(.55,.6,.7),n).multiplyScalar(1-ENV.cl*.85);U.uStar.value=n*(1-ENV.cl*.85)*(1-rn)}
 /* ---------- weather: a front comes through every few hours ---------- */
 function envWeather(dtH){ENV.wxT-=dtH;if(ENV.wxT<=0){const r=Math.random(),w=ENV.wx;ENV.wx=w==='sun'?(r<.35?'cloud':'sun'):w==='cloud'?(r<.35?'rain':r<.75?'sun':'cloud'):(r<.55?'cloud':'rain');ENV.wxT=rnd(1.5,4)}}
-function envSmooth(dt){const T=ENV_WX[ENV.wx]||ENV_WX.sun,k=1-Math.exp(-dt/14);ENV.cl=lerp(ENV.cl,T.cl,k);ENV.rain=lerp(ENV.rain,T.rain,k*(T.rain>ENV.rain?.8:1.4));if(ENV.rain<.01)ENV.rain=0}
+function envSmooth(dt){const T=ENV_WX[ENV.wx]||ENV_WX.sun,k=1-Math.exp(-dt/14);ENV.cl=lerp(ENV.cl,T.cl,k);ENV.rain=lerp(ENV.rain,T.rain,k*(T.rain>ENV.rain?.8:1.4));if(ENV.rain<.01&&!T.rain)ENV.rain=0}
 function envSave(){save.story=Object.assign(save.story||{},{tod:+ENV.tod.toFixed(2),wx:ENV.wx});persist()}
 function envLoad(){const sv=save.story||{};ENV.tod=sv.tod!=null?sv.tod:7;ENV.wx=sv.wx||'sun';const T=ENV_WX[ENV.wx]||ENV_WX.sun;ENV.cl=T.cl;ENV.rain=T.rain;ENV.wxT=rnd(1,3);ENV.envT=99}
 /* ---------- rain: streaks around the camera, kept out of the van ---------- */
 function envRainObj(){if(ENV.rainObj)return ENV.rainObj;const N=2600,P=new Float32Array(N*6),seed=new Float32Array(N*3);for(let i=0;i<N;i++){seed[i*3]=Math.random()*60;seed[i*3+1]=Math.random()*26;seed[i*3+2]=Math.random()*60}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#c9d4dc',transparent:true,opacity:.4,depthWrite:false,fog:false}));m.frustumCulled=false;m.userData={seed,N,fall:0};m.renderOrder=6;ENV.rainObj=m;return m}
 function envRainTick(dt,scn,cam,van){const k=ENV.rain;const m=envRainObj();if(k<.02){m.visible=false;return}if(m.parent!==scn){m.parent&&m.parent.remove(m);scn.add(m)}m.visible=true;
-  const U=m.userData,P=m.geometry.attributes.position.array,n=Math.floor(U.N*clamp(k,0,1));U.fall+=dt*15;const cx=cam.x,cy=cam.y,cz=cam.z,len=.55,wx=.12;
+  const U=m.userData,P=m.geometry.attributes.position.array,n=Math.floor(U.N*clamp(k,0,1));const sw=ENV.storm||0,len=.55+.2*sw,wx=.12+.34*sw,fv=dt*(15+7*sw);U.fall+=fv;U.dx=(U.dx||0)+(sw?fv*wx/len:0);const cx=cam.x,cy=cam.y,cz=cam.z;
   let vs=0,vc=0,vx=0,vz=0,vy=0;if(van){vs=Math.sin(van.yaw);vc=Math.cos(van.yaw);vx=van.x;vz=van.z;vy=van.y}
   m.material.opacity=.22+.25*k*(1-ENV.night*.5);m.material.color.copy(ENV.fog).lerp(new THREE.Color('#ffffff'),.5);
   for(let i=0;i<U.N;i++){const j=i*6;if(i>=n){P[j+1]=P[j+4]=-9999;continue}
-    const x=cx+(((U.seed[i*3]-cx)%60)+60)%60-30,z=cz+(((U.seed[i*3+2]-cz)%60)+60)%60-30,y=cy+((((U.seed[i*3+1]-U.fall)%26)+26)%26)-13;
+    const x=cx+(((U.seed[i*3]-U.dx-cx)%60)+60)%60-30,z=cz+(((U.seed[i*3+2]-cz)%60)+60)%60-30,y=cy+((((U.seed[i*3+1]-U.fall)%26)+26)%26)-13;
     if(van){const dx=x-vx,dz=z-vz,lx=dx*vc-dz*vs,lz=dx*vs+dz*vc;if(Math.abs(lx)<1.08&&Math.abs(lz)<2.6&&y<vy+2.15){P[j+1]=P[j+4]=-9999;continue}}
     P[j]=x;P[j+1]=y;P[j+2]=z;P[j+3]=x-wx;P[j+4]=y-len;P[j+5]=z}
   m.geometry.attributes.position.needsUpdate=true}
 /* ---------- rain and wiper sounds ---------- */
-function envAudio(){if(!AC)return;const want=ENV.rain>.03&&(G.mode==='story'||G.story);if(!ENV.audio&&want){try{const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+function envAudio(){if(!AC)return;const want=ENV.rain>.03&&(G.mode==='story'||G.story||ENV.solo);if(!ENV.audio&&want){try{const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
     const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=.4;const g=AC.createGain();g.gain.value=0;s.connect(f).connect(g).connect(AC.destination);s.start();ENV.audio={s,f,g}}catch(e){}}
   if(ENV.audio){const inCab=G.mode==='story'&&ST.view==='cab';ENV.audio.g.gain.value=muted||!want?0:ENV.rain*(inCab?.16:.09);ENV.audio.f.frequency.value=inCab?1300:2600}}
 /* ---------- the van at night: headlights (L), dash glow, wipers and drops on the screen ---------- */
@@ -10379,6 +10383,157 @@ const _cdPanel=renderSpotPanel;renderSpotPanel=function(){_cdPanel.apply(this,ar
   p.querySelectorAll('.rpGrid>div').forEach((d,i)=>d.insertBefore(retEl('i',null,['💨','⏱️','🌙','🌡️'][i]||''),d.firstChild));{const seen=new Set();p.querySelectorAll('.facts span').forEach(f=>{const t=f.textContent.toLowerCase();if(seen.has(t))f.remove();else seen.add(t)})}p.scrollTop=0;spStrip()};
 const _cdAu=auMap;auMap=function(){_cdAu.apply(this,arguments);spStrip()};
 /*/CARDS-JS*/
+/*WX-JS*/
+/* ================= Weather: clear, cloudy, rain and storms =================
+   Solo surfs: O cycles it, or pick it in the Sky pop-up. Story mode already has fronts rolling through; storms are now part of them.
+   A storm brings dark rolling cloud, slanting rain, wind, lightning with thunder behind it, and a swell that builds over a few waves.
+   Wave shape, water look and speed rules are untouched: the swell only uses setWaveSize, the same knob the daily wave and survival use.
+   Lightning is one soft swell and fade every 8 to 18 seconds, never a flicker, and can be switched off. */
+ENV_WX.storm={cl:1,rain:1,storm:1,name:'Storm',ico:'⛈️'};ENV.storm=ENV.storm||0;ENV.solo=false;
+const WX_LIST=[['sun','☀️','Clear'],['cloud','⛅','Cloudy'],['rain','🌧️','Rain'],['storm','⛈️','Storm']];
+const WX={cur:null,auto:false,autoT:0,k:0,scaled:false,rain:0,storm:0,fade:null,noEnv:false,flashOn:save.flash!==false,fl:0,flT:9,flA:0,flD:0,gust:0,base:null,bolt:null,rings:null,wind:null,rush:0};
+const wxLive=()=>!!WX.cur&&G.mode==='play'&&!G.story;
+const wxNow=()=>todStory()?ENV.wx:(WX.cur||'sun');
+
+/* ---------- storm sky: a heavy, slowly rolling cloud deck with a paler strip under it out at sea; both skies (surf and story) share these ---------- */
+const WXU={uStorm:{value:0},uFlash:{value:new THREE.Vector4(0,.2,-1,0)}};
+const WX_SKY=`uniform float uStorm;uniform vec4 uFlash;
+  float wxH(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}
+  float wxN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wxH(i),wxH(i+vec2(1,0)),f.x),mix(wxH(i+vec2(0,1)),wxH(i+vec2(1,1)),f.x),f.y);}
+  float wxF(vec2 p){float v=0.,a=.52;for(int i=0;i<4;i++){v+=a*wxN(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.48;}return v;}
+  vec3 wxSky(vec3 c,vec3 d){float y=max(d.y,0.);vec2 q=d.xz/(d.y+.38)*2.3;float t=uTime*.018;
+    vec2 w=vec2(wxN(q*.7+vec2(t,3.)),wxN(q*.7+vec2(8.,-t)))*1.7;float f=wxF(q+w+vec2(t*1.6,0.)),g=wxF(q+w+vec2(t*1.6+.16,.12));
+    float lit=clamp(.5+(g-f)*4.2,0.,1.),deep=smoothstep(.28,.68,f);
+    vec3 dark=uHor*vec3(.16,.19,.24),pale=uHor*vec3(.74,.80,.88);vec3 k=mix(pale,dark,.35+.65*deep);k=mix(k*.6,k*1.35,lit);
+    float edge=.05+.05*wxN(vec2(atan(d.x,d.z)*5.,t));k=mix(uHor*1.02,k,smoothstep(edge-.045,edge+.10,y));
+    float a=max(dot(d,normalize(uFlash.xyz)),0.);k+=vec3(.62,.70,.95)*uFlash.w*(pow(a,14.)*.75+pow(a,3.)*.16)*(.35+.9*f);
+    return mix(c,k,uStorm);}
+`;
+Object.assign(skyMat.uniforms,WXU);Object.assign(LUSH.skyMat.uniforms,WXU);
+{const m=skyMat,a='if(d.y<0.)c=uEnv>.5';if(m.fragmentShader.includes(a)){m.fragmentShader=m.fragmentShader.replace('void main(){',WX_SKY+' void main(){').replace(a,'if(uStorm>0.&&d.y>=0.)c=wxSky(c,d);\n  '+a);m.needsUpdate=true}else console.warn('storm sky: surf sky changed')}
+{const m=LUSH.skyMat,a='c=mix(uFogC,c,';if(m.fragmentShader.includes(a)){m.fragmentShader=m.fragmentShader.replace('void main(){',WX_SKY+' void main(){').replace(a,'if(uStorm>0.&&d.y>=0.)c=wxSky(c,d);\n   '+a);m.needsUpdate=true}else console.warn('storm sky: story sky changed')}
+
+/* ---------- storm light: everything the rain already does, then darker and a little greener ---------- */
+const wxTint=new THREE.Color('#33454c');
+const _wxCompute=envCompute;envCompute=function(){_wxCompute();const s=ENV.storm;if(!(s>0))return;
+  for(const c of [ENV.sky,ENV.hor,ENV.fog])c.multiplyScalar(1-.42*s).lerp(wxTint,.18*s*(1-ENV.night));ENV.sunI*=1-.35*s;ENV.hemiI*=1-.12*s;ENV.light*=1-.2*s};
+const _wxEnvSky=envSky;envSky=function(){_wxEnvSky();WXU.uStorm.value=ENV.storm*.96};
+const _wxRestore=envSurfRestore;envSurfRestore=function(){_wxRestore();WXU.uStorm.value=0;WXU.uFlash.value.w=0};
+const _wxBuildEnv=buildEnv;buildEnv=function(){if(!WX.noEnv)_wxBuildEnv()};
+
+/* ---------- story mode: storms grow out of rain and blow back into it ---------- */
+envWeather=function(dtH){ENV.wxT-=dtH;if(ENV.wxT>0)return;const r=Math.random(),w=ENV.wx;
+  ENV.wx=w==='sun'?(r<.35?'cloud':'sun'):w==='cloud'?(r<.4?'rain':r<.75?'sun':'cloud'):w==='rain'?(r<.35?'storm':r<.75?'cloud':'rain'):(r<.7?'rain':'cloud');ENV.wxT=ENV.wx==='storm'?rnd(2,3.5):rnd(1.5,4);
+  if(ENV.wx==='storm'&&G.mode==='story'&&isleDry()>.5)toast('⛈️','A storm is rolling in','The swell is building at every beach')};
+const _wxSmooth=envSmooth;envSmooth=function(dt){const s=dt*(WX.rush>0?5:1);WX.rush=Math.max(0,WX.rush-dt);_wxSmooth(s);ENV.storm=lerp(ENV.storm,ENV.wx==='storm'?1:0,1-Math.exp(-s/12));if(ENV.storm<.01&&ENV.wx!=='storm')ENV.storm=0};
+const _wxLoad=envLoad;envLoad=function(){_wxLoad.apply(this,arguments);ENV.storm=ENV.wx==='storm'?1:0};
+const _wxLeave=stLeave;stLeave=function(){wxOff();ENV.storm=0;return _wxLeave.apply(this,arguments)};
+const _wxStory=envStoryTick;envStoryTick=function(dt){_wxStory(dt);if(!ST.scene)return;const d=isleDry(),s=ENV.storm;WXU.uStorm.value=s*.96*(.35+.65*d);if(G.paused)return;
+  wxLightning(dt,ST.scene,s*d);const f=WX.fl;if(f>0&&ST.hemi)ST.hemi.intensity+=.45*f;wxWind(s*d*(ST.view==='cab'?.5:1));wxRings(dt,ST.scene,0);
+  if(s>.3&&ISLE.w.snow>.4&&(ST.frame%15)===0){const el=$('stClock');if(el)el.textContent=el.textContent.replace('⛈️','🌨️').replace('Storm','Blizzard')}};
+
+/* ---------- solo surfs: the sky fades from one weather to the next over a few seconds ---------- */
+const wxCols=()=>[COL.sky,COL.horizon,COL.fog,COL.sun,COL.deep,COL.body,COL.glass,COL.foam,scene.fog.color,sunLight.color,hemi.color,skyMat.uniforms.uCl.value,skyMat.uniforms.uGlow.value,skyMat.uniforms.uDisc.value];
+function wxSnap(){const a=[];for(const c of wxCols())a.push(c.r,c.g,c.b);a.push(SUN_DIR.x,SUN_DIR.y,SUN_DIR.z,scene.fog.near,scene.fog.far,sunLight.intensity,hemi.intensity,skyMat.uniforms.uCloud.value,skyMat.uniforms.uStar.value,WXU.uStorm.value);return a}
+function wxPut(A,B,t){let i=0;const v=()=>{const x=A[i]+(B[i]-A[i])*t;i++;return x};for(const c of wxCols()){c.r=v();c.g=v();c.b=v()}SUN_DIR.set(v(),v(),v()).normalize();scene.fog.near=v();scene.fog.far=v();sunLight.intensity=v();hemi.intensity=v();skyMat.uniforms.uCloud.value=v();skyMat.uniforms.uStar.value=v();WXU.uStorm.value=v();WX.base=[hemi.intensity,COL.sky.clone(),COL.horizon.clone()]}
+// work out the finished look (borrowing the island's sky, then handing its clock and weather back)
+todSolo=function(){const live=wxLive(),h=TOD.h!=null?TOD.h:TW.on==='night'?21.6:null;WX.fade=null;WX.base=null;envSurfRestore();todPalette();
+  if(!live&&h==null){ENV.night=0;buildEnv();return}
+  const T=ENV_WX[live?WX.cur:'sun'],k={tod:ENV.tod,wx:ENV.wx,cl:ENV.cl,rain:ENV.rain,storm:ENV.storm};
+  Object.assign(ENV,{tod:h==null?11:h,wx:live?WX.cur:'sun',cl:T.cl,rain:T.rain,storm:T.storm||0});try{envSurfApply()}finally{Object.assign(ENV,k)}wxHold()};
+// storm water is darker, and the air stays clear enough to see the next set coming
+function wxDeep(s){if(!s)return;for(const c of [COL.deep,COL.body,COL.glass])c.multiplyScalar(1-.2*s);scene.fog.near*=1+1.1*s;scene.fog.far*=1+.6*s}
+const _wxApply=envSurfApply;envSurfApply=function(){_wxApply();wxDeep(ENV.storm);WX.base=null};
+function wxHold(){WX.base=[hemi.intensity,COL.sky.clone(),COL.horizon.clone()]}
+function wxFade(calc){wxUnflash();const A=wxSnap();WX.noEnv=true;try{calc()}finally{WX.noEnv=false}const B=wxSnap();wxPut(A,B,0);WX.fade={A,B,t:0,n:0}}
+function wxFadeTick(dt){const F=WX.fade;if(!F)return;F.t=Math.min(1,F.t+dt/4.5);wxPut(F.A,F.B,F.t*F.t*(3-2*F.t));const n=Math.floor(F.t*3);if(n>F.n){F.n=n;buildEnv()}if(F.t>=1)WX.fade=null}
+
+/* ---------- storm swell: only in free surfs, only between waves, a step bigger each time ---------- */
+const wxSizeOk=()=>G.mode==='play'&&!ROOM.on&&!CT.on&&!SV.on&&!DW.on&&!SP.pool&&!TUT.on&&!RP.on&&RET.ftue!==1;
+const wxStormOn=()=>G.story?ENV.wx==='storm'&&!ISLE.w.desert&&!ISLE.w.ember:WX.cur==='storm';
+const wxStormFt=m=>Math.max(m,Math.min(35,m*1.6+4)),wxFtMax=10*Math.pow(18/8.6,1/.62);// wxFtMax: spots top out at this height, storms included
+function wxSize(k){WX.k=k;const m=SP.report.mid,c=CAMS;if(k>0){setWaveSize(Math.min(wxFtMax,lerp(m,wxStormFt(m),k)));WX.scaled=true}else if(WX.scaled){setWaveSize(Math.min(m,wxFtMax));WX.scaled=false}
+  const r=CAMS/c;scene.fog.near*=r;scene.fog.far*=r;if(WX.fade)for(const A of [WX.fade.A,WX.fade.B]){A[45]*=r;A[46]*=r}}// the haze sits further back on a bigger wave, as it does at any big spot
+const _wxSpawn=spawnWave;spawnWave=function(rq){if(!rq&&G.mode==='play'){const on=wxSizeOk()&&wxStormOn();
+    if(wxSizeOk()&&(on?WX.k<1:WX.k>0))wxSize(clamp(WX.k+(on?.34:-.5),0,1));else if(!wxSizeOk()&&WX.scaled&&!RP.on&&!SV.on&&!DW.on)wxSize(0)}
+  return _wxSpawn.apply(this,arguments)};
+const _wxSpot=applySpot;applySpot=function(sp){const k=WX.k;WX.k=0;WX.scaled=false;WX.fade=null;WX.base=null;const r=_wxSpot.apply(this,arguments);if(wxLive()){todSolo();if(wxSizeOk()&&k>0)wxSize(k)}return r};
+const _wxStart=startGame;startGame=function(){if(WX.scaled)wxSize(0);const r=_wxStart.apply(this,arguments);WX.flT=rnd(5,9);WX.autoT=rnd(60,110);
+  if(wxLive())todSolo();if(wxSizeOk()&&wxStormOn()){wxSize(1);wxSwell()}todDraw();return r};
+const _wxMenus=showMenus;showMenus=function(){const r=_wxMenus.apply(this,arguments);if(G.mode==='menu'){wxOff();if(WX.scaled)wxSize(0);if(WX.cur)todSolo()}return r};
+function wxSwell(){const m=SP.report.mid;setTimeout(()=>{if(G.mode==='play'&&wxStormOn()&&wxSizeOk())retBanner('⛈️','Storm swell','Waves building to about '+Math.round(wxStormFt(m))+' ft','gold')},1500)}
+
+/* ---------- choosing it ---------- */
+function wxSet(w,quiet){const N=WX_LIST.find(q=>q[0]===w);if(!N)return;
+  if(todStory()){if(ENV.wx===w)return;ENV.wx=w;ENV.wxT=rnd(2.5,4);if(G.story)wxFade(()=>{const T=ENV_WX[w];ENV.cl=T.cl;ENV.rain=T.rain;ENV.storm=T.storm||0;envSurfRestore();todPalette();envSurfApply()});else WX.rush=12;envSave()}
+  else{const c=w==='sun'?null:w;if(WX.cur===c)return;WX.cur=c;if(G.mode==='play')wxFade(todSolo)}
+  const lv=wxStormOn()&&wxSizeOk()&&G.mode==='play';if(lv){WX.flT=rnd(5,8);wxSwell()}
+  if(!quiet&&!lv)toast(N[1],N[2],ROOM.on&&w==='storm'?'In a room the storm is your own view. The waves stay the same for everyone':'Press O for the next weather');todDraw()}
+function wxCycle(){const i=WX_LIST.findIndex(q=>q[0]===wxNow());wxSet(WX_LIST[(i+1)%WX_LIST.length][0])}
+const _wxCtl=todControls;todControls=function(){const w=_wxCtl(),r=danEl('div','todRow wxRow'),f=danEl('div','wxFoot');
+  for(const [k,i,n] of WX_LIST){const b=danEl('button');b.append(danEl('span',null,i),n);b.dataset.wx=k;b.onclick=()=>{wxSet(k,true);b.blur()};r.appendChild(b)}
+  const box=(t,c,fn)=>{const l=danEl('label',c),x=danEl('input');x.type='checkbox';x.onchange=()=>{fn(x.checked);x.blur()};l.append(x,t);f.appendChild(l)};
+  box('Weather changes by itself','wxAuto',v=>{WX.auto=v;WX.autoT=rnd(40,80)});box('Lightning flashes','wxFlash',v=>{WX.flashOn=v;save.flash=v;persist();if(!v)wxUnflash()});
+  w.append(r,f);return w};
+const _wxDraw=todDraw;todDraw=function(){_wxDraw();const c=wxNow(),b=$('todBtn');if(b&&c!=='sun'){const t=ENV_WX[c].ico,x=b.querySelector('.ti');if(x.textContent!==t)x.textContent=t}
+  for(const q of document.querySelectorAll('.wxRow button'))q.setAttribute('aria-pressed',q.dataset.wx===c);
+  for(const w of document.querySelectorAll('.wxFoot')){const a=w.querySelector('.wxAuto');a.hidden=todStory();a.querySelector('input').checked=WX.auto;w.querySelector('.wxFlash input').checked=WX.flashOn}};
+{const b=$('todBtn');b.title='Time of day (N) and weather (O)';b.setAttribute('aria-label','Change the time of day and the weather');b.querySelector('.tl').textContent='Sky';
+  $('stHelp').insertAdjacentHTML('beforeend',' <kbd>O</kbd>weather');const cp=[...document.querySelectorAll('#controls .ctl p')].find(x=>/Day \/ night/.test(x.textContent));if(cp)cp.insertAdjacentHTML('beforeend',' · <span class="kbd">O</span> Weather')}
+const _wxOpen=todOpen;todOpen=function(at){_wxOpen(at);const p=$('todPop');if(!p)return;p.firstChild.innerHTML='<b>Sky and weather</b> <span style="opacity:.8;font-size:12.5px;font-weight:700"><kbd>N</kbd> time <kbd>O</kbd> weather</span>'};
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')||e.key.toLowerCase()!=='o')return;
+  if(!(G.mode==='play'||G.mode==='story')||G.paused||RP.on||!$('stIntro').hidden)return;wxCycle()});
+
+/* ---------- lightning: one jagged bolt far out to sea, a soft glow in the cloud, thunder a moment later ---------- */
+function wxBolt(){if(WX.bolt)return WX.bolt;const N=170,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*18),3));g.setAttribute('aS',new THREE.BufferAttribute(new Float32Array(N*12),2));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{uK:{value:0}},
+    vertexShader:`attribute vec2 aS;varying vec2 vS;void main(){vS=aS;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform float uK;varying vec2 vS;void main(){float x=abs(vS.x);float c=smoothstep(.2,.08,x)*1.6+pow(1.-x,3.)*.28;gl_FragColor=vec4(vec3(.80,.86,1.)*c*vS.y*uK,1.);
+      #include <encodings_fragment>
+    }`});
+  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.visible=false;o.renderOrder=4;o.userData.lushKeep=1;o.userData.N=N;return WX.bolt=o}
+function wxBoltShape(H,W0){const o=wxBolt(),P=o.geometry.attributes.position.array,S=o.geometry.attributes.aS.array,N=o.userData.N;let n=0;P.fill(0);S.fill(0);
+  const seg=(a,b,w,k)=>{if(n>=N)return;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*w,ny=dx/l*w,e=.12,ax=a[0]-dx*e,ay=a[1]-dy*e,bx=b[0]+dx*e,by=b[1]+dy*e;
+    const v=[[ax-nx,ay-ny,-1],[ax+nx,ay+ny,1],[bx+nx,by+ny,1],[ax-nx,ay-ny,-1],[bx+nx,by+ny,1],[bx-nx,by-ny,-1]];v.forEach((q,i)=>{const p=n*18+i*3,s=n*12+i*2;P[p]=q[0];P[p+1]=q[1];S[s]=q[2];S[s+1]=k});n++};
+  const run=(x,y,yEnd,lean,w,k,lvl)=>{const st=lvl?9:26,dy=(y-yEnd)/st;let a=[x,y];for(let i=0;i<st;i++){const b=[a[0]+lean*dy+rnd(-1,1)*dy*.75,a[1]-dy*rnd(.75,1.25)];if(i===st-1||b[1]<yEnd)b[1]=yEnd;seg(a,b,w*(1-.35*i/st),k*(lvl?1-i/st*.8:1));
+      if(lvl<2&&i>3&&Math.random()<(lvl?.12:.26))run(b[0],b[1],Math.max(0,b[1]-H*rnd(.16,.34)),(Math.random()<.5?-1:1)*rnd(.5,1.1),w*.5,k*.5,lvl+1);a=b;if(a[1]<=yEnd)break}};
+  run(0,H,0,rnd(-.18,.18),W0,1,0);o.geometry.attributes.position.needsUpdate=true;o.geometry.attributes.aS.needsUpdate=true;return o}
+function wxStrike(scn){const story=scn!==scene,cam=camera.position,f=new THREE.Vector3();camera.getWorldDirection(f);let a=Math.atan2(f.x,f.z)+rnd(-.55,.55);
+  if(!story&&Math.cos(a)>-.25)a=Math.PI+rnd(-1.1,1.1);// surf spots: always over the open sea, never on the beach
+  const D=story?rnd(1500,2600):rnd(520,900),H=D*rnd(.55,.75),o=wxBoltShape(H,D*.016);if(o.parent!==scn){o.parent&&o.parent.remove(o);scn.add(o)}
+  o.position.set(cam.x+Math.sin(a)*D,0,cam.z+Math.cos(a)*D);o.rotation.set(0,a+Math.PI,0);WXU.uFlash.value.set(Math.sin(a),.24,Math.cos(a),0);WX.flA=.0001;WX.flT=rnd(8,18);WX.flD=D;
+  const near=1-(D-(story?1500:520))/(story?1100:380);setTimeout(()=>{if(G.mode!=='menu'&&!G.paused&&(ENV.storm>.2||WX.storm>.2))wxThunder(near)},rnd(700,1300)+(1-near)*1800)}
+function wxUnflash(){WX.fl=0;WX.flA=0;WXU.uFlash.value.w=0;if(WX.bolt)WX.bolt.visible=false;if(WX.base&&G.mode==='play'){hemi.intensity=WX.base[0];COL.sky.copy(WX.base[1]);COL.horizon.copy(WX.base[2])}}
+function wxLightning(dt,scn,s){if(s<.55){if(WX.flA)wxUnflash();return}
+  if(!WX.flA){WX.flT-=dt;if(WX.flT<=0){if(WX.flashOn)wxStrike(scn);else{WX.flT=rnd(8,18);wxThunder(Math.random())}}return}
+  WX.flA+=dt;const t=WX.flA,rise=CALM?.5:.14,len=CALM?2.2:1.15,k=t<rise?t/rise:Math.pow(Math.max(0,1-(t-rise)/(len-rise)),1.7);WX.fl=k*(CALM?.35:.8)*(1-.35*envNightAt(todNow()));/* gentler after dark, where a flash stands out more */WXU.uFlash.value.w=WX.fl;const o=WX.bolt;o.visible=true;o.material.uniforms.uK.value=k*(CALM?.6:1.25);if(t>=len)wxUnflash()}
+function wxNoise(){if(WX.nz)return WX.nz;const len=AC.sampleRate*5,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.03*(Math.random()*2-1))/1.03;d[i]=l*4}return WX.nz=b}
+function wxThunder(near){if(!AC||muted)return;try{const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=wxNoise();s.playbackRate.value=rnd(.7,1);f.type='lowpass';f.frequency.setValueAtTime(180+520*near,t);f.frequency.exponentialRampToValueAtTime(90,t+3.6);
+  const v=.35+.4*near;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.12+.35*(1-near));let q=t+.6;for(let i=0;i<4;i++){g.gain.linearRampToValueAtTime(v*rnd(.25,.75)*(1-i*.18),q);q+=rnd(.35,.7)}g.gain.exponentialRampToValueAtTime(.001,t+4.6);s.connect(f).connect(g).connect(AC._out||AC.destination);s.start(t);s.stop(t+4.8)}catch(e){}}
+function wxWind(s){if(!AC)return;if(!WX.wind){if(s<.05)return;try{const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=wxNoise();b.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=.8;g.gain.value=0;b.connect(f).connect(g).connect(AC._out||AC.destination);b.start();WX.wind={f,g}}catch(e){return}}
+  WX.gust+=(G.dt||.016);const u=.5+.3*Math.sin(WX.gust*.7)+.2*Math.sin(WX.gust*1.9+1);WX.wind.g.gain.value=muted?0:s*(.10+.16*u);WX.wind.f.frequency.value=300+260*u}
+
+/* ---------- drops hitting the sea around you ---------- */
+function wxRings(dt,scn,k){let o=WX.rings;if(!o){if(k<.05)return;const N=150;o=new THREE.InstancedMesh(new THREE.RingGeometry(.62,1,9).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#dfe9ee',transparent:true,opacity:.34,depthWrite:false,fog:false,side:THREE.DoubleSide}),N);o.frustumCulled=false;o.renderOrder=5;o.userData={N,p:Array.from({length:N},()=>({x:0,y:0,z:0,t:rnd(0,.4)}))};WX.rings=o}
+  if(k<.05){o.visible=false;return}if(o.parent!==scn)scn.add(o);o.visible=true;const U=o.userData,M=o.instanceMatrix.array,c=camera.position,n=Math.floor(U.N*k);M.fill(0);
+  for(let i=0;i<n;i++){const p=U.p[i];p.t-=dt;if(p.t<=0){p.t=rnd(.25,.45);p.d=p.t;const a=rnd(0,TAU),r=2+Math.pow(Math.random(),.7)*20;p.x=c.x+Math.cos(a)*r;p.z=c.z+Math.sin(a)*r;p.y=p.z>SHORE_Z-4?-99:heightAt(p.x,p.z);if(p.y>.55)p.y=-99}
+    if(p.y<-50)continue;const s=.03+.16*(1-p.t/p.d),j=i*16;M[j]=M[j+5]=M[j+10]=s;M[j+12]=p.x;M[j+13]=p.y+.03;M[j+14]=p.z;M[j+15]=1}o.instanceMatrix.needsUpdate=true}
+function wxOff(){WX.fade=null;WX.rain=WX.storm=0;ENV.solo=false;wxUnflash();if(WX.rings)WX.rings.visible=false;wxWind(0);if(ENV.rainObj)ENV.rainObj.visible=false;if(ENV.audio)ENV.audio.g.gain.value=0}
+
+/* ---------- every frame of a surf ---------- */
+const _wxSurf=envSurfTick;envSurfTick=function(dt){const s=!!G.story;if(G.mode!=='play'){_wxSurf(dt);return}
+  if(!s&&WX.auto&&!G.paused&&!ROOM.on&&(WX.autoT-=dt)<=0){WX.autoT=rnd(75,150);const r=Math.random(),w=WX.cur||'sun';wxSet(w==='sun'?(r<.8?'cloud':'rain'):w==='cloud'?(r<.6?'rain':'sun'):w==='rain'?(r<.6?'storm':'cloud'):(r<.6?'rain':'cloud'))}
+  if(G.paused){_wxSurf(dt);wxWind(0);return}
+  // only ever lift the light from its resting level, so a flash can never build up
+  if(WX.fl>0&&WX.base){hemi.intensity=WX.base[0];COL.sky.copy(WX.base[1]);COL.horizon.copy(WX.base[2])}
+  _wxSurf(dt);if(s&&!WX.base)wxHold();wxFadeTick(dt);
+  if(!s){const T=WX.cur?ENV_WX[WX.cur]:ENV_WX.sun,k=1-Math.exp(-dt/1.8);WX.rain=lerp(WX.rain,T.rain,k);WX.storm=lerp(WX.storm,T.storm||0,k);if(WX.rain<.015&&!T.rain)WX.rain=0;if(WX.storm<.01&&!T.storm)WX.storm=0;
+    ENV.solo=WX.rain>0;const o=[ENV.rain,ENV.storm,ENV.night];ENV.rain=WX.rain;ENV.storm=WX.storm;ENV.night=envNightAt(todNow());const f=ENV.fog.clone();ENV.fog.copy(scene.fog.color);try{if(WX.rain>0||(ENV.rainObj&&ENV.rainObj.visible))envRainTick(dt,scene,camera.position,null);envAudio()}finally{ENV.rain=o[0];ENV.storm=o[1];ENV.night=o[2];ENV.fog.copy(f)}}
+  const st=s?ENV.storm*isleDry():WX.storm,rn=s?ENV.rain*isleDry():WX.rain;wxLightning(dt,scene,st);wxWind(st);wxRings(dt,scene,G.duckDv>0||RP.on?0:rn);
+  if(WX.fl>0&&WX.base){const f=WX.fl;hemi.intensity=WX.base[0]+.4*f;COL.sky.copy(WX.base[1]).lerp(wxFlashC,.10*f);COL.horizon.copy(WX.base[2]).lerp(wxFlashC,.10*f)}};
+const wxFlashC=new THREE.Color('#c9d6ff');
+window.__wx={WX,WXU,wxSet,wxCycle,wxStrike:()=>wxStrike(G.mode==='story'?ST.scene:scene),wxSize,wxStormFt};
+/*/WX-JS*/
 window.__lineupReady=true;if(!spotOpen(save.spot))save.spot='pipeline';applySpot(SPOTS.find(z=>z.id===save.spot)||SPOTS[0]);resize();updateShellHud(false);drawSpotCard();
 rebuildSurfer(save.eq);W.timer=.3;go('home');
 G.camPos.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);G.camLook.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
