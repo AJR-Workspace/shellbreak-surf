@@ -84,19 +84,23 @@ begin
 end $function$;
 
 -- ---------- player lookup ----------
-create function public.surf_dev_players(p_token uuid, p_q text) returns json language plpgsql security definer set search_path to '' as $function$
-declare pid uuid:=surf.dev_who(p_token); q text:=lower(btrim(coalesce(p_q,'')));
+-- no search = every account, 100 at a time in the chosen order (our own test accounts only show in a search)
+create function public.surf_dev_players(p_token uuid, p_q text, p_sort text default 'seen', p_from integer default 0) returns json language plpgsql security definer set search_path to '' as $function$
+declare pid uuid:=surf.dev_who(p_token); q text:=lower(btrim(coalesce(p_q,''))); fr int:=greatest(0,coalesce(p_from,0));
 begin
   return (with t as (select b.player_id, rank() over(order by sum(b.score) desc) r from surf.best b join surf.players bp on bp.id=b.player_id
         where b.spot !~ '^zz' and b.score>0 and bp.blocked_at is null group by b.player_id),
-      m as (select p.* from surf.players p where case when q='' then p.uname not like 'zz\_selftest%' else position(q in p.uname)>0 or position(q in coalesce(p.prev_uname,''))>0 end
-        order by (p.uname=q) desc, p.last_seen desc nulls last limit 20)
-    select coalesce(json_agg(json_build_object('id',m.id,'name',m.display_name,'dev',m.is_dev,'joined',m.created_at,'seen',m.last_seen,
-        'shells',case when jsonb_typeof(m.save->'shells')='number' then floor((m.save->>'shells')::numeric) else 0 end,
-        'waves',case when jsonb_typeof(m.save->'waves')='number' then floor((m.save->>'waves')::numeric) else 0 end,
-        'cp',case when jsonb_typeof(m.save->'career'->'cp')='number' then (m.save->'career'->>'cp')::numeric else 0 end,
-        'world',t.r,'blocked',m.blocked_at,'was',m.prev_uname) order by (m.uname=q) desc, m.last_seen desc nulls last),'[]'::json)
-    from m left join t on t.player_id=m.id);
+      m as (select p.id,p.uname,p.display_name,p.is_dev,p.created_at,p.last_seen,p.blocked_at,p.prev_uname,t.r,
+          case when jsonb_typeof(p.save->'shells')='number' then floor((p.save->>'shells')::numeric) else 0 end shells,
+          case when jsonb_typeof(p.save->'waves')='number' then floor((p.save->>'waves')::numeric) else 0 end waves,
+          case when jsonb_typeof(p.save->'career'->'cp')='number' then (p.save->'career'->>'cp')::numeric else 0 end cp
+        from surf.players p left join t on t.player_id=p.id
+        where case when q='' then p.uname not like 'zz\_selftest%' else position(q in p.uname)>0 or position(q in coalesce(p.prev_uname,''))>0 end),
+      o as (select m.*,row_number() over(order by (m.uname=q) desc, case when p_sort='shells' then m.shells when p_sort='rank' then m.cp end desc nulls last,
+          case when p_sort='name' then m.uname end, case when p_sort='joined' then m.created_at end desc nulls last, m.last_seen desc nulls last, m.id) n from m)
+    select json_build_object('total',(select count(*) from m),'rows',coalesce(json_agg(json_build_object('id',o.id,'name',o.display_name,'dev',o.is_dev,'joined',o.created_at,'seen',o.last_seen,
+        'shells',o.shells,'waves',o.waves,'cp',o.cp,'world',o.r,'blocked',o.blocked_at,'was',o.prev_uname) order by o.n),'[]'::json))
+    from o where o.n>fr and o.n<=fr+100);
 end $function$;
 
 create function public.surf_dev_rename(p_token uuid, p_player uuid, p_name text) returns json language plpgsql security definer set search_path to '' as $function$

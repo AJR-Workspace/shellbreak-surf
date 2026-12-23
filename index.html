@@ -934,7 +934,8 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
 .lv textarea{box-sizing:border-box;width:100%;min-height:64px;resize:vertical}.lv textarea,#adminPanel .lv input{box-sizing:border-box;border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.4 Nunito,sans-serif}.lv textarea:focus,#adminPanel .lv input:focus{outline:0;border-color:#ffc04d}.lv ::placeholder{color:#c7dbe2;opacity:.75}#adminPanel .lv input[type=search]{width:100%}
 .lv select{border:0;border-radius:12px;padding:10px;background:#f3fbff;color:#04202b;font:800 14px Nunito,sans-serif;min-width:0}.lv .lvPv{display:grid;gap:5px}
 .lv .lvIt{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;display:grid;gap:7px;min-width:0;justify-items:start}.lv .lvIt p{margin:0;overflow-wrap:anywhere;font-size:14.5px}
-.lv .lvTop{display:flex;align-items:center;gap:8px;font-size:17px;min-width:0}.lv .lvBlk{background:#f0a79a;color:#3b0d06;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:900}
+#adminPanel .lv .lvBody>.lvMsg:empty{display:none}.lv .lvBar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}.lv .lvAll{gap:6px}
+.lv .lvP{background:rgba(255,255,255,.07);border-radius:12px;min-width:0}.lv .lvP .lvIt{background:none;padding-top:2px}.lv .lvPr{box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:center;padding:10px 12px;border:0;border-radius:12px;background:none;color:#fff;font:700 14px Nunito,sans-serif;text-align:left;cursor:pointer}.lv .lvPr:hover{background:rgba(255,255,255,.07)}.lv .lvPr>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}.lv .lvPr b{font-size:15px;overflow-wrap:anywhere}.lv .lvBlk{background:#f0a79a;color:#3b0d06;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:900}
 .lv dl{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.lv dt{font-size:12px;color:#c7dbe2}.lv dd{margin:0;font-weight:800;overflow-wrap:anywhere}
 .lv .lvAct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.lv .lvAct small{width:100%}.lv .lvIt .btn,.lv .lvAct .btn{font-size:14px;padding:8px 14px}#adminPanel .lv .lvAct input{flex:1;min-width:130px}.lv .lvRed{background:#e2503c;color:#fff}
 /*/LIVE-CSS*/
@@ -12025,7 +12026,7 @@ window.__crowd={CROWD,tick:crowdTick,cheer:crowdCheer};
 /*CROWD-JS-END*/
 /*LIVE-JS*/
 /* ---------- things the developers change for everyone from the admin panel: on/off switches, an announcement on the home page, and player lookup ---------- */
-const LIVE={off:new Set(),ann:null,at:0,tab:null,draft:'',days:7,q:'',seq:0};
+const LIVE={off:new Set(),ann:null,at:0,tab:null,draft:'',days:7,q:'',sort:'seen',seq:0};
 const liveOff=k=>LIVE.off.has(k);
 const LIVE_SW=[['shop','🛍️','Shell Shop','The Shop button and everything you pay for with real money.'],['holiday','🎄','Holiday Swell','The Christmas card, presents, beach snow, lights and tree.'],['locals','🏄','AI surfers','The computer surfers sitting in the lineup and catching waves.'],
   ['sharks','🦈','Sharks','Shark fins, jumping sharks and the Shark day twist.'],['chat','💬','Room chat','Messages between players in rooms.'],['story','🚐','Story mode','Driftwood Island and Story mode together.']];
@@ -12092,13 +12093,21 @@ function liveAnnPane(w){const t=danEl('textarea'),pv=danEl('div','lvPv'),row=dan
     const past=r.anns.filter(a=>!on||a.id!==on.id);old.replaceChildren();if(past.length){old.appendChild(danEl('h4',null,'Earlier'));for(const a of past){const it=danEl('div','lvIt');it.append(danEl('p',null,a.body),danEl('small',null,'By '+a.by+', '+liveWhen(a.at)));old.appendChild(it)}}};
   b.onclick=async()=>{const x=t.value.trim();if(busy||x.length<3)return;busy=true;inp();const ok=await w.run('surf_dev_announce',{p_body:x,p_days:+sel.value||null},draw,'Posted ✓ Every player sees it on the home page.');busy=false;if(ok)t.value='';inp()};
   row.append(sel,b);w.body.append(danEl('div','lvNote','Every player sees this at the top of their home page until they close it. A new one replaces the old one.'),t,pv,row,w.msg,now,old);w.run('surf_dev_live',{},draw)}
-function livePlPane(w){const i=danEl('input'),list=danEl('div','lvList');i.type='search';i.maxLength=16;i.placeholder='Search a player’s name';i.value=LIVE.q;i.autocomplete='off';i.setAttribute('aria-label','Search players');liveKeys(i);let tm=0;
-  const draw=L=>{list.replaceChildren(danEl('h4',null,LIVE.q?(L.length?'Players found':'No player with that name'):'Seen most recently'));for(const p of L)list.appendChild(livePl(p,w,find))};
-  const find=ok=>w.run('surf_dev_players',{p_q:LIVE.q},draw,typeof ok==='string'?ok:'');i.oninput=()=>{LIVE.q=i.value.trim();clearTimeout(tm);tm=setTimeout(find,300)};
-  w.body.append(i,w.msg,list);find()}
-function livePl(p,w,find){const it=danEl('div','lvIt'),top=danEl('div','lvTop'),gr=danEl('dl');top.appendChild(danEl('b',null,p.name));if(p.dev)top.appendChild(devBadge());if(p.blocked)top.appendChild(danEl('span','lvBlk','Blocked'));it.appendChild(top);if(p.was)it.appendChild(danEl('small',null,'Used to be '+p.was));
-  const seen=!p.seen?'Never':Date.now()-new Date(p.seen)<36e5*24?ago(p.seen):liveWhen(p.seen);
-  for(const [k,v] of [['Shells',danNum(p.shells)],['Career rank',LADDER[ladderIdx(p.cp)][0]],['World rank',p.world?'#'+p.world:'No scores yet'],['Last visit',seen],['Waves',danNum(p.waves)],['Joined',new Date(p.joined).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})]]){const d=danEl('div');d.append(danEl('dt',null,k),danEl('dd',null,v));gr.appendChild(d)}it.appendChild(gr);if(p.dev)return it;
+const LIVE_SORT=[['seen','Last visit'],['joined','Newest'],['shells','Most shells'],['rank','Career rank'],['name','Name A to Z']];
+const liveSeen=t=>!t?'Never':Date.now()-new Date(t)<36e5*24?ago(t):liveWhen(t);
+// every account in one list, 100 at a time; tapping a player opens their details
+function livePlPane(w){const i=danEl('input'),bar=danEl('div','lvBar'),cnt=danEl('b'),sel=danEl('select'),list=danEl('div','lvList lvAll');i.type='search';i.maxLength=16;i.placeholder='Search a player’s name';i.value=LIVE.q;i.autocomplete='off';i.setAttribute('aria-label','Search players');liveKeys(i);liveKeys(sel);sel.setAttribute('aria-label','Sort players by');let tm=0,open=null,got=0;
+  for(const [v,x] of LIVE_SORT){const o=danEl('option',null,x);o.value=v;sel.appendChild(o)}sel.value=LIVE.sort;bar.append(cnt,sel);
+  const more=danEl('button','btn','Show more');more.onclick=()=>w.run('surf_dev_players',{p_q:LIVE.q,p_sort:LIVE.sort,p_from:got},r=>add(r),'');
+  const add=r=>{for(const p of r.rows){const it=danEl('div','lvP'),b=danEl('button','lvPr'),nm=danEl('span');nm.appendChild(danEl('b',null,p.name));if(p.dev)nm.appendChild(devBadge());if(p.blocked)nm.appendChild(danEl('span','lvBlk','Blocked'));
+      b.append(nm,danEl('small',null,'🐚 '+danNum(p.shells)),danEl('small',null,LADDER[ladderIdx(p.cp)][0]),danEl('small',null,liveSeen(p.seen)));let d=null;
+      const set=on=>{b.setAttribute('aria-expanded',on);if(d){d.remove();d=null}if(on){open=p.id;d=livePl(p,w,find);it.appendChild(d)}else if(open===p.id)open=null};b.onclick=()=>set(!d);it.appendChild(b);list.appendChild(it);set(open===p.id||(!!LIVE.q&&r.total===1))}
+    got+=r.rows.length;more.remove();if(r.rows.length&&got<r.total)list.appendChild(more)};
+  const draw=r=>{got=0;list.replaceChildren();cnt.textContent=LIVE.q?(r.total?danNum(r.total)+' found':'No player with that name'):danNum(r.total)+(r.total===1?' player':' players')+' with an account';add(r)};
+  const find=ok=>w.run('surf_dev_players',{p_q:LIVE.q,p_sort:LIVE.sort,p_from:0},draw,typeof ok==='string'?ok:'');i.oninput=()=>{LIVE.q=i.value.trim();clearTimeout(tm);tm=setTimeout(find,300)};sel.onchange=()=>{LIVE.sort=sel.value;find()};
+  w.body.append(i,w.msg,bar,list);find()}
+function livePl(p,w,find){const it=danEl('div','lvIt'),gr=danEl('dl');if(p.was)it.appendChild(danEl('small',null,'Used to be '+p.was));
+  for(const [k,v] of [['Shells',danNum(p.shells)],['Career rank',LADDER[ladderIdx(p.cp)][0]],['World rank',p.world?'#'+p.world:'No scores yet'],['Last visit',liveSeen(p.seen)],['Waves',danNum(p.waves)],['Joined',new Date(p.joined).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})]]){const d=danEl('div');d.append(danEl('dt',null,k),danEl('dd',null,v));gr.appendChild(d)}it.appendChild(gr);if(p.dev)return it;
   const act=danEl('div','lvAct');it.appendChild(act);
   const send=async(fn,a,btn,ok)=>{btn.disabled=true;if(await w.run(fn,Object.assign({p_player:p.id},a),()=>{},''))find(ok);else btn.disabled=false};
   const idle=()=>{const r=danEl('button','btn','Rename'),b=danEl('button','btn',p.blocked?'Unblock':'Block');r.onclick=ren;b.onclick=()=>p.blocked?send('surf_dev_block',{p_on:false},b,p.name+' can play online again ✓'):blk();act.replaceChildren(r,b)};
