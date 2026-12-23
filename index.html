@@ -954,6 +954,7 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
 .lv dl{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.lv dt{font-size:12px;color:#c7dbe2}.lv dd{margin:0;font-weight:800;overflow-wrap:anywhere}
 .lv .lvAct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.lv .lvAct small{width:100%}.lv .lvIt .btn,.lv .lvAct .btn{font-size:14px;padding:8px 14px}#adminPanel .lv .lvAct input{flex:1;min-width:130px}.lv .lvRed{background:#e2503c;color:#fff}
 /*/LIVE-CSS*/
+/*WATCH-CSS*/#watchChip{bottom:calc(74px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:40px;border:0;border-radius:999px;background:rgba(4,32,43,.82);color:#fff;font:800 14px/1.2 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;pointer-events:auto;z-index:21}#watchChip[hidden]{display:none}#watchChip span{color:#ffd166}#watchChip kbd{background:#fff;color:#04202b;border-radius:6px;padding:2px 8px;font:inherit}#watchChip:focus-visible{outline:3px solid #ffd166}body.touch #watchChip kbd{display:none}body.touch #watchChip{bottom:auto;top:calc(130px + env(safe-area-inset-top,0px))}body.wfOn #summary{visibility:hidden}body.wfSit #hint,body.wfSit #speedWrap,body.wfSit #scoreBox,body.wfSit #duckBadge{display:none!important}/*/WATCH-CSS*/
 /*FREE-CSS*/
 body.fpOn #gameHud,body.fpOn #toasts,body.fpOn #vig,body.fpOn #lens,body.fpOn #tubeMist,body.fpOn #trickCard,body.fpOn #tutor,body.fpOn #todPop{display:none!important}
 #fpBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);display:grid;gap:7px;justify-items:center;padding:10px 14px;border-radius:16px;background:rgba(4,32,43,.8);color:#e9fbff;font:800 13px/1.2 var(--body)}
@@ -4753,8 +4754,6 @@ function botEnd(b,wiped){const r=b.ride;if(!r)return;
   b.ride=null;b.lblTxt=null;b.S.root.visible=b.label.visible=false;if(CT.rider===b){CT.rider=null;if(CT.watch){CT.watch=false}}renderContestHud()}
 function watchCam(want,look){const b=CT.rider;if(!b||!b.ride||!b.S.root.visible)return false;const p=b.S.root.position,d=b.ride.dir;
   want.set(p.x-d*8*CAMS,p.y+3.4*CAMS,p.z+7.5*CAMS);look.set(p.x+d*5*CAMS,p.y+.8*CAMS,p.z-1);return true}
-window.addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT'||e.repeat)return;if(e.key.toLowerCase()==='f'&&CT.on&&G.mode==='play'&&!G.paused){
-  if(CT.watch){CT.watch=false;popup('Back to you',null,false)}else if(CT.rider&&!(G.phase==='ride'&&!G.endT)){CT.watch=true;popup('Watching '+CT.rider.name,'F to stop',false)}else popup('Nobody else is riding right now',null,true);renderContestHud()}});
 let ctHudT=0;
 function contestLoop(){requestAnimationFrame(contestLoop);if(!window.__simOnly){const dt=Math.min(.1,G.dt||.016);playClock(dt);contestStep(dt)}}
 let playT=0;function playClock(dt){if(G.mode!=='play'||G.paused||document.hidden)return;CR.playSec+=dt;playT+=dt;if(playT>20){playT=0;careerCheck()}}
@@ -12977,7 +12976,7 @@ window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPU
   if(k==='p'&&e.shiftKey){if(G.mode==='menu'&&$('home').hidden)return;eat();if(!e.repeat)fpToggle();return}
   if(!fpSolo()||G.paused||$('adminPanel'))return;
   const fly=FP.cam===2;if(fly&&(/^(arrow|page)/.test(k)||FP.frz&&'wasdqe'.includes(k))){fpKeys[k]=true;eat();return}
-  const act={p:()=>fpDo('frz'),u:()=>fpDo('sp'),k:()=>fpDo('rec'),y:fpWave,h:()=>fpDo('hide'),z:()=>fpCine(!FP.cine),v:()=>fpCam(FP.cam===1?0:1),x:()=>{},f:()=>{}}[k];
+  const act={p:()=>fpDo('frz'),u:()=>fpDo('sp'),k:()=>fpDo('rec'),y:fpWave,h:()=>fpDo('hide'),z:()=>fpCine(!FP.cine),v:()=>fpCam(FP.cam===1?0:1),x:()=>{},f:()=>wfKey()}[k];
   if(act){eat();if(!e.repeat)act()}else if(/^[0-9]$/.test(k)){eat();if(!e.repeat){fpCam(k==='0'?9:+k-1);FP.dirT=FP.dirL=7}}},true);
 window.addEventListener('keyup',e=>{fpKeys[e.key.toLowerCase()]=false},true);
 function fpDo(w){if(w==='frz')FP.frz=!FP.frz;else if(w==='sp')FP.sp=FP_SPEEDS[(FP_SPEEDS.findIndex(s=>s[0]===FP.sp)+1)%FP_SPEEDS.length][0];else if(w==='rec')FP.rec?fpRecStop():fpRecStart();else if(w==='hide'){if(FP.cine)fpCine(false);else{FP.hide=!FP.hide;fpTip(FP.hide?'H brings the controls back':'')}}
@@ -13000,6 +12999,72 @@ setInterval(()=>{if(!fpBar)return;fpBar.hidden=!FP.on||!!FP.hide||G.paused;if(FP
 {const cp=[...document.querySelectorAll('#controls .ctl p')].find(x=>/Day \/ night/.test(x.textContent));if(cp)cp.insertAdjacentHTML('beforeend',' · <span class="kbd">Shift</span> <span class="kbd">P</span> Free play for filming clips')}
 window.__fp={fpCine,FP,FPX,fpToggle,fpWave,fpCam,fpDo,fpSize};
 /*/FREE-JS*/
+/*WATCH-JS*/
+/* ================= F: watch whoever is on a wave =================
+   Works for the locals, the computer surfers in a contest and your mates in a room, whether you are sitting, paddling, riding or looking at your score.
+   F goes to the next surfer who is up, then back to you. If nobody is up yet it waits and goes to the next one who catches a wave.
+   Only the camera moves: your own surfer keeps doing what your keys say. */
+const WF={on:false,arm:false,t:null,gone:0,ride:0,p:new THREE.Vector3(),dir:1,cut:false,say:''};
+function wfRiders(){const out=[];
+  if(CT.on&&CT.rider&&CT.rider.ride)out.push(CT.rider);
+  for(const L of FREE.riders)out.push(L);
+  if(ROOM.on)for(const P of Object.values(ROOM.peers)){if(P.ph!=='ride')P.wfEnd=null;else if(P.vis&&P.k&&!P.k.spec&&P.wfEnd!==(P.k.n||0))out.push(P)}
+  return out}
+const wfName=o=>o.name||'your mate';
+const wfDir=o=>o.ride?o.ride.dir:o.sf?o.sf.dir||WF.dir:o.k&&o.k.ph==='ride'&&o.k.k?o.k.k[3]||1:WF.dir;
+const wfCan=()=>G.mode==='play'&&!G.paused&&!RP.on&&!SPEC.on&&!(FP.on&&FP.frz)&&RET.ftue!==1;
+const wfOthers=()=>CT.on||(ROOM.on?Object.values(ROOM.peers).some(P=>P.vis):freeOn()&&LINEUP.length>0);
+function wfGo(o){WF.on=true;WF.arm=false;WF.t=o;WF.gone=0;WF.ride=G.phase==='ride'?G.rideAt:0;WF.dir=wfDir(o);WF.p.copy(o.S.root.position);WF.cut=true;popup('Watching '+wfName(o),null,false);if(o.k)wfWave(o);wfSync()}
+function wfStop(msg){if(!WF.on&&!WF.arm)return;const was=WF.on;WF.on=WF.arm=false;WF.t=null;if(was){WF.cut=true;if(G.uwWas)G.uwWas=-1;if(msg&&G.mode==='play')popup(msg,null,false)}wfSync()}
+function wfSync(){if(!SPEC.on)CT.watch=!!(WF.on&&CT.on&&CT.bots.includes(WF.t));document.body.classList.toggle('wfOn',WF.on);document.body.classList.toggle('wfSit',WF.on&&G.phase!=='ride');if(CT.on)renderContestHud();wfChip()}
+// your mate is on an earlier wave than the one on your screen: show theirs while you watch. Yours is kept and comes back afterwards, moved on by the time that passed
+function wfWave(P){const n=P.k&&P.k.n,v=n&&ROOM.wv&&ROOM.wv[n];if(!v||n===W.rid||G.phase!=='paddle'||!P.k.wz)return;const mine=ROOM.wv[W.rid];
+  if(mine&&W.state!=='idle'&&W.state!=='done'&&W.rid>n)ROOM.pending={m:mine.m,t:mine.at};
+  spawnWave(v.m);W.state='breaking';W.speed=2.6;W.crestZ=P.k.wz[0];W.px=P.k.wz[1];W.owner=P.id;W.remote={id:P.id,name:P.name}}
+function wfKey(){
+  if(SPEC.on){const ps=wfRiders();if(ps.length){SPEC.pick=ps[(ps.indexOf(specTarget())+1)%ps.length];popup('Watching '+wfName(SPEC.pick),null,false)}return}
+  if(!wfCan())return;
+  const left=!$('summary').hidden&&!CT.on&&!WF.on;if(left)nextWave();// from your score, straight back out the back; on your own that starts a new wave
+  const rs=left&&!ROOM.on?[]:wfRiders(),i=rs.indexOf(WF.t);
+  if(WF.on){if(i<rs.length-1&&(i>=0||WF.gone))wfGo(rs[i+1]);else wfStop('Back to you');return}
+  if(WF.arm){WF.arm=false;popup('Back to you',null,false);wfChip();return}
+  if(rs.length){wfGo(rs[0]);return}
+  if(!wfOthers()){popup('It\'s just you out here right now',null,true);return}
+  WF.arm=true;popup('Nobody is up yet','You\'ll see the next surfer who catches a wave',false);wfChip()}
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.key.toLowerCase()!=='f'||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;wfKey()});
+function wfTick(dt){
+  if(!WF.on&&!WF.arm){wfChip();return}
+  if(G.mode!=='play'||RP.on||SPEC.on){wfStop();return}
+  if(G.phase==='ride'&&!G.endT&&G.rideAt!==WF.ride&&(WF.on||WF.arm)){wfStop();return}// you caught one yourself
+  const rs=wfRiders();
+  if(WF.arm){if(rs.length)wfGo(rs[0]);else wfChip();return}
+  const o=WF.t,r=o.S&&o.S.root;
+  if(rs.includes(o)){WF.gone=0;WF.dir=wfDir(o)}else if((WF.gone+=dt)>1.8){wfStop('Back to you');return}// stay a moment for the kick out or the fall
+  if(r&&r.visible&&r.position.distanceTo(WF.p)<40)WF.p.copy(r.position);else if(r&&r.visible&&!WF.gone){WF.p.copy(r.position);WF.cut=true}
+  wfSync()}
+// the chip above the hint: says who is up, and works as a button on phones
+let wfBtn=null;
+function wfChip(){if(!wfBtn){const b=wfBtn=retEl('button','hud');b.id='watchChip';b.type='button';b.hidden=true;b.addEventListener('click',()=>{b.blur();wfKey()});$('gameHud').appendChild(b)}
+  let txt='';if(wfCan()&&$('summary').hidden){const rs=wfRiders(),i=rs.indexOf(WF.t);
+    if(WF.on)txt=i>=0&&i<rs.length-1?'Watch '+wfName(rs[i+1]):'Back to you';else if(WF.arm)txt='Waiting for the next surfer · stop';else if(rs.length&&(G.phase!=='ride'||G.endT))txt='Watch '+wfName(rs[0])}
+  const on=WF.on&&!!txt;if(WF.say===txt+on)return;WF.say=txt+on;wfBtn.hidden=!txt;wfBtn.innerHTML='';if(on)wfBtn.appendChild(retEl('span',null,'👀 '+wfName(WF.t)));wfBtn.append(retEl('kbd',null,'F'),retEl('b',null,txt))}
+{const _t=tick;tick=function(dt){_t(dt);wfTick(dt)}}
+{const _sg=startGame;startGame=function(){wfStop();return _sg.apply(this,arguments)}}
+{const _rr=roomRide;roomRide=function(m){const P=ROOM.peers[m.id];if(P&&P.k)P.wfEnd=P.k.n||0;return _rr.apply(this,arguments)}}// their ride is over, even though they are still looking at their score
+{const _ct=canTakeWave;canTakeWave=function(){return !(WF.on&&WF.t.k&&!WF.gone&&peerOnWave())&&_ct.apply(this,arguments)}}// don't swap the wave out from under the mate you're watching
+{const _wm=updateWaveMesh;updateWaveMesh=function(cx){return _wm.call(this,WF.on?WF.p.x:cx)};const _ws=waveSpray;waveSpray=function(dt,cx){return _ws.call(this,dt,WF.on?WF.p.x:cx)}}
+{const _uc=updateCamera;updateCamera=function(dt){
+  if(!WF.on||G.mode!=='play'||RP.on||(window.__surf&&__surf.freeze)){const c=WF.cut&&G.mode==='play';WF.cut=false;if(c)G.camPos.set(1e4,0,0);
+    if(c){const p=surfer.root.position,h=G.phase==='ride'?0:G.heading;if(G.phase==='ride')G.camPos.set(p.x-7.5*CAMS*G.dir,p.y+3.4*CAMS,p.z+5.8*CAMS);else G.camPos.set(p.x-Math.sin(h)*4.4,p.y+2,p.z-Math.cos(h)*4.4);G.camLook.set(p.x+(G.phase==='ride'?10*G.dir:Math.sin(h)*9),p.y+.6,p.z+(G.phase==='ride'?0:Math.cos(h)*9))}
+    return _uc.apply(this,arguments)}
+  if(surfer&&surfer.headG)surfer.headG.visible=true;lipUniforms.uAlpha.value=1;$('uwTint').style.opacity='0';G.shake=0;
+  // from the shoulder, looking back at them; in the barrel it goes inside the tube, just ahead of them, because the lip would hide them from anywhere else
+  const p=WF.p,d=WF.dir,tb=WF.gone?0:smooth(.25,.6,waveAt(p.x).c);WF.tube=WF.cut?tb:lerp(WF.tube||0,tb,1-Math.exp(-dt*3));const b=WF.tube;lipUniforms.uAlpha.value=1-.3*b-.45*Math.sin(Math.PI*b);want.set(p.x+d*lerp(9,5.8,b)*CAMS,p.y+lerp(2.2,.65,b)*CAMS,p.z+lerp(9,1.1,b)*CAMS);look.set(p.x-d*1.5*CAMS,p.y+.9*CAMS,p.z-1+b);want.y=Math.max(want.y,heightAt(want.x,want.z)+1.2);
+  if(WF.cut){G.camPos.copy(want);G.camLook.copy(look);WF.cut=false}else{G.camPos.lerp(want,1-Math.exp(-dt*5));G.camLook.lerp(look,1-Math.exp(-dt*7))}
+  camera.up.set(0,1,0);camera.position.copy(G.camPos);camera.lookAt(G.camLook);G.camRoll=0;const f=G.baseFov||66;if(Math.abs(camera.fov-f)>.02){camera.fov=lerp(camera.fov,f,1-Math.exp(-dt*3));camera.updateProjectionMatrix()}}}
+{const cp=[...document.querySelectorAll('#controls .ctl p')].find(x=>/Day \/ night/.test(x.textContent));if(cp)cp.insertAdjacentHTML('beforeend',' · <span class="kbd">F</span> Watch whoever is on a wave')}
+window.__wf={WF,wfKey,wfRiders};
+/*/WATCH-JS*/
 })();
 </script>
 
