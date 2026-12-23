@@ -1185,14 +1185,17 @@ body.fpTall{background:#02090d}
         <p>Tap <span class="kbd">A</span><span class="kbd">D</span><span class="kbd">A</span><span class="kbd">D</span> in a steady rhythm to pump for speed</p>
         <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback (hold it, then <span class="kbd">Q</span> to bounce off the foam)</p>
         <p><span class="kbd">S</span> + <span class="kbd">Q</span> Layback snap · keep carving up on a crumbling lip for a floater</p>
-        <p>Hold <span class="kbd">Shift</span> through a snap to slide the tail out. Let go to grip again</p>
+        <p>Timing counts: snap right as you reach the lip, and cut back when there is open wave in front of the foam. Mistime a big one and you fall</p>
+        <p>Hold <span class="kbd">Shift</span> through a snap to slide the tail out. Let go before you spin out</p>
         <p>Hold <span class="kbd">Space</span> to tuck into the barrel. Deeper scores more · <span class="kbd">B</span> first person in the tube</p></div>
       <div class="ctl"><h3>3 · In the air</h3>
         <p>Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave. Airs only show up on some open sections (gold on the map), never near the barrel.</p>
         <p><span class="kbd">A</span> <span class="kbd">D</span> Spin</p>
         <p><span class="kbd">W</span> <span class="kbd">S</span> Flip</p>
         <p><span class="kbd">Space</span> Grab · <span class="kbd">G</span> Stalefish (both = double grab) · <span class="kbd">Q</span> Superman</p>
-        <p>Let go before you land to square up. <b>Perfect</b> ×1.5 · <b>Clean</b> ×1 · <b>Sketchy</b> ×0.5 and you lose speed</p></div>
+        <p><span class="kbd">Shift</span> Hold for a fast spin</p>
+        <p>Let go a little early, because the spin carries on. Get the board straight before you touch down or you wipe out. <b>Perfect</b> ×1.5 · <b>Clean</b> ×1 · <b>Sketchy</b> ×0.5 and you lose speed</p>
+        <p>Bigger tricks have to be landed straighter. Let go of a grab before you land</p></div>
       <div class="ctl"><h3>With friends</h3>
         <p><b>Play with friends</b> on the home screen: make a room and share the 4-letter code</p>
         <p>One surfer per wave. Whoever catches it first has priority</p>
@@ -1247,7 +1250,7 @@ body.fpTall{background:#02090d}
     <div class="tl" data-t="barrel"><span>Deep tuck in barrel</span><span><kbd>Space</kbd></span></div>
     <div class="tlSec">Airs (only on gold ramp sections)</div>
     <div class="tl" data-t="air"><span>Launch</span><span>ride up off the top</span></div>
-    <div class="tl" data-t="360"><span>360 (auto spin)</span><span><kbd>Shift</kbd></span></div>
+    <div class="tl" data-t="360"><span>Fast spin</span><span>hold <kbd>Shift</kbd></span></div>
     <div class="tl" data-t="spin"><span>Spin / reverse / rotor</span><span><kbd>A</kbd> <kbd>D</kbd></span></div>
     <div class="tl" data-t="flip"><span>Front flip / Backflip</span><span><kbd>W</kbd> <kbd>S</kbd></span></div>
     <div class="tl" data-t="grab"><span>Grab</span><span><kbd>Space</kbd></span></div>
@@ -3073,7 +3076,7 @@ window.addEventListener('keydown',e=>{
     if(e.repeat)return;keys[k]=true;if(G.paused)return;
     if(k==='j'&&!G.paused){if(TOW.on)towStop();else if(towAvail())towStart();else popup('Tow-in is for giant days: Jaws, Mavericks, Nazaré or any big swell',null,true);return}
     if(k==='t'){const show=$('trickList').classList.contains('off');setTricks(show);try{localStorage.setItem('shellbreak.tl',show?'1':'0')}catch(_){}}
-    if(k==='shift'&&G.air&&!G.air.auto){G.air.auto=TAU;flashTrick('360')}
+    if(k==='shift'&&G.air)flashTrick('360')
     if(G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT){
       if(k==='a'||k==='d')pumpStroke(k);
       if(k==='q')doSnap();if(k==='e')doCutback();
@@ -3758,7 +3761,7 @@ function updateHud(){
       if(rel<26)hint(!facing?'Turn to face the beach with <kbd>A</kbd> <kbd>D</kbd>!':'Wave behind you! Hold <kbd>W</kbd> and paddle hard. '+(SP.dir?'':'Angle with <kbd>A</kbd> <kbd>D</kbd> to pick left or right.'));
       else hint(`Wave ${W.setI} of ${W.setN}${W.hs>1.06?' (a big one!)':''} coming, ${Math.round(rel)} m out. ${W.queue.length?'Paddle to its peak, or let it go and wait for the next. ':'Last of the set. '}Hold <kbd>C</kbd> to look back.`)}
     else hint(G.caughtInside?'Caught inside. Heading back out…':'Missed that one. Paddle back to the takeoff zone.');
-  }else if(G.air)hint('<kbd>Shift</kbd> 360 · Spin <kbd>A</kbd> <kbd>D</kbd> · Flip <kbd>W</kbd> <kbd>S</kbd> · Grab <kbd>Space</kbd> <kbd>G</kbd> · Superman <kbd>Q</kbd>');
+  }else if(G.air)hint('Hold <kbd>Shift</kbd> fast spin · Spin <kbd>A</kbd> <kbd>D</kbd> · Flip <kbd>W</kbd> <kbd>S</kbd> · Grab <kbd>Space</kbd> <kbd>G</kbd> · Superman <kbd>Q</kbd>');
   else{const p=waveAt(wx(G.x)),d=p.d;
     if(G.inCurl)hint('In the barrel! Hold <kbd>Space</kbd> to tuck · <kbd>S</kbd> stall deeper for more points · <kbd>B</kbd> first person');
     else if(d<4)hint('The curl is right behind you. Pump <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd>!');
@@ -8784,20 +8787,26 @@ const _pfCam=updateCamera;updateCamera=function(dt){const fp=G.fp;if(save.tubePo
 /* ---------- four landing grades ---------- */
 const GRADES=[{n:'Wipeout',m:0},{n:'Sketchy',m:.5},{n:'Clean',m:1},{n:'Perfect',m:1.5}];
 function landErr(a){const y=Math.abs(wrapAng(a.spin));return{yaw:Math.min(y,Math.abs(y-Math.PI)),flip:Math.abs(wrapAng(a.flip))}}
-function landGrade(a){const e=landErr(a);let g=e.yaw<.21&&e.flip<.26?3:e.yaw<.55&&e.flip<.6?2:e.yaw<1&&e.flip<1.1?1:0;if((keys[' ']||keys['q']||keys['g'])&&g>1)g--;if(g===3&&!(Math.abs(a.spin)>2||Math.abs(a.flip)>4||a.grabT>.25||a.supT>.3||a.stT>.25))g=2;return g}// still holding a grab as you touch down costs a grade; a plain hop with no trick tops out at Clean
+// the bigger the trick, the smaller the margin; beginners get the wide one
+function landGrade(a){const e=landErr(a),easy=trkEasy(true)||trkHop(a),k=easy?1:1/(1+.16*(Math.abs(a.spin)/TAU+Math.abs(a.flip)/TAU*1.2)),y=e.yaw/k,f=e.flip/k,L=easy?[.21,.26,.55,.6,1,1.1]:[.17,.2,.4,.46,.75,.85];let g=y<L[0]&&f<L[1]?3:y<L[2]&&f<L[3]?2:y<L[4]&&f<L[5]?1:0;
+  if(easy){if((keys[' ']||keys['q']||keys['g'])&&g>1)g--}
+  else if(keys['q']&&a.supT>.3)g=0;else if(g>1){if(keys[' ']||keys['q']||keys['g'])g=1;else if(a.t-(a.heldT??-9)<.12)g--}// hands and feet have to be back on the board: a superman you never came back from is a wipeout
+  if(g===3&&!(Math.abs(a.spin)>2||Math.abs(a.flip)>4||a.grabT>.25||a.supT>.3||a.stT>.25))g=2;
+  if(g===3&&!easy&&Math.abs(a.spin)<=2&&Math.abs(a.flip)<=4&&a.t-(a.heldT??-9)>.55)g=2;// a grab on its own is only perfect if you hang on until late
+  return g}// still holding a grab as you touch down costs a grade; a plain hop with no trick tops out at Clean
 function airName(a,half,flips){let name;if(flips&&half)name=half%2?'Rodeo flip':'Flip rotor';else if(flips)name=a.flip>0?'Front flip':'Backflip';else name=half===0?'Air':half===1?'Air reverse':half===2?'360':(half*180)+'';
   if(a.supT>.3)name='Superman '+name.toLowerCase();else if(a.grabT>.25)name='Grab '+name.toLowerCase();if(flips>1)name='Double '+name.toLowerCase();return name}
 updateAir=function(dt,st){
   const a=G.air;a.t+=dt;a.vy-=12*dt;a.y+=a.vy*dt;G.x+=a.vx*dt;if(SP.pool)G.x=Math.max(G.x,W.peak-14);
   const spin=6.5*(.8+.2*st.air),flip=5.6;
-  if(a.auto>0){const s2=Math.min(a.auto,11*dt);a.spin+=s2*G.dir;a.auto-=s2}
-  if(keys['a'])a.spin+=spin*dt;if(keys['d'])a.spin-=spin*dt;if(keys['w'])a.flip+=flip*dt;if(keys['s'])a.flip-=flip*dt;
+  // spins and flips carry on a touch after you let go, so you have to let go early (Shift = fast spin)
+  {const easy=trkEasy(true),e=easy?1:1-Math.exp(-9*dt),ws=(keys['a']?spin:0)-(keys['d']?spin:0)+(keys['shift']?11*G.dir:0),wf=(keys['w']?flip:0)-(keys['s']?flip:0);a.ws=lerp(a.ws||0,ws,e);a.wf=lerp(a.wf||0,wf,e);const kd=Math.sign(ws);if(kd&&kd!==a.kd){a.sw=(a.sw??-1)+1;a.kd=kd}a.spin+=a.ws*dt;a.flip+=a.wf*dt;a.big=Math.max(a.big||0,Math.abs(a.spin),Math.abs(a.flip)*2)}
   // let go on the way down and you square up for the landing: gently, so when you let go decides the grade (beginners get more help)
-  if(a.vy<0){const k=Math.min(1,(TUT.on||(M.stats.airs||0)<3?5:1.6)*dt);if(!keys['a']&&!keys['d']&&!(a.auto>0))a.spin+=(Math.round(a.spin/Math.PI)*Math.PI-a.spin)*k;if(!keys['w']&&!keys['s'])a.flip+=(Math.round(a.flip/TAU)*TAU-a.flip)*k}
-  if(keys[' '])a.grabT+=dt;if(keys['q'])a.supT+=dt;if(keys['g'])a.stT=(a.stT||0)+dt;
+  if(a.vy<0){const k=Math.min(1,(trkEasy(true)?5:trkHop(a)?2.5:.35)*dt);if(!keys['a']&&!keys['d']&&!keys['shift'])a.spin+=(Math.round(a.spin/Math.PI)*Math.PI-a.spin)*k;if(!keys['w']&&!keys['s'])a.flip+=(Math.round(a.flip/TAU)*TAU-a.flip)*k}
+  if(keys[' '])a.grabT+=dt;if(keys['q'])a.supT+=dt;if(keys['g'])a.stT=(a.stT||0)+dt;if(keys[' ']||keys['q']||keys['g'])a.heldT=a.t;
   if(!(a.vy<0&&a.y<=facePos(wx(G.x),1).y))return;
   const g=landGrade(a),GR=GRADES[g],e=landErr(a),half=Math.round(Math.abs(a.spin)/Math.PI),flips=Math.round(Math.abs(a.flip)/TAU);PF.grade={g,t:G.time};(G.grades=G.grades||[]).push(g);
-  if(!g){G.air=null;G.s=.85;const off=Math.round(Math.max(e.yaw,e.flip)*180/Math.PI);wipeout(e.flip>e.yaw?'Landed '+off+'° short of level. Let go of W and S earlier to get the board under you.':'Landed '+off+'° sideways. Let go of the spin before you come down.');return}
+  if(!g){G.air=null;G.s=.85;const off=Math.round(Math.max(e.yaw,e.flip)*180/Math.PI);wipeout(keys['q']&&Math.max(e.yaw,e.flip)<.4?'Still flying when you hit the water. Let go of the superman sooner.':e.flip>e.yaw?'Landed '+off+'° short of level. Let go of W and S earlier to get the board under you.':'Landed '+off+'° sideways. Let go of the spin before you come down.');return}
   const name=airName(a,half,flips),raw=300+half*250+flips*900+Math.min(a.grabT,1.5)*300+Math.min(a.supT,1.5)*450+Math.min(a.stT||0,1.5)*340+a.t*100+(a.bonus||0),pts=Math.round(raw*GR.m),sh=Math.max(1,Math.round((4+half+flips*4+(a.grabT>.25?1:0)+(a.supT>.3?2:0)+(a.bonus?2:0))*(g===1?.5:1)))+(g===3?2:0);
   G.air=null;G.s=.88;G.theta=g===1?-.45:-.6;G.om=0;
   const top=Math.min(maxSpeed(),Math.abs(a.vy)*.55),keep=Math.max(G.V*(.84+.13*(1-clamp(e.yaw/1.5,0,1)*.6-clamp(e.flip/1.4,0,1)*.4)),top);
@@ -8863,9 +8872,11 @@ function reverseTick(dt){const R=G.rev;if(!R)return;if(G.wipeT||G.air||G.phase!=
   if(R.live){R.y+=R.dir*5.2*dt;const r=faceFrame();fan(r,-.4,.5,.6,.7,Math.round(dt*220),6,1.2,.35*CAMS,.85,.7,.4);if(Math.abs(R.y)>=TAU){G.rev=null;trick('Manual rotation',350,3,'Landed backwards and slid it all the way round')}}
   else{R.y-=Math.sign(R.y)*4*dt;if(Math.abs(R.y)<.1)G.rev=null}}
 // ---- floater: climb onto a crumbling lip and ride along the top of it
+const FLOAT={max:1.9,good:1.25};
 function floaterStart(){const p=waveAt(wx(G.x));if(G.s<.93||G.theta<.15||G.V<7.5||G.airNow||G.snapT>0||G.cutT>0||G.time<(G.floatCD||0)||p.d>16||p.d<-4||p.c<.08||p.c>.8)return;G.floatT=.0001;pfSay('Floater!');sfx('splash');kick(-6)}
 function floaterTick(dt){const up=G.dir>0?'a':'d',d=waveAt(wx(G.x)).d;G.floatT+=dt;G.s=.985;G.theta=.03;G.om=0;G.V=Math.max(6.5,G.V);const r=faceFrame();fan(r,-.7,.2,.3,.8,Math.round(dt*160),5,1.6,.4*CAMS,.85,.8,.6);
-  if(keys[up]&&G.floatT<1.9&&d>-5&&d<22&&!W.cx)return;const t=G.floatT;G.floatT=0;G.floatCD=G.time+1.6;G.theta=-.75;G.V=Math.min(flowCap(),G.V+1.4);kick(9);landSplash(.45);if(t>.35)trick(t>1.1?'Long floater':'Floater',Math.round(260+t*380),3+(t>1.1?2:0),t.toFixed(1)+'s along the top of the lip')}
+  if(keys[up]&&G.floatT>=FLOAT.max&&!trkEasy()){G.floatT=0;wipeout('Stayed on the lip too long and went over with it. Come down sooner.');return}
+  if(keys[up]&&G.floatT<FLOAT.max&&d>-5&&d<22&&!W.cx)return;const t=G.floatT,ok=t>=FLOAT.good&&!trkEasy();G.floatT=0;G.floatCD=G.time+1.6;G.theta=-.75;G.V=Math.min(flowCap(),G.V+1.4);kick(9);landSplash(.45);if(t>.35)trick(t>1.1?'Long floater':'Floater',Math.round((260+t*380)*(ok?1.3:1)),3+(t>1.1?2:0),t.toFixed(1)+'s along the top of the lip'+(ok?' · perfect drop ×1.3':''))}
 // ---- layback snap (hold S and press Q), roundhouse rebound (hold E in a cutback to come all the way back, then Q off the foam), late drops
 const _p2Trick=trick;trick=function(name,points,shells,detail,silent){if(PF.lay&&/snap/i.test(name)){name='Layback snap';points=Math.round(points*1.25)+150;shells+=2;detail='Laid right back into the wave'}_p2Trick(name,points,shells,detail,silent)};
 function reboundReady(){return !!G.cutAt&&G.time-G.cutAt>.45&&G.time-G.cutAt<3&&!G.rebounded&&!G.air&&waveAt(wx(G.x)).d<8}
@@ -8878,7 +8889,7 @@ const _p2UR=updateRide;updateRide=function(dt){const live=!G.wipeT&&!G.endT;
   if(live&&G.cutT>0&&G.cutT<.5&&keys['e']&&(G.cutHold||0)<1.5&&waveAt(wx(G.x)).d>3.5){G.cutHold=(G.cutHold||0)+dt;G.cutT+=dt}// hold E: keep driving back toward the foam
   _p2UR(dt);if(G.wipeT||G.endT){G.floatT=0;G.layT=0;G.rev=null;return}if(G.layT>0)G.layT-=dt;reverseTick(dt);
   if(!G.air){if(G.floatT>0)floaterTick(dt);else floaterStart()}else G.floatT=0;
-  if(!G.rbTip&&reboundReady()&&!(G.cutT>.3)){G.rbTip=1;popup('Hit the foam! Press '+keyName('q'),null,false)}};
+  if(!G.rbTip&&reboundReady()&&(trkEasy()?!(G.cutT>.3):waveAt(wx(G.x)).d<5.5)){G.rbTip=1;popup('Hit the foam! Press '+keyName('q'),null,false)}};
 const _p2Place=placeSurfer;placeSurfer=function(){_p2Place();if(G.rev&&G.mode==='play'&&G.phase==='ride'&&!RP.on)surfer.root.rotateY(G.rev.y);if(G.floatT>0&&G.mode==='play'){const p=waveAt(wx(G.x));surfer.root.position.y+=smooth(0,.25,G.floatT)*(.15+p.H*.11)}};// up on the thick of the lip
 const _p2Pose=poseSurfer;poseSurfer=function(S,mode,t,o){_p2Pose(S,mode,t,o);if(S!==surfer||G.mode!=='play'||G.phase!=='ride'||G.wipeT)return;const {hips,spine,arms,neck}=S;
   if(G.air&&keys['g']){const both=keys[' '];hips.position.y=.6;spine.rotation.set(.8,-.35,.25);neck.rotation.x=-.6;for(const [i,l] of S.legs.entries()){l.hp.rotation.x=-1;l.kn.rotation.x=1.8;l.hp.rotation.z=(i?-1:1)*.4}
@@ -8942,7 +8953,7 @@ window.addEventListener('keydown',e=>{if(e.isTrusted&&PAD.on){PAD.on=false;docum
 
 /* ---------- touch: two thumbs. Left thumb carves (and pumps), right thumb does the tricks; the labels change with what you're doing ---------- */
 const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
- sets:{paddle:[['w','Paddle',1],['e','Duck'],['c','Look']],paddleJ:[['w','Paddle',1],['e','Duck'],['c','Look'],['j','Jet ski']],skiD:[['w','Gas',1],['s','Brake'],['c','Look'],['j','Team']],skiS:[[' ','Let go',1],['c','Look'],['j','Team']],ride:[[' ','Tuck',1],['q','Snap'],['e','Cutback'],['s','Stall']],air:[[' ','Grab',1],['g','Stalefish'],['w','Flip'],['shift','360']],walk:[['w','Walk',1],['e','Van']],story:[['w','Go',1],['s','Brake'],['e','Use'],['v','View']]},
+ sets:{paddle:[['w','Paddle',1],['e','Duck'],['c','Look']],paddleJ:[['w','Paddle',1],['e','Duck'],['c','Look'],['j','Jet ski']],skiD:[['w','Gas',1],['s','Brake'],['c','Look'],['j','Team']],skiS:[[' ','Let go',1],['c','Look'],['j','Team']],ride:[[' ','Tuck',1],['q','Snap'],['e','Cutback'],['s','Stall']],air:[[' ','Grab',1],['g','Stalefish'],['w','Flip'],['shift','Spin']],walk:[['w','Walk',1],['e','Van']],story:[['w','Go',1],['s','Brake'],['e','Use'],['v','View']]},
  set(on){if(TCH.on===on)return;TCH.on=on;document.body.classList.toggle('touch',on);if(!on)TCH.drop();TCH.ctx=''},
  drop(){for(const id in TCH.ptr){vkUp(TCH.ptr[id].k);TCH.ptr[id].b.classList.remove('on')}TCH.ptr={}},
  tick(){const el=$('touchPad'),show=TCH.on&&!inMenu()&&!RP.on;if(el.hidden===show){el.hidden=!show;if(!show)TCH.drop()}if(!show)return;
@@ -11046,11 +11057,12 @@ const _bdPose=poseSurfer;poseSurfer=function(S,mode,t,o={}){
 /* ================= Shift tail slide =================
    Hold Shift through a snap and the tail lets go: the board swings side-on and skids down the face until you let go of Shift.
    Nothing here runs unless Shift is held in a snap, so normal turns, speed and grip are untouched. */
-const SLIDE={max:1.1,min:.15,swing:1.3};// longest slide, shortest one that scores (seconds), how far the tail comes round (radians)
+const SLIDE={max:1.1,good:.7,min:.15,swing:1.3};// longest slide, shortest one that scores (seconds), how far the tail comes round (radians)
 // on a phone there's no spare button, so keep your thumb on Snap instead (a normal tap is over before this kicks in)
 const slideKey=()=>!!keys['shift']||(TCH.on&&!!keys['q']&&G.snapT<(G.snapDur||.32)*.35);
 function slideEnd(){const L=G.sl;G.sl=null;if(!L||L.t<SLIDE.min)return;kick(8);BD.wv-=3;
-  trick('Tail slide',Math.round(200+L.t*300),3,L.t.toFixed(1)+'s with the fins out')}
+  const ok=L.t>=SLIDE.good&&!trkEasy();
+  trick('Tail slide',Math.round((trkEasy()?200+L.t*300:150+L.t*L.t*420)*(ok?1.3:1)),3,L.t.toFixed(1)+'s with the fins out'+(ok?' · caught it just in time ×1.3':''))}
 function slideTick(dt){
   if(!G.sl&&G.snapT>0&&!G.slUsed&&slideKey()){G.sl={t:0};G.slUsed=1;sfx('splash');BD.av-=4*G.dir}
   if(!(G.snapT>0)&&!G.sl)G.slUsed=0;
@@ -11059,6 +11071,7 @@ function slideTick(dt){
       G.om*=Math.exp(-dt*9);G.theta=lerp(G.theta,-.3,1-Math.exp(-dt*7));if(G.V>7)G.V=Math.max(7,G.V-2.4*dt)}
     const r=faceFrame();fan(r,.25,.8,.7,.8,Math.round(dt*420),(6+G.V*.35)*Math.sqrt(CAMS),1.5,.4*CAMS,.9,.9,.5);
     const held=G.snapT>0||keys['shift']||(TCH.on&&keys['q']);// a quick tap still slides to the end of the snap
+    if(held&&L.t>SLIDE.max&&!trkEasy()){G.sl=null;wipeout('Held the slide too long and spun out. Let go sooner to grip again.');return}
     if(!held||L.t>SLIDE.max||G.cutT>0||G.s<.06)slideEnd()}
   G.slY=lerp(G.slY||0,G.sl?SLIDE.swing:0,1-Math.exp(-dt*(G.sl?9:7)));if(!G.sl&&G.slY<.01)G.slY=0}
 const slideReset=()=>{G.sl=null;G.slY=0;G.slUsed=0};
@@ -12803,6 +12816,51 @@ const _updAO=adminOpen;adminOpen=function(){_updAO.apply(this,arguments);const P
   const tok=NET.token;if(UPD.own===tok)add();else{UPD.on=false;UPD.items=null;UPD.live={};rpc('surf_dev_owner',{p_token:tok}).then(y=>{if(y===true&&tok===NET.token){UPD.own=tok;add()}}).catch(()=>{})}};
 /*/UPD-JS*/
 
+/*TRICK-JS*/
+/* ================= Tricks take timing =================
+   Every trick is graded on when you do it: perfect pays more, a bobble pays little and costs speed, and getting a big one wrong is a wipeout.
+   Airs, floaters and tail slides are graded where they live (landGrade, floaterTick, slideTick); snaps, cutbacks and rebounds are graded here.
+   Beginners (trkEasy) skip all of it: the tutorial, the first few waves and the first few airs are as forgiving as ever. */
+const TKG={go:null,top:0,foam:0,PERF:1.3,BOB:.3};
+function trkEasy(air){return TUT.on||RET.help>0||(M.stats.rides||0)<5||!!air&&(M.stats.airs||0)<3}
+const trkHop=a=>((a.big||0)<2||a.sw>1&&a.big<3)&&!(a.supT>.25||a.grabT>.25||a.stT>.25);// pumped off the top without going for a trick (or still tapping A D A D): that comes down as easily as it always did
+const trkD=()=>waveAt(wx(G.x)).d;
+// ---- snaps: go up hard and hit it right at the top. Lip, vertical and layback snaps each add risk, and need better timing
+function snapGrade(){const p=waveAt(wx(G.x)),lip=p.d>-3&&p.d<14&&p.c>.2,vert=G.theta>.72,lay=!!keys['s'],risk=(lip?1:0)+(vert?1:0)+(lay?1:0);
+  const need=.76+.03*risk,early=G.s<need,late=TKG.top>.6,slow=risk>1&&G.V<6.5;// a little early is a bobble; miles early on a big one is a fall
+  if(early||late||slow)return{g:risk>1&&(late||G.s<need-.08)?0:1,why:early?'Too early: wait until you reach the lip':late?'Too late: you sat on the lip':'Too slow for a big turn'};
+  return{g:G.s>=.87&&G.theta>.35&&TKG.top<.25?3:2}}
+const _trkTrick=trick;trick=function(name,points,shells,detail,silent){const J0=TKG.go;if(!J0||points<=0)return _trkTrick.apply(this,arguments);
+  TKG.go=null;const lay=PF.lay&&/snap/i.test(name);if(lay){name='Layback snap';points=points*1.25+150;shells+=2;detail='Laid right back into the wave'}
+  const n=J.mv.length,was=PF.lay;PF.lay=0;TKG.bob=J0.g===1;
+  try{if(J0.g===1)_trkTrick('Bobbled turn',Math.round(points*TKG.BOB),0,J0.why+' ×'+TKG.BOB,silent);
+    else if(J0.g===3)_trkTrick(name,Math.round(points*TKG.PERF),shells+1,'Perfect timing ×'+TKG.PERF+(detail?' · '+detail:''),silent);
+    else _trkTrick(name,Math.round(points),shells,detail,silent)}finally{PF.lay=was;TKG.bob=false}
+  const c=$('popups').lastChild;if(c&&c.classList.contains('tcard'))c.classList.add('g'+J0.g);
+  const m=J.mv[n];if(m){m.g=J0.g;m.cat=J0.cat}};
+// a bobble or a sketchy landing doesn't build a combo
+const _trkCA=retComboAdd;retComboAdd=function(name,pts){if(TKG.bob||PF.grade&&PF.grade.g===1&&G.time-PF.grade.t<.05)return;_trkCA(name,pts)};
+function trkBobble(k){G.V*=k;G.flow=0;kick(10);BD.sv+=(Math.random()<.5?-1:1)*6;shake(.15)}
+const _trkSnap=doSnap;doSnap=function(){if(trkEasy()||G.phase!=='ride')return _trkSnap();
+  if(reboundReady()){const d=trkD();if(!(G.cutHold>.15)&&d>5&&G.s>.62&&G.theta>.05)G.rebounded=1;// a quick cutback, then back up to the lip: that's a snap, not a rebound
+    else{TKG.go={cat:'cutback',g:d>5.5?1:d>1&&d<4?3:2,why:'Too early: wait for the foam'};const g=TKG.go.g;_trkSnap();TKG.go=null;if(g===1)trkBobble(.8);return}}
+  if(G.snapCD>0||G.snapT>0||G.s<.62||G.theta<.05)return _trkSnap();
+  const q=snapGrade();if(!q.g){wipeout(q.why+'. Big turns need better timing.');return}
+  TKG.go=Object.assign(q,{cat:'snap'});_trkSnap();TKG.go=null;if(q.g===1&&G.snapT>0){trkBobble(1);G.snapV*=.78}};
+// ---- cutbacks: only worth doing with open face to come back from
+const _trkCut=doCutback;doCutback=function(){if(trkEasy()||G.phase!=='ride'||G.cutT>0||G.cutCD>0||G.V<8)return _trkCut();
+  const d=trkD(),low=G.s<.2,g=d<6||low?1:d>10&&G.s>.4&&G.s<.9?3:2;TKG.go={cat:'cutback',g,why:d<6?'No room: get out on the open face first':'Too low: start it higher on the wave'};_trkCut();TKG.go=null;TKG.foam=0;if(g===1)trkBobble(.8)};
+const _trkUR=updateRide;updateRide=function(dt){_trkUR.apply(this,arguments);if(G.wipeT||G.endT||G.air){TKG.top=0;TKG.foam=0;return}
+  TKG.top=G.s>.93?TKG.top+dt:G.s<.8?0:TKG.top;
+  // held a cutback all the way into the foam: bounce off it with a snap, or it takes you
+  if(G.cutHold>.15&&!G.rebounded&&G.time-G.cutAt<3&&!trkEasy()&&trkD()<.5){if((TKG.foam+=dt)>.3)wipeout('The foam swallowed you. Press '+keyName('q')+' as you reach it, or let go of the cutback sooner.')}else TKG.foam=0};
+const _trkSR=startRide;startRide=function(){TKG.go=null;TKG.top=TKG.foam=0;G.cutHold=0;return _trkSR.apply(this,arguments)};
+// ---- the same meter as landings, for the two moves you hold: hang on for points, let go before it goes wrong
+function trkHud(){const fl=G.floatT>0,t=fl?G.floatT:G.sl?G.sl.t:0;if(!t||G.air||G.wipeT||G.endT||G.phase!=='ride'||trkEasy())return;const F=fl?FLOAT:SLIDE,g=t>F.max-.12?0:t>F.good?3:1;landEl.hidden=false;
+  const key='h'+g;if(landEl._g!==key){landEl._g=key;landEl.className='hud g'+g;landEl.innerHTML='<div><i></i></div><b>'+['Too long!','Hold it','','Let go now'][g]+'</b>'}landEl.querySelector('i').style.width=Math.round(100*clamp(t/F.max,0,1))+'%'}
+const _trkHud=updateHud;updateHud=function(){_trkHud.apply(this,arguments);trkHud()};
+window.__trk={TKG,snapGrade,trkEasy,doSnap:()=>doSnap(),doCutback:()=>doCutback(),slide:SLIDE,float:FLOAT};
+/*/TRICK-JS*/
 /*FREE-JS*/
 /* ================= Free play (Shift+P): a place to film clips =================
    Rides here never touch shells, records, quests or stats. It adds live cameras, freeze and slow motion, a clean screen, a clip recorder
