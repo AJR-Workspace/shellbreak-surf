@@ -8226,7 +8226,7 @@ const _retHud=updateHud;updateHud=function(){_retHud();bailHud();RT.hudT-=G.dt||
 const _retSS=stSumStory;stSumStory=function(){_retSS.apply(this,arguments);try{retSummary()}catch(e){console.warn(e)}};
 if(RET.ftue===1){RET.ftue=M.stats&&M.stats.rides?2:0;if(!RET.ftue)save.waves=0;persist()}// refreshed halfway through the tutorial: a new player starts it again, anyone else carries on
 setTimeout(()=>{if(retIsNew())retFtueStart()},700);
-window.__retD=()=>({GH,ghostPack,ghostStart});window.__ret={TUT_STEPS,tutGo:n=>tutGo(n),tutStep:()=>tutStep(),tutStart:()=>retTutStart(),coachTick:()=>retCoachTick(),metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
+window.__retD=()=>({GH,ghostPack,ghostStart});window.__ret={SPOTS,TUT_STEPS,tutGo:n=>tutGo(n),tutStep:()=>tutStep(),tutStart:()=>retTutStart(),coachTick:()=>retCoachTick(),metaTrickTest:n=>metaTrick(n),TUT,RET,RT,retNextUnlock,retEv,retFtueStart,retSummary,retBanner};
 const _retGo=go;go=function(id){_retGo(id);if((id==='home'||!id)&&G.mode==='menu'&&RET.ftue===2&&!RET.dailyAsked){RET.dailyAsked=1;setTimeout(()=>{try{dailyCheck()}catch(e){}},700)}};
 /* ---------- daily and weekly hooks on the home screen: spot of the day, daily reward, quest streak, weekly cup ---------- */
 function retDailySpot(){const open=SPOTS.filter(s=>spotOpen(s.id));if(!open.length)return SPOTS[0];const r=seeded('sotd'+dayKey());r();return open[Math.floor(r()*open.length)]}
