@@ -2944,7 +2944,7 @@ function doCutback(){if(G.cutT>0||G.cutCD>0)return;if(G.V<8){popup('Need more sp
 const vA=new THREE.Vector3(),vB=new THREE.Vector3(),vC=new THREE.Vector3(),vR=new THREE.Vector3(),mtx=new THREE.Matrix4(),qAir=new THREE.Quaternion(),eAir=new THREE.Euler();
 const wx=x=>W.peak+G.dir*(x-W.peak);// rider physics run in a right-going frame; this maps them onto the chosen side of the peak
 function riderWorld(){const f=facePos(wx(G.x),G.s);return{x:wx(G.x),y:f.y,z:W.crestZ+f.z,f}}
-function startRide(){G.nose=0;G.noseT=0;G.h5=G.h10=0;{const sh=save.eq.shape;if((sh==='longboard'||sh==='bodyboard')&&!G['tip_'+sh]){G['tip_'+sh]=1;setTimeout(()=>{if(G.phase==='ride')popup(sh==='longboard'?'Hang Ten!':'Bodyboard',(sh==='longboard'?'Hold '+keyName('w')+' to walk to the nose':'Hold '+keyName('w')+' to kick for speed'),false)},900)}}$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.duckDv=0;G.duckRoll=0;G.washT=0;
+function startRide(){freeBeaten();G.nose=0;G.noseT=0;G.h5=G.h10=0;{const sh=save.eq.shape;if((sh==='longboard'||sh==='bodyboard')&&!G['tip_'+sh]){G['tip_'+sh]=1;setTimeout(()=>{if(G.phase==='ride')popup(sh==='longboard'?'Hang Ten!':'Bodyboard',(sh==='longboard'?'Hold '+keyName('w')+' to walk to the nose':'Hold '+keyName('w')+' to kick for speed'),false)},900)}}$('duckBadge').hidden=true;G.paddlingOut=false;G.duckT=0;G.duckDv=0;G.duckRoll=0;G.washT=0;
   G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
   G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6*(SP.run||1);W.peak=G.px-G.dir*9;W.px=W.peak;W.owner=myId;
@@ -3247,7 +3247,7 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);re
     if(((ROOM.on&&ROOM.opt.party)||CT.on||FREE.riders.length)&&W.remote&&!G.caughtInside){const r=Math.abs(G.px-W.peak),ahead=W.peak+r-W.px,side=G.px>=W.peak?1:-1,facing=Math.cos(G.heading)>Math.cos(1.3);
       const easy=ROOM.on&&ROOM.opt.party;// friends in a room: easy to get on together
       if(easy&&rel>-4&&rel<16*WSF&&ahead>-30&&ahead<90)G.pz+=W.speed*.5*smooth(16*WSF,0,Math.max(0,rel))*dt;// the wave pulls you in toward your friend
-      if(easy?(rel>-4&&rel<14*WSF&&ahead>-30&&ahead<90&&(!SP.dir||side===SP.dir||r<22)&&G.pspeed>.35&&Math.cos(G.heading)>Math.cos(1.7)):(rel>-2&&rel<9*WSF&&ahead>-10&&ahead<60&&(!SP.dir||side===SP.dir||r<10)&&G.pspeed>1&&facing)){joinRide();return}
+      if(easy?(rel>-4&&rel<14*WSF&&ahead>-30&&ahead<90&&(!SP.dir||side===SP.dir||r<22)&&G.pspeed>.35&&Math.cos(G.heading)>Math.cos(1.7)):(rel>-2&&rel<Math.max(9,9*WSF)&&ahead>-10&&ahead<60&&(!SP.dir||side===SP.dir||r<10)&&G.pspeed>1&&facing)){joinRide();return}
       if(easy&&rel>-4&&rel<22*WSF&&ahead>-40&&ahead<110&&!G.partyHint){G.partyHint=1;popup('Party wave! Paddle (W) toward the beach to join '+((W.remote&&W.remote.name)||'your friend'),null,false)}}
     if(!G.paddlingOut&&rel>-1&&rel<5*WSF&&(Math.abs(G.px-W.peak)<W.px-W.peak||(SP.dir&&(G.px-W.peak)*SP.dir<-4&&Math.abs(G.px-W.peak)<24))&&!G.caughtInside){G.caughtInside=true;popup('Caught inside!',null,true);sfx('wipe');G.pspeed=0;burst(G.px,1,G.pz,0,5,3,90,5,.8)}
     if(W.crestZ>END_Z-3)W.state='done';// a missed wave keeps rolling through as whitewater all the way in
@@ -3279,30 +3279,42 @@ function buildLineup(){FREE.riders.length=0;for(const L of LINEUP){scene.remove(
     const a=(i+.5)/n*Math.PI*.9+Math.PI*.05+rnd(-.12,.12),rr=rnd(7,13),x=ZONE.x-Math.cos(a)*rr*1.3,z=ZONE.z+Math.sin(a)*rr*.6-1;
     LINEUP.push({S,x,z,hx:x,hz:z,ph:rnd(0,TAU),yaw:Math.PI+rnd(-.5,.5),go:Math.random()<.55,st:'sit',look:0})}}
 /* AI surfers: the locals in the lineup paddle for waves, pop up and ride them, then paddle back out for another.
-   They leave you the biggest wave of each set, pull back if you're going for one, and you can drop in and share theirs. */
-const FREE={decided:-1,riders:[]};const LOCAL_NAMES=['Kai','Mele','Noa','Tama','Leilani','Ika','Koa','Nalu','Ari','Moana'];
-const freeOn=()=>G.mode==='play'&&!SP.pool&&!CT.on&&!ROOM.on&&!RP.on;
-function freePick(){FREE.decided=W.num;if(W.queue.length<1&&W.setN>1||Math.random()>.8)return;// the last wave of the set is always left for you
+   They compete with you: someone goes for every wave, and nearly always tries to get deeper than you and into it first. Paddle out deeper to hold them off. If one beats you,
+   you can still drop in and share it, and the next one doesn't fight as hard. Lose two in a row and the third is yours if you go for it. Now and then one drops in further along your wave. */
+const FREE={decided:-1,riders:[],owe:0};const LOCAL_NAMES=['Kai','Mele','Noa','Tama','Leilani','Ika','Koa','Nalu','Ari','Moana'];
+const freeOn=()=>G.mode==='play'&&!SP.pool&&!CT.on&&!ROOM.on&&!RP.on&&!DW.on&&!SV.on&&!TUT.on;// scored modes and the lesson are yours alone
+function freePick(){FREE.decided=W.num;const you=G.phase==='paddle'&&!G.walk&&!G.paddlingOut;
   const free=LINEUP.filter(L=>!L.sf&&L.st!=='duck').sort((a,b)=>Math.abs(a.x-W.peak)-Math.abs(b.x-W.peak));if(!free.length)return;
-  const go=(L,dir)=>{L.name=L.name||LOCAL_NAMES[(LINEUP.indexOf(L)*3+Math.floor(Math.random()*3))%LOCAL_NAMES.length];if(L.skill==null)L.skill=rnd(.3,.95);L.sf={st:'pos',t:0,dir,tx:W.peak+dir*rnd(2,5),tz:rnd(-9,-5)}};
-  const d=SP.dir||(Math.random()<.5?1:-1);go(free[0],d);if(!SP.dir&&free[1]&&Math.random()<.45)go(free[1],-d)}
+  const race=you&&FREE.owe<2&&Math.random()<.92;
+  const go=(L,dir,race)=>{L.name=L.name||LOCAL_NAMES[(LINEUP.indexOf(L)*3+Math.floor(Math.random()*3))%LOCAL_NAMES.length];if(L.skill==null)L.skill=rnd(.3,.95);
+    L.sf={st:'pos',t:0,dir,race,tx:(race?clamp(G.px,W.peak-12,W.peak+12):W.peak)+dir*(race?-rnd(2.5,4):rnd(2,5)),tz:rnd(-15,-10),deep:FREE.owe?rnd(-1,1):rnd(1,2)+2*L.skill}};
+  const d=SP.dir||(Math.random()<.5?1:-1);go(free[0],d,race);if(free[1]&&Math.random()<.5)go(free[1],SP.dir||-d,false)}
 const playerWants=()=>G.phase==='paddle'&&!G.walk&&!G.paddlingOut&&Math.abs(G.px-W.peak)<26&&G.pz>W.crestZ-1&&G.pz<W.crestZ+16*WSF&&G.pspeed>1&&Math.cos(G.heading)>.3;
-function freeCatch(L){const s=L.sf,R=L.S.root,mine=W.caught?s.dir!==G.dir&&Math.abs(L.x-W.peak)<16:true;if(!mine){freeBack(L);return}
-  if(!W.caught&&!FREE.riders.length){// first one up sets the wave breaking from where they took off
-    if(playerWants()){freeBack(L);popup(L.name+' pulled back. Your wave!',null,false);return}
-    W.remote={id:'local',name:L.name};W.remoteDir=s.dir;W.owner='local';W.state='breaking';W.speed=2.8*(SP.run||1);W.peak=L.x-s.dir*6;W.px=W.peak;
-    if(G.phase==='paddle')popup(L.name+' caught it! Paddle over to share it',null,false)}
-  Object.assign(s,{st:'ride',t:0,d:Math.max(5,(L.x-W.peak)*s.dir-(W.px-W.peak)),ph:0,s:.85,th:-.5,om:0,air:null,max:rnd(10,17),p0:R.position.clone(),q0:R.quaternion.clone()});
+const freeCatchAt=s=>s.race?Math.max(8*WSF,4.6*WS*KD().face):4.6*WS*KD().face;// a racer gets into the wave as early as you can
+function freeCatch(L){const s=L.sf,R=L.S.root,same=FREE.riders.some(o=>o.sf.dir===s.dir);let max=rnd(10,17);
+  if(same||W.caught&&Math.abs(L.x-W.peak)>=30){freeBack(L);return}
+  if(W.caught&&s.dir===G.dir){// your wave: usually they pull back, sometimes one drops in down the line for a few seconds
+    if(Math.random()>.35){freeBack(L);return}
+    s.shared=1;max=rnd(6,9);popup(L.name+' dropped in on you!',null,true)}
+  else if(!W.caught&&!FREE.riders.length){// first one up sets the wave breaking from where they took off
+    const want=playerWants();if(want&&!s.race){FREE.owe=0;freeBack(L);popup(L.name+' pulled back. Your wave!',null,false);return}
+    W.remote={id:'local',name:L.name};W.remoteDir=s.dir;W.owner='local';W.state='breaking';W.speed=2.8*(SP.run||1);W.peak=L.x-s.dir*6;W.px=W.peak;FREE.owe=want?FREE.owe+1:0;
+    if(G.phase==='paddle'&&!G.walk)popup(want?L.name+' was deeper and beat you to it! Paddle to share it':L.name+' caught it! Paddle over to share it',null,want)}
+  Object.assign(s,{st:'ride',t:0,d:Math.max(5,(L.x-W.peak)*s.dir-(W.px-W.peak)),ph:0,s:.85,th:-.5,om:0,air:null,max,p0:R.position.clone(),q0:R.quaternion.clone()});
   FREE.riders.push(L);sfx('splash')}
+// called when you catch a wave: anyone who was racing you for it lost
+function freeBeaten(){FREE.owe=0;const L=LINEUP.find(L=>L.sf&&L.sf.race&&L.S.root.visible&&(L.sf.st==='stroke'||L.sf.st==='pos')&&Math.hypot(L.x-G.px,L.z-G.pz)<22);if(L)popup('You beat '+L.name+' to it!',null,false)}
 function freeBack(L){const i=FREE.riders.indexOf(L);if(i>=0)FREE.riders.splice(i,1);if(!FREE.riders.length&&W.owner==='local'){W.remote=null;W.owner=null}
   const p=L.S.root.position;L.x=p.x;L.z=p.z;L.sf={st:'back',t:0}}
 function freeHome(L){L.sf=null;L.x=L.hx;L.z=L.hz;L.st='sit';L.S.root.quaternion.identity()}
 function freeReset(){for(const L of LINEUP)if(L.sf)freeHome(L);FREE.riders.length=0;if(W.owner==='local'){W.remote=null;W.owner=null}}
+// sharing a wave with you: hold a gap, ahead of you or behind, whichever side of you they are already on
+function freeLane(s,want){if(G.phase!=='ride'||G.dir!==s.dir||G.wipeT)return want;const me=G.x-W.px,gap=7*CAMS;return s.d>=me||me<gap+4?Math.max(want,me+gap):Math.min(want,me-gap)}
 function freeRide(L,dt){const s=L.sf,sk=L.skill,R=L.S.root;
   if(W.state==='idle'||W.state==='approach'){freeBack(L);return}
   const xc=W.peak+s.dir*(W.px-W.peak+s.d),pw=waveAt(xc),tube=sk>.5&&pw.c>.55&&!KD().soft;
   // sit in the tube when it's hollow, otherwise work the open face
-  const tgtD=tube?3.2+1.5*(1-sk):6+4*(1-sk)+3*Math.sin(s.t*.6);s.d=lerp(s.d,tgtD,1-Math.exp(-dt*(tube?.8:1.3)));s.tube=lerp(s.tube||0,tube&&s.d<6.5?1:0,1-Math.exp(-dt*3));
+  const tgtD=tube?3.2+1.5*(1-sk):6+4*(1-sk)+3*Math.sin(s.t*.6);s.d=lerp(s.d,freeLane(s,tgtD),1-Math.exp(-dt*(tube?.8:1.3)));s.tube=lerp(s.tube||0,tube&&s.d<6.5?1:0,1-Math.exp(-dt*3));
   const up=smooth(.35,1,s.t),drop=smooth(.5,2.2,s.t);if(s.t>1.2)s.ph+=dt*(1.25+sk*1.1)*(1-.75*s.tube);
   if(s.air){s.air.t+=dt;s.air.spin+=s.air.rate*dt;if(s.air.t>=s.air.dur){s.air=null;s.ph=Math.PI*1.2;burst(R.position.x,R.position.y,R.position.z,0,2,1,22,1.6,.7)}}
   else if(sk>.6&&!s.tube&&s.t>4&&Math.sin(s.ph)>.93&&pw.d>7&&Math.random()<dt*sk*.8)s.air={t:0,dur:.9+sk*.4,spin:0,rate:(sk>.8?TAU:Math.PI)/(.9+sk*.4)};
@@ -3326,9 +3338,10 @@ function freeTick(L,dt){const s=L.sf;if(!s)return false;s.t+=dt;const R=L.S.root
   const prone=(rate,duck)=>{const y=heightAt(L.x,L.z),ah=heightAt(L.x+Math.sin(L.yaw),L.z+Math.cos(L.yaw));R.quaternion.identity();R.rotation.order='YXZ';R.rotation.set(clamp(-Math.atan2(ah-y,1)*.8,-.9,.9),L.yaw,0);R.position.set(L.x,y+.02-duck,L.z);L.pp=(L.pp==null?L.ph:L.pp)+dt*3*rate;poseSurfer(L.S,'paddle',G.time,{ph:L.pp});L.st='paddle'};
   if(s.st==='pos'||s.st==='stroke'){
     if(W.state==='idle'||W.state==='done'||W.state==='breaking'&&!W.caught&&!FREE.riders.length||rel<-2){freeBack(L);return true}
-    if(rel<17*WSF)s.st='stroke';
-    if(s.st==='pos'){if(swim(s.tx,s.tz,2.6)<=.5)L.yaw+=wrapAng(0-L.yaw)*(1-Math.exp(-dt*2));prone(1,0)}
-    else{L.yaw+=wrapAng(s.dir*.25-L.yaw)*(1-Math.exp(-dt*4));const v=3.1;L.x+=Math.sin(L.yaw)*v*.4*dt;L.z+=Math.cos(L.yaw)*v*dt;prone(1.7,0);if(L.z-W.crestZ<4.6*WS*KD().face)freeCatch(L)}
+    if(rel<(s.race?12:17)*WSF)s.st='stroke';
+    if(s.race&&s.st==='pos'&&G.phase==='paddle')s.tz=clamp(G.pz-s.deep,-32,-10);// hassling: they keep paddling round to sit deeper than you, so paddle out further to hold them off
+    if(s.st==='pos'){if(swim(s.tx,s.tz,s.race?3.2:2.6)<=.5)L.yaw+=wrapAng(0-L.yaw)*(1-Math.exp(-dt*2));prone(1,0)}
+    else{L.yaw+=wrapAng(s.dir*.25-L.yaw)*(1-Math.exp(-dt*4));const v=s.race?2.2:2.4;L.x+=Math.sin(L.yaw)*v*.4*dt;L.z+=Math.cos(L.yaw)*v*dt;prone(1.7,0);if(W.crestZ>-36&&L.z-W.crestZ<freeCatchAt(s)&&(s.up=(s.up||0)+dt)>(s.race?.7*(1-L.skill):0))freeCatch(L)}// the less skilled ones are slower to their feet, so you can still beat them to it
     return true}
   if(s.st==='ride'){freeRide(L,dt);return true}
   if(s.st==='kick'){// off the back: up over the lip, drop onto the board and paddle out again
