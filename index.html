@@ -149,6 +149,7 @@ body.tutoring #gameHud>.hud:not(#tutor):not(#retBanner):not(#bailTxt),body.tutor
 #tutor .tuDots{display:flex;gap:7px}#tutor .tuDots i{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.28)}#tutor .tuDots .ok{background:#2fc4a8}#tutor .tuDots .at{background:var(--sun);width:22px}
 #tutor .tuSkip{position:absolute;top:10px;right:10px;font:800 13px var(--body);padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(4,32,43,.55);color:inherit;cursor:pointer}
 #gameHud>#tutor.hello{bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px));padding:52px 28px 28px}
+#gameHud>#tutor.pre{bottom:auto;top:calc(30px + env(safe-area-inset-top,0px))}/* sitting in the water, the surfer is low on the screen */
 #tutor h2{margin:0 0 8px;font-size:32px;line-height:1.1}#tutor .tuKeys{margin:0 0 18px;font:700 17px/1.45 var(--body)}#tutor .tuGo{width:auto;min-width:190px;font-size:22px}
 #ctlLearn{width:auto;margin:4px 0 6px}
 #touchPad button.tOff{opacity:0;pointer-events:none}#touchPad button.tHot{background:var(--sun);color:#3a2500;border-color:#fff;animation:tuGlow .9s ease-in-out infinite}
@@ -8619,7 +8620,7 @@ function tutClock(dt){if(!tutLive()||!$('summary').hidden){TUT.k=1;return 1}
     else if(TUT.auto)tutRelease()}
   else if(G.air&&TUT.auto)tutRelease();
   TUT.k+=(slow-TUT.k)*Math.min(1,dt*(slow<TUT.k?7:14));if(s==='catch'&&slow<.05)TUT.k=Math.min(TUT.k,.06);return TUT.k}
-const _tutTick=tick;tick=function(dt){if(G.paused||RET.ftue!==1){_tutTick(dt);if(RET.ftue!==1&&!$('tutor').hidden)tutPaint();return}_tutTick(dt*tutClock(dt));tutPaint()};
+const _tutTick=tick;tick=function(dt){if(G.paused||RET.ftue!==1){if(RET.help>0&&RET.ftue===2)FREE.decided=W.num;/* no one races a beginner for their first waves */_tutTick(dt);if(RET.ftue!==1&&!$('tutor').hidden)tutPaint();return}_tutTick(dt*tutClock(dt));tutPaint()};
 // what the card says: one short line, one key
 function tutText(){const s=tutStep(),k=tutKey(),down=!!k&&!!keys[k],me=!!TUT.auto,rel=G.pz-W.crestZ;
   if(s==='paddle')return[k,'Hold',TCH.on?'':'to paddle',me?'Watch, like this':'Keep holding it',TUT.hold/1.2];
@@ -8641,7 +8642,7 @@ function tutPaint(){const el=$('tutor'),on=tutLive()&&$('summary').hidden;docume
   if(el.hidden===on)el.hidden=!on;const pads=document.querySelectorAll('#touchPad button[data-k]');
   if(!on){for(const b of pads)b.classList.remove('tOff','tHot');return}
   if(!el._q)tutBuild(el);const Q=el._q,set=(e,t)=>{if(e._t!==t){e._t=t;e.textContent=t}},s=tutStep(),hello=s==='hello';
-  el.classList.toggle('hello',hello);Q.hello.hidden=!hello;Q.step.hidden=hello;Q.skip.hidden=!!G.beachBail;
+  el.classList.toggle('hello',hello);el.classList.toggle('pre',!hello&&!TUT.on);Q.hello.hidden=!hello;Q.step.hidden=hello;Q.skip.hidden=!!G.beachBail;
   if(hello){const h=TCH.on?'It takes about a minute. Just press the button that glows.':PAD.on?'It takes about a minute. One button at a time.':'It takes about a minute. One key at a time, and the wave waits for you.';set(Q.keys,h)}
   else{const x=tutText(),oops=TUT.oopsT>0&&x[0];set(Q.a,x[1]);set(Q.b,x[2]);set(Q.sub,oops?'That was '+TUT.oops+'. Look for '+tutKeyLabel(x[0]):TCH.on&&TUT.on&&TUT.yay&&TUT.t<1.6?TUT.yay:x[3]);
     const cap=(e,c,hot)=>{e.hidden=!c;if(!c)return;set(e,tutKeyLabel(c)+(PAD.on||TCH.on||!TUT_ARROW[c]?'':' or '+TUT_ARROW[c]));e.classList.toggle('down',hot&&!!keys[c]);e.classList.toggle('dim',!hot)},two=s==='pump';
