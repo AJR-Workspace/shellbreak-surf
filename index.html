@@ -8234,7 +8234,7 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
    When a step is waiting for a key the world drops into slow motion, and if nobody finds the key the game presses it for them, so nobody can get stuck. */
 const TUT={on:false,step:0,t:0,hold:0,taps:0,spLen:null,falls:0,done:0,k:1,auto:'',oops:'',oopsT:0,idle:0};
 const TUT_STEPS=['hello','paddle','catch','up','down','pump','barrel','air','out'];
-const TUT_HELP=9,TUT_PUMPS=6;// seconds on one step before the game shows it for you; A/D swaps needed
+const TUT_HELP=9,TUT_MAX=25,TUT_PUMPS=6;// seconds on one step before the game shows it for you; A/D swaps needed
 const tutStep=()=>TUT_STEPS[TUT.step];
 const tutLive=()=>RET.ftue===1&&G.mode==='play'&&!G.story&&!ROOM.on&&!CT.on&&!SP.pool&&!RP.on;
 const tutUp=()=>G.dir>0?'a':'d',tutDown=()=>G.dir>0?'d':'a';
@@ -8246,7 +8246,7 @@ function tutRelease(){if(TUT.auto){const k=TUT.auto;TUT.auto='';vkUp(k)}}
 function retTutStart(){if(RET.ftue!==1||TUT.on)return;TUT.on=true;tutGo('up');TUT.yay='🤙 You\'re surfing!';TUT.falls=0;TUT.done=0;G.beachRun=true;TUT.spLen=SP.len;SP.len=1e9;retBanner('🤙','You\'re surfing!','You stand up by yourself','gold')}
 function retTutStop(){tutRelease();if(!TUT.on)return;TUT.on=false;SP.len=TUT.spLen;G.tutCurl=false}
 const TUT_YAY={up:['👍','Nice!'],down:['👍','You can steer!'],pump:['⚡','So fast!'],barrel:['🌀','You got barrelled!'],air:['🛫','What a jump!']};
-function retTutNext(){const y=TUT_YAY[tutStep()];tutGo(TUT_STEPS[TUT.step+1]);sfx('shell');TUT.yay=y?y[0]+' '+y[1]:'';if(y)retBanner(y[0],y[1],'','gold');
+function retTutNext(late){const y=late?['👍','Good try!']:TUT_YAY[tutStep()];tutGo(TUT_STEPS[TUT.step+1]);sfx('shell');TUT.yay=y?y[0]+' '+y[1]:'';if(y)retBanner(y[0],y[1],'','gold');
   if(tutStep()==='out'){G.tutCurl=false;TUT.done=1;SP.len=TUT.spLen}}
 // runs before the ride physics every frame while the tutorial wave is going
 function retTutTick(dt){if(!TUT.on)return;if(G.phase!=='ride'){retTutStop();return}const s=tutStep();
@@ -8637,6 +8637,9 @@ function tutClock(dt){if(!tutLive()||!$('summary').hidden){TUT.k=1;return 1}
     else if(s==='pump'){if(TUT.idle>1.6)slow=.25;if(TUT.t>TUT_HELP&&TUT.idle>1.2||TUT.t>TUT_HELP*2){if(!(TUT.at>G.time)){TUT.at=G.time+.3;tutPress(TUT.auto?(TUT.auto==='a'?'d':'a'):k)}}else if(TUT.auto)tutRelease()}
     else if(TUT.auto)tutRelease()}
   else if(G.air&&TUT.auto)tutRelease();
+  // once the game is showing a step, other keys can't cancel it, and no step on the wave lasts longer than TUT_MAX seconds whatever is pressed
+  if(TUT.auto){keys[TUT.auto]=true;for(const o of ['a','d','s'])if(o!==TUT.auto)keys[o]=false}
+  if(TUT.on&&s!=='out'&&TUT.t>TUT_MAX&&!G.air&&!G.wipeT&&!G.endT&&tutStep()===s)retTutNext(true);
   TUT.k+=(slow-TUT.k)*Math.min(1,dt*(slow<TUT.k?7:14));if(s==='catch'&&slow<.05)TUT.k=Math.min(TUT.k,.06);return TUT.k}
 const _tutTick=tick;tick=function(dt){if(G.paused||RET.ftue!==1){if(RET.help>0&&RET.ftue===2)FREE.decided=W.num;/* no one races a beginner for their first waves */_tutTick(dt);if(RET.ftue!==1&&!$('tutor').hidden)tutPaint();return}_tutTick(dt*tutClock(dt));tutPaint()};
 // what the card says: one short line, one key
