@@ -393,6 +393,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #rideScore{font-family:var(--display);font-size:44px;line-height:1;text-shadow:0 3px 0 rgba(4,32,43,.6),0 0 20px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
 #popups{top:max(150px,26%);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .pop{font-family:var(--display);font-size:34px;color:var(--foam);text-shadow:0 3px 0 var(--sea),0 0 22px rgba(47,196,168,.75);animation:pop 1.7s forwards;white-space:nowrap}
+#bailTxt{top:30%;left:50%;font-family:var(--display);font-size:clamp(54px,9vw,96px);line-height:1;color:var(--sun);text-shadow:0 4px 0 var(--sea),0 0 26px rgba(4,32,43,.55);pointer-events:none;z-index:30}
 .pop small{font-family:var(--body);font-weight:900;font-size:19px;color:var(--sun);margin-left:8px}
 .pop.bad{color:var(--coral)}
 .tcard{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 26px 12px;border-radius:18px;overflow:hidden;
@@ -1869,7 +1870,7 @@ function noise(x,z,t){return Math.sin(x*.9+t*3.1)*Math.sin(z*1.3-t*2.3)*.5+Math.
 function waveAt(x){
   if(W.state==='idle')return{H:0.2,c:0,b:0,k:0,d:999};
   const k=waveK(),K=KD();let H=SPH*(0.3+0.7*k)*(W.hs||1);
-  if(G.beachRun)H*=(1-.85*smooth(END_Z-8,SHORE_Z+3-9*WSF,W.crestZ))*(G.beachBail?1-.92*smooth(0,1.1,G.wipeT):1);// drains away once you're on the sand
+  if(G.beachRun)H*=(1-.85*smooth(END_Z-8,SHORE_Z+3-9*WSF,W.crestZ))*(G.beachBail?1-.92*smooth(0,1.5,G.wipeT):1);// drains away once you're on the sand
   const r=Math.abs(x-W.peak),side=x>=W.peak?1:-1,wrong=SP.dir!==0&&side!==SP.dir;x=W.peak+r;// mirror about the peak; one-way spots are just whitewater on the other side
   H*=(0.86+0.14*Math.exp(-Math.pow(r/45,2)))*(1-0.35*smooth(260,420,r));
   let c=0,b=0,d=999;
@@ -3121,19 +3122,41 @@ function updateRide(dt){
   // the end of the wave: it carries you onto the sand. Where there is no beach (wave pools, The Reef) the wall ahead throws all at once and closes back toward you
   if(G.beachRun){if(!G.toBeach&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){G.toBeach=Math.max(W.speed,(SHORE_Z-W.crestZ)/11);if(!TUT.on)popup('Ride it to the beach!',null,false)}
     if(G.toBeach)W.speed=Math.min(G.toBeach,W.speed+2*dt);// the last stretch in never takes more than about 12 seconds
-    if(!G.air&&riderWorld().z>=SHORE_Z-3||W.crestZ>SHORE_Z)beachBail()}
+    const left=SHORE_Z-3-riderWorld().z;if(left<16)shallows(dt,Math.max(0,left));
+    if(!G.air&&left<=0||W.crestZ>SHORE_Z)beachBail()}
   else if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
   if(W.cx){W.cx-=(5+3*WSF)*dt;const gap=W.cx-G.x;
     if((gap<1.2||W.cx-W.px<5||W.crestZ>END_Z+14)&&!G.air)closeoutCrash()}
 }
 // G.beachRun: this wave never closes out. It shrinks as it nears the sand, the nose digs in and you go tumbling up the beach
 const beachOn=()=>!SP.pool&&!(G.story&&(G.story.pool||G.story.reef));
-function beachBail(){if(G.wipeT)return;if(G.barrelT>=.3)bankBarrel('all the way to the sand');retComboCash();const p=riderWorld();G.beachBail={x:p.x,z:p.z,cz:W.crestZ,v:Math.max(G.V,8)};if(REC.meta)REC.meta.bail=G.beachBail;
-  G.wipeT=.0001;G.wipeV=G.beachBail.v;G.wipeSplash=1;G.wipeReason='';G.wipeBig=false;G.wipeDur=2.6;G.snapBoard=false;G.snapDone=0;G.popSp=1;G.air=null;G.barrelT=0;
-  popup('You hit the beach!',null,false);hint('You rode it all the way to the sand!');sandPuff(p.x,p.z,70);shake(.5);sfx('wipe')}
-function sandPuff(x,z,n){const y=sandY(z);for(let i=0;i<n;i++)emit(x+rnd(-.6,.6),y+.15,z+rnd(-.5,.5),rnd(-1,4)*G.dir,rnd(1.5,5),rnd(-.5,4),rnd(.12,.4),.9,rnd(.4,.9),.75,.3)}
-function bailPlace(S){const B=G.beachBail,T=G.wipeT,u=1-Math.exp(-2.6*T),z=B.z+(6.5+5*(WSF-1))*u,x=B.x+G.dir*B.v*.42*u,h=T<1.3?Math.abs(Math.sin(T*Math.PI/.65))*1.1*Math.exp(-1.6*T):0;// two bounces, then flat out on the sand
-  S.root.position.set(x,Math.max(sandY(z),-.15)+(T<1.3?.45:.12)+h,z);const hop=Math.floor(T/.65);if(hop!==B.hop&&T<1.4){B.hop=hop;if(hop)sandPuff(x,z,35)}}
+// the last few metres: wave and board ease off together, and the whitewater holds back so it can't knock you off on the way in
+function shallows(dt,left){W.speed=Math.min(W.speed,1.4+.34*left);G.V=Math.min(G.V,3.6+.85*left);
+  const d=waveAt(wx(G.x)).d;G.shD=G.shD==null?Math.min(d,4):Math.min(4,G.shD+2.5*dt);if(d<G.shD)W.px-=G.shD-d}
+function beachBail(){if(G.wipeT)return;if(G.barrelT>=.3)bankBarrel('all the way to the sand');retComboCash();const p=riderWorld();G.beachBail={x:p.x,y:p.y,z:p.z,cz:W.crestZ,v:clamp(G.V,3,5)};if(REC.meta)REC.meta.bail=G.beachBail;
+  G.wipeT=.0001;G.wipeV=G.beachBail.v;G.wipeSplash=1;G.wipeReason='';G.wipeBig=false;G.wipeDur=2.7;G.snapBoard=false;G.snapDone=0;G.popSp=1;G.air=null;G.barrelT=0;
+  hint('You rode it all the way to the sand!')}
+/* hopping off: the board glides to a stop in the shallows while the surfer steps off the front, lands on the sand, jogs a few steps up the beach and stands there.
+   Only whole poses (stand, walk) are used, so it works with any surfer model. */
+const BAIL={hop:.62,B:null,q:new THREE.Quaternion(),bq:new THREE.Quaternion(),t:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),m:new THREE.Quaternion(),yaw:0,ph:0};
+const bailGo=T=>smooth(0,.12,T)*(1-smooth(1.25,2,T));// how hard they are jogging
+function bailSand(x,z){return Math.max(sandY(z),-.35)}
+function bailPlace(S){const B=G.beachBail,T=G.wipeT;if(BAIL.B!==B){BAIL.B=B;BAIL.q.copy(S.root.quaternion);BAIL.ph=0}
+  const air=clamp(T/BAIL.hop,0,1),run=1-Math.exp(-1.5*T),x=B.x+G.dir*B.v*.62*run,z=B.z+5.2*run,g=bailSand(x,z)+.03,y0=B.y==null?g:B.y;
+  S.root.position.set(x,lerp(y0,g,smooth(0,1,air))+Math.sin(Math.PI*air)*.62,z);
+  BAIL.yaw=G.dir*lerp(Math.PI/2,.55,smooth(.1,1.3,T));S.root.quaternion.copy(BAIL.q).slerp(BAIL.t.setFromEuler(BAIL.e.set(0,BAIL.yaw,0)),smooth(0,.5,T));
+  if(air>=1&&!B.land){B.land=1;for(let i=0;i<14;i++)emit(x+rnd(-.35,.35),g+.05,z+rnd(-.3,.3),rnd(-.8,.8),rnd(.6,1.8),rnd(-.5,.9),rnd(.06,.16),.8,rnd(.3,.6),.6,.3);sfx('splash')}}
+const bailEl=document.createElement('div');bailEl.id='bailTxt';bailEl.className='hud';bailEl.textContent='Bail!';bailEl.hidden=true;$('gameHud').appendChild(bailEl);
+// pops up as they leave the board, fades once they're standing on the sand
+function bailHud(){const T=G.beachBail&&G.wipeT&&!G.endT&&!RP.on?G.wipeT:0,on=T>0&&T<2.1;if(bailEl.hidden===on)bailEl.hidden=!on;if(!on)return;const u=clamp(T/.28,0,1);
+  bailEl.style.opacity=smooth(0,.12,T)*(1-smooth(1.6,2.1,T));bailEl.style.transform='translateX(-50%) rotate(-5deg) scale('+(1+.35*Math.sin(Math.PI*u)-.4*(1-u)).toFixed(3)+')'}
+function bailPose(S){const B=G.beachBail,T=G.wipeT,go=bailGo(T);
+  if(T<BAIL.hop*.8)poseSurfer(S,'stand',G.time,{crouch:.45-.35*smooth(0,.25,T),air:.7*smooth(0,.2,T)});
+  else{BAIL.ph+=(G.dt||.016)*7.5*go;poseSurfer(S,'walk',G.time,{ph:go>.02?BAIL.ph:0});const sq=Math.sin(Math.PI*clamp((T-BAIL.hop*.85)/.45,0,1))*.13;S.root.position.y-=sq*.35}
+  // the board keeps gliding without them, then settles on the wet sand
+  const u=1-Math.exp(-2.2*T),x=B.x+G.dir*B.v*.5*u,z=B.z+1.1*u,y=Math.max(bailSand(x,z)+.05,T<1.6?heightAt(x,z)*(1-smooth(.6,1.6,T))-.02:-9),H=S.holder;
+  S.root.updateMatrixWorld(true);H.position.copy(S.root.worldToLocal(BAIL.v.set(x,lerp(B.y==null?y:B.y,y,smooth(0,.7,T)),z)));
+  BAIL.bq.copy(BAIL.q).slerp(BAIL.t.setFromEuler(BAIL.e.set(-.03,G.dir*(Math.PI/2-.35*u),.05*u)),smooth(0,.7,T));H.quaternion.copy(BAIL.m.copy(S.root.quaternion).invert().multiply(BAIL.bq));H.visible=true}
 function closeoutCrash(){if(G.wipeT)return;
   if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;const pts=Math.round(400+G.barrelPts*TUBE_PT),sh=3+Math.floor(t);trick(t>=2?'Closeout tube':'Closeout barrel',pts,sh,t.toFixed(1)+' seconds inside before it shut');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}
   G.barrelT=0;G.closed=true;wipeout('The closeout landed on you.');const p=riderWorld();burst(p.x,p.y+1,p.z,0,7,2,260,7,1.2);shake(.6)}
@@ -3363,7 +3386,7 @@ function placeSurfer(){
   if(G.air){const vy=G.air.vy||0;cT=vy>2?.55:vy<-3?.15:.35}
   spr('c',cT,70,9,dt);spr('k',keys[' ']&&!G.air&&!G.wipeT?1:0,40,11,dt);spr('t',G.air?0:gT*.38,38,8,dt);spr('w',G.air?0:-gT*.55,26,6,dt);
   spr('f',clamp((G.V-10)*.04,-.4,.5)+(G.s>.8?-.2:0),20,7,dt);spr('s',0,30,4,dt);spr('a',G.air?0:gT,14,3.2,dt);
-  if(G.wipeT&&G.beachBail){if(G.wipeT<1.3)poseSurfer(S,'wipe',G.wipeT);else poseSurfer(S,'paddle',G.time,{ph:0});S.holder.visible=true}
+  if(G.wipeT&&G.beachBail){bailPose(S)}
   else if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,tPop=D-(G.wipeBig?1.25:.95);// the board pops up and floats first, then you surface and climb back on
     if(T>D-.42)poseSurfer(S,'paddle',G.time,{ph:0});else{poseSurfer(S,'wipe',T);if(T>tPop){const u=smooth(tPop,tPop+.35,T),hS=heightAt(S.root.position.x,S.root.position.z);S.holder.position.y=lerp(S.holder.position.y,hS-S.root.position.y+.05,u);S.holder.rotation.x*=1-u;S.holder.rotation.z*=1-u;if(!G.popSp&&u>.5){G.popSp=1;if(!G.snapDone){const q=S.root.position;burst(q.x,hS,q.z,0,2.5,0,24,1.5,.7)}}}}
     S.holder.visible=!G.snapDone;updatePieces(G.dt||.016)}else{S.holder.visible=true;if(PIECES.length)updatePieces(0)}
@@ -4717,6 +4740,7 @@ function roomTick(dt){if(ROOM.me&&((ROOM.me.ss||'')!==(G.story?G.story.id:'')||!
       if(!G.air&&!G.wipeT)m.b=[f2(BD.c),f2(BD.t),f2(BD.w),f2(BD.a),f2(G.nose||0)];if(G.wipeT)m.q=[f3(pq.x),f3(pq.y),f3(pq.z),f3(pq.w)];m.sc=G.score;
       m.wz=[f2(W.crestZ),f2(W.px)]}
     else if(G.mode==='play'){m.k=[f2(G.heading),f2(G.pspeed)];if(W.owner===myId&&W.state!=='idle'&&W.rid)m.wz=[f2(W.crestZ),f2(W.px)],m.n=W.rid}
+    if(riding&&G.wipeT&&G.beachBail){m.ph='paddle';m.po='walk';m.k=[f2(BAIL.yaw),f2(1.2*bailGo(G.wipeT))]}// friends see you walk up the sand with your board
     roomSend('p',m)}
   // draw friends: predict ahead from their last update, then ease the drawn surfer toward that
   const now=Date.now(),ke=1-Math.exp(-dt*12);
@@ -8142,7 +8166,7 @@ const _retCR=careerRide;careerRide=function(score){RT.cpBefore=CR.cp;const befor
   _retCR(score);const after=ladderIdx();if(after>before)setTimeout(()=>retBanner('⬆️','New rank: '+LADDER[after][0]+'!',after===LADDER.length-1?'You are the World Champ!':'Rank '+(after+1)+' of '+LADDER.length+' · new sponsors can sign you','gold'),900)};
 const _retPlace=careerPlace;careerPlace=function(place,n,what,dm){const before=ladderIdx();_retPlace(place,n,what,dm);const after=ladderIdx();if(after>before)setTimeout(()=>retBanner('⬆️','New rank: '+LADDER[after][0]+'!','Rank '+(after+1)+' of '+LADDER.length,'gold'),2200)};
 const _retPaddle=updatePaddle;updatePaddle=function(dt){retAssist();_retPaddle(dt);if(RET.ftue===1&&(RT.coachStep===20||RT.coachStep===1)&&G.phase==='ride'&&!TUT.done)retTutStart()};
-const _retHud=updateHud;updateHud=function(){_retHud();RT.hudT-=G.dt||.016;if(RT.combo.n&&G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT&&G.time-RT.combo.t>COMBO_WIN)retComboCash();/* pay a combo out as soon as its timer runs down */retComboHud();if(RT.hudT<=0){RT.hudT=.25;retGoalHud();retCoachTick()}};
+const _retHud=updateHud;updateHud=function(){_retHud();bailHud();RT.hudT-=G.dt||.016;if(RT.combo.n&&G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT&&G.time-RT.combo.t>COMBO_WIN)retComboCash();/* pay a combo out as soon as its timer runs down */retComboHud();if(RT.hudT<=0){RT.hudT=.25;retGoalHud();retCoachTick()}};
 const _retSS=stSumStory;stSumStory=function(){_retSS.apply(this,arguments);try{retSummary()}catch(e){console.warn(e)}};
 if(RET.ftue===1){RET.ftue=save.waves>0?2:0;persist()}// refreshed halfway through the tutorial: don't leave quests and modes locked
 setTimeout(()=>{if(retIsNew())retFtueStart()},700);
@@ -8473,7 +8497,7 @@ const _pfWipe=wipeout;wipeout=function(r){const was=G.wipeT;if(!was&&G.closed)re
 
 /* ---------- retry: the very same wave, straight from the drop ---------- */
 function canRetry(){return !!PF.wave&&PF.wave.spot===SP.id&&G.mode==='play'&&!RP.on&&!ROOM.on&&!CT.on&&!SP.pool&&!G.noRetry&&!G.noRecord&&TW.on!=='heat'}
-const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=beachOn();G.toBeach=0;G.beachBail=null;
+const _pfSR=startRide;startRide=function(){const R=PF.wave;G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=beachOn();G.toBeach=0;G.shD=null;G.beachBail=null;
   if(PF.retry){R.n++}else PF.wave={spot:SP.id,seed:W.seed,peak:W.peak,hs:W.hs,rogue:W.rogue,z:W.crestZ,px:G.px,pz:G.pz,h:G.heading,q:W.queue.slice(),setN:W.setN,setI:W.setI,n:1,best:0};
   _pfSR()};
 function retryWave(){if(!canRetry())return;const R=PF.wave;$('summary').hidden=true;$('hint').hidden=false;resetSession();G.walk=false;G.paddlingOut=false;
@@ -8673,7 +8697,7 @@ const _p4Trick=trick;trick=function(name,points,shells,detail,silent){let nm=PF.
 // the same move twice in a row keeps a combo alive but doesn't build it
 const _p4CA=retComboAdd;retComboAdd=function(name,pts){const c=RT.combo,f=famOf(name);if(c.n>0&&c.fam===f&&G.time-c.t<=COMBO_WIN){c.t=G.time;retComboHud();return}_p4CA(name,pts);if(c.n>0&&!/^(takeoff|rode it|combo)/.test(f))c.fam=f};
 const _p4SR=startRide;startRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};_p4SR()};
-const _p4JR=joinRide;joinRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=beachOn();G.toBeach=0;G.beachBail=null;PF.wave=null;_p4JR()};
+const _p4JR=joinRide;joinRide=function(){J.mv=[];J.tube=J.tubeT=J.vs=J.fs=J.t=0;J.late=false;J.res=null;G.fam={};G.flow=0;G.depthSum=0;G.grades=[];G.noRecord=false;G.beachRun=beachOn();G.toBeach=0;G.shD=null;G.beachBail=null;PF.wave=null;_p4JR()};
 const _p4UR=updateRide;updateRide=function(dt){if(!G.wipeT&&!G.endT){J.t+=dt;J.vs+=G.V/maxSpeed()*dt;J.fs+=(G.flow||0)*dt}_p4UR(dt)};
 const _p4MB=metaBarrel;metaBarrel=function(t){J.tubeT+=t;J.tube+=t*.6+(G.depthSum||0)*1.1;_p4MB(t)};
 
