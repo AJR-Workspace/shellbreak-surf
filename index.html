@@ -922,6 +922,22 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
   #sumRet{flex-direction:column;gap:11px}
   .sumBar{gap:8px}.sumBar .row2{gap:8px;width:100%}.sumBar .row2 .btn{flex:1 1 auto;padding:12px 10px;font-size:18px}#sumNext{min-width:0}.sumBar .sumTools .btn{padding:8px 12px;font-size:13px}}
 /*/SUM-CSS*/
+/*LIVE-CSS*/
+.lvBan{box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;background:#fff3cf;color:#11202b;font:800 15.5px/1.35 var(--body);box-shadow:0 10px 24px rgba(6,20,34,.35)}.lvBan i{font-style:normal;font-size:20px;line-height:1}.lvBan span{flex:1;min-width:0;overflow-wrap:anywhere}
+.lvBan button{flex:none;width:34px;height:34px;margin:-4px -4px -4px 0;border:0;border-radius:10px;background:rgba(17,32,43,.1);color:inherit;font:900 15px var(--body);cursor:pointer}.lvBan button:hover{background:rgba(17,32,43,.2)}
+#home>#lvBanner{position:absolute;z-index:4;left:500px;right:104px;top:calc(196px + env(safe-area-inset-top,0px));width:fit-content;max-width:560px;margin:0 auto}@media(max-width:1100px){#home>#lvBanner{top:calc(84px + env(safe-area-inset-top,0px))}}#homeCol>#lvBanner{flex:none;order:-2;font-size:14px;padding:8px 10px 8px 12px}#homeCol:has(>#lvBanner)>#hcCareer{display:none}/* on a phone it takes the Career card's place, so Surf stays on screen (Career is in the bottom bar) */
+#home:has(#metaCard.show)>#lvBanner,#home:has(#xmasCard.show)>#lvBanner{visibility:hidden}
+#adminPanel .lvTabs{display:grid;grid-template-columns:repeat(3,1fr)}#adminPanel .lvTabs button{padding:10px 4px;font-size:14px;white-space:nowrap}@media(max-width:420px){#adminPanel .lvTabs button{font-size:12.5px}}
+.lv{margin-top:12px;font:700 14px Nunito,sans-serif}.lv .lvBody,.lv .lvList{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.lv .lvMsg{min-height:19px;font-weight:800;color:#ffd666}.lv>.lvMsg{margin-top:10px}.lv .lvNote,.lv small{font-size:12.5px;line-height:1.45;color:#c7dbe2}.lv h4{margin:4px 0 6px;font:900 15px Nunito,sans-serif}.lv .lvList h4{margin-bottom:-2px}
+.lv .lvRow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}.lv .lvRow>div{flex:1;min-width:0;display:grid;gap:2px}.lv .lvRow b{font-size:15px}.lv .by{color:#ffe2a8}
+.lv .lvSw{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;color:#fff;font:900 14px Nunito,sans-serif;cursor:pointer;padding:8px 0;min-width:84px}.lv .lvSw i{width:46px;height:26px;border-radius:99px;background:#5b6b74;position:relative;transition:background .15s}.lv .lvSw i::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}.lv .lvSw[aria-checked=true] i{background:#2fb872}.lv .lvSw[aria-checked=true] i::after{transform:translateX(20px)}.lv .lvSw:disabled{opacity:.55}
+.lv textarea{box-sizing:border-box;width:100%;min-height:64px;resize:vertical}.lv textarea,#adminPanel .lv input{box-sizing:border-box;border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.4 Nunito,sans-serif}.lv textarea:focus,#adminPanel .lv input:focus{outline:0;border-color:#ffc04d}.lv ::placeholder{color:#c7dbe2;opacity:.75}#adminPanel .lv input[type=search]{width:100%}
+.lv select{border:0;border-radius:12px;padding:10px;background:#f3fbff;color:#04202b;font:800 14px Nunito,sans-serif;min-width:0}.lv .lvPv{display:grid;gap:5px}
+.lv .lvIt{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;display:grid;gap:7px;min-width:0;justify-items:start}.lv .lvIt p{margin:0;overflow-wrap:anywhere;font-size:14.5px}
+.lv .lvTop{display:flex;align-items:center;gap:8px;font-size:17px;min-width:0}.lv .lvBlk{background:#f0a79a;color:#3b0d06;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:900}
+.lv dl{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.lv dt{font-size:12px;color:#c7dbe2}.lv dd{margin:0;font-weight:800;overflow-wrap:anywhere}
+.lv .lvAct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.lv .lvAct small{width:100%}.lv .lvIt .btn,.lv .lvAct .btn{font-size:14px;padding:8px 14px}#adminPanel .lv .lvAct input{flex:1;min-width:130px}.lv .lvRed{background:#e2503c;color:#fff}
+/*/LIVE-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -12007,6 +12023,99 @@ function crowdTick(dt){if(CROWD.off)return;try{const live=crowdHeat(),fits=crowd
 const _crTick=tick;tick=function(dt){_crTick(dt);if(!G.paused)crowdTick(dt)};
 window.__crowd={CROWD,tick:crowdTick,cheer:crowdCheer};
 /*CROWD-JS-END*/
+/*LIVE-JS*/
+/* ---------- things the developers change for everyone from the admin panel: on/off switches, an announcement on the home page, and player lookup ---------- */
+const LIVE={off:new Set(),ann:null,at:0,tab:null,draft:'',days:7,q:'',seq:0};
+const liveOff=k=>LIVE.off.has(k);
+const LIVE_SW=[['shop','🛍️','Shell Shop','The Shop button and everything you pay for with real money.'],['holiday','🎄','Holiday Swell','The Christmas card, presents, beach snow, lights and tree.'],['locals','🏄','AI surfers','The computer surfers sitting in the lineup and catching waves.'],
+  ['sharks','🦈','Sharks','Shark fins, jumping sharks and the Shark day twist.'],['chat','💬','Room chat','Messages between players in rooms.'],['story','🚐','Story mode','Driftwood Island and Story mode together.']];
+/* ---- what each switch does in the game ---- */
+const _lvOS=openShop;openShop=function(){if(liveOff('shop')){toast('🛍️','The shop is closed','Check back soon');return}return _lvOS.apply(this,arguments)};
+const _lvPB=window.passBuy;
+const _lvUX=updateXmas;updateXmas=function(dt){if(liveOff('holiday'))return;_lvUX(dt)};
+const _lvOP=openPresent;openPresent=function(){if(liveOff('holiday'))return;_lvOP()};
+const _lvHP=homePanel;homePanel=function(id){if(id==='xmasCard'&&liveOff('holiday'))return;return _lvHP.apply(this,arguments)};
+const _lvEQ=randEq;randEq=function(){const e=_lvEQ.apply(this,arguments);if(liveOff('holiday')&&(e.head==='headSanta'||e.head==='headElf'))e.head='headNone';return e};
+const _lvBL=buildLineup;buildLineup=function(){if(!liveOff('locals'))return _lvBL.apply(this,arguments);
+  freeReset();for(const L of LINEUP){scene.remove(L.S.root);L.S.root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}LINEUP.length=0};
+const _lvTW=TWISTS.shark,_lvSL=updateSealife;updateSealife=function(dt){if(liveOff('sharks')){SEA.sharkIn=Math.max(SEA.sharkIn,300);if(SEA.shark){SEA.shark=null;SEA.fin.visible=false;SEA.body.visible=false}}return _lvSL.apply(this,arguments)};
+const _lvCS=chatSend;chatSend=function(t){if(liveOff('chat')&&!/^\s*\//.test(t||'')){toast('💬','Chat is off','It’s switched off for everyone right now');return}return _lvCS.apply(this,arguments)};
+const _lvCG=chatGot;chatGot=function(){if(liveOff('chat'))return;return _lvCG.apply(this,arguments)};
+const _lvRC=renderChat;renderChat=function(){_lvRC.apply(this,arguments);if(liveOff('chat')&&!amDev())$('chat').hidden=true};
+const _lvOC=openChat;openChat=function(){if(liveOff('chat')&&!amDev())return;return _lvOC.apply(this,arguments)};
+const _lvLC=lobbyChat;lobbyChat=function(el){if(!liveOff('chat'))return _lvLC.apply(this,arguments);const w=el('div','lobbyChat');w.append(el('span','lbl','Room chat'),el('div','small','Chat is switched off for everyone right now.'));return w};
+const _lvSS=storyStart;storyStart=function(){if(liveOff('story')){toast('🚐','Story mode is closed','It’s switched off for now. Check back soon');return}return _lvSS.apply(this,arguments)};
+$('hcStory').removeEventListener('click',_lvSS);$('hcStory').addEventListener('click',()=>storyStart());
+function liveShow(){const h=liveOff('holiday'),s=liveOff('shop');$('shopBtn').hidden=s;$('shellHud').style.cursor=s?'':'pointer';window.passBuy=s?undefined:_lvPB;
+  $('hcXmas').hidden=h;$('hfUpdates').hidden=h;if(h)$('xmasCard').classList.remove('show');for(const k of ['snow','poles','bulbs','tree'])XMAS[k].visible=!h;
+  $('hcStory').hidden=liveOff('story');$('sharkPod').closest('label').hidden=liveOff('sharks');
+  if(liveOff('sharks')){if(TW.on==='shark')twistStop();delete TWISTS.shark}else TWISTS.shark=_lvTW;try{twistBtn()}catch(e){}
+  if(G.mode==='play')renderChat();if(!$('room').hidden)renderRoom()}
+function liveApply(r){if(!r||!Array.isArray(r.off))return;const was=LIVE.off,n=new Set(r.off);LIVE.off=n;LIVE.ann=r.ann&&r.ann.body?r.ann:null;LIVE.at=Date.now();try{localStorage.setItem('shellbreak.live',JSON.stringify({off:[...n]}))}catch(_){}
+  if(was.size!==n.size||[...n].some(k=>!was.has(k))){liveShow();if(was.has('locals')!==n.has('locals')||(LINEUP.length&&was.has('holiday')!==n.has('holiday')&&G.mode==='menu'))buildLineup()}liveBanner()}
+async function liveFetch(){LIVE.at=Date.now();try{liveApply(await rpc('surf_live',{}))}catch(e){}}
+/* ---- the announcement on the home page: plain text, and closing it hides that one for good in this browser ---- */
+function liveBan(body,onX){const b=retEl('div','lvBan');const i=retEl('i',null,'📣');i.setAttribute('aria-hidden','true');b.append(i,retEl('span',null,body));if(onX){const x=retEl('button',null,'✕');x.type='button';x.setAttribute('aria-label','Close announcement');x.addEventListener('click',onX);b.appendChild(x)}return b}
+const LIVE_MQ=matchMedia('(max-width:860px)');
+function liveBanner(){let seen='';try{seen=localStorage.getItem('shellbreak.annSeen')||''}catch(_){}const o=$('lvBanner'),a=LIVE.ann;if(!a||seen===String(a.id)){if(o)o.remove();return}
+  const host=LIVE_MQ.matches?$('homeCol'):$('home');if(o&&o.parentNode===host&&o.dataset.id===String(a.id))return;if(o)o.remove();
+  const b=liveBan(a.body,()=>{try{localStorage.setItem('shellbreak.annSeen',String(a.id))}catch(_){}b.remove()});b.id='lvBanner';b.dataset.id=a.id;b.setAttribute('role','status');host.insertBefore(b,host===$('homeCol')?host.firstChild:null)}
+LIVE_MQ.addEventListener('change',liveBanner);
+/* ---- blocked accounts and names a developer changed ---- */
+Object.assign(ERRTXT,{blocked:'This account has been blocked by the Hang 10 team.',name_locked:'The Hang 10 team set your name, so you can’t change it for 30 days.'});
+const liveBlk=on=>{try{if(on==null)return localStorage.getItem('shellbreak.blocked')==='1';on?localStorage.setItem('shellbreak.blocked','1'):localStorage.removeItem('shellbreak.blocked')}catch(_){return false}};
+const _lvRpc=rpc;rpc=async function(fn,args){const tok=args&&args.p_token;let r;
+  try{r=await _lvRpc(fn,args)}catch(e){if(e.code==='blocked'&&tok&&tok===NET.token){liveBlk(true);signedOut();if(ROOM.on)roomLeave();toast('⛔','Account blocked','This account has been blocked by the Hang 10 team');if(!$('account').hidden)renderAccount();refreshHome()}throw e}
+  if(fn==='surf_login'||fn==='surf_signup')liveBlk(false);
+  if(fn==='surf_claim'&&r&&r.nm&&tok===NET.token&&(r.nm!==NET.name||r.nm!==save.name)){save.name=r.nm;setAcct(NET.token,r.nm);persist();if(ROOM.on)roomTrack();refreshHome();toast('✏️','Your name is now '+r.nm,'The Hang 10 team changed it. Your old name still signs you in')}
+  return r};
+const _lvRJ=roomJoin;roomJoin=async function(){if(!NET.token&&liveBlk()){roomMsg='Your account is blocked, so you can’t join rooms.';renderRoom();return}return _lvRJ.apply(this,arguments)};
+/* ---- admin panel: three more slides ---- */
+const LIVE_ERR={not_dev:'Only the developer accounts can do this.',too_many:'That’s 20 announcements today. Post more tomorrow.',bad_text:'Announcements are 3 to 140 letters.',is_dev:'Developer accounts can’t be renamed or blocked here.',no_player:'That player no longer exists.',offline:'Can’t reach the game server. Check the connection.'};
+const liveErr=e=>LIVE_ERR[e&&e.code]||ERRTXT[e&&e.code]||'That didn’t work. Try again.';
+const liveWhen=t=>new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+// typing must never reach the game or the panel's own M key
+const liveKeys=i=>i.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
+function liveAdmin(load){const w=danEl('div','lv'),msg=danEl('div','lvMsg'),body=danEl('div','lvBody');msg.setAttribute('role','status');w.append(body,msg);const q=()=>++LIVE.seq;
+  w.run=async(fn,args,draw,ok)=>{const n=q();msg.textContent='…';try{const r=await rpc(fn,Object.assign({p_token:NET.token},args));if(r&&r.live)liveApply(r.live);if(n===LIVE.seq&&w.isConnected){msg.textContent=ok||'';draw(r)}return true}
+    catch(e){if(w.isConnected&&n===LIVE.seq){msg.textContent=liveErr(e);if(!body.firstChild){const b=danEl('button','btn','Try again');b.onclick=()=>{b.remove();w.load()};body.appendChild(b)}}return false}};
+  w.body=body;w.msg=msg;w.load=()=>load(w);return w}
+function liveSwPane(w){const draw=r=>{const S={};for(const s of r.switches)S[s.key]=s;w.body.replaceChildren(danEl('div','lvNote','Switches change the game for every player within about a minute. Nobody needs to update or reload.'));
+    for(const [k,ic,name,sub] of LIVE_SW){const s=S[k],on=!s||s.on,row=danEl('div','lvRow'),t=danEl('div'),b=danEl('button','lvSw');t.append(danEl('b',null,ic+' '+name),danEl('small',null,sub));if(s)t.appendChild(danEl('small','by',(on?'Turned on':'Turned off')+' by '+(s.by||'?')+', '+liveWhen(s.at)));
+      b.setAttribute('role','switch');b.setAttribute('aria-checked',on);b.setAttribute('aria-label',name);b.append(danEl('i'),danEl('span',null,on?'On':'Off'));
+      b.onclick=async()=>{b.disabled=true;await w.run('surf_dev_switch',{p_key:k,p_on:!on},draw,name+' is now '+(on?'off':'on')+' for everyone ✓');const nb=w.body.querySelector('[aria-label="'+name+'"]');if(nb){nb.disabled=false;nb.focus({preventScroll:true})}};row.append(t,b);w.body.appendChild(row)}};
+  w.run('surf_dev_live',{},draw)}
+function liveAnnPane(w){const t=danEl('textarea'),pv=danEl('div','lvPv'),row=danEl('div','lvAct'),sel=danEl('select'),b=danEl('button','btn gold','Post to everyone'),now=danEl('div'),old=danEl('div','lvList');t.maxLength=140;t.value=LIVE.draft;t.placeholder='For example: New: Bungan Beach';t.setAttribute('aria-label','Announcement');liveKeys(t);liveKeys(sel);sel.setAttribute('aria-label','How long it shows');
+  for(const [v,x] of [[1,'Show for 1 day'],[3,'Show for 3 days'],[7,'Show for 1 week'],[30,'Show for 30 days'],[0,'Until I take it down']]){const o=danEl('option',null,x);o.value=v;sel.appendChild(o)}sel.value=LIVE.days;sel.onchange=()=>{LIVE.days=+sel.value};
+  let busy=false;const inp=()=>{LIVE.draft=t.value;const x=t.value.trim().replace(/\s+/g,' ');b.disabled=busy||x.length<3;pv.replaceChildren(danEl('small',null,'How it will look'+(t.value.length>100?' · '+(140-t.value.length)+' letters left':'')),liveBan(x||'Your message shows here'))};t.oninput=inp;inp();
+  const draw=r=>{const on=r.live.ann;now.replaceChildren(danEl('h4',null,'Showing now'));if(on){const it=danEl('div','lvIt'),a=r.anns.find(z=>z.id===on.id)||{},x=danEl('button','btn','Take it down');it.append(danEl('p',null,on.body),danEl('small',null,'By '+a.by+', '+liveWhen(a.at)+(a.ends?'. Ends '+liveWhen(a.ends):'. Stays until you take it down')));x.onclick=async()=>{x.disabled=true;if(!await w.run('surf_dev_announce_end',{},draw,'Taken down ✓'))x.disabled=false};it.appendChild(x);now.appendChild(it)}else now.appendChild(danEl('div','lvNote','Nothing right now.'));
+    const past=r.anns.filter(a=>!on||a.id!==on.id);old.replaceChildren();if(past.length){old.appendChild(danEl('h4',null,'Earlier'));for(const a of past){const it=danEl('div','lvIt');it.append(danEl('p',null,a.body),danEl('small',null,'By '+a.by+', '+liveWhen(a.at)));old.appendChild(it)}}};
+  b.onclick=async()=>{const x=t.value.trim();if(busy||x.length<3)return;busy=true;inp();const ok=await w.run('surf_dev_announce',{p_body:x,p_days:+sel.value||null},draw,'Posted ✓ Every player sees it on the home page.');busy=false;if(ok)t.value='';inp()};
+  row.append(sel,b);w.body.append(danEl('div','lvNote','Every player sees this at the top of their home page until they close it. A new one replaces the old one.'),t,pv,row,w.msg,now,old);w.run('surf_dev_live',{},draw)}
+function livePlPane(w){const i=danEl('input'),list=danEl('div','lvList');i.type='search';i.maxLength=16;i.placeholder='Search a player’s name';i.value=LIVE.q;i.autocomplete='off';i.setAttribute('aria-label','Search players');liveKeys(i);let tm=0;
+  const draw=L=>{list.replaceChildren(danEl('h4',null,LIVE.q?(L.length?'Players found':'No player with that name'):'Seen most recently'));for(const p of L)list.appendChild(livePl(p,w,find))};
+  const find=ok=>w.run('surf_dev_players',{p_q:LIVE.q},draw,typeof ok==='string'?ok:'');i.oninput=()=>{LIVE.q=i.value.trim();clearTimeout(tm);tm=setTimeout(find,300)};
+  w.body.append(i,w.msg,list);find()}
+function livePl(p,w,find){const it=danEl('div','lvIt'),top=danEl('div','lvTop'),gr=danEl('dl');top.appendChild(danEl('b',null,p.name));if(p.dev)top.appendChild(devBadge());if(p.blocked)top.appendChild(danEl('span','lvBlk','Blocked'));it.appendChild(top);if(p.was)it.appendChild(danEl('small',null,'Used to be '+p.was));
+  const seen=!p.seen?'Never':Date.now()-new Date(p.seen)<36e5*24?ago(p.seen):liveWhen(p.seen);
+  for(const [k,v] of [['Shells',danNum(p.shells)],['Career rank',LADDER[ladderIdx(p.cp)][0]],['World rank',p.world?'#'+p.world:'No scores yet'],['Last visit',seen],['Waves',danNum(p.waves)],['Joined',new Date(p.joined).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})]]){const d=danEl('div');d.append(danEl('dt',null,k),danEl('dd',null,v));gr.appendChild(d)}it.appendChild(gr);if(p.dev)return it;
+  const act=danEl('div','lvAct');it.appendChild(act);
+  const send=async(fn,a,btn,ok)=>{btn.disabled=true;if(await w.run(fn,Object.assign({p_player:p.id},a),()=>{},''))find(ok);else btn.disabled=false};
+  const idle=()=>{const r=danEl('button','btn','Rename'),b=danEl('button','btn',p.blocked?'Unblock':'Block');r.onclick=ren;b.onclick=()=>p.blocked?send('surf_dev_block',{p_on:false},b,p.name+' can play online again ✓'):blk();act.replaceChildren(r,b)};
+  const ren=()=>{const i=danEl('input'),s=danEl('button','btn gold','Save name'),c=danEl('button','btn','Cancel');i.type='text';i.maxLength=16;i.value='Surfer '+(1000+Math.floor(Math.random()*9000));i.setAttribute('aria-label','New name for '+p.name);liveKeys(i);i.addEventListener('keydown',e=>{if(e.key==='Enter')s.click()});c.onclick=idle;
+    s.onclick=()=>{const n=i.value.trim();if(!/^[A-Za-z0-9_ ]{3,16}$/.test(n)){w.msg.textContent=ERRTXT.bad_username;return}send('surf_dev_rename',{p_name:n},s,p.name+' is now '+n+' ✓')};act.replaceChildren(danEl('small',null,'They’re told about the new name and can’t change it for 30 days. Their old name still signs them in.'),i,s,c);i.focus();i.select()};
+  const blk=()=>{const y=danEl('button','btn lvRed','Yes, block '+p.name),n=danEl('button','btn','Cancel');n.onclick=idle;y.onclick=()=>send('surf_dev_block',{p_on:true},y,p.name+' is blocked ✓');act.replaceChildren(danEl('small',null,'This signs them out, stops them signing in and hides them from the leaderboards. Nothing is lost, and you can unblock them any time.'),y,n);n.focus()};
+  idle();return it}
+const _lvAO=adminOpen;adminOpen=function(){_lvAO.apply(this,arguments);const P=$('adminPanel');if(!P)return;const card=P.querySelector('.card'),tabs=card.querySelector('.atabs');if(!tabs)return;tabs.classList.add('lvTabs');
+  const orig=[...tabs.children],T=[['sw','🎚️ Switches',liveSwPane],['ann','📣 Announce',liveAnnPane],['pl','🔎 Players',livePlPane]],B={};let pane=null;
+  const clear=()=>{LIVE.tab=null;LIVE.seq++;if(pane)pane.remove();pane=null;for(const k in B)B[k].setAttribute('aria-selected',false)};orig.forEach(b=>b.addEventListener('click',clear));
+  // the older slides look after themselves: go back to the first one, then put ours over it
+  const show=(k,f)=>{orig[0].click();clear();LIVE.tab=k;for(let e=tabs.nextElementSibling;e;e=e.nextElementSibling)e.hidden=true;orig.forEach(b=>b.setAttribute('aria-selected',false));B[k].setAttribute('aria-selected',true);pane=liveAdmin(f);card.appendChild(pane);card.scrollTop=0;pane.load()};
+  const was=LIVE.tab;for(const [k,t,f] of T){const b=B[k]=danEl('button',null,t);b.setAttribute('role','tab');b.setAttribute('aria-selected',false);b.onclick=()=>show(k,f);tabs.appendChild(b)}if(was&&B[was])B[was].click()};
+// last known switches straight away, then the live ones, then a look every minute while the game is open
+try{const c=JSON.parse(localStorage.getItem('shellbreak.live')||'null');if(c&&Array.isArray(c.off)&&c.off.length)liveApply({off:c.off,ann:null})}catch(_){}
+liveFetch();setInterval(()=>{if(!document.hidden)liveFetch()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.at>60000)liveFetch()});
+/*/LIVE-JS*/
 
 })();
 </script>
