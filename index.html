@@ -806,6 +806,8 @@ body:has(#home[hidden]) .qBall{display:none}
 /* story */
 #homeCol .hc.story{height:98px;padding:0 14px;display:flex;align-items:center;justify-content:space-between}#homeCol .hc.story b{font-size:30px}#homeCol .hc.story .tx{max-width:52%}#homeCol .hc .go{position:relative;background:rgba(20,14,40,.5);flex:none}
 .hc.story::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(32,14,54,.78),rgba(32,14,54,.45) 38%,transparent 56%)}#homeCol .hc.story .scn{z-index:-1}#homeCol .hc.story{isolation:isolate}.hc.story .dash{animation:cdDash .9s linear infinite}@keyframes cdDash{to{stroke-dashoffset:30}}.hc.story .vn{animation:cdVan .7s ease-in-out infinite alternate}@keyframes cdVan{to{transform:translateY(-1.4px)}}
+#homeCol .hc.story{overflow:visible}#homeCol .hc.story .scn{clip-path:inset(0 round 14px)}.hc.story::before{border-radius:inherit}
+.bang{position:absolute;z-index:3;right:-8px;top:-9px;width:26px;height:26px;border-radius:50%;background:#e8202f;color:#fff;display:grid;place-items:center;font:900 18px/1 var(--body);text-shadow:none;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(0,0,0,.4);animation:hmBang 2.4s ease-in-out infinite}
 /* holiday */
 #homeCol .hrow{grid-template-columns:1fr}#homeCol .hc.mini.xm{height:80px;padding:13px 14px 11px;background:#8a0f27;gap:10px}#homeCol .hc.xm::after,#homeCol .hc.xm::before{display:none}#homeCol .hc .tx{align-content:center}#homeCol .hc.mini.xm b{font-size:24px;padding:0 4px 0 0;overflow:visible}
 .hc.xm .hat{position:absolute;right:8px;top:14px;font-size:22px;display:none}.hc.xm .fl{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hc.xm .fl i{position:absolute;top:-14px;color:#fff;font-style:normal;opacity:.75;animation:cdSnow 6s linear infinite}@keyframes cdSnow{to{transform:translate(14px,110px) rotate(200deg)}}
@@ -11576,6 +11578,10 @@ const _cdHC=renderHomeCards;renderHomeCards=function(){_cdHC();try{
   const f=nx?(CR.cp-LADDER[i][1])/(nx[1]-LADDER[i][1]):1;$('hcCareer').classList.toggle('near',!!nx&&f>=.85);if(nx&&f>=.85)$('hcNext').textContent='So close! '+need+' CP to '+nx[0];
   const l=$('hcLad');l.innerHTML='';LADDER.forEach((_,k)=>l.appendChild(retEl('i',k<i?'d':k===i?'d on':'')));
   $('hcDaily').style.setProperty('--q',retQDone()/5)}catch(e){console.warn(e)}};
+// ---- story mode: a red "!" until you open it, and again whenever a new chapter is waiting
+function hmStoryBang(){const b=$('hcStory'),st=stchState(),on=save.story.seen!==st.i&&!(save.story.seen!=null&&st.i>=STCH.length);let n=$('hsNew');if(!n){n=retEl('span','bang','!');n.id='hsNew';n.setAttribute('aria-hidden','true');b.appendChild(n)}n.hidden=!on;b.setAttribute('aria-label','Story mode'+(on?', something new':''))}
+const _cdHS=renderHomeCards;renderHomeCards=function(){_cdHS();try{hmStoryBang()}catch(e){console.warn(e)}};
+const _cdSE=stEnter;stEnter=function(){const r=_cdSE.apply(this,arguments);save.story.seen=stchState().i;persist();return r};
 // ---- quests: one round button at the top right
 {const b=$('hcDaily');b.className='qBall';$('topbar').appendChild(b)}
 // ---- Spots page: a picture at the top of the report, and a row of picture cards to pick from
