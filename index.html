@@ -954,6 +954,21 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
 .lv dl{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.lv dt{font-size:12px;color:#c7dbe2}.lv dd{margin:0;font-weight:800;overflow-wrap:anywhere}
 .lv .lvAct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.lv .lvAct small{width:100%}.lv .lvIt .btn,.lv .lvAct .btn{font-size:14px;padding:8px 14px}#adminPanel .lv .lvAct input{flex:1;min-width:130px}.lv .lvRed{background:#e2503c;color:#fff}
 /*/LIVE-CSS*/
+/*FREE-CSS*/
+body.fpOn #gameHud,body.fpOn #toasts,body.fpOn #vig,body.fpOn #lens,body.fpOn #tubeMist,body.fpOn #trickCard,body.fpOn #tutor,body.fpOn #todPop{display:none!important}
+#fpBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);display:grid;gap:7px;justify-items:center;padding:10px 14px;border-radius:16px;background:rgba(4,32,43,.8);color:#e9fbff;font:800 13px/1.2 var(--body)}
+#fpBar[hidden],#fpRec[hidden]{display:none}
+#fpBar .fpRow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}
+#fpBar .fpTag{font:900 15px var(--display);color:#ffd166;margin-right:4px}
+#fpBar button{border:0;border-radius:9px;min-height:30px;padding:5px 10px;background:rgba(255,255,255,.12);color:inherit;font:800 13px/1.1 var(--body);cursor:pointer}
+#fpBar button:hover{background:rgba(255,255,255,.22)}#fpBar button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#fpBar button[aria-pressed=true]{background:#ffd166;color:#04202b}#fpBar button.rec[aria-pressed=true]{background:#e2503c;color:#fff}#fpBar button:disabled{opacity:.45;cursor:default}
+#fpBar kbd{font:800 11px var(--body);opacity:.7;margin-right:5px;background:none;border:0;padding:0;color:inherit;box-shadow:none}
+#fpBar .fpLbl{opacity:.75;margin:0 2px 0 8px}#fpBar small{font:700 12px/1.35 var(--body);color:#c7dbe2;text-align:center}
+#fpRec{position:fixed;right:18px;top:calc(16px + env(safe-area-inset-top,0px));z-index:41;padding:6px 11px;border-radius:99px;background:rgba(4,32,43,.72);color:#fff;font:800 14px var(--body)}#fpRec::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4a36;margin-right:7px}
+#fpTip{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:41;padding:9px 16px;border-radius:99px;background:rgba(4,32,43,.8);color:#e9fbff;font:800 14px/1.3 var(--body);text-align:center}#fpTip[hidden]{display:none}
+body.fpTall{background:#02090d}
+/*/FREE-CSS*/
 /*REQ-CSS*/
 .rq{margin-top:12px;display:grid;gap:12px;font:700 14px Nunito,sans-serif}.rq[hidden]{display:none}
 .rq textarea{box-sizing:border-box;width:100%;min-height:84px;resize:vertical;border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.4 Nunito,sans-serif}.rq textarea:focus{outline:0;border-color:#ffc04d}.rq textarea::placeholder{color:#c7dbe2;opacity:.75}
@@ -8706,7 +8721,7 @@ function tutPaint(){const el=$('tutor'),on=tutLive()&&$('summary').hidden;docume
   const hot=hello?'':tutText()[0];for(const b of pads){b.classList.toggle('tHot',b.dataset.k===hot);b.classList.toggle('tOff',b.dataset.k!==hot&&!(s==='pump'&&'ad'.includes(b.dataset.k)))}}
 // keys: arrows work as W A S D while surfing, and in the tutorial only the keys it teaches do anything
 const ARROWS={arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'},arrowHeld={};
-window.addEventListener('keydown',e=>{if(!e.isTrusted||G.mode!=='play'||RP.on||e.ctrlKey||e.metaKey||e.altKey||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;
+window.addEventListener('keydown',e=>{if(!e.isTrusted||G.mode!=='play'||RP.on||(FP.on&&FP.cam===2)||e.ctrlKey||e.metaKey||e.altKey||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;
   let k=e.key.toLowerCase();const arrow=ARROWS[k],live=tutLive()&&!G.paused&&$('summary').hidden;
   if(!arrow&&!live)return;if(G.paused||!$('summary').hidden)return;
   if(arrow)k=arrow;
@@ -12788,6 +12803,203 @@ const _updAO=adminOpen;adminOpen=function(){_updAO.apply(this,arguments);const P
   const tok=NET.token;if(UPD.own===tok)add();else{UPD.on=false;UPD.items=null;UPD.live={};rpc('surf_dev_owner',{p_token:tok}).then(y=>{if(y===true&&tok===NET.token){UPD.own=tok;add()}}).catch(()=>{})}};
 /*/UPD-JS*/
 
+/*FREE-JS*/
+/* ================= Free play (Shift+P): a place to film clips =================
+   Rides here never touch shells, records, quests or stats. It adds live cameras, freeze and slow motion, a clean screen, a clip recorder
+   and its own sharper way of drawing the picture. Nothing in this block changes the waves, the surfing or normal play: every hook below
+   does nothing unless FP.on (or, for scoring, unless the ride was started or continued in free play). */
+const FP={on:false,cam:0,sp:1,ck:1,cine:false,dirT:0,shot:'',frz:false,lv:2,look:'natural',dof:true,tall:false,rec:null,zoom:1,dt:0,slow:0,step:0,t:0,endT:0,dir:1,base:null,drag:null,focus:12,cap:false};
+const FP_BUDGET=[[],[3.7e6,2.6e6],[8.3e6,5.5e6,3.7e6,2.6e6]];// how many pixels each quality level draws, and the steps it falls back through on a slow computer
+const FP_LV=['Normal','High','Ultra'],FP_SPEEDS=[[1,'Full speed'],[.5,'½ speed'],[.25,'¼ speed'],[.1,'Super slow']];
+const FP_LOOKS={natural:['Natural',1.06,.18,0,.26],golden:['Golden',1.1,.2,1,.32],vivid:['Vivid',1.3,.28,.1,.22],film:['Film',.86,.5,.35,.45],cinema:['Cinema',1.12,.36,.4,.42],mono:['Black & white',0,.45,0,.45]};// saturation, contrast, warmth, dark corners
+const fpNo=()=>FP.on||!!G.fpRide;// nothing that happens now may count
+const fpSolo=()=>FP.on&&G.mode==='play'&&!RP.on;
+
+/* ---------- the picture: many more pixels, soft light bloom, sun rays and a camera lens that blurs what is out of focus ---------- */
+const FPX={ok:!!POST,rt:null,
+  make(){if(this.rt)return;const type=POST.main.texture.type,mk=o=>new THREE.WebGLRenderTarget(4,4,Object.assign({type,depthBuffer:false},o));
+    const main=mk({depthBuffer:true});main.samples=4;main.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);
+    this.rt={main,d:[0,1,2,3,4].map(()=>mk()),u:[0,1,2,3].map(()=>mk()),dof:mk(),r0:mk(),r1:mk(),sp:mk(),mix:mk()};
+    this.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);this.sc=new THREE.Scene();this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));this.quad.frustumCulled=false;this.sc.add(this.quad);
+    const mat=(u,f)=>{const m=new THREE.ShaderMaterial({uniforms:Object.fromEntries(Object.entries(u).map(([k,v])=>[k,{value:v}])),vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 vU;\n'+f,depthTest:false,depthWrite:false});m.toneMapped=false;return m};
+    const V2=()=>new THREE.Vector2(),LIN='uniform float uN,uFar;float lin(float d){return uN*uFar/(uFar-d*(uFar-uN));}';
+    this.bright=mat({tD:null,uPx:V2()},`uniform sampler2D tD;uniform vec2 uPx;vec3 g(vec2 o){vec3 c=texture2D(tD,vU+o*uPx).rgb;float l=max(c.r,max(c.g,c.b));return c*smoothstep(.88,1.08,l);}
+      void main(){gl_FragColor=vec4((g(vec2(-1.))+g(vec2(1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.)))*.25,1.);}`);
+    this.down=mat({tD:null,uPx:V2()},`uniform sampler2D tD;uniform vec2 uPx;vec3 g(vec2 o){return texture2D(tD,vU+o*uPx).rgb;}
+      void main(){gl_FragColor=vec4(g(vec2(0.))*.5+(g(vec2(-1.))+g(vec2(1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.)))*.125,1.);}`);
+    this.up=mat({tD:null,tL:null,uPx:V2(),uK:.7},`uniform sampler2D tD,tL;uniform vec2 uPx;uniform float uK;vec3 g(float x,float y){return texture2D(tL,vU+vec2(x,y)*uPx).rgb;}
+      void main(){vec3 t=g(0.,0.)*4.+(g(1.,0.)+g(-1.,0.)+g(0.,1.)+g(0.,-1.))*2.+g(1.,1.)+g(-1.,1.)+g(1.,-1.)+g(-1.,-1.);gl_FragColor=vec4(texture2D(tD,vU).rgb+t/16.*uK,1.);}`);
+    // spray is drawn on its own and fades out where it meets the wave, so there are no hard cut lines and the surfer stays clear
+    const U=Object.assign({},sprayMat.uniforms,{uScale:{value:600},tZ:{value:null},uN:{value:.1},uFar:{value:2500},uPx:{value:V2()}});
+    this.spray=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:U,vertexShader:sprayMat.vertexShader.replace('320.','uScale*.17'),
+      fragmentShader:sprayMat.fragmentShader.replace('void main(){',`uniform sampler2D tZ;uniform vec2 uPx;${LIN}\n void main(){float gap=lin(texture2D(tZ,gl_FragCoord.xy*uPx).r)-vD;if(gap<0.)discard;`).replace('gl_FragColor=vec4(col,a);','a*=smoothstep(0.,1.1,gap);gl_FragColor=vec4(col,a);')});
+    this.over=mat({tD:null,tL:null},`uniform sampler2D tD,tL;void main(){vec4 s=texture2D(tL,vU);gl_FragColor=vec4(texture2D(tD,vU).rgb*(1.-s.a)+s.rgb,1.);}`);
+    // lens blur: spiral of samples, and nothing sharp is allowed to smear over the blurred part next to it
+    this.lens=mat({tD:null,tZ:null,uN:.1,uFar:2500,uF:12,uA:.008,uAsp:1},`uniform sampler2D tD,tZ;uniform float uF,uA,uAsp;${LIN}
+      float coc(float z){return abs(clamp((z-uF)/z,-1.,1.))*uA;}
+      void main(){float z0=lin(texture2D(tZ,vU).r),c0=coc(z0),n=1.;vec3 c=texture2D(tD,vU).rgb;
+       for(int i=1;i<44;i++){float r=sqrt(float(i)/44.)*uA,a=float(i)*2.39996;vec2 p=vU+vec2(cos(a)/uAsp,sin(a))*r;float z=lin(texture2D(tZ,p).r),k=coc(z);if(z>z0)k=min(k,c0*2.);
+        vec3 s=texture2D(tD,p).rgb;c+=mix(c/n,s,smoothstep(r-uA*.12,r+uA*.12,k));n+=1.;}
+       gl_FragColor=vec4(c/n,smoothstep(.08,.35,c0/uA));}`);
+    this.raySrc=mat({tD:null,tZ:null,uS:V2(),uAsp:1},`uniform sampler2D tD,tZ;uniform vec2 uS;uniform float uAsp;void main(){vec3 c=texture2D(tD,vU).rgb;vec2 d=(vU-uS)*vec2(uAsp,1.);
+      gl_FragColor=vec4(c*step(.99999,texture2D(tZ,vU).r)*smoothstep(.45,.0,length(d))*smoothstep(.55,1.,max(c.r,max(c.g,c.b))),1.);}`);
+    this.ray=mat({tD:null,uS:V2()},`uniform sampler2D tD;uniform vec2 uS;void main(){vec2 st=(uS-vU)/36.*.9,p=vU;vec3 c=vec3(0.);float k=1.,n=0.;for(int i=0;i<36;i++){c+=texture2D(tD,p).rgb*k;n+=k;k*=.955;p+=st;}gl_FragColor=vec4(c/n,1.);}`);
+    this.comp=mat({tS:null,tB:null,tF:null,tR:null,uPx:V2(),uDof:0,uRay:0,uSat:1,uCon:0,uWarm:0,uVig:.26,uT:0},`uniform sampler2D tS,tB,tF,tR;uniform vec2 uPx;uniform float uDof,uRay,uSat,uCon,uWarm,uVig,uT;
+      void main(){vec3 c=texture2D(tS,vU).rgb;
+       vec3 b=(texture2D(tS,vU+vec2(uPx.x,0.)).rgb+texture2D(tS,vU-vec2(uPx.x,0.)).rgb+texture2D(tS,vU+vec2(0.,uPx.y)).rgb+texture2D(tS,vU-vec2(0.,uPx.y)).rgb)*.25;
+       c=max(c+clamp((c-b)*.45,-.06,.06),0.);
+       if(uDof>.5){vec4 f=texture2D(tF,vU);c=mix(c,f.rgb,f.a);}
+       c*=1.05;c+=texture2D(tB,vU).rgb*.15;c+=texture2D(tR,vU).rgb*uRay;
+       float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.08*uSat);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),uCon);c*=mix(vec3(1.02,1.,.97),vec3(1.07,1.,.9),uWarm*step(.01,uSat));
+       vec2 d=vU-.5;c*=1.-uVig*smoothstep(.25,.85,length(d*vec2(1.25,1.)));
+       c+=(fract(sin(dot(vU*1000.+uT,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;
+       gl_FragColor=vec4(clamp(c,0.,1.),1.);
+       #include <encodings_fragment>
+      }`)},
+  size(w,h){this.make();const R=this.rt,s=(t,k)=>t.setSize(Math.max(1,Math.round(w/k)),Math.max(1,Math.round(h/k)));this.w=w;this.h=h;R.main.setSize(w,h);const q=Math.max(1,h/1080);// bloom keeps the same softness however many pixels are drawn
+    R.d.forEach((t,i)=>s(t,q*2*2**i));R.u.forEach((t,i)=>s(t,q*2*2**i));s(R.dof,Math.max(1,q));s(R.r0,q*3);s(R.r1,q*3);s(R.sp,2);s(R.mix,1)},
+  free(){if(!this.rt)return;const R=this.rt;R.main.depthTexture.dispose();for(const t of [R.main,R.dof,R.r0,R.r1,R.sp,R.mix,...R.d,...R.u])t.dispose();for(const k of ['spray','over','bright','down','up','lens','raySrc','ray','comp'])this[k].dispose();this.quad.geometry.dispose();this.rt=null},
+  pass(m,t,u){for(const k in u){const v=m.uniforms[k];if(k==='uPx')v.value.set(1/u[k].width,1/u[k].height);else if(k==='uS')v.value.copy(u[k]);else v.value=u[k]&&u[k].isWebGLRenderTarget?u[k].texture:u[k]}this.quad.material=m;renderer.setRenderTarget(t);renderer.render(this.sc,this.cam)},
+  sun:new THREE.Vector3(),sun2:new THREE.Vector2(),
+  mist(R,Z,on){const col=this.clr||(this.clr=new THREE.Color()),a=renderer.getClearAlpha();renderer.getClearColor(col);renderer.setClearColor(0,0);renderer.setRenderTarget(R.sp);renderer.clear();
+    if(on){const u=this.spray.uniforms;u.uScale.value=sprayMat.uniforms.uScale.value*R.sp.height/this.h;u.tZ.value=Z;u.uN.value=camera.near;u.uFar.value=camera.far;u.uPx.value.set(1/R.sp.width,1/R.sp.height);const m=spray.material;
+      if(!this.ps)this.ps=new THREE.Scene();this.ps.matrixWorldAutoUpdate=false;this.ps.children=[spray];spray.material=this.spray;try{renderer.render(this.ps,camera)}finally{spray.material=m;this.ps.children=[]}}
+    renderer.setClearColor(col,a);this.pass(this.over,R.mix,{tD:R.main,tL:R.sp})},
+  draw(t,scn){const R=this.rt,Z=R.main.depthTexture,asp=this.w/this.h;const shown=spray.visible;spray.visible=false;renderer.setRenderTarget(R.main);try{renderer.render(scn||scene,camera)}finally{spray.visible=shown}
+    this.mist(R,Z,shown&&(!scn||scn===scene));
+    this.pass(this.bright,R.d[0],{tD:R.mix,uPx:R.d[0]});for(let i=1;i<5;i++)this.pass(this.down,R.d[i],{tD:R.d[i-1],uPx:R.d[i-1]});
+    for(let i=3;i>=0;i--)this.pass(this.up,R.u[i],{tD:R.d[i],tL:i===3?R.d[4]:R.u[i+1],uPx:i===3?R.d[4]:R.u[i+1]});
+    const dof=FP.dof&&FP.cam>1;if(dof){const f=Math.max(1.5,FP.focus),lens=Math.min(1,14/f*(.65/Math.tan(camera.fov*Math.PI/360)));this.pass(this.lens,R.dof,{tD:R.mix,tZ:Z,uN:camera.near,uFar:camera.far,uF:f,uA:.0085*lens,uAsp:asp})}
+    // sun rays only when the sun is up, in front of the lens and near the frame
+    camera.getWorldDirection(this.sun);const front=this.sun.dot(SUN_DIR);this.sun.copy(SUN_DIR).multiplyScalar(1000).add(camera.position).project(camera);const e=Math.max(Math.abs(this.sun.x),Math.abs(this.sun.y)),ray=front>0&&SUN_DIR.y>0&&waterUniforms.uUW.value<.5?.55*(1-smooth(1,1.5,e)):0;
+    if(ray>0){this.sun2.set(this.sun.x*.5+.5,this.sun.y*.5+.5);this.pass(this.raySrc,R.r0,{tD:R.mix,tZ:Z,uS:this.sun2,uAsp:asp});this.pass(this.ray,R.r1,{tD:R.r0,uS:this.sun2})}
+    const L=FP_LOOKS[FP.look];this.pass(this.comp,null,{tS:R.mix,tB:R.u[0],tF:R.dof,tR:R.r1,uPx:R.main,uDof:dof?1:0,uRay:ray,uSat:L[1],uCon:L[2],uWarm:L[3],uVig:L[4],uT:t%10})}};
+const fpHi=()=>FP.on&&FP.lv>0&&FPX.ok;
+if(POST){const _pr=POST.render;POST.render=function(t,scn){if(!fpHi())return _pr.call(this,t,scn);
+  try{FPX.draw(t,scn)}catch(e){console.warn('free play picture',e);FPX.ok=false;fpSize();_pr.call(this,t,scn)}}}
+function fpShadows(hi){const s=sunLight.shadow,c=s.camera,r=hi?16:9;s.mapSize.set(hi?4096:1024,hi?4096:1024);c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.updateProjectionMatrix();if(s.map){s.map.dispose();s.map=null}for(const S of SPLITS)if(S.far){S.far=(hi?4:1)*280;S.far2=(hi?4:1)*520}}
+function fpSize(){if(!FP.on)return;const W0=innerWidth,H0=innerHeight,w=FP.tall?Math.min(W0,Math.round(H0*9/16)):W0,h=FP.tall?Math.min(H0,Math.round(w*16/9)):H0,b=FP.base,hi=fpHi(),L=FP_BUDGET[FP.lv];
+  let pr=b.pr;if(hi)pr=clamp(Math.sqrt(L[Math.min(FP.step,L.length-1)]/(w*h)),b.pr,Math.max(b.pr,3));pr=Math.min(pr,renderer.capabilities.maxTextureSize/Math.max(w,h));
+  renderer.setPixelRatio(pr);renderer.setSize(w,h,false);Object.assign(canvas.style,FP.tall?{inset:'auto',left:(W0-w)/2+'px',top:(H0-h)/2+'px',width:w+'px',height:h+'px'}:{inset:'',left:'',top:'',width:'',height:''});
+  camera.aspect=w/h;G.baseFov=w<h?78:66;camera.updateProjectionMatrix();const pw=Math.round(w*pr),ph=Math.round(h*pr);if(hi)FPX.size(pw,ph);else{FPX.free();if(POST)POST.size(pw,ph)}
+  sprayMat.uniforms.uScale.value=h*.9*pr/b.pr;FP.px=[pw,ph];document.body.classList.toggle('fpTall',FP.tall);fpUI()}
+const _fpResize=resize;resize=function(){_fpResize.apply(this,arguments);if(FP.on)fpSize()};window.addEventListener('resize',()=>{if(FP.on)fpSize()});
+// a slow computer steps down a little at a time, never below normal play, and never in the middle of a clip
+const _fpWatch=gfxWatch;gfxWatch=function(dt){if(!FP.on)return _fpWatch(dt);if(!fpHi()||FP.rec||G.paused||document.hidden){FP.at=0;return}
+  const now=performance.now(),real=Math.min(.5,(now-(FP.at||now))/1000);FP.at=now;if(real>.034)FP.slow+=real;else FP.slow=Math.max(0,FP.slow-real*.5);if(FP.slow>2.5){FP.slow=0;if(FP.step<FP_BUDGET[FP.lv].length-1)FP.step++;else{FP.lv--;FP.step=0;fpShadows(FP.lv>0)}fpSize()}};
+
+/* ---------- nothing in here counts ---------- */
+const _fpAdd=addShells;addShells=function(n){if(!fpNo())_fpAdd(n)};
+const _fpAw=award;award=function(id){if(!fpNo())_fpAw(id)};const _fpCh=chProg;chProg=function(){if(!fpNo())_fpCh.apply(this,arguments)};
+const _fpEv=retEv;retEv=function(){if(!fpNo())_fpEv.apply(this,arguments)};const _fpSE=stchEv;stchEv=function(){if(!fpNo())_fpSE.apply(this,arguments)};
+const _fpMC=metaCatch;metaCatch=function(){if(!FP.on)_fpMC.apply(this,arguments)};const _fpMT=metaTrick;metaTrick=function(){if(!fpNo())_fpMT.apply(this,arguments)};
+const _fpMA=metaAir;metaAir=function(){if(!fpNo())_fpMA.apply(this,arguments)};const _fpMB=metaBarrel;metaBarrel=function(){if(!fpNo())_fpMB.apply(this,arguments)};
+const _fpTr=updateTreasure;updateTreasure=function(dt){if(FP.on){treasure.grp.visible=false;return}_fpTr(dt)};
+const _fpGh=ghostTick;ghostTick=function(){_fpGh();if(FP.on&&GH.S)GH.S.root.visible=false};
+const _fpSR=startRide;startRide=function(){G.fpRide=false;const r=_fpSR.apply(this,arguments);G.fpRide=FP.on;G.fpEnd=0;if(FP.on)G.noRecord=true;return r};
+// no results screen: the ride just ends and you are back out the back
+const _fpER=endRide;endRide=function(c){if(!G.fpRide)return _fpER.apply(this,arguments);if(G.endT)return;G.endT=1;G.fpEnd=c?.9:1.5};
+const _fpMenus=showMenus;showMenus=function(){if(FP.on)fpOff();G.fpRide=false;return _fpMenus.apply(this,arguments)};
+$('pHome').addEventListener('click',()=>{if(FP.on)fpOff();G.fpRide=false},true);
+
+/* ---------- time ---------- */
+const _fpTick=tick;tick=function(dt){
+  if(!FP.on||G.mode!=='play'||RP.on||G.paused){_fpTick(dt)}
+  else{FP.dt=dt;FP.t+=dt;
+    if(!FP.frz){fpDirect(dt);_fpTick(dt*FP.sp*FP.ck)}
+    else{updateCamera(dt);underwaterTick();ocean.position.x=camera.position.x;ocean.position.z=camera.position.z;sky.position.copy(camera.position)}
+    const p=surfer.root.position,f=Math.max(1,camera.position.distanceTo(p));FP.focus=lerp(FP.focus,f,1-Math.exp(-dt*7))}
+  if(G.fpRide){G.snapBoard=false;if(G.phase!=='ride')G.fpRide=false;else if(G.fpEnd>0&&!G.paused&&!(FP.on&&FP.frz)&&(G.fpEnd-=dt*(FP.on?FP.sp*FP.ck:1))<=0){G.fpRide=false;nextWave()}}
+  if(FP.rec&&FP.rec.stop&&performance.now()-FP.rec.t0>=6e4)fpRecStop()};
+
+/* ---------- cameras: the replay ones, live. Zoom with the mouse wheel ---------- */
+const _fpRW=riderWorld;riderWorld=function(){if(!FP.cap||G.phase==='ride')return _fpRW();const f=facePos(wx(G.x),G.s);return{x:G.px,y:seaY(G.px,G.pz),z:G.pz,f}};
+const fpV=new THREE.Vector3(),fpW=new THREE.Vector3();// a tall frame is narrow, so the chase camera turns to keep you in it
+const fpLens=(f,z)=>2*Math.atan(Math.tan(f*Math.PI/360)/z)*180/Math.PI;
+const _fpUC=updateCamera;updateCamera=function(dt){if(!fpSolo()){_fpUC(dt);return}
+  if(FP.fov){camera.fov=FP.fov;camera.updateProjectionMatrix()}
+  if(!FP.cam){{_fpUC(FP.frz?FP.dt:dt);if(FP.tall&&G.phase==='ride'){const r=riderWorld();camera.lookAt(fpV.copy(G.camLook).lerp(fpW.set(r.x,r.y+CAMS,r.z),.8))}}}
+  else{const sit=G.phase!=='ride',was=RP.cam;FP.cap=true;RP.cam=sit?({6:5,8:5,9:7})[FP.cam]||FP.cam:FP.cam;if(!FP.frz||!RP.t)RP.t=FP.t;try{if(FP.cam===2)fpFly(FP.dt);const spin=RP.orb,fl=RP.fly;replayCam(FP.cut?9:FP.dt);if(FP.cut){RP.orb=spin||0;RP.fly=fl||0;FP.cut=false}
+    if([4,5,7].includes(RP.cam))lipUniforms.uAlpha.value=RP.see??1/* see through the lip to the surfer in the barrel, like the drone does */}finally{FP.cap=false;RP.cam=was}}
+  FP.fov=camera.fov;if(FP.zoom!==1){camera.fov=clamp(fpLens(camera.fov,FP.zoom),2,110);camera.updateProjectionMatrix()}};
+function fpCam(i){if(!RP_CAMS[i])return;FP.cam=i;G.fp=false;FP.zoom=1;FP.cap=true;RP.photo=null;try{setRpCam(i)}finally{FP.cap=false}lipUniforms.uAlpha.value=1;FP.cut=i!==2;fpUI()}
+// arrow keys fly the free camera at any time, so you can surf and fly at once; when time is frozen W A S D Q E fly it too
+const fpKeys={};function fpFly(dt){const K=fpKeys,z=FP.frz,m=(...k)=>k.some(q=>K[q]);RPK.w=m('arrowup')||z&&K.w;RPK.s=m('arrowdown')||z&&K.s;RPK.a=m('arrowleft')||z&&K.a;RPK.d=m('arrowright')||z&&K.d;RPK.e=m('pageup')||z&&K.e;RPK.q=m('pagedown')||z&&K.q}
+canvas.addEventListener('pointerdown',e=>{if(fpSolo()&&FP.cam===2&&RP.free){FP.drag={x:e.clientX,y:e.clientY,yaw:RP.free.yaw,pitch:RP.free.pitch};try{canvas.setPointerCapture(e.pointerId)}catch(_){}}});
+window.addEventListener('pointermove',e=>{const d=FP.drag;if(!d||!RP.free)return;const k=.005/FP.zoom;RP.free.yaw=d.yaw-(e.clientX-d.x)*k;RP.free.pitch=clamp(d.pitch-(e.clientY-d.y)*k,-1.4,1.4)});
+for(const t of ['pointerup','pointercancel','blur'])window.addEventListener(t,()=>{FP.drag=null;if(t==='blur')for(const k in fpKeys)fpKeys[k]=false});
+canvas.addEventListener('wheel',e=>{if(!fpSolo()||G.paused)return;e.preventDefault();FP.zoom=clamp(FP.zoom*Math.exp(-e.deltaY*.0012),.6,8)},{passive:false});
+
+/* ---------- cinematic (Z): fullscreen, nothing on the screen, and the cameras cut by themselves, with slow motion in the barrel and in the air ---------- */
+const FP_CUTS={sit:[7,4,0],ride:[8,3,5,7,9,0],tube:[6,8],air:[5,3]};// which cameras suit what is happening
+function fpDirect(dt){let want=1;if(FP.cine){const ride=G.phase==='ride',tube=ride&&!G.wipeT&&G.barrelT>.3,air=ride&&!!G.air,s=air?'air':tube?'tube':ride?'ride':'sit';want=air?.4:tube?.5:G.wipeT?.6:1;FP.dirT-=dt;
+    // a new moment gets a new shot, but never two cuts within a second and a half
+    if(FP.dirT<=0||s!==FP.shot&&FP.dirT<FP.dirL-1.5){const L=FP_CUTS[s].filter(c=>c!==FP.cam);FP.shot=s;fpCam(L[Math.floor(Math.random()*L.length)]);FP.dirT=FP.dirL=s==='sit'?6:4.5}}
+  FP.ck=lerp(FP.ck,want,1-Math.exp(-dt*5))}
+function fpCine(on){if(FP.cine===on)return;FP.cine=on;if(on){FP.wasLook=FP.look;FP.wasDof=FP.dof;FP.look='cinema';FP.dof=true;FP.frz=false;FP.sp=1;FP.hide=true;FP.dirT=FP.dirL=0;FP.shot='';fpFull(true);fpTip('Cinematic: just surf. Z to stop, K to record, Y for a new wave')}else{FP.look=FP.wasLook;FP.dof=FP.wasDof;FP.hide=false;fpTip('')}fpUI()}
+const fpIsFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fpFull(on){try{const d=document,e=d.documentElement;if(on===fpIsFull())return;const p=on?(e.requestFullscreen||e.webkitRequestFullscreen).call(e):(d.exitFullscreen||d.webkitExitFullscreen).call(d);if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+// Esc in fullscreen belongs to the browser and only leaves fullscreen, so bring the controls back then
+for(const t of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(t,()=>{if(!FP.on)return;if(!fpIsFull()){fpCine(false);FP.hide=false}fpSize()});
+let fpTipT=0;function fpTip(t){if(!fpBar)return;const e=fpBar.t;e.textContent=t;e.hidden=!t;clearTimeout(fpTipT);if(t)fpTipT=setTimeout(()=>{e.hidden=true},3500)}
+
+/* ---------- a wave straight away ---------- */
+function fpWave(){if(!fpSolo()||G.paused)return;if(SP.pool){return}FP.frz=false;resetSession();G.fpRide=false;G.walk=false;G.paddlingOut=false;W.remote=null;W.queue=[];spawnWave();
+  const d=SP.dir||(FP.dir=-FP.dir);G.px=ZONE.x+d*4;G.pz=ZONE.z+2;G.heading=.2*d;W.state='approach';W.crestZ=G.pz-1;W.doneT=0;if(TOW.on){TOW.st='away';TOW.t=7}startRide();placeSurfer();
+  const p=surfer.root.position;G.camPos.set(p.x-7*CAMS*G.dir,p.y+3.6*CAMS,p.z+7*CAMS);G.camLook.copy(p);if(FP.cam===2&&RP.free){RP.free.p.set(p.x+G.dir*14*CAMS,p.y+4*CAMS,p.z+15*CAMS);const v=p.clone().sub(RP.free.p).normalize();RP.free.yaw=Math.atan2(v.x,v.z);RP.free.pitch=Math.asin(v.y)}else if(FP.cam===4)RP.photo=null;RP.wat=null;RP.fly=0;FP.cut=FP.cam!==2;fpUI()}
+
+/* ---------- the clip recorder: copies each finished picture to a full HD canvas and records that, with the game's sound ---------- */
+function fpRecStart(){if(FP.rec||!fpSolo())return;if(!fmCanRec()){fpSay('This browser can’t record video. Try Chrome or Edge');return}
+  initAudio();const cv=document.createElement('canvas');cv.width=FP.tall?1080:1920;cv.height=FP.tall?1920:1080;const cx=cv.getContext('2d',{alpha:false});cx.imageSmoothingQuality='high';
+  const st=cv.captureStream(60);let dest=null;const src=AC&&(AC._out||oceanGain);if(src)try{dest=AC.createMediaStreamDestination();src.connect(dest);for(const t of dest.stream.getAudioTracks())st.addTrack(t)}catch(e){dest=null}
+  let r;try{r=new MediaRecorder(st,{mimeType:fmTypes(),videoBitsPerSecond:24e6,audioBitsPerSecond:160000})}catch(e){try{r=new MediaRecorder(st)}catch(_){st.getTracks().forEach(t=>t.stop());fpSay('The recorder didn’t start. Try Chrome or Edge');return}}
+  const parts=[],R={cv,cx,t0:performance.now(),r,stop:true};r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(dest)try{src.disconnect(dest)}catch(e){}if(FP.rec===R)FP.rec=null;fpUI();const b=new Blob(parts,{type:r.mimeType||fmTypes()});if(!b.size){fpSay('Nothing was recorded. Try again');return}
+    const mp4=/mp4/.test(b.type),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hang10-clip-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+(mp4?'.mp4':'.webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},6e4);fpSay('Clip saved to your downloads')};
+  FP.rec=R;fpRecDraw();r.start(500);fpUI()}
+function fpRecDraw(){const R=FP.rec;if(!R)return;const s=renderer.domElement,w=R.cv.width,h=R.cv.height,k=Math.max(w/s.width,h/s.height),a=w/k,b=h/k;R.cx.drawImage(s,(s.width-a)/2,(s.height-b)/2,a,b,0,0,w,h)}
+function fpRecStop(){const R=FP.rec;if(!R||!R.stop)return;R.stop=false;if(R.r.state!=='inactive')R.r.stop();else{FP.rec=null;fpUI()}}
+const _fpRF=renderFrame;renderFrame=function(now){_fpRF(now);if(FP.rec)fpRecDraw()};
+
+/* ---------- on and off ---------- */
+function fpWhyNot(){if(G.mode==='story')return 'Paddle out first, then press Shift+P';if(ROOM.on)return 'Leave your room first. Free play is solo';if(RET.ftue===1||TUT.on)return 'Finish your first wave lesson first';if(CT.on)return 'Finish the contest first';if(DW.on||SV.on)return 'Finish this challenge first';if(SP.pool)return 'Free play works in the ocean, not the wave park';if(RP.on||FM.on)return 'Close the replay first';return ''}
+function fpToggle(){if(FP.on){fpOff();return}const why=fpWhyNot();if(why){toast('🎥','Free play',why);return}
+  if(G.mode==='menu'){startGame();if(G.mode!=='play')return}if(!$('summary').hidden)nextWave();if(G.paused)setPaused(false);fpOn()}
+function fpOn(){twistStop();FP.base={pr:renderer.getPixelRatio(),post:GFX.post,sh:GFX.shadows,cam:RP.cam};Object.assign(FP,{on:true,cam:0,sp:1,frz:false,zoom:1,step:0,slow:0,fov:0,hide:false});G.fp=false;
+  if(G.phase==='ride'){G.fpRide=true;G.noRecord=true;G.fpEnd=G.endT?.9:0}
+  if((navigator.deviceMemory||8)<8||matchMedia('(pointer:coarse)').matches)FP.lv=Math.min(FP.lv,1);
+  if(POST)GFX.post=true;GFX.shadows=true;sunLight.castShadow=true;fpShadows(fpHi());document.body.classList.add('fpOn');fpSize();fpUI();FP.ownFull=!fpIsFull();fpFull(true)}
+function fpOff(){if(!FP.on)return;fpRecStop();fpCine(false);FP.ck=1;FP.on=false;if(FP.ownFull)fpFull(false);const b=FP.base;GFX.post=b.post;GFX.shadows=b.sh;sunLight.castShadow=b.sh;GFX.slow=0;fpShadows(false);FPX.free();RP.cam=b.cam;RP.free=null;RP.photo=null;for(const k in RPK)RPK[k]=false;for(const k in fpKeys)fpKeys[k]=false;
+  Object.assign(canvas.style,{inset:'',left:'',top:'',width:'',height:''});document.body.classList.remove('fpOn','fpTall');renderer.setPixelRatio(b.pr);resize();lipUniforms.uAlpha.value=1;if(surfer&&surfer.headG)surfer.headG.visible=true;fpUI()}
+
+/* ---------- keys ---------- */
+window.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;const k=e.key.toLowerCase(),eat=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  if(k==='p'&&e.shiftKey){if(G.mode==='menu'&&$('home').hidden)return;eat();if(!e.repeat)fpToggle();return}
+  if(!fpSolo()||G.paused||$('adminPanel'))return;
+  const fly=FP.cam===2;if(fly&&(/^(arrow|page)/.test(k)||FP.frz&&'wasdqe'.includes(k))){fpKeys[k]=true;eat();return}
+  const act={p:()=>fpDo('frz'),u:()=>fpDo('sp'),k:()=>fpDo('rec'),y:fpWave,h:()=>fpDo('hide'),z:()=>fpCine(!FP.cine),v:()=>fpCam(FP.cam===1?0:1),x:()=>{},f:()=>{}}[k];
+  if(act){eat();if(!e.repeat)act()}else if(/^[0-9]$/.test(k)){eat();if(!e.repeat){fpCam(k==='0'?9:+k-1);FP.dirT=FP.dirL=7}}},true);
+window.addEventListener('keyup',e=>{fpKeys[e.key.toLowerCase()]=false},true);
+function fpDo(w){if(w==='frz')FP.frz=!FP.frz;else if(w==='sp')FP.sp=FP_SPEEDS[(FP_SPEEDS.findIndex(s=>s[0]===FP.sp)+1)%FP_SPEEDS.length][0];else if(w==='rec')FP.rec?fpRecStop():fpRecStart();else if(w==='hide'){if(FP.cine)fpCine(false);else{FP.hide=!FP.hide;fpTip(FP.hide?'H brings the controls back':'')}}
+  else if(w==='dof')FP.dof=!FP.dof;else if(FP.rec)return;else if(w==='tall'){FP.tall=!FP.tall;fpSize()}else if(w==='lv'){FP.lv=(FP.lv+2)%3;FP.step=0;FP.slow=0;fpShadows(fpHi());fpSize()}fpUI()}
+
+/* ---------- the control bar (never in the recording; H hides it for screen recorders) ---------- */
+let fpBar=null,fpMsg='',fpMsgT=0;
+function fpSay(t){fpMsg=t;clearTimeout(fpMsgT);fpMsgT=setTimeout(()=>{fpMsg='';fpUI()},5000);if(FP.on)fpUI();else toast('🎥','Free play',t)}
+function fpMake(){const B=fpBar=retEl('div');B.id='fpBar';B.setAttribute('role','group');B.setAttribute('aria-label','Free play controls');B.b={};
+  const row=()=>{const r=retEl('div','fpRow');B.appendChild(r);return r},btn=(r,id,key,label,fn,tip)=>{const b=retEl('button');b.type='button';if(key)b.appendChild(retEl('kbd',null,key));const s=retEl('span',null,label);b.appendChild(s);b.s=s;if(tip)b.title=tip;b.addEventListener('click',()=>{fn();b.blur()});r.appendChild(b);B.b[id]=b;return b};
+  let r=row();r.appendChild(retEl('span','fpTag','Free play'));btn(r,'rec','K','Record',()=>fpDo('rec'),'Record a clip, up to a minute').className='rec';btn(r,'frz','P','Freeze',()=>fpDo('frz'));btn(r,'sp','U','Full speed',()=>fpDo('sp'));btn(r,'wave','Y','New wave',fpWave,'Put me on a wave right now');btn(r,'cine','Z','Cinematic',()=>fpCine(!FP.cine),'Fullscreen, automatic cameras and slow motion');btn(r,'full','','Fullscreen',()=>fpFull(!fpIsFull()));btn(r,'hide','H','Hide this',()=>fpDo('hide'));btn(r,'off','⇧P','Leave',fpOff);
+  r=row();RP_CAMS.forEach((c,i)=>btn(r,'c'+i,i===9?'0':String(i+1),c[0],()=>fpCam(i)));
+  r=row();for(const k in FP_LOOKS)btn(r,'l_'+k,'',FP_LOOKS[k][0],()=>{FP.look=k;fpUI()});btn(r,'dof','','Lens blur',()=>fpDo('dof'),'Blurs the background like a real camera lens');btn(r,'tall','','Tall 9:16',()=>fpDo('tall'),'The shape for TikTok and Reels');btn(r,'lv','','Graphics',()=>fpDo('lv'),'Change the graphics quality');
+  B.n=retEl('small');B.n.setAttribute('role','status');B.appendChild(B.n);document.body.appendChild(B);const d=retEl('div');d.id='fpRec';d.hidden=true;document.body.appendChild(d);B.r=d;const t=retEl('div');t.id='fpTip';t.hidden=true;document.body.appendChild(t);B.t=t}
+function fpUI(){if(!fpBar){if(!FP.on)return;fpMake()}const B=fpBar.b,on=(k,v)=>B[k].setAttribute('aria-pressed',!!v);fpBar.hidden=!FP.on||!!FP.hide||G.paused;fpBar.r.hidden=!FP.rec||!!FP.hide;if(!FP.on)return;
+  on('rec',FP.rec);B.rec.s.textContent=FP.rec?'Stop and save':'Record';on('frz',FP.frz);on('sp',FP.sp!==1);on('cine',FP.cine);on('full',fpIsFull());B.sp.s.textContent=FP_SPEEDS.find(s=>s[0]===FP.sp)[1];RP_CAMS.forEach((c,i)=>on('c'+i,FP.cam===i));for(const k in FP_LOOKS)on('l_'+k,FP.look===k);
+  on('dof',FP.dof&&FP.cam>1&&fpHi());B.dof.disabled=FP.cam<2||!fpHi();for(const k in FP_LOOKS)B['l_'+k].disabled=!fpHi();on('tall',FP.tall);B.tall.disabled=B.lv.disabled=!!FP.rec;B.lv.s.textContent='Graphics: '+FP_LV[fpHi()?FP.lv:0]+(FP.px?' '+FP.px.join('×'):'');
+  fpBar.n.textContent=fpMsg||(FP.cam===2?'Drag to look, arrow keys to fly, Page Up and Page Down for height'+(FP.frz?'. W A S D Q E fly too while frozen':''):'Scroll to zoom. N changes the time of day, O the weather. Rides here don’t earn shells or count for records')}
+setInterval(()=>{if(!fpBar)return;fpBar.hidden=!FP.on||!!FP.hide||G.paused;if(FP.rec)fpBar.r.textContent=Math.floor((performance.now()-FP.rec.t0)/1000)+' s'},250);
+{const cp=[...document.querySelectorAll('#controls .ctl p')].find(x=>/Day \/ night/.test(x.textContent));if(cp)cp.insertAdjacentHTML('beforeend',' · <span class="kbd">Shift</span> <span class="kbd">P</span> Free play for filming clips')}
+window.__fp={fpCine,FP,FPX,fpToggle,fpWave,fpCam,fpDo,fpSize};
+/*/FREE-JS*/
 })();
 </script>
 
