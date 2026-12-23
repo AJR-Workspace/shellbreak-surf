@@ -3606,10 +3606,10 @@ $('poSolo').checked=!!save.paddleOut;$('poSolo').addEventListener('change',e=>{s
 $('ctlBack').addEventListener('click',()=>{if(controlsFrom==='pause'){showOnly(null);$('pause').hidden=false}else go('home')});
 $('pResume').addEventListener('click',()=>setPaused(false));
 $('pControls').addEventListener('click',()=>{controlsFrom='pause';$('pause').hidden=true;$('controls').hidden=false});
-$('pHome').addEventListener('click',showMenus);
+$('pHome').addEventListener('click',()=>showMenus());// looked up on click, so every mode's own tidy-up runs too
 window.__replay={RP,REC,favLoad,replayStop,watchFav};
 $('sumNext').addEventListener('click',()=>{nextWave();$('sumNext').blur()});
-$('sumHome').addEventListener('click',showMenus);
+$('sumHome').addEventListener('click',()=>showMenus());
 $('lbSave').addEventListener('click',()=>{const n=$('lbName').value.trim()||'Surfer';save.name=n;const L=lbAdd(n,G.score,G.bestBarrel||0);const rk=L.findIndex(e=>e.n===n.slice(0,16)&&e.s===G.score)+1;$('lbMsg').textContent='Saved! You are #'+rk+' at '+SP.name.replace(/ \(.*\)/,'');$('lbSave').disabled=true;$('sumNext').focus({preventScroll:true})});
 $('xGift').addEventListener('click',openPresent);$('xHead').addEventListener('click',()=>$('xmasCard').classList.toggle('open'));
 $('lbName').addEventListener('keydown',e=>{if(e.key==='Enter')$('lbSave').click()});
