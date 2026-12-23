@@ -12571,7 +12571,8 @@ function duoRope(dt){if(duoRole()!=='s')return false;if(DUO.wait)G.washT=0,G.cau
   if(!P||!M||M.hit||G.washT>0||G.caughtInside||G.walk){if(DUO.rope){DUO.rope=DUO.sled=false;DUO.ok=false;G.pspeed=0;DUO.wait=1;if(M&&M.hit)popup('The ski got rolled! It\'ll come back for you',null,true)}return false}
   if(!DUO.rope){if(Math.hypot(M.x-G.px,M.z-G.pz)<(inside?8:10.5)&&Math.abs(M.v)<(inside?11:13)&&!(G.duckT>0)&&!(G.duckDv>0)){DUO.rope=true;DUO.sled=inside;DUO.hop=0;DUO.wait=0;DUO.tr.x=G.px;DUO.tr.z=G.pz;DUO.lat=DUO.latV=0;DUO.spc=true;popup(inside?'Picked up! Hold on to the sled':'Got the rope!',inside?'E to go on the rope':'A D to swing wide',false);sfx('tap')}else return false}
   duoSync(P);
-  if(DUO.sled){const k=1-Math.exp(-dt*9);duoSledAt(M.x,M.z,M.h);G.px=lerp(G.px,DUO.sx,k);G.pz=lerp(G.pz,DUO.sz,k);G.heading=wrapAng(G.heading+wrapAng(M.h-G.heading)*k);DUO.tr.x=G.px;DUO.tr.z=G.pz;DUO.lat=DUO.latV=0;DUO.rv=Math.abs(M.v);DUO.ok=false;DUO.spc=!!keys[' '];
+  if(!DUO.sled)DUO.so=null;
+  if(DUO.sled){const k=1-Math.exp(-dt*9),q=DUO.so=DUO.so||{x:G.px-M.x,z:G.pz-M.z},f=Math.exp(-dt*3);duoSledAt(M.x,M.z,M.h);if(q.on==null){q.x=G.px-DUO.sx;q.z=G.pz-DUO.sz;q.on=1}q.x*=f;q.z*=f;G.px=DUO.sx+q.x;G.pz=DUO.sz+q.z;G.heading=wrapAng(G.heading+wrapAng(M.h-G.heading)*k);DUO.tr.x=G.px;DUO.tr.z=G.pz;DUO.lat=DUO.latV=0;DUO.rv=Math.abs(M.v);DUO.ok=false;DUO.spc=!!keys[' '];
     if(!DUO.hop&&M.z<ZONE.z+4){DUO.sled=false;popup('Out the back! You\'re on the rope','A D to swing wide',false)}return true}
   const w=(keys['a']?1:0)-(keys['d']?1:0),go=smooth(2,6,M.v);DUO.latV+=(w*15*go-DUO.lat*1.3-DUO.latV*1.7)*dt;DUO.lat=clamp(DUO.lat+DUO.latV*dt,-6.5,6.5);
   const ox=G.px,oz=G.pz;duoTrail(M.x,M.z,M.h);G.px=DUO.sx;G.pz=Math.min(DUO.sz,SHORE_Z-8);G.heading=G.heading+wrapAng(DUO.th+clamp(DUO.latV*.09,-.5,.5)-G.heading)*(1-Math.exp(-dt*6));
