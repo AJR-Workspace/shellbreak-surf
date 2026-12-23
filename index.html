@@ -1569,7 +1569,7 @@ sunLight.shadow.bias=-.0005;sunLight.shadow.normalBias=.03;scene.add(sunLight.ta
 
 /* ================= Water shader ================= */
 const waterUniforms={uTime:{value:0},uSunDir:{value:SUN_DIR},uSunCol:{value:COL.sun},uSky:{value:COL.sky},uHor:{value:COL.horizon},
-  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uCrest:{value:-999},uLace:{value:0},uUW:{value:0}};
+  uDeep:{value:COL.deep},uBody:{value:COL.body},uGlass:{value:COL.glass},uFoam:{value:COL.foam},uFogCol:{value:COL.fog},uFogNear:{value:FOG_NEAR},uFogFar:{value:FOG_FAR},uAlpha:{value:1},uCrest:{value:-999},uLace:{value:0},uUW:{value:0},uClip:{value:new THREE.Vector4(-1e6,1e6,-1e6,1e6)}};// uClip: x and z limits of the wave's water, only narrowed in the wave park
 const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.DoubleSide,
  vertexShader:`attribute float aFoam;attribute float aThin;varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
  #ifdef LIP
@@ -1584,6 +1584,8 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
  varying vec3 vW;varying vec3 vN;varying float vFoam;varying float vThin;
  #ifdef OCEAN
  uniform vec4 uHole;
+ #else
+ uniform vec4 uClip;
  #endif
  #ifdef LIP
  varying float vLip;
@@ -1596,6 +1598,8 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
  void main(){
   #ifdef OCEAN
   if(vW.x>uHole.x&&vW.x<uHole.y&&vW.z>uHole.z&&vW.z<uHole.w)discard;
+  #else
+  if(vW.x<uClip.x||vW.x>uClip.y||vW.z<uClip.z||vW.z>uClip.w)discard;
   #endif
   vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
   vec3 V=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
@@ -1933,7 +1937,7 @@ function waveAt(x){
   if(W.state==='idle')return{H:0.2,c:0,b:0,f:0,k:0,d:999};
   const k=waveK(),K=KD();let H=SPH*(0.3+0.7*k)*(W.hs||1);
   if(G.beachRun)H*=(1-.85*smooth(END_Z-8,SHORE_Z+3-9*WSF,W.crestZ))*(G.beachBail?1-.92*smooth(0,1.5,G.wipeT):1);// drains away once you're on the sand
-  const r=Math.abs(x-W.peak),side=x>=W.peak?1:-1,wrong=SP.dir!==0&&side!==SP.dir;x=W.peak+r;// mirror about the peak; one-way spots are just whitewater on the other side
+  const r=Math.abs(x-W.peak),side=x>=W.peak?1:-1,wx0=x,wrong=SP.dir!==0&&side!==SP.dir;x=W.peak+r;// mirror about the peak; one-way spots are just whitewater on the other side
   H*=(0.86+0.14*Math.exp(-Math.pow(r/45,2)))*(1-0.35*smooth(260,420,r));
   let c=0,b=0,f=0,d=999;
   if(W.state==='breaking'||W.state==='done'){d=x-W.px;
@@ -1942,6 +1946,7 @@ function waveAt(x){
     if(W.cx){const d2=W.cx-x;if(d2<d){d=d2;c=smooth(-7,0,d)*(1-smooth(10,32,d))*(K.soft?K.curl:Math.max(.85,Math.min(1,SP.curl)));b=1-smooth(-15,-2.5,d);f=1-smooth(-9,-1.5,d);full=Math.max(full,1-smooth(-3,1.5,d))}}// closeout: a second breaking front coming back up the line
     const end=W.caught?0:smooth(END_Z-18,END_Z+16,W.crestZ);H*=(1+full*(bowl+.12*Math.min(1,K.curl)*(1-c)))*(1-0.88*end)*(1-0.3*smooth(30,70,d));c*=1-end;}// the whitewater stands as tall as the lip that just fell, all the way back down the line, and only shrinks when the whole wave does near the sand, so it never looks like a second, smaller wave
   else if(k>.85){c=0.12*smooth(.85,1,k)}
+  if(SP.pool&&POOLV.b){const B=POOLV.b,a=smooth(5,20,(wx0-B.pier)*B.D),e=smooth(0,34,(B.D>0?B.xb-wx0:wx0-B.xa));H*=lerp(Math.min(1,3.2/H),1,a)*lerp(Math.min(1,1.8/H),1,e);c*=a*e}// in the wave park the wave sinks below the top of the pier and the far wall where it meets them
   return{H,c,b,f,k,d};// f = how white it is, b = how far it has collapsed
 }
 const keyBuf=new Float32Array(NK*2),lipKey=new Float32Array(NLK*2);
@@ -2097,7 +2102,7 @@ const sprayMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,unifo
 const spray=new THREE.Points(sGeo,sprayMat);spray.frustumCulled=false;scene.add(spray);
 for(let i=0;i<NP;i++)sPos[i*3+1]=-999;
 let sNext=0;
-function emit(x,y,z,vx,vy,vz,size,alpha,life,drag,grow){const i=sNext;sNext=(sNext+1)%NP;
+function emit(x,y,z,vx,vy,vz,size,alpha,life,drag,grow){const C=waterUniforms.uClip.value;if(x<C.x||x>C.y||z<C.z||z>C.w)return;const i=sNext;sNext=(sNext+1)%NP;
   sPos[i*3]=x;sPos[i*3+1]=y;sPos[i*3+2]=z;sVel[i*3]=vx;sVel[i*3+1]=vy;sVel[i*3+2]=vz;sLife[i]=life;sMax[i]=life;sBase[i]=alpha;sSize[i]=size;sDrag[i]=drag;sGrow[i]=grow}
 function burst(x,y,z,vx,vy,vz,n,spread,size){for(let k=0;k<n;k++)emit(x,y,z,vx+rnd(-spread,spread),vy+rnd(0,spread*1.3),vz+rnd(-spread,spread),size*rnd(.6,1.4),.9,rnd(.5,1.1),.2,0)}
 function updateSpray(dt){
@@ -7655,7 +7660,7 @@ function stPoolBounds(){const B=POOLV.b;if(!B||!SP.pool)return;const a=B.D>0?B.p
 function stPoolEnd(){POOL.on=false;{const pe=$('poolEnd');if(pe)pe.hidden=true}if(POOL.party!=null&&ROOM.opt){ROOM.opt.party=POOL.party;POOL.party=null}const el=$('poolHud');if(el)el.hidden=true}
 // ---- the pool in the surf scene: the beach and hills of the borrowed spot are put away, and the lagoon, pier and stands are built around the break
 const POOLV={hid:[],on:false,g:null,dir:0};
-function stPoolScene(on){if(!on){if(POOLV.on){for(const o of POOLV.hid)o.visible=true;POOLV.hid=[];if(POOLV.g)POOLV.g.visible=false;POOLV.on=false;if(!(G.story&&G.story.pool))stPoolEnd()}return}
+function stPoolScene(on){if(!on){if(POOLV.on){for(const o of POOLV.hid)o.visible=true;POOLV.hid=[];if(POOLV.g)POOLV.g.visible=false;POOLV.on=false;waterUniforms.uClip.value.set(-1e6,1e6,-1e6,1e6);if(!(G.story&&G.story.pool))stPoolEnd()}return}
   if(POOLV.on&&POOLV.dir===SP.dir)return;if(POOLV.on)stPoolScene(false);POOLV.on=true;
   const minZ=o=>{let mz=Infinity;const bb=new THREE.Box3(),M=new THREE.Matrix4(),p=new THREE.Vector3();o.updateMatrixWorld(true);o.traverse(c=>{if(!c.geometry)return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();
       if(c.isInstancedMesh){for(let i=0;i<c.count;i++){c.getMatrixAt(i,M);p.setFromMatrixPosition(M).applyMatrix4(c.matrixWorld);mz=Math.min(mz,p.z-8)}}else{bb.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld);mz=Math.min(mz,bb.min.z)}});return mz};
@@ -7663,7 +7668,7 @@ function stPoolScene(on){if(!on){if(POOLV.on){for(const o of POOLV.hid)o.visible
   if(POOLV.g&&POOLV.dir!==SP.dir){scene.remove(POOLV.g);POOLV.g=null}
   if(!POOLV.g){const g=stPoolSceneBuild(SP.dir||1);
     POOLV.g=g;POOLV.dir=SP.dir;scene.add(g)}
-  POOLV.g.visible=true}
+  POOLV.g.visible=true;const B=POOLV.b;waterUniforms.uClip.value.set(B.D>0?B.pier:B.xa,B.D>0?B.xb:B.pier,B.za,B.zb)}// the wave stops at the pool's walls
 /* ---------- the lagoon you surf: a tiled basin (floor, walls, waterline band) so a duck dive shows the pool and nothing else, a sand beach,
    the wave machine pier with LED strips and flags, sail-shaded grandstand, cabanas and loungers, a rock waterfall, palms, string lights,
    the clubhouse and the same city skyline you drove into ---------- */
