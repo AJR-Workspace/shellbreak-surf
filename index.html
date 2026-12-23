@@ -2671,22 +2671,7 @@ function poseSurfer(S,mode,t,o={}){const {body,hips,spine,neck,arms,legs,holder}
     for(const [i,l] of legs.entries()){const d=i?-1:1;l.hp.rotation.set(-1.12,0,d*.60,'ZXY');l.kn.rotation.x=1.22+Math.sin(t*1.9+i*2.6)*.24;l.ft.rotation.x=.35+Math.sin(t*1.9+i*2.6+.8)*.15}
     spine.rotation.set(.13+br*.02,Math.sin(t*.4)*.06,-bob*.03);const lk=o.look!=null?clamp(o.look,-1.25,1.25):Math.sin(t*.7)*.5;spine.rotation.y+=lk*.35;neck.rotation.set(-.08+br*.01,lk*.72,0);
     chHand(S,0,-.125,BOARD_FLOAT+.20,.07,-.8,.15,-.7);chHand(S,1,.13,BOARD_FLOAT+.20,.10+Math.sin(t*.5)*.01,.8,.15,-.7);for(const [i,a] of arms.entries())a.hand.rotation.set(-1.05,(i?-1:1)*.9,0);
-  }else if(mode==='paddle'){
-    // prone paddling is a crawl stroke: reach forward, pull a long straight-ish arm down through the water to the hip,
-    // then a quicker bent-elbow recovery out to the side; the chest is up, the body rolls toward the pulling arm and the head stays steady
-    const ph=o.ph!=null?o.ph:t*4.6*(o.rate||1),rl=Math.sin(ph);body.rotation.x=Math.PI/2;body.position.set(0,.158+BOARD_FLOAT,-.5);holder.position.y=BOARD_FLOAT;hips.position.y=0;// callers pass an accumulated phase so a changing stroke rate never makes the arms whirl
-    holder.rotation.z=-rl*.035;hips.rotation.y=rl*.07;spine.rotation.set(-.27,rl*.20,rl*.05);neck.rotation.set(-.98+Math.sin(ph*2)*.03,-rl*.10,-rl*.12);
-    for(const [i,a] of arms.entries()){const sd=i?1:-1,u=(((ph+(i?Math.PI:0))/TAU)%1+1)%1;let th,el,ab,hx;
-      if(u<.58){const k=u/.58,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=Math.sin(Math.PI*k);th=Math.PI+.16*(1-k)+Math.PI*e;el=-.14-.62*p;ab=.20+.10*p;hx=-.25+.45*k}
-      else{const k=(u-.58)/.42,p=Math.sin(Math.PI*k);th=TAU+Math.PI*k+.16*k;el=-.2-1.45*p;ab=.24+.78*p;hx=.45*p-.1}
-      a.sh.rotation.set(th,0,sd*ab);a.el.rotation.x=el;a.hand.rotation.set(hx,0,0)}
-    for(const [i,l] of legs.entries()){l.hp.rotation.set(-.02+Math.sin(ph*2+i*Math.PI)*.035,0,(i?-1:1)*.02);l.kn.rotation.x=.13+Math.sin(ph*2+i*Math.PI)*.07;l.ft.rotation.x=.95}// legs rest together along the deck, toes pointed, feet just off the tail
-    if(o.duck!=null){const u=o.duck,push=smooth(0,.22,u)*(1-smooth(.78,.98,u)),kick=smooth(.18,.4,u)*(1-smooth(.75,.95,u));
-      // duck dive: arms straighten to drive the nose down, then a knee pushes the tail under while the other leg floats up behind, then you glide out the back
-      body.position.y+=.20*push;spine.rotation.x=lerp(-.27,-.42,push);spine.rotation.y*=1-push;neck.rotation.set(-.98-.10*push+.75*kick,neck.rotation.y*(1-push),neck.rotation.z*(1-push));hips.rotation.x=.18*kick;
-      for(const [i,a] of arms.entries()){const sd=i?1:-1;ikQ.setFromEuler(ikE.set(-1.42,0,sd*.10,'XYZ'));a.sh.quaternion.slerp(ikQ,push);ikQ.setFromEuler(ikE.set(-.10,0,0,'XYZ'));a.el.quaternion.slerp(ikQ,push);a.hand.rotation.x=lerp(a.hand.rotation.x,-1.1,push)}
-      const kl=legs[0],fl=legs[1];kl.hp.rotation.x=lerp(kl.hp.rotation.x,-1.35,kick);kl.kn.rotation.x=lerp(kl.kn.rotation.x,1.95,kick);
-      fl.hp.rotation.x=lerp(fl.hp.rotation.x,.60,kick);fl.kn.rotation.x=lerp(fl.kn.rotation.x,.22,kick);fl.hp.rotation.z=lerp(fl.hp.rotation.z,-.10,kick)}
+  }else if(mode==='paddle'){chPaddle(S,t,o);// PAD-JS
   }else if(mode==='wipe'){// thrown off: the body tumbles with flailing limbs that settle as the water slows it; the board flies free
     const k=Math.exp(-2.4*t),ang=7.5*(1-Math.exp(-2.2*t)),cl=Math.sin(clamp(t*2.2,0,Math.PI))*.8;
     body.rotation.set(ang,Math.PI/2+Math.sin(t*3.1)*.7*k,ang*.4);body.position.set(0,.35*Math.sin(Math.min(t*4,Math.PI)),0);
@@ -2702,7 +2687,7 @@ function poseSurfer(S,mode,t,o={}){const {body,hips,spine,neck,arms,legs,holder}
   if(B.d>0&&now-B.t0<B.d){const u=(now-B.t0)/B.d;
     if(B.pop){if(!B.mid)B.mid=J.map(()=>({q:new THREE.Quaternion(),p:new THREE.Vector3()}));if(u<.55){const e=smooth(0,.55,u);chPop(S);J.forEach((j,i)=>{j.quaternion.slerpQuaternions(B.from[i].q,B.mid[i].q.copy(j.quaternion),e);if(i<2)j.position.lerpVectors(B.from[i].p,B.mid[i].p.copy(j.position),e)})}
       else{const e=smooth(.55,1,u);J.forEach((j,i)=>{B.mid[i].q.copy(j.quaternion);B.mid[i].p.copy(j.position)});chPop(S);J.forEach((j,i)=>{j.quaternion.slerp(B.mid[i].q,e);if(i<2)j.position.lerp(B.mid[i].p,e)});if(e>.5&&S.stF)chFeet(S)}
-      holder.position.y=lerp(BOARD_FLOAT,0,smooth(0,.5,u))}
+      holder.position.y=lerp(B.hp,0,smooth(0,.5,u))}
     else{const e=smooth(0,1,u);J.forEach((j,i)=>{j.quaternion.slerpQuaternions(B.from[i].q,ikQ.copy(j.quaternion),e);if(i<2)j.position.lerpVectors(B.from[i].p,ikA.copy(j.position),e)});if(mode!=='wipe')holder.position.y=lerp(B.hp,holder.position.y,e)}}
   if(!B.last)B.last=J.map(()=>({q:new THREE.Quaternion(),p:new THREE.Vector3()}));J.forEach((j,i)=>{B.last[i].q.copy(j.quaternion);B.last[i].p.copy(j.position)});B.lhp=holder.position.y}
 // half way through the pop-up: hands pressing the deck, hips high, knees coming under the chest
@@ -2746,6 +2731,111 @@ function chLife(S){const n=performance.now()/1000,dt=clamp(n-(S.lt||n),0,.05);S.
 // decode the few skin and hair pictures now, so a new hairstyle never shows up bald for a moment
 for(const k in CHM.tex)chTex(k);
 /*CHAR-JS-END*/
+/*PAD-JS*/
+/* ================= Paddling =================
+   chPaddle is the prone stroke for every surfer (you, the locals and your mates): hands go in ahead of the shoulder, pull down past the rail and
+   come out at the hip. seaY is the water you can actually see, so boards sit in it instead of hovering over it. The rest is what the strokes leave
+   behind: drips, foam, a wake and a soft swish. Top paddling speed and what it takes to catch a wave are not set here. */
+const PDL={FLOAT:.045,// how high the board rides with someone lying on it
+  // one arm, once round: [phase, out from the middle, height over the water, ahead of the shoulder]
+  K:[[0,.21,-.01,.55],[.10,.25,-.12,.49],[.27,.30,-.25,.14],[.44,.30,-.20,-.20],[.55,.33,.01,-.40],[.70,.43,.17,-.22],[.86,.34,.20,.22]],
+  h:new THREE.Vector3(),w:new THREE.Vector3()};
+function padArm(u,out){const K=PDL.K,n=K.length;let i=n-1;for(let k=0;k<n-1;k++)if(u<K[k+1][0]){i=k;break}
+  const g=k=>K[(k+n)%n],T=k=>g(k)[0]+Math.floor(k/n),t0=T(i),t1=T(i+1),h=t1-t0,s=(u-t0)/h,s2=s*s,s3=s2*s;
+  for(let c=1;c<4;c++){const a=g(i)[c],b=g(i+1)[c],ma=(b-g(i-1)[c])/(t1-T(i-1))*h,mb=(g(i+2)[c]-a)/(T(i+2)-t0)*h;
+    out.setComponent(c-1,(2*s3-3*s2+1)*a+(s3-2*s2+s)*ma+(3*s2-2*s3)*b+(s3-s2)*mb)}return out}
+// o: ph = where in the stroke, eff 0..1 = how hard, gl 0..1 = coasting with hands on the deck, turn -1..1 (+ is left), duck 0..1
+function chPaddle(S,t,o){const {body,hips,spine,neck,arms,legs,holder}=S,F=PDL.FLOAT,ph=o.ph!=null?o.ph:t*4.6*(o.rate||1),eff=o.eff!=null?o.eff:.45,gl=clamp(o.gl||0,0,1),tn=clamp(o.turn||0,-1,1),L=S.dim?S.dim.len:1.85,w=S.dim?S.dim.wid:.5;
+  if(S.dim&&S.dim.sponge&&o.duck==null){bdProne(S,t,{kick:.25+(1-gl)*(.55+.5*eff),lean:-tn*.6});holder.position.y+=F;body.position.y+=F;return}
+  const rl=Math.sin(ph)*(1-gl),amp=.8+.4*eff,hz=S.dim&&S.dim.sponge?-L*.36:-.27-(L-1.85)*.14;// chest over the middle of the board, so the nose stays just clear of the water
+  body.rotation.x=Math.PI/2;body.position.set(0,.158+F,hz);hips.position.y=0;holder.position.y=F;
+  holder.rotation.z=-rl*.05*amp;hips.rotation.y=rl*.07*amp;spine.rotation.set(-.19-.13*gl-.03*eff,rl*.24*amp,rl*.05-tn*.10);neck.rotation.set(-.96+.02*gl+Math.sin(ph*2)*.025*(1-gl),-rl*.17*amp,-rl*.10+tn*.05);
+  const sh=hz+S.R.SY-S.R.HY-.04;
+  for(const [i,a] of arms.entries()){const sd=i?1:-1,u=(((ph+(i?Math.PI:0))/TAU)%1+1)%1,p=padArm(u,PDL.h),inn=clamp(tn*sd,0,1),out=clamp(-tn*sd,0,1);
+    let x=p.x,y=p.y,z=p.z;
+    x=Math.max(x,.05+w*.5*Math.pow(Math.max(0,1-Math.pow(2*(sh+z)/L,2)),.45));// round the rail, never through it
+    {const k=inn*.75;x=lerp(x,w*.5+.10,k);y=lerp(y,-.10,k);z=lerp(z,-.16,k)}// turning: the inside hand drags like a rudder while the outside arm pulls
+    const g=gl*(1-Math.max(inn*.8,out*.7));x=lerp(x,.185,g);y=lerp(y,F+.115,g);z=lerp(z,.10,g);
+    chHand(S,i,sd*x,y,sh+z,sd,lerp(.75,.45,g),lerp(-.15,-.8,g));
+    const pull=Math.sin(Math.PI*clamp(u/.55,0,1)),rec=Math.sin(Math.PI*clamp((u-.55)/.45,0,1));a.hand.rotation.set(lerp(-.12+.22*pull+.42*rec,-1.0,g),0,0)}
+  for(const [i,l] of legs.entries()){const k=Math.sin(ph*2+i*Math.PI)*(1-gl);l.hp.rotation.set(.01+k*(.03+.05*eff),0,(i?-1:1)*(.02-.03*Math.abs(tn)));l.kn.rotation.x=.13+k*(.06+.08*eff);l.ft.rotation.x=.95}
+  if(o.duck!=null){const u=o.duck,push=smooth(0,.22,u)*(1-smooth(.78,.98,u)),kick=smooth(.18,.4,u)*(1-smooth(.75,.95,u));
+    // duck dive: arms straighten to drive the nose down, then a knee pushes the tail under while the other leg floats up behind, then you glide out the back
+    body.position.y+=.20*push;spine.rotation.x=lerp(spine.rotation.x,-.42,push);spine.rotation.y*=1-push;neck.rotation.set(lerp(neck.rotation.x,-1.08,push)+.75*kick,neck.rotation.y*(1-push),neck.rotation.z*(1-push));hips.rotation.x=.18*kick;
+    for(const [i,a] of arms.entries()){const sd=i?1:-1;ikQ.setFromEuler(ikE.set(-1.42,0,sd*.10,'XYZ'));a.sh.quaternion.slerp(ikQ,push);ikQ.setFromEuler(ikE.set(-.10,0,0,'XYZ'));a.el.quaternion.slerp(ikQ,push);a.hand.rotation.x=lerp(a.hand.rotation.x,-1.1,push)}
+    const kl=legs[0],fl=legs[1];kl.hp.rotation.x=lerp(kl.hp.rotation.x,-1.35,kick);kl.kn.rotation.x=lerp(kl.kn.rotation.x,1.95,kick);
+    fl.hp.rotation.x=lerp(fl.hp.rotation.x,.60,kick);fl.kn.rotation.x=lerp(fl.kn.rotation.x,.22,kick);fl.hp.rotation.z=lerp(fl.hp.rotation.z,-.10,kick)}}
+
+// the water you see: the open sea is drawn flat and the wave rises out of it (heightAt also carries an unseen swell that made boards hover and sink)
+const SEA_Y=-.04;
+function seaY(x,z){if(W.state==='idle')return SEA_Y;const p=waveAt(x);section(p);const rel=z-W.crestZ;let pz=secMain[0],py=secMain[1];
+  for(let i=1;i<NMAIN;i++){const zz=secMain[i*2],yy=secMain[i*2+1];
+    if((rel<=pz&&rel>=zz)||(rel>=pz&&rel<=zz)){const n=lerp(py,yy,(rel-pz)/((zz-pz)||1e-6));return Math.max(SEA_Y,n*p.H+(n<.03?idleSwell(x,z)*(1-n/.03):0)-.14*(1-smooth(.02,.12,n)))}
+    pz=zz;py=yy}
+  return SEA_Y}
+
+// a stroke's push: strongest in the middle of each pull, averaging 1 so your top speed is what it always was
+const padPush=()=>.35+1.3*Math.pow(Math.sin(G.padPh||0),2);
+function padSpeed(dt,top){const on=top>0,v=G.pspeed;
+  // the first few strokes bite hardest, then it settles; let go and the board keeps gliding. With a wave coming the quick start is off: it would only carry you away from the wave and make it later to catch
+  const wave=W.state==='approach'&&G.pz>W.crestZ-2;
+  if(on)G.pspeed+=(top*padPush()-v)*Math.min(1,(1.1+(wave?0:.9*clamp(1-v/top,0,1)))*dt);else G.pspeed-=v*Math.min(1,.5*dt);
+  const w=(keys['a']?1:0)-(keys['d']?1:0);G.padTurn=lerp(G.padTurn||0,w,1-Math.exp(-dt*8));if(!w&&Math.abs(G.padTurn)<.004)G.padTurn=0;G.heading+=1.7*G.padTurn*dt}
+// how the player's stroke is going, once a frame; returns the pose options
+function padStroke(dt){const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0,on=!!keys['w']&&!(G.duckT>0),ease=(k,to,r)=>{G[k]=lerp(G[k]==null?to:G[k],to,1-Math.exp(-dt*r));return G[k]};
+  const tn=Math.abs(G.padTurn||0);ease('padEff',on?(wave?1:.4):0,3);ease('padGl',on?0:1,on?9:4);
+  ease('padRate',on?(wave?6.1:4.3):tn>.2?3:.6,on?6:3);G.padPh=(G.padPh||0)+dt*G.padRate;
+  return{ph:G.padPh,eff:G.padEff,gl:G.padGl,turn:G.padTurn||0}}
+
+/* ---------- what the strokes leave on the water ---------- */
+const PFX={N:56,q:[],n:0,M:34,tr:[],tt:0,u:0};
+{const frag=body=>`uniform vec3 uFoam;varying vec4 vT;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){${body}
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+ }`,mat=body=>new THREE.ShaderMaterial({uniforms:{uFoam:{value:COL.foam}},side:THREE.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+  vertexShader:'attribute vec4 aT;varying vec4 vT;void main(){vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:frag(body)}),
+ mk=(nv,ix,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('aT',new THREE.BufferAttribute(new Float32Array(nv*4),4).setUsage(THREE.DynamicDrawUsage));g.setIndex(ix);const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=.5;o.visible=false;scene.add(o);return o};
+ const a=[],b=[];for(let i=0;i<PFX.N;i++){const k=i*4;a.push(k,k+1,k+2,k,k+2,k+3)}for(let i=0;i<PFX.M-1;i++){const k=i*2;b.push(k,k+1,k+2,k+1,k+3,k+2)}
+ // a swirl of bubbles where a hand has been: a churned middle that opens into a ring and breaks up
+ PFX.dots=mk(PFX.N*4,a,mat(`vec2 p=vT.xy;float age=vT.z,r=length(p);if(r>1.||age>=1.)discard;
+  float w=n(p*3.+vT.w)*.6+n(p*8.+vT.w*1.7)*.4,ring=smoothstep(.35,.7,r)*smoothstep(1.,.75,r),mid=smoothstep(.8,.0,r)*(1.-smoothstep(0.,.5,age));
+  gl_FragColor=vec4(uFoam*.95,smoothstep(.30+.30*age,.68+.25*age,w)*max(ring*.75,mid)*(1.-age)*.85);`));
+ // the wake: two soft lines opening out behind the board with broken bubbles between them
+ PFX.wake=mk(PFX.M*2,b,mat(`float e=abs(vT.x),age=vT.y;if(age>=1.)discard;float w=n(vec2(vT.z*2.6,vT.x*3.))*.6+n(vec2(vT.z*7.,vT.x*8.))*.4;
+  float edge=smoothstep(.55,.84,e)*smoothstep(1.,.88,e),mid=smoothstep(.6,0.,e)*(1.-smoothstep(.05,.5,age));
+  gl_FragColor=vec4(uFoam*.95,smoothstep(.28+.3*age,.70+.25*age,w)*max(edge*.5,mid*.5)*(1.-age)*smoothstep(0.,.06,age)*vT.w);`))}
+function padDot(x,z,r,life){const q={x,z,r,life,a:0,s:Math.random()*40};if(PFX.q.length>=PFX.N)PFX.q.shift();PFX.q.push(q)}
+// arm i has just gone in (k=0) or come out (k=1): drips off the hand and a swirl of foam
+function padSplash(S,i,k,eff,yaw){const w=S.arms[i].hand.getWorldPosition(PDL.w),y=seaY(w.x,w.z),sx=Math.sin(yaw),cz=Math.cos(yaw),n=Math.round((k?7:9)+9*eff);
+  for(let j=0;j<n;j++){const f=k?rnd(-.2,.7):rnd(-.6,.9),s=rnd(-.7,.7);emit(w.x+rnd(-.08,.08),y+.03,w.z+rnd(-.08,.08),sx*f+cz*s,rnd(1,2.5)*(.85+.35*eff),cz*f-sx*s,rnd(.07,.17),.95,rnd(.28,.55),.3,.05)}
+  padDot(w.x,w.z,k?.30+.10*eff:.22,k?1.9:1.1)}
+function padEvents(S,ph,was,eff,yaw){if(was==null||ph-was>1.5||ph<was)return;if(S.dim&&S.dim.sponge){if(Math.floor(ph/1.6)!==Math.floor(was/1.6)){const x=S.root.position.x-Math.sin(yaw)*.95,z=S.root.position.z-Math.cos(yaw)*.95;for(let j=0;j<5;j++)emit(x+rnd(-.2,.2),seaY(x,z)+.03,z+rnd(-.2,.2),rnd(-.5,.5),rnd(.6,1.6),rnd(-.5,.5),rnd(.06,.13),.75,.4,.3,.05);padDot(x,z,.35,1.4)}return false}
+  let hit=false;for(let i=0;i<2;i++)for(const [k,u] of [[0,.03],[1,.54]]){const o=(i?.5:0)-u,a=Math.floor(ph/TAU+o),b=Math.floor(was/TAU+o);if(a!==b){padSplash(S,i,k,eff,yaw);if(!k)hit=true}}return hit}
+let padBuf=null;function padSwish(eff){if(!AC||muted)return;const t=AC.currentTime;if(!padBuf){const n=Math.floor(AC.sampleRate*.5);padBuf=AC.createBuffer(1,n,AC.sampleRate);const d=padBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.pow(i/n,.45))}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=padBuf;s.playbackRate.value=rnd(.85,1.1)+.15*eff;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(rnd(850,1050),t);f.frequency.exponentialRampToValueAtTime(420,t+.4);g.gain.value=.07+.06*eff;s.connect(f).connect(g).connect(AC._out||AC.destination);s.start(t)}
+const padOn=()=>G.mode==='play'&&G.phase==='paddle'&&!G.walk&&!TOW.on&&!(G.washT>0)&&!(G.duckT>0)&&!(G.duckDv>0)&&!!surfer&&surfer.root.visible;
+function padFx(dt){const on=padOn()&&surfer.pm==='paddle';
+  if(on){const e=G.padEff||0,near=Math.hypot(G.px-(PFX.lx||0),G.pz-(PFX.lz||0))<2;if(near&&(G.padGl||0)<.45){surfer.root.updateMatrixWorld(true);if(padEvents(surfer,G.padPh,PFX.lp,e,G.heading))padSwish(e)}PFX.lp=G.padPh;if(!near)PFX.tr.length=0;PFX.lx=G.px;PFX.lz=G.pz}else PFX.lp=null;
+  const Q=PFX.q;for(const q of Q)q.a+=dt/q.life;while(Q.length&&Q[0].a>=1)Q.shift();
+  PFX.dots.visible=Q.length>0;if(Q.length){const P=PFX.dots.geometry.attributes.position.array,A=PFX.dots.geometry.attributes.aT.array;
+    for(let i=0;i<PFX.N;i++){const q=Q[i],r=q?q.r*(.55+1.1*Math.sqrt(Math.min(1,q.a))):0,y=q&&q.a<1?seaY(q.x,q.z)+.015:-9;for(let k=0;k<4;k++){const sx=k===1||k===2?1:-1,sz=k>1?1:-1,j=i*4+k;P[j*3]=q?q.x+sx*r:0;P[j*3+1]=y;P[j*3+2]=q?q.z+sz*r:0;A[j*4]=sx;A[j*4+1]=sz;A[j*4+2]=q?q.a:1;A[j*4+3]=q?q.s:0}}
+    PFX.dots.geometry.attributes.position.needsUpdate=PFX.dots.geometry.attributes.aT.needsUpdate=true}
+  const R=PFX.tr,life=2.6;for(const q of R)q.a+=dt/life;while(R.length&&R[0].a>=1)R.shift();PFX.tt-=dt;
+  if(on&&PFX.tt<=0){PFX.tt=life/(PFX.M-2);PFX.u+=G.pspeed*PFX.tt;if(R.length>=PFX.M-1)R.shift();R.push({x:G.px+Math.sin(G.heading)*.3,z:G.pz+Math.cos(G.heading)*.3,sx:Math.cos(G.heading),sz:-Math.sin(G.heading),a:0,u:PFX.u,v:smooth(.7,3.2,G.pspeed)})}
+  const n=R.length;PFX.wake.visible=n>2;if(n>2){const P=PFX.wake.geometry.attributes.position.array,A=PFX.wake.geometry.attributes.aT.array;
+    for(let i=0;i<PFX.M;i++){const q=R[Math.min(i,n-1)],w=.2+.95*q.a;for(let k=0;k<2;k++){const s=k?1:-1,j=i*2+k,x=q.x+q.sx*w*s,z=q.z+q.sz*w*s;P[j*3]=x;P[j*3+1]=seaY(x,z)+.012;P[j*3+2]=z;A[j*4]=s;A[j*4+1]=q.a;A[j*4+2]=q.u;A[j*4+3]=q.v}}
+    PFX.wake.geometry.attributes.position.needsUpdate=PFX.wake.geometry.attributes.aT.needsUpdate=true}}
+// the locals and your mates sit in the same water you do, and splash when they're close enough to see
+function padSettle(S,x,z){S.root.position.y+=seaY(x,z)-heightAt(x,z)}
+const _pdLine=updateLineup;updateLineup=function(dt){_pdLine.apply(this,arguments);padFx(dt);
+  for(const L of LINEUP){const S=L.S,st=L.sf&&L.sf.st;if(!S.root.visible||st==='ride'||st==='kick'||st==='fall'||S.pm!=='sit'&&S.pm!=='paddle'){L.pw=null;continue}padSettle(S,L.x,L.z);
+    if(S.pm==='paddle'&&L.st!=='duck'&&Math.hypot(L.x-camera.position.x,L.z-camera.position.z)<38){if(L.pw!=null&&L.pp!==L.pw){S.root.updateMatrixWorld(true);padEvents(S,L.pp,L.pw,.35,L.yaw)}L.pw=L.pp}else L.pw=null}};
+const _pdRoom=roomTick;roomTick=function(){const r=_pdRoom.apply(this,arguments);for(const P of Object.values(ROOM.peers||{})){const K=P.k;if(P.vis&&K&&K.ph==='paddle'&&(K.po==='sit'||K.po==='paddle'))padSettle(P.S,P.cur.x,P.cur.z)}return r};
+window.__pad={PDL,PFX,seaY:(x,z)=>seaY(x,z)};
+/*/PAD-JS*/
 // soft contact shadows under the feet and the board, plus a little heap of sand where the board is pushed in
 let blobTex=null;
 function blobTexture(){if(blobTex)return blobTex;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);
@@ -2783,7 +2873,7 @@ function buildSurfer(eq){
   return Object.assign(C,{root,holder,board,dim,wetK:0,leash});
 }
 const HOLD_LEAN=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),.07);
-const BOARD_FLOAT=.13;
+const BOARD_FLOAT=.05;
 
 
 /* ================= Game state ================= */
@@ -3256,9 +3346,8 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);re
     if(W.state==='done'&&!W.caught){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;W.timer=W.queue.length?.6:(SP.pool?7:rnd(12,17))}}
     if(W.state==='idle'&&!roomWaves()){W.timer-=dt;if(W.timer<=0)spawnWave()}return}
   waveHits(dt);
-  if(keys['a'])G.heading+=1.7*dt;if(keys['d'])G.heading-=1.7*dt;
   const zoneIn=Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r+3;G.inZone=zoneIn;
-  const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6)*(G.padK||1):0;G.pspeed+=(target-G.pspeed)*Math.min(1,(keys['w']?1.1:.7)*dt);
+  const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6)*(G.padK||1):0;padSpeed(dt,target);
   G.px+=Math.sin(G.heading)*G.pspeed*dt;G.pz+=Math.cos(G.heading)*G.pspeed*dt;
   G.pz=clamp(G.pz,-60,G.story?SHORE_Z+2:SHORE_Z-8);G.px=clamp(G.px,-50,330);if(G.towing){towHolder(TOW.rope_len||9);G.pspeed=0;if(TOW.rel){TOW.rel=false;towRelease();return}}if(storyPaddleIn())return;
   if(W.state==='idle'){if(roomWaves()){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
@@ -3412,19 +3501,17 @@ function placeSurfer(){
   if(!S.menuProps)S.menuProps=menuProps(S);S.menuProps.visible=G.mode!=='play';
   if(G.mode!=='play'){S.root.quaternion.identity();S.root.rotation.set(0,G.menuYaw,0);S.root.position.copy(MENU_POS);S.root.position.y-=.035;poseSurfer(S,'hold',G.time);return}
   if(G.phase==='paddle'){if(G.walk){storyWalkPlace(S);return}
-    const y=heightAt(G.px,G.pz);S.root.position.set(G.px,y+.02,G.pz);
-    const ahead=heightAt(G.px+Math.sin(G.heading),G.pz+Math.cos(G.heading));
-    S.root.quaternion.identity();S.root.rotation.order='YXZ';S.root.rotation.set(-Math.atan2(ahead-y,1)*.8,G.heading,0);
+    const y=seaY(G.px,G.pz);S.root.position.set(G.px,y+.02+Math.sin(G.time*1.3)*.012,G.pz);
+    const ahead=seaY(G.px+Math.sin(G.heading),G.pz+Math.cos(G.heading)),padT=G.padTurn||0,run=smooth(.8,3.6,G.pspeed);
+    S.root.quaternion.identity();S.root.rotation.order='YXZ';S.root.rotation.set(-Math.atan2(ahead-y,1)*.8-.035*run+Math.sin(G.time*1.1)*.012,G.heading,-padT*.10*(.4+.6*run));// leans into the turn, nose lifts a touch with speed
     const paddling=keys['w']||G.pspeed>.6||G.paddlingOut;
     if(TOW.on&&(TOW.st==='hold'||TOW.st==='whip')){poseSurfer(S,'stand',G.time,{crouch:.55+.15*Math.sin(G.time*2.1),lean:clamp(TOW.lat*.08,-.4,.4),tilt:0,twist:-.25,fwd:.1,sway:Math.sin(G.time*1.7)*.05,arm:0,air:0});S.arms[1].sh.rotation.set(-1.45,0,.15);S.arms[1].el.rotation.x=-.1;S.root.position.y=y+.06}
     else if(TOW.on&&TOW.st==='ret'){poseSurfer(S,'sit',G.time,{})}
     else if(G.washT>0){poseSurfer(S,'wipe',1.6-G.washT);S.root.position.y=y-.2}
-    else{{const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0||G.duckT>0;// steady even strokes; dig in a bit faster as a wave reaches you
-      G.padRate=lerp(G.padRate||1,keys['w']?(wave?1.45:1):.75,1-Math.exp(-(G.dt||.016)*2));G.padPh=(G.padPh||0)+(G.dt||.016)*3*G.padRate}
-      poseSurfer(S,paddling||G.duckT>0||G.duckDv>0?'paddle':'sit',G.time,{ph:G.padPh,look:keys['c']?Math.PI*.8:null,duck:G.duckT>0?1-G.duckT/(G.duckLen||1.25):G.duckDv>0?.97:null});
+    else{const po=padStroke(G.dt||.016);// steady strokes, digging in harder as a wave reaches you
+      poseSurfer(S,paddling||G.duckT>0||G.duckDv>0?'paddle':'sit',G.time,{ph:po.ph,eff:po.eff,gl:po.gl,turn:po.turn,look:keys['c']?Math.PI*.8:null,duck:G.duckT>0?1-G.duckT/(G.duckLen||1.25):G.duckDv>0?.97:null});
       if(G.duckDv>0){const dv=smooth(0,1,G.duckDv);S.root.position.y=y+.02-2.7*CAMS*dv;S.root.rotation.x+=(G.duckVel>0?.6:G.duckVel<0?-.5:0)*Math.sin(Math.PI*G.duckDv);duckFx(y,dv)}
       else if(G.overT>0){const u=1-G.overT/.9;S.root.position.y+=.6*Math.sin(Math.PI*u);S.root.rotation.x-=.5*Math.sin(Math.PI*u*1.2)}}
-    if(G.pspeed>1.5&&Math.random()<.4)emit(G.px+rnd(-.3,.3),y,G.pz+rnd(-.3,.3),0,rnd(.5,1.5),0,rnd(.15,.3),.8,.5,.5,.2);
     return}
   const r=riderWorld();let y=r.y;if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,hS=heightAt(r.x,r.z),under=smooth(.2,.7,T)*(1-smooth(D-.8,D-.42,T));y=lerp(r.y,hS,smooth(.15,.9,T))-(G.wipeBig?2.2:1.1)*CAMS*under;if(under>.5&&Math.random()<.3)emit(r.x+rnd(-.6,.6),hS,r.z+rnd(-.6,.6),0,rnd(.3,.8),0,rnd(.12,.25),.8,.4,.5,.3)}
   vB.set(0,r.f.dy,r.f.dz).normalize();vC.set(0,-r.f.dz,r.f.dy).normalize();
@@ -3479,7 +3566,7 @@ function updateCamera(dt){
   if(G.phase==='paddle'){
     G.lookBack=lerp(G.lookBack,keys['c']?1:0,1-Math.exp(-dt*5));
     const sx=Math.sin(G.heading),sz=Math.cos(G.heading),b=G.lookBack,sg=1-2*b;
-    want.set(tgt.x-sx*6.2*sg,tgt.y+2.7+b*2.6,tgt.z-sz*6.2*sg);look.set(tgt.x+sx*9*sg,tgt.y+.6+b*4.5,tgt.z+sz*9*sg);if(G.walk)storyWalkCam(tgt,want,look);
+    const pd=lerp(4.4,6.2,b);want.set(tgt.x-sx*pd*sg,tgt.y+2+b*3.3,tgt.z-sz*pd*sg);look.set(tgt.x+sx*9*sg,tgt.y+.6+b*4.5,tgt.z+sz*9*sg);if(G.walk)storyWalkCam(tgt,want,look);
     {let uw=0;if(G.duckDv>0){const dv=smooth(0,1,G.duckDv);want.y-=dv*3.2*CAMS;want.lerp(tgt,dv*.35);look.y-=dv*.6*CAMS;if(dv>.25)want.y=Math.min(want.y,heightAt(want.x,want.z)-1.3*CAMS*dv);if(G.duckRoll>0){const r=G.duckRoll*.25;want.x+=rnd(-r,r);want.y+=rnd(-r,r)}uw=.3*smooth(.25,.7,dv)}if(G.duckRoll>0)G.duckRoll=Math.max(0,G.duckRoll-dt*.7);if(uw!==G.uwWas){G.uwWas=uw;$('uwTint').style.opacity=uw.toFixed(2)}}
     if(W.state==='approach'&&!keys['c']){const rel=G.pz-W.crestZ,k=smooth(22*WSF,2,rel)*(1-(G.duckDv||0));want.y+=k*4*CAMS}
     if(CT.watch)watchCam(want,look);
