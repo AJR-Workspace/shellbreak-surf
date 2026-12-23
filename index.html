@@ -2760,8 +2760,9 @@ function seaY(x,z){if(W.state==='idle')return SEA_Y;const p=waveAt(x);section(p)
 // a stroke's push: strongest in the middle of each pull, averaging 1 so your top speed is what it always was
 const padPush=()=>.35+1.3*Math.pow(Math.sin(G.padPh||0),2);
 function padSpeed(dt,top){const on=top>0,v=G.pspeed;
-  // the first few strokes bite hardest, then it settles; let go and the board keeps gliding
-  if(on)G.pspeed+=(top*padPush()-v)*Math.min(1,(1.1+.9*clamp(1-v/top,0,1))*dt);else G.pspeed-=v*Math.min(1,.5*dt);
+  // the first few strokes bite hardest, then it settles; let go and the board keeps gliding. With a wave coming the quick start is off: it would only carry you away from the wave and make it later to catch
+  const wave=W.state==='approach'&&G.pz>W.crestZ-2;
+  if(on)G.pspeed+=(top*padPush()-v)*Math.min(1,(1.1+(wave?0:.9*clamp(1-v/top,0,1)))*dt);else G.pspeed-=v*Math.min(1,.5*dt);
   const w=(keys['a']?1:0)-(keys['d']?1:0);G.padTurn=lerp(G.padTurn||0,w,1-Math.exp(-dt*8));if(!w&&Math.abs(G.padTurn)<.004)G.padTurn=0;G.heading+=1.7*G.padTurn*dt}
 // how the player's stroke is going, once a frame; returns the pose options
 function padStroke(dt){const rel=G.pz-W.crestZ,wave=(W.state==='approach'||W.state==='breaking')&&rel>-2&&rel<16*WSF||G.overT>0,on=!!keys['w']&&!(G.duckT>0),ease=(k,to,r)=>{G[k]=lerp(G[k]==null?to:G[k],to,1-Math.exp(-dt*r));return G[k]};
