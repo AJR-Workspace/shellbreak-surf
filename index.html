@@ -1145,6 +1145,7 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
   <div class="card">
     <h2>How to surf</h2>
     <p class="tip">You start sitting out the back, past where the waves break. Watch the surf map for the next wave. Turn to face the beach and paddle hard as it reaches you.</p>
+    <p class="tip"><b>Arrow keys work too:</b> <span class="kbd">↑</span> is W, <span class="kbd">←</span> is A, <span class="kbd">↓</span> is S and <span class="kbd">→</span> is D. They also move around the menus.</p>
     <button class="btn gold" id="ctlLearn" type="button">▶ Teach me on a real wave (1 minute)</button>
     <div class="ctlGrid">
       <div class="ctl"><h3>1 · Out the back</h3>
@@ -1191,7 +1192,7 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
   <div class="sh" id="stSpeed"><b id="stSpd">0</b><small id="stUnit">km/h</small><i id="stGearI">D1</i></div>
   <div class="sh" id="stPrompt" hidden></div>
   <div class="sh" id="stCop" hidden>🚔 Pulled over by Island Patrol <b>12s</b><span></span></div>
-  <div class="sh" id="stHelp"><kbd>W</kbd>go <kbd>S</kbd>brake / reverse <kbd>A</kbd><kbd>D</kbd>steer <kbd>Space</kbd>handbrake<br><kbd>E</kbd>park and surf <kbd>H</kbd>horn <kbd>L</kbd>lights <kbd>R</kbd>back on road <kbd>V</kbd>camera <kbd>C</kbd>look back · drag to look around<br><kbd>Esc</kbd>pause <kbd>Tab</kbd>phone: swell, map, keys · keep left!</div>
+  <div class="sh" id="stHelp"><kbd>W</kbd>go <kbd>S</kbd>brake / reverse <kbd>A</kbd><kbd>D</kbd>steer (or arrow keys) <kbd>Space</kbd>handbrake<br><kbd>E</kbd>park and surf <kbd>H</kbd>horn <kbd>L</kbd>lights <kbd>R</kbd>back on road <kbd>V</kbd>camera <kbd>C</kbd>look back · drag to look around<br><kbd>Esc</kbd>pause <kbd>Tab</kbd>phone: swell, map, keys · keep left!</div>
   <div id="stTp" hidden><div class="tpcard" role="dialog" aria-label="Go to"><button type="button" class="tpx" aria-label="Close">✕</button><div class="tpi"></div><div class="tpn"></div><div class="tps"></div><button type="button" class="tpgo">✨ Teleport <span class="tpcost"><b>100</b> 🐚</span></button><button type="button" class="tpdrive">🚐 Drive there</button><div class="tpnote"></div></div></div>  <div class="sh" id="stPhone" hidden><div class="pnotch"></div><div class="ptop"><span>Driftwood</span><button type="button" class="pclose" aria-label="Close phone">✕</button></div><div class="ptabs"><button type="button" data-t="swell">🌊 Swell</button><button type="button" data-t="map">🗺️ Map</button><button type="button" data-t="keys">⌨️ Keys</button></div><div class="pbody"></div><div class="pfoot">Tab closes · ← → switch apps · 1–9 pick</div></div>
   <div class="sh" id="stBanner" style="background:none;box-shadow:none;backdrop-filter:none"><b></b><span></span></div>
 </div>
@@ -3186,7 +3187,7 @@ function replayStep(dt){RP.t+=dt*RP.speed;if(RP.t>RP.end+1.2){RP.t=0;RP.i=0}// l
 /* replay cameras: pick with 1-8 or the buttons under the replay bar */
 const RP_CAMS=[['Chase','🎬'],['GoPro','🤳'],['Free cam','🕹️'],['Drone','🚁'],['Beach photographer','📷'],['Side-on','↔️'],['Barrel cam','🌀'],['Orbit','🔄']];
 function rpCamUI(){const box=$('rpCams');if(!box.children.length)RP_CAMS.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<kbd>'+(i+1)+'</kbd>';b.append(c[1]+' '+c[0]);b.addEventListener('click',()=>setRpCam(i));box.appendChild(b)});
-  [...box.children].forEach((b,i)=>b.classList.toggle('on',i===(RP.cam||0)));$('rpCamHint').textContent=RP.cam===2?'Free cam: W A S D to fly, Q / E down and up, drag to look around':''}
+  [...box.children].forEach((b,i)=>b.classList.toggle('on',i===(RP.cam||0)));$('rpCamHint').textContent=RP.cam===2?'Free cam: W A S D or arrow keys to fly, Q / E down and up, drag to look around':''}
 function setRpCam(i){RP.cam=i;if(i===2){const d=new THREE.Vector3();camera.getWorldDirection(d);RP.free={p:camera.position.clone(),yaw:Math.atan2(d.x,d.z),pitch:Math.asin(clamp(d.y,-1,1))}}
   if(i===4){const r=riderWorld();RP.photo=new THREE.Vector3(r.x+G.dir*55,sandY(SHORE_Z+6)+1.7,SHORE_Z+6)}// photographer on the sand, a bit down the line
   if(surfer&&surfer.headG)surfer.headG.visible=true;rpCamUI()}
@@ -3216,8 +3217,8 @@ $('sumReplay').addEventListener('click',()=>{if(G.lastRide&&G.lastRide.rec)repla
 $('sumFav').addEventListener('click',favAddLast);
 $('rpClose').addEventListener('click',replayStop);
 $('rpSlow').addEventListener('click',()=>{RP.speed=RP.speed<1?1:.35;$('rpSlow').classList.toggle('on',RP.speed<1)});
-window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase();if(e.key==='Escape'||e.key==='Enter')replayStop();else if(k>='1'&&k<='9')setRpCam(+k-1);else if(RP.cam===2&&'wasdqe'.includes(k)&&k.length===1)RPK[k]=true;else if(k==='s')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
-window.addEventListener('keyup',e=>{if(RP.on){const k=e.key.toLowerCase();if(k.length===1)RPK[k]=false;e.stopImmediatePropagation()}},true);
+window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase();if(e.key==='Escape'||e.key==='Enter')replayStop();else if(k>='1'&&k<='9')setRpCam(+k-1);else if(RP.cam===2&&(ARROWS[k]||'wasdqe'.includes(k)&&k.length===1))RPK[ARROWS[k]||k]=true;else if(k==='s')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
+window.addEventListener('keyup',e=>{if(RP.on){const k=ARROWS[e.key.toLowerCase()]||e.key.toLowerCase();if(k.length===1)RPK[k]=false;e.stopImmediatePropagation()}},true);
 function updateRide(dt){
   const st=shapeStats();
   if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.snapBoard&&!G.snapDone&&G.wipeT>.3)snapBoard();if(G.beachBail)W.crestZ=Math.min(W.crestZ,G.beachBail.cz+1.5);if(G.wipeT>(G.wipeDur||1.3))endRide(!!(G.closed||G.beachBail));return}
@@ -8885,6 +8886,19 @@ function padPoll(){let gp=null;try{gp=[...(navigator.getGamepads?navigator.getGa
   if(PAD.lock){if(b(0)||b(1)||b(2))return;PAD.lock=false}// the press that closed a menu doesn't also do a trick
   padHold('l','a',L);padHold('r','d',R);padHold('u','w',(U||b(7)));padHold('d','s',(D||b(6)));padHold('A',' ',b(0));padHold('B','e',b(1));padHold('X','q',b(2));padHold('Y',G.mode==='story'?'v':'shift',b(3));padHold('RB','g',b(5));padHold('LB','b',b(4));padHold('bk','c',b(8));padHold('R3','v',b(11))}
 function padShow(on){PAD.on=on;document.body.classList.toggle('pad',on);if(on){TCH.set(false);const L=menuBtns();if(inMenu()&&L.length&&!L.includes(document.activeElement))menuMove(0,1);retBanner('🎮','Controller connected','Stick to carve · RT paddle · A tuck or grab · X snap · B cutback')}}
+// arrow keys in the menus: move between the buttons you can see, and scroll when the next one is further down (Enter presses it)
+function arrowMenu(dx,dy){const all=menuBtns(),seen=all.filter(b=>{const r=b.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&(b===h||b.contains(h)||!!h.closest('label')&&h.closest('label').contains(b))});
+  const cur=all.includes(document.activeElement)?document.activeElement:null,room=el=>{const s=getComputedStyle(el),v=dy?s.overflowY:s.overflowX;if(v!=='auto'&&v!=='scroll')return false;const at=dy?el.scrollTop:el.scrollLeft,max=dy?el.scrollHeight-el.clientHeight:el.scrollWidth-el.clientWidth;return dx+dy>0?at<max-2:at>2};
+  if(!cur){const b=seen.find(b=>b.id==='btnSurf')||seen.find(b=>b.classList.contains('gold'))||seen[0];if(b)b.focus({preventScroll:true});return}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const b of seen){if(b===cur)continue;const r=b.getBoundingClientRect(),x=r.left+r.width/2-ax,y=r.top+r.height/2-ay,f=x*dx+y*dy,s=Math.abs(x*dy)+Math.abs(y*dx);if(f>4&&f+s*2.2<bs){bs=f+s*2.2;best=b}}
+  let box=cur.parentElement;while(box&&!room(box))box=box.parentElement;
+  if(box&&!(best&&box.contains(best))){box.scrollBy(dx*110,dy*110);return}
+  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'})}}
+window.addEventListener('keydown',e=>{if(RP.on||e.ctrlKey||e.metaKey||e.altKey||!(G.mode==='menu'||G.paused&&$('summary').hidden))return;
+  const t=e.target,tick=t&&t.type==='checkbox';if(t&&!tick&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(d){e.preventDefault();arrowMenu(d[0],d[1])}else if(tick&&e.key==='Enter'&&!e.repeat){e.preventDefault();t.click()}});
 window.addEventListener('keydown',e=>{if(e.isTrusted&&PAD.on){PAD.on=false;document.body.classList.remove('pad')}});
 (function padLoop(){requestAnimationFrame(padLoop);try{padPoll()}catch(e){}})();
 
@@ -10848,7 +10862,7 @@ function cwIn(k){k=k||CLB.near&&CLB.near.k;if(CW.on||!k||!clubIn(k)||!surfer)ret
   if(!(save.clubWalk||[]).includes(k)){(save.clubWalk=save.clubWalk||[]).push(k);persist();stBanner(C.name,'Walk in, the party’s through the gate')}}
 function cwOut(quiet){if(!CW.on)return;CW.on=false;CW.k=null;CW.near=null;cwUncast();cwDrop();cwHelp(false);if(surfer){if(surfer.root.parent)surfer.root.parent.remove(surfer.root);scene.add(surfer.root);surfer.holder.visible=true;if(surfer.leash)surfer.leash.visible=true}ST.camPos.set(0,0,0);CW.gain&&(CW.gain.gain.value=0);stMateSendT=0;if(!quiet)sfx('land')}
 function cwDrop(){if(CW.cup){CW.cup.parent&&CW.cup.parent.remove(CW.cup);CW.cup=null}CW.drink=null}
-function cwHelp(on){const h=$('stHelp');if(!CW.help0)CW.help0=h.innerHTML;h.innerHTML=on?'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>walk <kbd>Shift</kbd>run <kbd>Space</kbd>jump<br><kbd>E</kbd>use, or dance <kbd>R</kbd>back to the van · drag to look around':CW.help0;h.classList.remove('fade');ST.helpT=0}
+function cwHelp(on){const h=$('stHelp');if(!CW.help0)CW.help0=h.innerHTML;h.innerHTML=on?'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>or arrow keys to walk <kbd>Shift</kbd>run <kbd>Space</kbd>jump<br><kbd>E</kbd>use, or dance <kbd>R</kbd>back to the van · drag to look around':CW.help0;h.classList.remove('fade');ST.helpT=0}
 /* ---------- what E does where you're standing ---------- */
 function cwNear(){const k=CW.k,P=CW_SPOT[k],C=CLUBS[k],[vx,vz]=clubL(k,ST.V.x,ST.V.z);if(CW.act==='sit')return{t:'stand',n:'Get up'};const d=(a,b)=>Math.hypot(CW.x-a,CW.z-b);
   const L=[[d(...P.champ)-2.1,{t:'champ',n:'Talk to '+C.champ}],[d(...P.chest)-1.9,{t:'chest',n:'Members’ chest and club colours'}],[d(...P.bar)-2.6,{t:'bar',n:'Order a drink'}],[d(P.seat[0],P.seat[1])-1.9,{t:'sit',n:'Sit down'}],[d(vx,vz)-3.6,{t:'van',n:'Get back in the van'}]].filter(q=>q[0]<0).sort((a,b)=>a[0]-b[0]);
