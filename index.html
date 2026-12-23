@@ -3279,44 +3279,62 @@ function updateRide(dt){
 }
 // G.beachRun: this wave never closes out. It shrinks as it nears the sand, the nose digs in and you go tumbling up the beach
 const beachOn=()=>!SP.pool&&!(G.story&&(G.story.pool||G.story.reef));
-// the last few metres: wave and board ease off together, and the whitewater holds back so it can't knock you off on the way in
-function shallows(dt,left){W.speed=Math.min(W.speed,1.4+.34*left);G.V=Math.min(G.V,3.6+.85*left);
+// the last few metres: you keep the speed you came in with, the wave picks up a little so it's over quickly, and the whitewater holds back so it can't knock you off on the way in
+function shallows(dt,left){if(G.shD==null)G.shV=clamp(G.V,8,14);W.speed+=(Math.max(W.speed,4.6)-W.speed)*(1-Math.exp(-2.5*dt));if(!G.air)G.V=Math.max(G.V,G.shV*.9);
   const d=waveAt(wx(G.x)).d;G.shD=G.shD==null?Math.min(d,4):Math.min(4,G.shD+2.5*dt);if(d<G.shD)W.px-=G.shD-d}
-function beachBail(){if(G.wipeT)return;if(G.barrelT>=.3)bankBarrel('all the way to the sand');retComboCash();const p=riderWorld();G.beachBail={x:p.x,y:p.y,z:p.z,cz:W.crestZ,v:clamp(G.V,3,5)};if(REC.meta)REC.meta.bail=G.beachBail;
-  G.wipeT=.0001;G.wipeV=G.beachBail.v;G.wipeSplash=1;G.wipeReason='';G.wipeBig=false;G.wipeDur=3.5;G.snapBoard=false;G.snapDone=0;G.popSp=1;G.air=null;G.barrelT=0;
+function beachBail(){if(G.wipeT)return;if(G.barrelT>=.3)bankBarrel('all the way to the sand');retComboCash();const p=riderWorld();G.beachBail={x:p.x,y:p.y,z:p.z,cz:W.crestZ,v:clamp(G.V,4,13),vz:clamp(W.speed,2,6)};if(REC.meta)REC.meta.bail=G.beachBail;
+  G.wipeT=.0001;G.wipeV=G.beachBail.v;G.wipeSplash=1;G.wipeReason='';G.wipeBig=false;G.wipeDur=4.3;G.snapBoard=false;G.snapDone=0;G.popSp=1;G.air=null;G.barrelT=0;
   hint('You rode it all the way to the sand!')}
-/* bailing: they throw themselves off the front of the board, belly-flop into the shallows, go under for a moment while the last of the wave washes them in,
-   then burst up sitting at the water's edge, arms in the air, and shake the water out of their hair. The board glides to a stop on its own.
+/* washing up: still moving, they sink down into the whitewater, which carries them and the board up onto the sand and slides back out, leaving them on their belly.
+   They push up on their elbows and shake the water out of their hair. Position runs on one smooth curve from riding speed to rest, so nothing stops or jumps.
    Poses are key frames on the joints: time, hip height, pitch, spine, neck, arm raise, arm spread, elbow, front leg, back leg, leg spread, knee, foot, roll */
-const BAIL={out:5.5,hop:.74,up:1.72,B:null,q:new THREE.Quaternion(),bq:new THREE.Quaternion(),t:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),m:new THREE.Quaternion(),yaw:0,k:[],
-  keys:[[0,1,.1,.2,-.1,-1,.7,-.5,-.6,-.2,.15,.8,0,0],[.22,1.02,.12,-.12,-.2,-2.5,.75,-.35,-1.05,-.1,.2,1.2,.3,0],[.48,.95,.65,-.25,-.35,-2.2,1.15,-.25,-.5,.25,.35,.8,.7,.15],[.74,.25,1.42,-.18,-.45,-2.6,.65,-.3,.05,.2,.25,.35,.9,0],
-    [.98,-.42,1.75,.2,-.1,-1.9,.8,-.6,-.35,.1,.25,.7,.8,.5],[1.5,-.42,1.5,.4,.1,-1.2,.7,-.9,-.9,-.6,.2,1.1,.6,.9],[1.95,'sit',-.22,.05,-.35,-2.65,.6,-.25,-1.72,-1.62,.2,.95,.1,0],[2.3,'sit',-.25,.12,-.1,-2.45,.7,-.35,-1.74,-1.6,.22,.95,.1,0],[2.75,'sit',-.32,.3,.05,.62,.35,-.12,-1.68,-1.52,.22,.95,.1,0]]};
-function bailKey(S,T){const K=BAIL.keys,o=BAIL.k;let n=0;while(n<K.length-2&&T>K[n+1][0])n++;const a=K[n],b=K[n+1],u=smooth(a[0],b[0],T),h=v=>v==='sit'?S.R.SI+.02:v;for(let i=1;i<a.length;i++)o[i]=lerp(h(a[i]),h(b[i]),u);return o}
-function bailSand(x,z){return Math.max(sandY(z),-.35)}
-function bailPlace(S){const B=G.beachBail,T=G.wipeT;if(BAIL.B!==B){BAIL.B=B;BAIL.q.copy(S.root.quaternion)}
-  const air=clamp(T/BAIL.hop,0,1),run=1-Math.exp(-1.5*T),x=B.x+G.dir*B.v*.6*run,z=B.z+2.1*(1-(1-air)*(1-air)*.4-(1-air)*.6)+Math.max(.4,SHORE_Z-1-B.z-2.1)*smooth(BAIL.hop,2,T);
-  const wet=heightAt(x,z),g=lerp(Math.max(wet,bailSand(x,z)),bailSand(x,z)+.02,smooth(1.4,1.95,T)),y0=B.y==null?g:B.y;
-  S.root.position.set(x,lerp(y0,g,smooth(0,1,air))+Math.sin(Math.PI*air)*.8,z);
-  BAIL.yaw=G.dir*lerp(Math.PI/2,.75,smooth(.05,.7,T));S.root.quaternion.copy(BAIL.q).slerp(BAIL.t.setFromEuler(BAIL.e.set(0,BAIL.yaw,0)),smooth(0,.4,T));
-  if(air>=1&&!(B.fx>0)){B.fx=1;burst(x,g+.1,z+.3,0,2.4,.6,70,1.5,.42);for(let i=0;i<26;i++)emit(x+rnd(-.9,.9),g+.08,z+rnd(-.7,.9),rnd(-.7,.7),rnd(.1,.5),rnd(0,.7),rnd(.4,.8),.75,rnd(.8,1.4),1.5,.5);sfx('splash')}
-  if(T>BAIL.hop+.1&&T<BAIL.up&&Math.random()<(G.dt||.016)*45)emit(x+rnd(-.7,.7),wet+.06,z+rnd(-.5,.5),rnd(-.2,.2),rnd(.2,.6),rnd(0,.6),rnd(.2,.45),.75,.7,.8,.4);// bubbles and foam over them
-  if(T>BAIL.up&&!(B.fx>1)){B.fx=2;burst(x,g+.45,z,0,2.2,0,40,1.1,.28);sfx('land')}
-  if(T>2.3&&T<2.95&&Math.random()<(G.dt||.016)*50){const a=rnd(0,TAU);emit(x,g+.95,z,Math.cos(a)*1.6,rnd(.4,1.2),Math.sin(a)*1.6,rnd(.04,.08),.9,.5,.3,0)}}// shaking the water out of their hair
+const BAIL={out:5.5,slide:2.7,B:null,q:new THREE.Quaternion(),bq:new THREE.Quaternion(),t:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),m:new THREE.Quaternion(),yaw:0,k:[],
+  keys:[[0,.92,.15,.25,-.15,-.7,.8,-.5,-.7,-.3,.2,.9,0,0],[.32,.58,.7,.15,-.35,-1.6,.8,-.4,-.9,-.4,.25,1.4,.4,.05],[.68,.2,1.4,-.12,-.5,-2.5,.6,-.3,0,.1,.22,.3,.9,.05],[1.2,.13,1.54,0,-.35,-2.6,.55,-.35,.02,.1,.25,.22,.9,.14],
+    [1.9,.13,1.55,-.03,-.4,-2.35,.6,-.5,.04,.02,.2,.15,.9,-.12],[2.6,.13,1.55,-.04,-.25,-2.1,.6,-.8,.02,.04,.18,.1,.9,0],[3.15,.13,1.53,-.46,-.72,-1.32,.28,-1.35,0,.03,.18,.12,.9,0],[4.3,.13,1.53,-.5,-.78,-1.3,.28,-1.38,0,.03,.18,.12,.9,0]]};
+function bailKey(S,T){const K=BAIL.keys,o=BAIL.k;let n=0;while(n<K.length-2&&T>K[n+1][0])n++;const a=K[n],b=K[n+1],u=smooth(a[0],b[0],T);for(let i=1;i<a.length;i++)o[i]=lerp(a[i],b[i],u);return o}
+// from speed v to a stop, d metres on, over BAIL.slide seconds
+function bailGlide(v,d,T){const u=clamp(T/BAIL.slide,0,1),m=Math.min(v*BAIL.slide,3*d);return m*(u*u*u-2*u*u+u)+d*(3*u*u-2*u*u*u)}
+// the last of the wave running up the sand and back: where its front edge is, and how deep it is at a point
+const swashFront=(x,T)=>SHORE_Z-5+11.6*smooth(0,2.1,T)-6.2*smooth(2.3,4.6,T)+Math.sin(x*.55+1.3)*.45+Math.sin(x*.21)*.6+Math.sin(x*1.7+T)*.12;
+const swashDeep=(x,z,T)=>(.05+.27*(1-smooth(1.5,3,T)))*smooth(0,.3,T)*smooth(0,1.4,swashFront(x,T)-z);
+const SWASH=(()=>{const NX=72,NZ=22,g=new THREE.PlaneGeometry(1,1,NX-1,NZ-1),n=NX*NZ,mk=(col,map,ro)=>{const gg=g.clone();gg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*4),4));const m=new THREE.Mesh(gg,new THREE.MeshLambertMaterial({color:col,map,transparent:true,depthWrite:false,vertexColors:true,side:THREE.DoubleSide,emissive:col,emissiveIntensity:.16}));m.frustumCulled=false;m.renderOrder=ro;m.visible=false;scene.add(m);return m};
+  // lacy foam, drawn once
+  const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');q.fillStyle='rgba(255,255,255,.62)';q.fillRect(0,0,256,256);q.globalCompositeOperation='destination-out';let sd=7;const R=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(let i=0;i<210;i++){const r=4+R()*R()*20,x=R()*256,y=R()*256;for(const dx of [-256,0,256])for(const dy of [-256,0,256]){const f=q.createRadialGradient(x+dx,y+dy,r*.3,x+dx,y+dy,r);f.addColorStop(0,'rgba(0,0,0,.75)');f.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=f;q.beginPath();q.arc(x+dx,y+dy,r,0,TAU);q.fill()}}
+  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;return{NX,NZ,wet:mk('#5d5340',null,1.5),sea:mk('#8fd0cb',null,2.4),foam:mk('#ffffff',tx,2.5)}})();
+function swashTick(){const B=G.beachBail,on=!!(B&&G.wipeT&&G.phase==='ride'&&G.mode==='play'),T=G.wipeT||0,{NX,NZ,wet,sea,foam}=SWASH;if(wet.visible!==on)wet.visible=sea.visible=foam.visible=on;if(!on)return;
+  const cx=B.x+G.dir*5,P=sea.geometry.attributes.position.array,Q=foam.geometry.attributes.position.array,U=foam.geometry.attributes.uv.array,V=wet.geometry.attributes.position.array,cs=sea.geometry.attributes.color.array,cf=foam.geometry.attributes.color.array,cw=wet.geometry.attributes.color.array,back=SHORE_Z-9;
+  for(let i=0;i<NX;i++){const x=cx+(i/(NX-1)-.5)*76,F=swashFront(x,T),M=swashFront(x,Math.min(T,2.2)),ed=smooth(38,24,Math.abs(x-cx)),fade=smooth(0,.35,T);
+    for(let j=0;j<NZ;j++){const u=j/(NZ-1),k=j*NX+i,z=lerp(F,back,Math.pow(u,1.35)),d=F-z,y=Math.max(landY(x,z)+.03+swashDeep(x,z,T),z<SHORE_Z?.05:-9)+Math.sin(x*1.3+z*2.1-T*5)*.012*smooth(0,1,d);
+      P[k*3]=Q[k*3]=x;P[k*3+1]=y;Q[k*3+1]=y+.012;P[k*3+2]=Q[k*3+2]=z;U[k*2]=x/6;U[k*2+1]=(z-F*.55)/6;const bk=smooth(1,.55,u);
+      cs[k*4]=cs[k*4+1]=cs[k*4+2]=1;cs[k*4+3]=.62*smooth(0,.5,d)*bk*ed*fade*(1-.35*smooth(2,4,T));
+      cf[k*4]=cf[k*4+1]=cf[k*4+2]=1;cf[k*4+3]=clamp(1.5*Math.exp(-Math.pow((d-.45)/.6,2))+(1.35-.75*smooth(1.6,3.8,T)),0,1.6)*smooth(0,.12,d)*bk*ed*fade;
+      const zw=lerp(M,back+6,u);V[k*3]=x;V[k*3+1]=landY(x,zw)+.022;V[k*3+2]=zw;cw[k*4]=cw[k*4+1]=cw[k*4+2]=1;cw[k*4+3]=.42*smooth(0,.8,M-zw)*ed*fade}}
+  for(const m of [wet,sea,foam]){m.geometry.attributes.position.needsUpdate=true;m.geometry.attributes.color.needsUpdate=true}foam.geometry.attributes.uv.needsUpdate=true;
+  for(const m of [wet,sea,foam])if(!m.userData.n){m.userData.n=1;const N=m.geometry.attributes.normal.array;for(let i=0;i<N.length;i+=3){N[i]=0;N[i+1]=-1;N[i+2]=0}/* these sheets are seen from their back side */m.geometry.attributes.normal.needsUpdate=true}}
+function bailPlace(S){const B=G.beachBail,T=G.wipeT,dt=G.dt||.016;if(BAIL.B!==B){BAIL.B=B;BAIL.q.copy(S.root.quaternion)}
+  const x=B.x+G.dir*bailGlide(B.v,clamp(B.v*.95,4,10),T),z=B.z+bailGlide(B.vz||4,Math.max(1.5,SHORE_Z+3.2-B.z),T),land=landY(x,z),deep=swashDeep(x,z,T),g=land+.03+Math.max(0,deep-.12)+Math.sin(T*6.5)*.03*smooth(0,.2,deep);
+  const y=lerp(Math.max(heightAt(x,z),g),g,smooth(.6,1.4,T));S.root.position.set(x,lerp(B.y==null?y:B.y+.03,y,smooth(0,.6,T)),z);
+  BAIL.yaw=G.dir*lerp(Math.PI/2,.72,smooth(.1,1.9,T));S.root.quaternion.copy(BAIL.q).slerp(BAIL.t.setFromEuler(BAIL.e.set(0,BAIL.yaw,0)),smooth(0,.55,T));
+  if(T>.4&&!(B.fx>0)){B.fx=1;for(let i=0;i<30;i++)emit(x+rnd(-1.1,1.1),y+.15,z+rnd(-1,.8),G.dir*rnd(1,4),rnd(.3,1.4),rnd(.5,3),rnd(.3,.65),.75,rnd(.6,1.1),1.5,.5);sfx('splash')}
+  const go=1-smooth(1.5,2.4,T);if(T>.15&&Math.random()<dt*70*go)emit(x+rnd(-1,1)-G.dir*.4,y+.12,z+rnd(-.9,.7),G.dir*rnd(.5,3)*go,rnd(.3,1),rnd(.3,2)*go,rnd(.2,.5),.7,rnd(.5,.9),1,.5);// foam tumbling along with them
+  if(T>1.2&&!(B.fx>1)){B.fx=2;sfx('land')}
+  if(T>3.2&&T<3.85&&Math.random()<dt*50){const a=rnd(0,TAU);emit(x+Math.sin(BAIL.yaw)*.75,y+.55,z+Math.cos(BAIL.yaw)*.75,Math.cos(a)*1.5,rnd(.4,1.2),Math.sin(a)*1.5,rnd(.04,.08),.9,.5,.3,0)}}// shaking the water out of their hair
 const bailEl=document.createElement('div');bailEl.id='bailTxt';bailEl.className='hud';bailEl.textContent='Bail!';bailEl.hidden=true;$('gameHud').appendChild(bailEl);
-// pops up as they leave the board, fades once they're standing on the sand
-function bailHud(){const T=G.beachBail&&G.wipeT&&!G.endT&&!RP.on?G.wipeT:0,on=T>0&&T<2.1;if(bailEl.hidden===on)bailEl.hidden=!on;if(!on)return;const u=clamp(T/.28,0,1);
-  bailEl.style.opacity=smooth(0,.12,T)*(1-smooth(1.6,2.1,T));bailEl.style.transform='translateX(-50%) rotate(-5deg) scale('+(1+.35*Math.sin(Math.PI*u)-.4*(1-u)).toFixed(3)+')'}
+// pops up as the whitewater takes them, fades once they're lying on the sand
+function bailHud(){swashTick();const T=G.beachBail&&G.wipeT&&!G.endT&&!RP.on?G.wipeT:0,on=T>0&&T<2.5;if(bailEl.hidden===on)bailEl.hidden=!on;if(!on)return;const u=clamp(T/.28,0,1);
+  bailEl.style.opacity=smooth(0,.12,T)*(1-smooth(2,2.5,T));bailEl.style.transform='translateX(-50%) rotate(-5deg) scale('+(1+.35*Math.sin(Math.PI*u)-.4*(1-u)).toFixed(3)+')'}
 function bailPose(S){const B=G.beachBail,T=G.wipeT,J=chJoints(S);
-  poseSurfer(S,'stand',G.time,{crouch:.45,air:.4});S.stF=0;/* feet are no longer planted on a board */const F=BAIL.from||(BAIL.from=J.map(()=>({q:new THREE.Quaternion(),p:new THREE.Vector3()})));J.forEach((j,i)=>{F[i].q.copy(j.quaternion);F[i].p.copy(j.position)});
-  const k=bailKey(S,T),fl=(1-smooth(.5,.95,T))*smooth(.05,.25,T),{body,hips,spine,neck,arms,legs}=S;
+  poseSurfer(S,'stand',G.time,{crouch:.45});S.stF=0;/* feet are no longer planted on a board */const F=BAIL.from||(BAIL.from=J.map(()=>({q:new THREE.Quaternion(),p:new THREE.Vector3()})));J.forEach((j,i)=>{F[i].q.copy(j.quaternion);F[i].p.copy(j.position)});
+  const k=bailKey(S,T),fl=.45*(1-smooth(1.3,2.3,T))*smooth(.1,.5,T),{body,hips,spine,neck,arms,legs}=S;
   body.position.set(0,0,0);body.rotation.set(0,0,0);hips.position.set(0,k[1],0);hips.rotation.set(k[2],k[13],0);spine.rotation.set(k[3],Math.sin(T*9)*.12*fl,0);
-  const sh=smooth(2.2,2.35,T)*(1-smooth(2.85,3.1,T));neck.rotation.set(k[4]+.15*sh,Math.sin(T*24)*.5*sh,0);
+  const sh=smooth(3.15,3.3,T)*(1-smooth(3.75,3.95,T));neck.rotation.set(k[4]+.15*sh,Math.sin(T*24)*.5*sh,0);
   for(const [i,a] of arms.entries()){const d=i?1:-1;a.sh.rotation.set(k[5]+Math.sin(T*15+i*2.2)*.45*fl,0,d*(k[6]+Math.sin(T*12+i)*.2*fl));a.el.rotation.x=k[7]-Math.abs(Math.sin(T*13+i))*.4*fl;a.hand.rotation.set(-.1,0,0)}
   for(const [i,l] of legs.entries()){l.hp.rotation.set(k[8+i]+Math.sin(T*13+i*Math.PI)*.3*fl,0,(i?-1:1)*k[10]);l.kn.rotation.x=k[11]+(i?.12:0);l.ft.rotation.x=k[12]}
-  const e=smooth(0,.2,T);if(e<1)J.forEach((j,i)=>{j.quaternion.slerpQuaternions(F[i].q,BAIL.m.copy(j.quaternion),e);j.position.lerpVectors(F[i].p,BAIL.v.copy(j.position),e)});
-  // the board keeps gliding without them, then settles on the wet sand
-  const u=1-Math.exp(-2.2*T),x=B.x+G.dir*B.v*.5*u,z=B.z+1.1*u,y=Math.max(bailSand(x,z)+.05,T<1.6?heightAt(x,z)*(1-smooth(.6,1.6,T))-.02:-9),H=S.holder;
-  S.root.updateMatrixWorld(true);H.position.copy(S.root.worldToLocal(BAIL.v.set(x,lerp(B.y==null?y:B.y,y,smooth(0,.7,T)),z)));
+  const e=smooth(0,.4,T);if(e<1)J.forEach((j,i)=>{j.quaternion.slerpQuaternions(F[i].q,BAIL.m.copy(j.quaternion),e);j.position.lerpVectors(F[i].p,BAIL.v.copy(j.position),e)});
+  // the board washes up beside them and is left on the wet sand
+  const u=smooth(0,1.8,T),x=B.x+G.dir*bailGlide(B.v,clamp(B.v*.95,4,10)+1.5,T),z=B.z+bailGlide(B.vz||4,Math.max(.6,SHORE_Z+1.6-B.z),T),H=S.holder,g=landY(x,z)+.07+swashDeep(x,z,T)*1.25,y=lerp(Math.max(heightAt(x,z),g),g,smooth(.6,1.4,T));
+  S.root.updateMatrixWorld(true);H.position.copy(S.root.worldToLocal(BAIL.v.set(x,lerp(B.y==null?y:B.y,y,smooth(0,.6,T)),z)));
   BAIL.bq.copy(BAIL.q).slerp(BAIL.t.setFromEuler(BAIL.e.set(-.03,G.dir*(Math.PI/2-.35*u),.05*u)),smooth(0,.7,T));H.quaternion.copy(BAIL.m.copy(S.root.quaternion).invert().multiply(BAIL.bq));H.visible=true}
 function closeoutCrash(){if(G.wipeT)return;
   if(G.barrelT>=.3){const t=G.barrelT;G.tubeTotal=(G.tubeTotal||0)+t;const pts=Math.round(400+G.barrelPts*TUBE_PT),sh=3+Math.floor(t);trick(t>=2?'Closeout tube':'Closeout barrel',pts,sh,t.toFixed(1)+' seconds inside before it shut');metaBarrel(t);G.bestBarrel=Math.max(G.bestBarrel||0,t)}
@@ -4912,7 +4930,7 @@ function roomTick(dt){if(ROOM.me&&((ROOM.me.ss||'')!==(G.story?G.story.id:'')||!
       if(!G.air&&!G.wipeT)m.b=[f2(BD.c),f2(BD.t),f2(BD.w),f2(BD.a),f2(G.nose||0)];if(G.wipeT)m.q=[f3(pq.x),f3(pq.y),f3(pq.z),f3(pq.w)];m.sc=G.score;
       m.wz=[f2(W.crestZ),f2(W.px)]}
     else if(G.mode==='play'){m.k=[f2(G.heading),f2(G.pspeed)];if(W.owner===myId&&W.state!=='idle'&&W.rid)m.wz=[f2(W.crestZ),f2(W.px)],m.n=W.rid}
-    if(riding&&G.wipeT&&G.beachBail){m.ph='paddle';m.po=G.wipeT<BAIL.up?'wipe':'sit';m.k=[f2(BAIL.yaw),0]}// friends see you tumble in, then sit up at the water's edge
+    if(riding&&G.wipeT&&G.beachBail){m.ph='paddle';m.po='paddle';m.k=[f2(BAIL.yaw),0]}// friends see you wash up on your belly
     roomSend('p',m)}
   // draw friends: predict ahead from their last update, then ease the drawn surfer toward that
   const now=Date.now(),ke=1-Math.exp(-dt*12);
