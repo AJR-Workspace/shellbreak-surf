@@ -1636,9 +1636,11 @@ const waterMat=new THREE.ShaderMaterial({uniforms:waterUniforms,side:THREE.Doubl
   float gl=smoothstep(.86,.97,n(vW.xz*9.+uTime*vec2(.9,1.4)))*smoothstep(.45,.7,n(vW.xz*17.+uTime*2.));col+=uSunCol*gl*pow(max(dot(R,uSunDir),0.),140.)*.9*(1.-smoothstep(120.,450.,dist));
   float lf=1.-smoothstep(.0,.022,abs(fbm(vW.xz*.2+vec2(0.,uTime*.04))-.5));col=mix(col,uFoam*.92,lf*.13*uLace*smoothstep(uCrest+3.,uCrest-8.,vW.z)*smoothstep(uCrest-45.,uCrest-10.,vW.z)*(1.-smoothstep(25.,90.,dist))*smoothstep(10.,30.,vW.z)*(1.-smoothstep(70.,82.,vW.z))*(1.-hgt)*(1.-vThin));
   if(vFoam>.002){
-   float f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5),f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);
+   vec2 fq=vW.xz+vW.y*.5;float f1=0.,f2=0.,wk=smoothstep(.55,.85,vFoam);
+   if(wk<1.){f1=fbm(vW.xz*.55+vec2(0.,-uTime*.7)+vW.y*.5);f2=fbm(vW.xz*1.9+vec2(uTime*.2,-uTime*.4)+vW.y*1.2);}
+   if(wk>0.){vec2 w=vec2(vW.x,vW.z-vW.y*1.1);f1=mix(f1,fbm(w*.55+vec2(0.,-uTime*.7)),wk);f2=mix(f2,fbm(w*1.9+vec2(uTime*.2,-uTime*1.1)),wk);if(wk>.5)fq=w;}// on the steep front of the whitewater the foam is laid down the wall, so it tumbles instead of stretching
    float fv=f1*.62+f2*.48;float solid=smoothstep(.96-vFoam*.95,1.4-vFoam*.95,fv);float lace=(1.-smoothstep(.0,.035+.08*vFoam,abs(f1-.5)))*smoothstep(.0,.25,vFoam);float m=max(solid,lace*.75)*min(1.,vFoam*2.5);// dense, soft-edged foam where the wave just broke; thinning into lace as it spreads out
-   float f3=n(vW.xz*2.6+vec2(0.,-uTime*.9)+vW.y*1.5),bub=smoothstep(.58,.8,n(vW.xz*6.5+vec2(uTime*.3,-uTime*1.3)+vW.y*3.))*(1.-smoothstep(12.,55.,dist));
+   float f3=n(fq*2.6+vec2(0.,-uTime*.9)),bub=smoothstep(.58,.8,n(fq*6.5+vec2(uTime*.3,-uTime*1.3)))*(1.-smoothstep(12.,55.,dist));
    col=mix(col,mix(col,uGlass*1.15+vec3(.12,.16,.16),.55),smoothstep(.35,.95,vFoam)*.55*smoothstep(.0,.3,m));// milky, aerated turquoise water under and between the foam
    vec3 fc=uFoam*vec3(.92,.955,.98)*(.6+.32*max(dot(Np,uSunDir),0.)+.2*(f2-.5)+.12*f3);// lumpy, soft-shaded foam rather than flat white
    fc=mix(fc,uGlass*.85+vec3(.22,.26,.28),.28*(1.-f2));fc*=1.-.24*bub*smoothstep(.2,.8,m);fc+=uSunCol*pow(max(dot(R,uSunDir),0.),18.)*.07*f3;// blue-grey in the hollows, bubble holes, a soft sheen
@@ -1916,6 +1918,7 @@ function surfReport(sp,off=0){const d=new Date();d.setDate(d.getDate()+off);cons
    open shoulder (c=0) to a throwing barrel (c=1), then smoothed with Catmull-Rom. */
 const F0=[[80,0],[40,0],[20,0],[12,.025],[8.5,.09],[6.2,.19],[4.7,.31],[3.6,.45],[2.7,.59],[1.95,.72],[1.25,.85],[.6,.95],[0,1]];
 const F1=[[80,0],[40,0],[19,0],[11,.02],[7.6,.08],[5.6,.17],[4.3,.29],[3.4,.43],[2.75,.58],[2.3,.73],[2.0,.87],[1.8,.99],[1.4,1.1]];
+const F_BROKE=[[80,0],[40,0],[20,0],[12,.02],[8.6,.07],[6.9,.18],[6,.33],[5.3,.49],[4.5,.65],[3.5,.79],[2.3,.91],[1,.985],[0,1]];// broken: a steep, rounded wall of whitewater
 const B0=[[-1.2,.92],[-3,.74],[-5.5,.47],[-8.5,.24],[-12,.1],[-17,.03],[-25,0],[-45,0],[-90,0]];
 const B1=[[.2,1.05],[-2.2,.82],[-5,.5],[-8.5,.24],[-12,.1],[-17,.03],[-25,0],[-45,0],[-90,0]];
 const L1=[[2.5,1.14],[3.5,1.04],[4.2,.85],[4.6,.6],[4.75,.34],[4.65,.12]];
@@ -1927,24 +1930,25 @@ function hollowAt(r){const h=.5+.32*Math.sin(r*.045+W.seed)+.18*Math.sin(r*.12+W
 function waveK(){if(W.state!=='approach')return 1;const K=KD(),sl=SP.slab!=null?SP.slab:K.slab||0,st=SP.stand==null?K.stand:SP.stand;return sl?lerp(smooth(-72,-16*st,W.crestZ),Math.pow(smooth(-30,-3,W.crestZ),2),sl):smooth(-72,-2-16*st,W.crestZ)}
 function noise(x,z,t){return Math.sin(x*.9+t*3.1)*Math.sin(z*1.3-t*2.3)*.5+Math.sin(x*2.3-t*4.7+z)*.25}
 function waveAt(x){
-  if(W.state==='idle')return{H:0.2,c:0,b:0,k:0,d:999};
+  if(W.state==='idle')return{H:0.2,c:0,b:0,f:0,k:0,d:999};
   const k=waveK(),K=KD();let H=SPH*(0.3+0.7*k)*(W.hs||1);
   if(G.beachRun)H*=(1-.85*smooth(END_Z-8,SHORE_Z+3-9*WSF,W.crestZ))*(G.beachBail?1-.92*smooth(0,1.5,G.wipeT):1);// drains away once you're on the sand
   const r=Math.abs(x-W.peak),side=x>=W.peak?1:-1,wrong=SP.dir!==0&&side!==SP.dir;x=W.peak+r;// mirror about the peak; one-way spots are just whitewater on the other side
   H*=(0.86+0.14*Math.exp(-Math.pow(r/45,2)))*(1-0.35*smooth(260,420,r));
-  let c=0,b=0,d=999;
+  let c=0,b=0,f=0,d=999;
   if(W.state==='breaking'||W.state==='done'){d=x-W.px;
-    if(wrong)d=Math.min(d,-r*.3-6);c=smooth(-K.onset,0,d)*(1-smooth(10*(SP.tube||1),32*(SP.tube||1),d))*Math.min(1,SP.kind?K.curl:Math.min(K.curl+.1,SP.curl))*lerp(SP.hold||.34,1,hollowAt(r));b=1-smooth(-15,-2.5,d);if(K.bowl)H*=1+K.bowl*Math.exp(-Math.pow((d-3)/9,2))*(1-b)*(.6+.4*hollowAt(r));
-    if(wrong){const k=1-smooth(8,30,r);b*=k;c*=k;H*=1-.5*smooth(6,60,r)}// the wrong side of a point: only the peak itself folds over, the rest is a fading unbroken swell
-    if(W.cx){const d2=W.cx-x;if(d2<d){d=d2;c=smooth(-7,0,d)*(1-smooth(10,32,d))*(K.soft?K.curl:Math.max(.85,Math.min(1,SP.curl)));b=1-smooth(-15,-2.5,d)}}// closeout: a second breaking front coming back up the line
-    const end=W.caught?0:smooth(END_Z-18,END_Z+16,W.crestZ);H*=(1-b*(.22+.38*smooth(-10,END_Z,W.crestZ)))*(1-0.88*end)*(1-0.3*smooth(30,70,d));c*=1-end;}// a broken section stays a rolling wall of whitewater that shrinks as it nears the sand, so the wave never looks split in two
+    if(wrong)d=Math.min(d,-r*.3-6);c=smooth(-K.onset,0,d)*(1-smooth(10*(SP.tube||1),32*(SP.tube||1),d))*Math.min(1,SP.kind?K.curl:Math.min(K.curl+.1,SP.curl))*lerp(SP.hold||.34,1,hollowAt(r));b=1-smooth(-15,-2.5,d);const bowl=K.bowl*(.6+.4*hollowAt(r)),nb=bowl*Math.exp(-Math.pow((d-3)/9,2));let full=1-smooth(-3,1.5,d);H*=1+nb*(1-full);f=1-smooth(-9,-1.5,d);
+    if(wrong){const k=1-smooth(8,30,r);b*=k;c*=k;f*=k;full*=k;H*=1-.5*smooth(6,60,r)}// the wrong side of a point: only the peak itself folds over, the rest is a fading unbroken swell
+    if(W.cx){const d2=W.cx-x;if(d2<d){d=d2;c=smooth(-7,0,d)*(1-smooth(10,32,d))*(K.soft?K.curl:Math.max(.85,Math.min(1,SP.curl)));b=1-smooth(-15,-2.5,d);f=1-smooth(-9,-1.5,d);full=Math.max(full,1-smooth(-3,1.5,d))}}// closeout: a second breaking front coming back up the line
+    const end=W.caught?0:smooth(END_Z-18,END_Z+16,W.crestZ);H*=(1+full*(bowl+.12*Math.min(1,K.curl)*(1-c)))*(1-0.88*end)*(1-0.3*smooth(30,70,d));c*=1-end;}// the whitewater stands as tall as the lip that just fell, all the way back down the line, and only shrinks when the whole wave does near the sand, so it never looks like a second, smaller wave
   else if(k>.85){c=0.12*smooth(.85,1,k)}
-  return{H,c,b,k,d};
+  return{H,c,b,f,k,d};// f = how white it is, b = how far it has collapsed
 }
 const keyBuf=new Float32Array(NK*2),lipKey=new Float32Array(NLK*2);
 function keySection(p){
-  const {c,b,k}=p,wide=1+1.8*(1-k)+0.8*b,K=KD(),KF=lerp(K.face,1,b*.6);
-  for(let i=0;i<NF;i++){keyBuf[i*2]=lerp(F0[i][0],F1[i][0],c)*(i<2?1:wide*KF)*WS;keyBuf[i*2+1]=lerp(F0[i][1],F1[i][1],c)}
+  const {c,b,k}=p,K=KD(),fb=b*b*(K.soft?.4:1),wide=1+1.8*(1-k)+0.8*b*(1-fb),KF=lerp(K.face,1,b*.6);
+  for(let i=0;i<NF;i++){keyBuf[i*2]=lerp(F0[i][0],F1[i][0],c)*(i<2?1:wide*KF)*WS;keyBuf[i*2+1]=lerp(F0[i][1],F1[i][1],c);
+    if(fb>0&&i>1){keyBuf[i*2]=lerp(keyBuf[i*2],F_BROKE[i][0]*WS,fb);keyBuf[i*2+1]=lerp(keyBuf[i*2+1],F_BROKE[i][1],fb)}}
   for(let i=0;i<NB;i++){keyBuf[(NF+i)*2]=lerp(B0[i][0],B1[i][0],c)*(i>5?1:wide)*WS;keyBuf[(NF+i)*2+1]=lerp(B0[i][1],B1[i][1],c)}
   const tz=keyBuf[(NF-1)*2],ty=keyBuf[(NF-1)*2+1];lipKey[0]=tz;lipKey[1]=ty;
   const cz=1-Math.pow(1-clamp(c,0,1),1.6),cy=Math.pow(c,2.4);
@@ -2022,13 +2026,13 @@ function updateWaveMesh(cx){waveMesh.visible=W.state!=="idle";if(W.state==="idle
       if(idle)y=idleSwell(x,z);
       else{
         if(yn<0.03)y+=idleSwell(x,z)*(1-yn/0.03);
-        if(p.b>0)y+=p.b*.45*(G.beachBail&&G.wipeT?1-smooth(0,1.5,G.wipeT):1)*noise(x,z,t)*smooth(0,.35,yn)+pile*H*.45*smooth(.2,.9,yn);
+        if(p.b>0)y+=p.b*(.3+.04*H)*(G.beachBail&&G.wipeT?1-smooth(0,1.5,G.wipeT):1)*noise(x,z,t)*smooth(0,.35,yn)+pile*H*.45*smooth(.2,.9,yn);
       }
-      const v=i*NROW+(j<TOP?j:j-TOP+R_CREST),o=v*3;mp[o]=x;mp[o+1]=y;mp[o+2]=z;
+      const v=i*NROW+(j<TOP?j:j-TOP+R_CREST),o=v*3;mp[o]=x;mp[o+1]=y;mp[o+2]=z+(p.b>0&&j<=TOP?p.b*.055*H*noise(x*.8,yn*H*1.1,t*.8)*smooth(.05,.4,yn)*(1-smooth(.85,1,yn)):0);// the front of the whitewater bulges and tumbles
       const front=j<=TOP;
       let thin=front?smooth(.55,1.05,yn)*(.35+.5*p.c):smooth(.8,1,yn)*.2;thin*=(1-p.b)*edge*(idle?0:1);
-      let foam=p.b*(.55+.45*smooth(0,.5,yn))*(front?1:smooth(.9,.99,yn)*.3);// behind a broken wave only the crest stays white; the flat water out the back just has trailing streaks
-      if(front&&zr>4&&zr<26&&p.b>0)foam=Math.max(foam,p.b*.45*(1-smooth(4,22,zr)));
+      let foam=p.f*(.55*(front?1-smooth(18,38,zr):1)+.45*smooth(0,front?.12:.5,yn))*(front?1:smooth(.9,.99,yn)*.3);// behind a broken wave only the crest stays white; the flat water out the back just has trailing streaks
+      if(front&&zr>4&&zr<28&&p.f>0)foam=Math.max(foam,p.f*.9*(1-smooth(12,28,zr)));
       if(front&&yn>.9&&!idle)foam=Math.max(foam,.05*p.k*(1-p.c)*smooth(.9,1,yn));
       if(RL&&front&&!idle&&p.d>-3&&p.d<30)foam=Math.max(foam,RL*.8*smooth(.72,.97,yn)*(1-smooth(10,30,p.d)));if(RS&&front&&!idle&&p.d>-4&&p.d<45)foam=Math.max(foam,.95*smooth(.5-.25*smooth(12,-2,p.d),.9,yn)*(1-smooth(16,45,p.d)));// a rolling wave: the crest crumbles into whitewater that spills down the face
       if(idle)foam=0;
@@ -2040,7 +2044,7 @@ function updateWaveMesh(cx){waveMesh.visible=W.state!=="idle";if(W.state==="idle
     if(bend>0)for(let j=R_BEND;j<TOP;j++){const o=(i*NROW+j)*3,q=(j-R_BEND)*2;mp[o+1]+=(roof[q+1]-secMain[j*2+1]*H)*bend;mp[o+2]+=(roof[q]-secMain[j*2])*bend}
     for(let j=0;j<NLIP;j++){
       const u=j/(NLIP-1),ly=secLip[j*2+1]*H,lz=secLip[j*2],up=lift*(1-smooth(0,1,u)),q=(TOP-R_BEND+j)*2,k=smooth(0,.4,u)*pitchK[i];
-      const lfo=clamp(smooth(.9-.4*HV,1,u)*p.c*(.8+.4*HV)+p.b*.8,0,1),th=lerp(ct,(.85-.45*u)*(1-p.b)*(1-.7*lfo)*edge,k),fo=lerp(cf,lfo*edge,k);
+      const lfo=clamp(smooth(.9-.4*HV,1,u)*p.c*(.8+.4*HV)+p.f*.8,0,1),th=lerp(ct,(.85-.45*u)*(1-p.b)*(1-.7*lfo)*edge,k),fo=lerp(cf,lfo*edge,k);
       const a=cr-j,b=i*NROW+TOP+j;mp[a*3]=mp[b*3]=x;mp[a*3+1]=ly+up;mp[a*3+2]=W.crestZ+lz;
       mp[b*3+1]=(bend>0?lerp(ly,roof[q+1],bend):ly)+up;mp[b*3+2]=W.crestZ+(bend>0?lerp(lz,roof[q],bend):lz);
       mt[a]=mt[b]=th;mf[a]=mf[b]=fo;
