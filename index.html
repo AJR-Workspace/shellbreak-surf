@@ -851,74 +851,73 @@ body:has(#home[hidden]) .qBall{display:none}
 .wxFoot{display:grid;gap:6px;font-size:12.5px;font-weight:700}.wxFoot label{display:flex;gap:6px;align-items:center;cursor:pointer}.wxFoot label[hidden]{display:none}
 /*/WX-CSS*/
 /*SUM-CSS*/
-/* the ride results are painted on a surfboard: on its side on wide screens, standing up on phones. --rail is your own board's colour */
+/* the ride results are painted on a shortboard: on its side on wide screens, standing up on phones. --rail is your own board's colour.
+   Lettering is sized in cqw, so it scales with the board */
 #summary{--brush:"Knewave","Lilita One",cursive;--pen:"Permanent Marker","Nunito",cursive;--pen-ink:#12323f;--rail:#ff6b57;--rail2:#12a594;
-  background:rgba(3,24,33,.62);padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-bottom,0px));grid-template:minmax(0,1fr)/minmax(0,1fr)}
+  background:rgba(3,24,33,.62);padding:calc(10px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px));grid-template:minmax(0,1fr)/minmax(0,1fr)}
 body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#mapWrap,#speedWrap,#svHud,#waveLeft,#comboBox,#secHud,#landGrade,#popups){visibility:hidden}
-.sumWrap{display:flex;flex-direction:column;gap:10px;width:min(1260px,100%);max-height:100%;min-height:0}
-.sumScroll{min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:8px 8px 20px}
-.sumBoard{position:relative;box-sizing:border-box;display:grid;grid-template-columns:1.05fr 1.1fr 1fr;gap:clamp(18px,2.6vw,38px);align-items:center;min-height:min(560px,calc(100dvh - 150px));
-  padding:44px 15.5% 44px 9.8%;color:var(--pen-ink);border-radius:15% 34% 34% 15%/42% 50% 50% 42%;
-  background:
-    radial-gradient(ellipse 87.5% 135% at 0 50%,transparent 99.2%,var(--pen-ink) 99.4% 99.75%,#f7fbf8 99.9% 100.9%,var(--rail) 101.1%),
-    radial-gradient(ellipse 95.5% 135% at 100% 50%,transparent 99.2%,var(--pen-ink) 99.4% 99.75%,#f7fbf8 99.9% 100.7%,var(--rail) 100.9%),
-    linear-gradient(180deg,#d9e8e4,#f7fbf8 16% 78%,#cfe0dc);
-  box-shadow:inset 0 0 0 9px var(--rail),inset 0 0 0 12px #f7fbf8,inset 0 0 0 14px var(--rail2),inset 0 -26px 34px -18px rgba(6,50,64,.4),0 0 0 1.5px rgba(247,251,248,.4),0 16px 26px rgba(0,16,24,.45)}
-/* the wooden stringer shows through the tail, with a leash plug on it */
-.sumBoard::before{content:"";position:absolute;left:14px;width:calc(4.5% - 14px);top:calc(50% - 3px);height:6px;background:#8a5a34;box-shadow:0 0 0 1.5px #f7fbf8}
-.sumBoard::after{content:"";position:absolute;left:1.9%;top:calc(50% - 10px);width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#04202b 0 35%,#f7fbf8 38%);border:4px solid var(--pen-ink)}
-.sbLam{position:absolute;right:3.2%;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:400 clamp(24px,3.2vw,44px)/1 var(--brush);color:#fff;text-shadow:-2px -2px 0 var(--pen-ink)}
-.sbCol{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-content:center}
+.sumWrap{display:flex;flex-direction:column;gap:12px;width:min(1480px,100%);max-height:100%;min-height:0}
+.sumScroll{min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px 4px 8px;container-type:inline-size}
+.sumBoard{position:relative;box-sizing:border-box;width:100%;aspect-ratio:1000/320;display:grid;grid-template-columns:1.08fr 1.12fr .94fr;gap:2.6cqw;align-items:center;padding:1cqw 18.5% 1cqw 14%;color:var(--pen-ink)}
+.sbArt{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 14px 14px rgba(0,16,24,.45));pointer-events:none}.sbStand{display:none}
+.sbRail{fill:var(--rail)}.sbPin{fill:none;stroke:var(--pen-ink);stroke-width:4}
+.sbS0,.sbS1,.sbS2,.sbS3{fill:none}.sbS3{stroke:var(--rail2);stroke-width:23}.sbS2{stroke:#f7fbf8;stroke-width:19}.sbS1{stroke:var(--rail);stroke-width:14}.sbS0{stroke:rgba(247,251,248,.55);stroke-width:1.5}
+.sbLam{position:absolute;left:88.4%;top:50%;transform:translate(-50%,-50%) rotate(180deg);writing-mode:vertical-rl;font:400 2.55cqw/1 var(--brush);color:#fff;text-shadow:-2px -2px 0 var(--pen-ink)}
+.sbCol{position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.55cqw;align-content:center}
 .sbA{justify-items:start}
-#summary h2{font:400 clamp(28px,2.95vw,42px)/1 var(--brush);margin:0;padding:0;color:#d93a26;transform:rotate(-3deg);transform-origin:0 100%;text-wrap:balance}
-.sbNote,.sbBest,#sumWave,#sumWorld,#sumXp{font:400 15px/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1}
-#summary .big{font:400 calc(clamp(64px,8vw,112px)*var(--fit,1))/.95 var(--brush);color:var(--pen-ink);text-shadow:4px 4px 0 var(--sun);font-variant-numeric:tabular-nums;margin:2px 0 4px;white-space:nowrap}
-.sbBest.new{background:var(--sun);padding:5px 12px;border-radius:9px;transform:rotate(-2deg);font-size:17px}
+#summary h2{font:400 2.9cqw/1 var(--brush);margin:0;padding:0;color:#d93a26;transform:rotate(-3deg);transform-origin:0 100%;text-wrap:balance}
+.sbNote,.sbBest,#sumWave,#sumWorld,#sumXp{font:400 max(11px,1.15cqw)/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1}
+#summary .big{font:400 calc(7.6cqw*var(--fit,1))/.95 var(--brush);color:var(--pen-ink);text-shadow:.28cqw .28cqw 0 var(--sun);font-variant-numeric:tabular-nums;margin:0;white-space:nowrap}
+.sbBest.new{background:var(--sun);padding:.3em .8em;border-radius:9px;transform:rotate(-2deg);font-size:max(12px,1.25cqw)}
 #sumWorld{color:#0a6a60}#sumWorld button{color:#c2321f;font:inherit}#sumXp{color:#5a3f9e}
-.earn{font:400 26px/1 var(--brush);color:#c2321f;margin-top:4px}.earn svg{width:30px;height:30px;flex:none}
-#sumLb{width:100%;grid-template-columns:minmax(0,1fr)}#sumLb .lbl{font:400 14px/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1}#sumLb input{background:#fff;color:var(--pen-ink);border:2px solid var(--pen-ink)}
+.earn{font:400 max(15px,1.9cqw)/1 var(--brush);color:#c2321f}.earn svg{width:1.15em;height:1.15em;flex:none}
 /* the ride, in marker pen */
-#summary ul{max-height:none;overflow:visible;gap:3px;font:400 18px/1.25 var(--pen)}
-#summary li{align-items:baseline;padding:3px 10px;gap:12px}
+#summary ul{max-height:none;overflow:visible;gap:0;font:400 max(11px,1.36cqw)/1.25 var(--pen)}
+#summary li{align-items:baseline;padding:.13em .5em;gap:12px}
 #summary li span+span{white-space:nowrap}
 #summary li.tot{display:none}
-#summary li.top{box-shadow:inset 0 0 0 3px #d93a26;border-radius:48% 52% 46% 54%/62% 48% 58% 44%;padding:8px 18px;margin:2px -8px;transform:rotate(-1.2deg)}
-#summary ul.many{font-size:15px;gap:0}
-.sbDims{font:400 13.5px/1.3 var(--pen);color:#51646b;text-align:center;text-wrap:balance;transform:rotate(-1deg);margin-top:4px}
-#sumJudge .judges{background:none;padding:0 10px;font:400 18px/1.2 var(--pen);border-radius:0}
-.sbB:has(.judges[open]) #sumList,.sbB:has(.judges[open]) .sbDims{display:none}
-#sumJudge .judges summary{align-items:center;list-style:none;padding-bottom:7px;border-bottom:3px solid var(--pen-ink);border-radius:0 0 60% 40%/0 0 6px 4px}
+#summary li.top{box-shadow:inset 0 0 0 max(2px,.22cqw) #d93a26;border-radius:48% 52% 46% 54%/62% 48% 58% 44%;padding:.35em .95em;margin:.1em -.45em;transform:rotate(-1.2deg)}
+#summary ul.many{font-size:max(10px,1.12cqw)}
+.sbDims{font:400 max(10px,1.05cqw)/1.3 var(--pen);color:#51646b;text-align:center;text-wrap:balance;transform:rotate(-1deg);margin-top:.3cqw}
+#summary ul.many+.sbDims{display:none}/* a long list needs the whole width of the board */
+#sumJudge:empty{display:none}
+#sumJudge .judges{background:none;padding:0;font:400 max(11px,1.3cqw)/1.1 var(--pen);border-radius:0}
+#sumJudge .judges summary{flex-wrap:wrap;align-items:baseline;gap:.1em .5em;list-style:none}
 #sumJudge .judges summary::-webkit-details-marker{display:none}
-#sumJudge .judges summary>span::after{content:" ▾";font-family:var(--body)}#sumJudge .judges[open] summary>span::after{content:" ▴"}
-#sumJudge .judges summary b{font:400 34px/1 var(--brush);color:#0a6a60}#sumJudge .judges summary small{font-size:13px;opacity:1}
-#sumJudge .jc{background:var(--pen-ink);color:#fff;font-family:var(--body);font-weight:800}#sumJudge .jc.drop{background:none;color:var(--pen-ink);box-shadow:inset 0 0 0 2px rgba(18,50,63,.35)}
-#sumJudge .jl{font:800 13px/1.2 var(--body)}#sumJudge .jl .cb{background:rgba(18,50,63,.2);box-shadow:none}
-#sumJudge>.lbl{font:400 13.5px/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1;color:#0a6a60;padding:4px 10px 0}
-/* sponsor-style stickers */
-#sumRet{gap:12px}
-#sumRet .rk,#sumRet .nextUp,#sumRet .sg{padding:11px 14px;border-radius:12px;font:800 14px/1.25 var(--body);background:var(--pen-ink);color:#fff;box-shadow:0 0 0 3px #fff,0 3px 7px rgba(6,40,52,.4);width:100%;box-sizing:border-box}
-#sumRet .rk{transform:rotate(1.2deg)}#sumRet .nextUp{background:#ffd257;color:#2b2205;transform:rotate(-1.4deg);cursor:default}#sumRet .sg{background:#0b7469;transform:rotate(.7deg)}
-#sumRet .rt>span,#sumRet .nt>span{font:400 17px/1.15 var(--display)}
+#sumJudge .judges summary>span{flex-basis:100%}#sumJudge .judges summary>span::after{content:" ▾";font-family:var(--body)}#sumJudge .judges[open] summary>span::after{content:" ▴"}
+#sumJudge .judges summary b{margin:0;font:400 max(24px,3.5cqw)/1 var(--brush);color:#0a6a60}#sumJudge .judges summary small{font-size:.85em;opacity:1}
+/* opened up, the judges' sheet lies on top of the board */
+#sumJudge .judges[open]{position:absolute;z-index:2;right:-1cqw;top:50%;transform:translateY(-50%);width:min(340px,86cqw);box-sizing:border-box;padding:12px 14px;border-radius:12px;background:var(--pen-ink);color:#fff;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(6,40,52,.5)}
+#sumJudge .judges[open] summary>span{flex:1}#sumJudge .judges[open] summary b{color:var(--sun);font-size:26px}
+#sumJudge .jrow{margin:7px 0}#sumJudge .jc{padding:4px 2px;background:rgba(255,255,255,.14);font-family:var(--body);font-weight:800}#sumJudge .jc.drop{background:none}
+#sumJudge .jl{font:800 12px/1.15 var(--body)}
+#sumJudge>.lbl{font:400 max(10px,1.05cqw)/1.25 var(--pen);letter-spacing:0;text-transform:none;opacity:1;color:#0a6a60}
+/* sponsor-style stickers under the board */
+#sumRet{display:flex;gap:16px;justify-content:center;align-items:stretch;padding:12px 6px 4px;max-width:1080px;margin:0 auto}#sumRet:empty{display:none}
+#sumRet .rk,#sumRet .nextUp,#sumRet .sg{flex:1 1 0;min-width:0;align-content:center;padding:9px 13px;border-radius:12px;font:800 13px/1.25 var(--body);background:var(--pen-ink);color:#fff;box-shadow:0 0 0 3px #fff,0 3px 7px rgba(6,40,52,.4);box-sizing:border-box}
+#sumRet .rk{transform:rotate(-.8deg)}#sumRet .nextUp{background:#ffd257;color:#2b2205;transform:rotate(.7deg);cursor:default}#sumRet .sg{display:grid;background:#0b7469;transform:rotate(-.5deg)}
+#sumRet .rt>span,#sumRet .nt>span{font:400 16px/1.15 var(--display)}
 #sumRet .nextUp em{color:#2b2205}#sumRet .nextUp .cb{background:rgba(43,34,5,.25);box-shadow:none}#sumRet .nextUp .cb i{background:#d93a26}
-#sumRet .sg{flex-wrap:wrap}#sumRet small{opacity:1}
-/* buttons sit on the sand under the board */
+#sumRet small{opacity:1}
+#sumLb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;margin:8px 4px 0}#sumLb .lbl{font:400 14px/1.3 var(--pen);letter-spacing:0;text-transform:none;opacity:1}#sumLb .lbRow{flex:0 1 300px;min-width:0}#sumLb input{background:#fff;color:var(--pen-ink);border:2px solid var(--pen-ink);padding:6px 11px}#sumLb .btn{padding:7px 15px;font-size:16px}
+/* buttons */
 .sumBar{flex:none;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;padding:0 8px 5px}
 .sumBar .row2{flex:0 1 auto;justify-content:center}.sumBar .row2 .btn{flex:0 1 auto;white-space:nowrap;padding:12px 24px}
 .sumBar .sumTools{position:static;gap:8px}.sumBar .sumTools .btn{padding:11px 14px;font-size:15px;white-space:nowrap}
 .sumBar .btn.ghost:not(.on){background:rgba(4,32,43,.6)}.sumBar .btn:focus-visible{outline-color:#fff}
 #sumNext{min-width:170px}
-@media (prefers-reduced-motion:no-preference){#summary:not([hidden]) .sumBoard.in{animation:sbIn .5s cubic-bezier(.2,1.1,.35,1)}@keyframes sbIn{from{transform:translateY(46px) rotate(-2.5deg);opacity:0}}}
-/* laptops with short windows, and phones on their side */
-@media (max-height:700px),(max-width:1080px){.sumBoard{padding-block:30px}#summary h2{font-size:30px}#summary .big{font-size:calc(66px*var(--fit,1));text-shadow:3px 3px 0 var(--sun)}#summary ul{font-size:16px}.sbNote,.sbBest,#sumWave,#sumWorld,#sumXp{font-size:13.5px}.sbCol{gap:6px}#sumRet{gap:10px}#sumRet .rk,#sumRet .nextUp,#sumRet .sg{padding:8px 11px;font-size:12.5px}#sumRet .rt>span,#sumRet .nt>span{font-size:15px}.earn{font-size:21px}}
-@media (max-height:480px) and (min-aspect-ratio:11/10){#summary{padding-block:4px}.sumWrap{gap:2px}.sumScroll{padding:4px 4px 10px}.sumBoard{gap:14px;padding:22px 13.5% 22px 8.5%;min-height:0}#summary h2{font-size:22px;padding-left:14px}#summary .big{font-size:calc(46px*var(--fit,1));margin:0}#summary ul{font-size:13px;gap:0}#summary li{padding:1px 6px}#summary li.top{padding:4px 12px}.sbNote,.sbBest,#sumWave,#sumWorld,#sumXp,.sbDims{font-size:11.5px}#sumLb .lbRow input{padding:6px 9px;font-size:13px}#sumLb .btn{padding:6px 11px;font-size:14px}#sumLb .lbl{font-size:11.5px}.sbBest.new{font-size:13px;padding:3px 9px}.earn{font-size:17px;margin:0}.earn svg{width:20px;height:20px}#sumJudge .judges{font-size:14px;padding:0 6px}#sumJudge .judges summary b{font-size:22px}#sumRet{gap:8px}#sumRet .rk,#sumRet .nextUp,#sumRet .sg{padding:6px 9px;font-size:11px}#sumRet .rt>span,#sumRet .nt>span{font-size:13px}.sumBar{gap:8px;flex-wrap:nowrap}.sumBar .row2{flex-wrap:nowrap;gap:8px}.sumBar .row2 .btn{padding:9px 14px;font-size:16px}#sumNext{min-width:0}.sumBar .sumTools .btn{padding:9px 10px;font-size:13px}}
+@media (prefers-reduced-motion:no-preference){#summary:not([hidden]) .sumBoard.in{animation:sbIn .5s cubic-bezier(.2,1.1,.35,1)}@keyframes sbIn{from{transform:translateX(-70px) rotate(-1.5deg);opacity:0}}}
 @media (max-width:1080px){body:has(#summary:not([hidden])) #gameShells{visibility:hidden}}
+/* phones on their side */
+@media (max-height:480px) and (min-aspect-ratio:11/10){#summary{padding-block:4px}.sumWrap{gap:4px}.sumBoard{padding-inline:13.5% 17.5%;gap:2cqw}#sumRet{gap:10px;padding-top:6px}#sumRet .rk,#sumRet .nextUp,#sumRet .sg{padding:6px 9px;font-size:11px}#sumRet .rt>span,#sumRet .nt>span{font-size:13px}.sumBar{gap:8px;flex-wrap:nowrap}.sumBar .row2{flex-wrap:nowrap;gap:8px}.sumBar .row2 .btn{padding:9px 14px;font-size:16px}#sumNext{min-width:0}.sumBar .sumTools .btn{padding:9px 10px;font-size:13px}}
 /* standing up */
-@media (max-aspect-ratio:11/10){.sumWrap{width:min(560px,100%)}
-  .sumBoard{grid-template-columns:minmax(0,1fr);gap:20px;min-height:0;padding:92px 32px 60px;border-radius:50% 50% 32% 32%/230px 230px 90px 90px;
-    background:radial-gradient(circle 700px at 50% 774px,transparent 698px,var(--pen-ink) 699px 702px,#f7fbf8 703px 708px,var(--rail) 709px) 0 0/100% 400px no-repeat,linear-gradient(90deg,#d9e8e4,#f7fbf8 14% 86%,#d3e3df)}
-  .sumBoard::before,.sumBoard::after{display:none}
-  .sbLam{right:auto;left:0;width:100%;top:26px;transform:none;writing-mode:horizontal-tb;text-align:center;font-size:27px;text-shadow:2px 2px 0 var(--pen-ink)}
-  .sbA{justify-items:center;text-align:center}#summary h2{padding:0;font-size:34px;transform-origin:50% 50%}#summary .big{font-size:calc(80px*var(--fit,1))}#summary ul{font-size:17px}
+@media (max-aspect-ratio:11/10){.sumWrap{width:min(480px,100%)}.sbLie{display:none}.sbStand{display:block}
+  .sumBoard{aspect-ratio:auto;min-height:262cqw;grid-template-columns:minmax(0,1fr);align-content:start;gap:4cqw;padding:51cqw 14% 40cqw}
+  .sbLam{left:0;width:100%;top:26cqw;transform:none;writing-mode:horizontal-tb;text-align:center;font-size:8cqw;text-shadow:2px 2px 0 var(--pen-ink)}
+  .sbCol{gap:1.8cqw}.sbA{justify-items:center;text-align:center}#summary h2{font-size:8.4cqw;transform-origin:50% 50%}.sbNote{max-width:58cqw;font-size:3.7cqw}.sbBest,#sumWave,#sumWorld,#sumXp{font-size:3.7cqw}.sbBest.new{font-size:4.2cqw}#summary .big{font-size:calc(21cqw*var(--fit,1));text-shadow:3px 3px 0 var(--sun)}.earn{font-size:6.4cqw}
+  #summary ul{font-size:4.3cqw}#summary ul.many{font-size:3.8cqw}.sbDims{font-size:3.5cqw}.sbC{text-align:center}
+  #sumJudge .judges{font-size:4.3cqw}#sumJudge .judges summary{justify-content:center}#sumJudge .judges summary b{font-size:11cqw}#sumJudge .judges[open]{right:50%;transform:translate(50%,-50%);text-align:left}#sumJudge>.lbl{font-size:3.5cqw}
+  #sumRet{flex-direction:column;gap:11px}
   .sumBar{gap:8px}.sumBar .row2{gap:8px;width:100%}.sumBar .row2 .btn{flex:1 1 auto;padding:12px 10px;font-size:18px}#sumNext{min-width:0}.sumBar .sumTools .btn{padding:8px 12px;font-size:13px}}
 /*/SUM-CSS*/
 </style>
@@ -1267,24 +1266,39 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
 <section class="screen modal" id="summary" hidden>
   <div class="sumWrap">
     <div class="sumScroll"><div class="sumBoard" id="sumBoard">
+      <!-- a real shortboard outline, 1000 x 320: squash tail on the left, widest just behind the middle, pointed nose on the right -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <path id="sbLine" d="M11 126Q11 113 23 107C66 78 118 57 178 43C268 22 360 11 455 11C590 11 722 26 837 62C905 84 962 124 989 155Q993 160 989 165C962 196 905 236 837 258C722 294 590 309 455 309C360 309 268 298 178 277C118 263 66 242 23 213Q11 207 11 194Z"/>
+        <clipPath id="sbClip"><use href="#sbLine"/></clipPath>
+        <linearGradient id="sbFoam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfdfdb"/><stop offset=".2" stop-color="#fbfdfb"/><stop offset=".78" stop-color="#f7fbf8"/><stop offset="1" stop-color="#b9cec9"/></linearGradient>
+        <g id="sbPaint"><g clip-path="url(#sbClip)"><rect width="1000" height="320" fill="url(#sbFoam)"/>
+          <path d="M832 0L870 160L832 320H1000V0Z" class="sbRail"/><path d="M822 0L860 160L822 320" class="sbPin"/>
+          <path d="M0 160H1000" stroke="#8a5a34" stroke-width="3.4" stroke-dasharray="126 744 200"/>
+          <g fill="#1b2a31"><path d="M22 118L58 92V228L22 202Z"/><path d="M62 90L112 68V154H62ZM62 230L112 252V166H62Z"/></g>
+          <path d="M31 113V207M40 108V212M49 102V218M72 90V154M82 86V154M92 81V154M102 77V154M72 230V166M82 234V166M92 239V166M102 243V166" stroke="#40545d" stroke-width="2"/>
+          <use href="#sbLine" class="sbS3"/><use href="#sbLine" class="sbS2"/><use href="#sbLine" class="sbS1"/></g><use href="#sbLine" class="sbS0"/></g></defs></svg>
+      <svg class="sbArt sbLie" viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true"><use href="#sbPaint"/></svg>
+      <svg class="sbArt sbStand" viewBox="0 0 320 1000" preserveAspectRatio="none" aria-hidden="true"><use href="#sbPaint" transform="matrix(0 -1 1 0 0 1000)"/></svg>
       <div class="sbLam" aria-hidden="true">Hang 10</div>
       <div class="sbCol sbA">
         <h2 id="sumTitle">Ride complete</h2>
         <div class="sbNote" id="sumReason"></div>
         <div class="big" id="sumScore">0</div>
         <div class="sbBest" id="sumBest"></div>
-        <div id="sumWorld" hidden></div>
         <div class="earn"><svg><use href="#shell"/></svg><span id="sumShells">+0 shells</span></div>
-        <div id="sumLb" hidden><div class="lbl" id="lbMsg"></div><div class="lbRow"><input id="lbName" maxlength="16" placeholder="Your name" autocomplete="off"><button class="btn gold" id="lbSave" type="button">Save</button></div></div>
       </div>
       <div class="sbCol sbB">
         <ul id="sumList"></ul>
         <div class="sbDims" id="sumDims"></div>
       </div>
       <div class="sbCol sbC">
-<!--RET-SUM--><div id="sumRet"></div><!--/RET-SUM-->
+        <div id="sumJudge"></div>
+        <div id="sumWorld" hidden></div>
       </div>
-    </div></div>
+    </div>
+    <div id="sumLb" hidden><div class="lbl" id="lbMsg"></div><div class="lbRow"><input id="lbName" maxlength="16" placeholder="Your name" autocomplete="off"><button class="btn gold" id="lbSave" type="button">Save</button></div></div>
+<!--RET-SUM--><div id="sumRet"></div><!--/RET-SUM-->
+    </div>
     <div class="sumBar">
       <div class="row2"><button class="btn gold" id="sumNext" type="button">Next wave</button><button class="btn ghost" id="sumHome" type="button">Beach</button></div>
       <div class="sumTools"><button class="btn ghost" id="sumReplay" type="button" title="Watch this ride again">▶ Replay</button><button class="btn ghost" id="sumFav" type="button" title="Keep this wave on the home screen">☆ Favourite</button></div>
