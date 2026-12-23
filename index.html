@@ -937,7 +937,7 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
   #sumRet{flex-direction:column;gap:11px}
   .sumBar{gap:8px}.sumBar .row2{gap:8px;width:100%}.sumBar .row2 .btn{flex:1 1 auto;padding:12px 10px;font-size:18px}#sumNext{min-width:0}.sumBar .sumTools .btn{padding:8px 12px;font-size:13px}}
 /*/SUM-CSS*/
-/*DUO-CSS*/#duoCard{top:calc(178px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 32px));padding:12px 14px;display:grid;gap:8px;text-align:center;pointer-events:auto;z-index:21}#duoCard[hidden]{display:none}#duoCard b{font:400 21px var(--display)}#duoCard small{font-size:13px;font-weight:700;opacity:.85;line-height:1.4}#duoCard .duoRow{display:flex;gap:8px}#duoCard .btn{flex:1;min-width:0;padding:9px 8px;font-size:15px}#duoCard kbd{display:inline-block;min-width:1.5em;margin-right:6px;padding:1px 5px;border-radius:6px;background:var(--foam);color:var(--ink);font:900 .85em var(--body)}body.touch #duoCard kbd{display:none}#roomHud .duoChip{pointer-events:auto;cursor:pointer;border:0;border-radius:9px;padding:5px 8px;background:rgba(255,192,77,.92);color:#3a2300;font:900 12.5px var(--body);text-align:center}#roomHud .duoChip kbd{display:inline-block;min-width:1.4em;margin-right:5px;padding:0 4px;border-radius:5px;background:#3a2300;color:#ffd166;font:900 .9em var(--body)}body.touch #roomHud .duoChip kbd{display:none}body.touch #duoCard{top:calc(64px + env(safe-area-inset-top,0px))}body.touch #duckBadge{top:calc(140px + env(safe-area-inset-top,0px))}/*/DUO-CSS*//*LIVE-CSS*/
+/*DUO-CSS*/#newvBtn{position:fixed;left:50%;top:calc(86px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;padding:10px 18px;font-size:15px;white-space:nowrap}#newvBtn[hidden]{display:none}body.touch #newvBtn{top:calc(60px + env(safe-area-inset-top,0px))}#duoCard{top:calc(178px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 32px));padding:12px 14px;display:grid;gap:8px;text-align:center;pointer-events:auto;z-index:21}#duoCard[hidden]{display:none}#duoCard b{font:400 21px var(--display)}#duoCard small{font-size:13px;font-weight:700;opacity:.85;line-height:1.4}#duoCard .duoRow{display:flex;gap:8px}#duoCard .btn{flex:1;min-width:0;padding:9px 8px;font-size:15px}#duoCard kbd{display:inline-block;min-width:1.5em;margin-right:6px;padding:1px 5px;border-radius:6px;background:var(--foam);color:var(--ink);font:900 .85em var(--body)}body.touch #duoCard kbd{display:none}#roomHud .duoChip{pointer-events:auto;cursor:pointer;border:0;border-radius:9px;padding:5px 8px;background:rgba(255,192,77,.92);color:#3a2300;font:900 12.5px var(--body);text-align:center}#roomHud .duoChip kbd{display:inline-block;min-width:1.4em;margin-right:5px;padding:0 4px;border-radius:5px;background:#3a2300;color:#ffd166;font:900 .9em var(--body)}body.touch #roomHud .duoChip kbd{display:none}body.touch #duoCard{top:calc(64px + env(safe-area-inset-top,0px))}body.touch #duckBadge{top:calc(140px + env(safe-area-inset-top,0px))}/*/DUO-CSS*//*LIVE-CSS*/
 .lvBan{box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;background:#fff3cf;color:#11202b;font:800 15.5px/1.35 var(--body);box-shadow:0 10px 24px rgba(6,20,34,.35)}.lvBan i{font-style:normal;font-size:20px;line-height:1}.lvBan span{flex:1;min-width:0;overflow-wrap:anywhere}
 .lvBan button{flex:none;width:34px;height:34px;margin:-4px -4px -4px 0;border:0;border-radius:10px;background:rgba(17,32,43,.1);color:inherit;font:900 15px var(--body);cursor:pointer}.lvBan button:hover{background:rgba(17,32,43,.2)}
 #home>#lvBanner{position:absolute;z-index:4;left:500px;right:104px;top:calc(196px + env(safe-area-inset-top,0px));width:fit-content;max-width:560px;margin:0 auto}@media(max-width:1100px){#home>#lvBanner{top:calc(84px + env(safe-area-inset-top,0px))}}#homeCol>#lvBanner{flex:none;order:-2;font-size:14px;padding:8px 10px 8px 12px}#homeCol:has(>#lvBanner)>#hcCareer{display:none}/* on a phone it takes the Career card's place, so Surf stays on screen (Career is in the bottom bar) */
@@ -1199,7 +1199,7 @@ body.fpTall{background:#02090d}
         <p>One surfer per wave. Whoever catches it first has priority</p>
         <p>The host can start a <b>heat</b>: your best two waves add up</p>
         <p><span class="kbd">Enter</span> Chat with your room</p>
-        <p><b>Jet ski tow-ins</b> at Jaws, Mavericks, Nazaré and on giant days: press <span class="kbd">J</span>, then one drives (<span class="kbd">W</span> gas, <span class="kbd">S</span> brake) and one holds the rope and lets go with <span class="kbd">Space</span></p></div>
+        <p><b>Jet skis</b> come out at any spot when the waves are 10 ft or bigger: press <span class="kbd">J</span>, then one drives (<span class="kbd">W</span> gas, <span class="kbd">S</span> brake, <span class="kbd">Shift</span> boost) and one holds the rope and lets go with <span class="kbd">Space</span></p></div>
       <div class="ctl"><h3>Shells</h3>
         <p>Catch a wave 3 · Snap 2 · Cutback 3</p>
         <p>Barrel 2 every second · Airs 4 and up</p>
@@ -2044,13 +2044,15 @@ function barrelRoof(H,c){
 const pitchAt=c=>smooth(.25,.75,c);// 0 = leaning crest, 1 = a lip thrown clear of the face
 const WAVE_HOLE=new THREE.Vector4(1,0,1,0);oceanUniforms.uHole.value=WAVE_HOLE;
 const pitchK=new Float32Array(NX);// how far each column has started to throw
+// columns across the wave when you're not riding: the same spacing as ever around the camera, then wider and wider, so you see the wave from much further off
+function waveSpan(i){const u=i-(NX-1)/2,a=Math.abs(u),b=Math.max(0,a-92);return Math.sign(u)*((a-b)*1.31+b*1.31+b*b*.55)}
 function updateWaveMesh(cx){waveMesh.visible=W.state!=="idle";if(W.state==="idle")return;// between waves the open ocean carries the swell; an idle wave mesh on top of it only z-fights
 
   const mp=waveGeo.attributes.position.array,mf=waveGeo.attributes.aFoam.array,mt=waveGeo.attributes.aThin.array;
   const HV=clamp(SP.heavy||.7,0,1.4)*.75,RL=Math.max(SP.roll||0,KD().soft||0),RS=KD().soft||0,ride=G.mode==='play'&&G.phase==='ride',x0=!ride?cx-150:G.dir>0?cx-SPAN_BACK:cx-SPAN_FWD,dx=(SPAN_BACK+SPAN_FWD)/(NX-1),t=W.t,idle=W.state==='idle';
   for(let i=0;i<NX;i++){
-    const x=x0+i*dx,p=waveAt(x);section(p);
-    const edge=smooth(0,30,i*dx)*smooth(0,40,(NX-1-i)*dx);const H=p.H*edge;
+    const x=ride?x0+i*dx:cx+waveSpan(i),p=waveAt(x);section(p);
+    const edge=ride?smooth(0,30,i*dx)*smooth(0,40,(NX-1-i)*dx):smooth(425,340,Math.abs(x-cx));const H=p.H*edge;
     const pile=p.b*Math.exp(-Math.pow((p.d+4)/4.5,2)),bend=smooth(0,.15,p.c);pitchK[i]=pitchAt(p.c);if(bend>0)barrelRoof(H,p.c);
     for(let j=0;j<NMAIN;j++){
       const zr=secMain[j*2],yn=secMain[j*2+1],z=W.crestZ+zr;let y=yn*H;
@@ -2059,6 +2061,7 @@ function updateWaveMesh(cx){waveMesh.visible=W.state!=="idle";if(W.state==="idle
         if(yn<0.03)y+=idleSwell(x,z)*(1-yn/0.03);
         if(p.b>0)y+=p.b*(.3+.04*H)*(G.beachBail&&G.wipeT?1-smooth(0,1.5,G.wipeT):1)*noise(x,z,t)*smooth(0,.35,yn)+pile*H*.45*smooth(.2,.9,yn);
       }
+      if(!ride&&zr<-40)y-=.35*smooth(-40,-60,zr);// the flat water far behind stays under the open sea when you're out there on the ski
       const v=i*NROW+(j<TOP?j:j-TOP+R_CREST),o=v*3;mp[o]=x;mp[o+1]=y;mp[o+2]=z+(p.b>0&&j<=TOP?p.b*.055*H*noise(x*.8,yn*H*1.1,t*.8)*smooth(.05,.4,yn)*(1-smooth(.85,1,yn)):0);// the front of the whitewater bulges and tumbles
       const front=j<=TOP;
       let thin=front?smooth(.55,1.05,yn)*(.35+.5*p.c):smooth(.8,1,yn)*.2;thin*=(1-p.b)*edge*(idle?0:1);
@@ -2952,9 +2955,9 @@ const MENU_POS=new THREE.Vector3(40,0,SHORE_Z+9);MENU_POS.y=sandY(MENU_POS.z);
 
 /* ================= Tow-in: on giant days a jet ski whips you into waves too big and fast to paddle into ================= */
 const TOW={on:false,st:'',t:0,x:0,z:0,h:0,v:0,lat:0,m:null,rope:null,wake:0,said:0};
-function towAvail(){return G.mode==='play'&&!G.story&&!(SP&&SP.pool)&&!ROOM.on&&((SP.ft&&SP.ft[0]>=18)||SPH>=12)}
+function towAvail(){return G.mode==='play'&&!G.story&&!(SP&&SP.pool)&&!ROOM.on&&bigDay()}
 /*SKI*/// the jet ski: smooth hull, deck, cowl and seat lofted from a few cross-sections along its length (nose is +x)
-function skiBody(col){const g=new THREE.Group(),M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m||0}),hm=M('#f2f4f2',.28),am=M(col||'#18a4b8',.32),dm=M('#20262c',.75),km=M('#0f1215',.5);
+function skiBody(col){const g=new THREE.Group(),M=(c,r,m)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,metalness:m||0,clearcoat:r<.4?.9:0,clearcoatRoughness:.12}),hm=M('#f2f4f2',.28),am=M(col||'#18a4b8',.32),dm=M('#20262c',.75),km=M('#0f1215',.5);
   // each section: [x, bottom, top, half width, squareness]
   const loft=(S,m,n=20)=>{const P=[],I=[];for(const [x,b,t,w,q] of S)for(let i=0;i<n;i++){const a=i/n*TAU,c=Math.cos(a),s=Math.sin(a),e=2/q;P.push(x,(b+t)/2+(t-b)/2*Math.sign(s)*Math.pow(Math.abs(s),e),w*Math.sign(c)*Math.pow(Math.abs(c),e)*(s<0?1+.45*s:1))}
     for(let k=0;k<S.length-1;k++)for(let i=0;i<n;i++){const a=k*n+i,b=k*n+(i+1)%n;I.push(a,b,a+n,b,b+n,a+n)}
@@ -2965,18 +2968,20 @@ function skiBody(col){const g=new THREE.Group(),M=(c,r,m)=>new THREE.MeshStandar
   loft([[-1.5,.14,.36,.30,3],[-1.1,.14,.42,.30,3],[-.2,.14,.42,.27,2.8],[.2,.18,.56,.30,2.6],[.6,.2,.62,.33,2.4],[1.0,.24,.54,.27,2.2],[1.45,.3,.40,.10,2]],am);// deck and cowl
   loft([[-1.34,.38,.52,.16,2.6],[-1.05,.38,.62,.20,2.6],[-.55,.38,.58,.19,2.6],[-.1,.38,.60,.17,2.6],[.12,.42,.62,.10,2.4]],dm);// seat
   const add=(geo,m,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=true;g.add(o);return o};
-  add(new THREE.CylinderGeometry(.045,.06,.3,10),km,.33,.70,0,0,0,.35);add(new THREE.CylinderGeometry(.02,.02,.62,10),km,.25,.82,0,Math.PI/2);for(const s of [-1,1]){add(new THREE.CylinderGeometry(.03,.03,.15,10),dm,.25,.82,s*.30,Math.PI/2);add(new THREE.BoxGeometry(1.5,.02,.13),dm,-.5,.235,s*.42);add(new THREE.SphereGeometry(.06,10,8),dm,.62,.62,s*.36).scale.set(.6,.8,1)}
+  add(new THREE.CylinderGeometry(.045,.06,.3,10),km,.33,.70,0,0,0,.35);
+  const st=new THREE.Group();st.position.set(.25,.82,0);g.add(st);g.userData.steer=st;const sb=(geo,m,x,y,z,rx)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.x=rx||0;st.add(o)};sb(new THREE.CylinderGeometry(.02,.02,.62,10),km,0,0,0,Math.PI/2);sb(new THREE.BoxGeometry(.12,.07,.2),km,.03,0,0);
+  for(const s of [-1,1]){sb(new THREE.CylinderGeometry(.03,.03,.15,10),dm,0,0,s*.30,Math.PI/2);
+    // mirrors, headlight strips, vents, side stripes and a grab rail
+    add(new THREE.CapsuleGeometry(.045,.09,4,10),km,.72,.66,s*.30,Math.PI/2).scale.z=.6;add(new THREE.BoxGeometry(.16,.03,.02),M('#eaf6ff',.1),1.18,.46,s*.205,0,s*.32,-.32).material.emissive.set('#9fd8ff');
+    for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.13,.018,.012),km,.30+i*.03,.47-i*.05,s*(.318-i*.004),0,0,.35);
+    add(new THREE.BoxGeometry(1.5,.02,.13),dm,-.5,.235,s*.42);}
+  add(new THREE.TorusGeometry(.15,.018,8,16,Math.PI),km,-1.36,.52,0,0,Math.PI/2,0);add(new THREE.CylinderGeometry(.09,.075,.22,14),M('#8d959b',.3,.8),-1.68,-.03,0,0,0,Math.PI/2);add(new THREE.CylinderGeometry(.062,.062,.02,14),km,-1.795,-.03,0,0,0,Math.PI/2)
   add(new THREE.BoxGeometry(.03,.13,.34),M('#0b2028',.1,.3),.52,.70,0,0,0,.6);// dash screen
   add(new THREE.TorusGeometry(.05,.014,8,14),km,-1.50,.45,0,0,Math.PI/2);// tow eye
-  const sled=add(new THREE.BoxGeometry(1.35,.09,.95),M('#ffd166',.55),-2.4,.07,0);for(const s of [-1,1])add(new THREE.CapsuleGeometry(.03,.9,3,8),dm,-2.4,.15,s*.4,0,0,Math.PI/2);// rescue sled for pick-ups
+  const sled=add(new THREE.BoxGeometry(1.15,.08,.8),M('#ffd166',.55),-2.33,.03,0);for(const s of [-1,1])add(new THREE.CapsuleGeometry(.025,.75,3,8),dm,-2.33,.10,s*.33,0,0,Math.PI/2);// rescue sled for pick-ups
   return g}/*/SKI*/
-function towBuild(){const g=skiBody(),dm=new THREE.MeshStandardMaterial({color:'#20262c',roughness:.7});
-  const drv=new THREE.Group(),sk=new THREE.MeshStandardMaterial({color:'#c99a74',roughness:.7}),vest=new THREE.MeshStandardMaterial({color:'#ff6a3d',roughness:.6});
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.75,.2,.42),dm);leg.position.set(.05,.6,0);drv.add(leg);
-  const tor=new THREE.Mesh(new THREE.BoxGeometry(.32,.62,.44),vest);tor.position.set(-.2,1.0,0);tor.rotation.z=-.35;drv.add(tor);
-  const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),new THREE.MeshStandardMaterial({color:'#2b2f36',roughness:.4}));hd.position.set(-.05,1.42,0);drv.add(hd);
-  for(const sd of [1,-1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.55,.1,.1),sk);a.position.set(.08,1.05,sd*.25);a.rotation.z=-.5;drv.add(a)}
-  drv.position.x=-.4;g.add(drv);g.visible=false;scene.add(g);TOW.m=g;
+function towBuild(){const g=skiBody();
+  g.visible=false;scene.add(g);TOW.m=g;
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(10*3),3));TOW.rope=new THREE.Line(rg,new THREE.LineBasicMaterial({color:'#ffcf3a'}));TOW.rope.frustumCulled=false;TOW.rope.visible=false;scene.add(TOW.rope)}
 function towStart(){if(!towAvail()||G.phase!=='paddle'||G.walk)return;if(!TOW.m)towBuild();if(TOW.on){towStop();return}TOW.on=true;TOW.st='come';TOW.t=0;TOW.lat=0;const a=rnd(-1,1);TOW.x=G.px+Math.sin(a)*30;TOW.z=G.pz-24;TOW.h=0;TOW.v=8;
   popup('🚤 Tow-in: the jet ski is coming to get you. J to let go of tow-in mode',null,false);sfx('tap')}
@@ -3004,7 +3009,6 @@ function towFrame(dt){if(!TOW.m)return;const show=TOW.on&&G.mode==='play'&&!(TOW
   if(TOW.st==='away'){TOW.t+=dt;towDrive(TOW.x+Math.sin(TOW.h)*30,TOW.z-40,14,dt);if(G.phase==='paddle'&&TOW.t>1)TOW.st='come'}
   if(!show){TOW.rope.visible=false;return}
   const y=heightAt(TOW.x,TOW.z),ya=heightAt(TOW.x+Math.sin(TOW.h)*1.5,TOW.z+Math.cos(TOW.h)*1.5);TOW.m.position.set(TOW.x,y+.12,TOW.z);TOW.m.rotation.order='YZX';TOW.m.rotation.set(0,TOW.h-Math.PI/2,Math.atan2(ya-y,1.5)+.05*Math.min(1,TOW.v/12));
-  if(TOW.v>3&&Math.random()<dt*TOW.v*5){const bx=TOW.x-Math.sin(TOW.h)*1.6,bz=TOW.z-Math.cos(TOW.h)*1.6;emit(bx+rnd(-.3,.3),y+.2,bz+rnd(-.3,.3),-Math.sin(TOW.h)*TOW.v*.3+rnd(-1,1),rnd(1.5,3.5),-Math.cos(TOW.h)*TOW.v*.3+rnd(-1,1),rnd(.25,.6),.8,rnd(.6,1.1),.6,.9)}
   const roped=TOW.on&&(TOW.st==='hold'||TOW.st==='whip')&&G.phase==='paddle';TOW.rope.visible=roped;if(roped&&surfer){const a=new THREE.Vector3(TOW.x-Math.sin(TOW.h)*1.4,y+.55,TOW.z-Math.cos(TOW.h)*1.4),b=new THREE.Vector3();surfer.arms[1].el.getWorldPosition(b);
     const P=TOW.rope.geometry.attributes.position;for(let i=0;i<10;i++){const u=i/9;P.setXYZ(i,lerp(a.x,b.x,u),lerp(a.y,b.y,u)-Math.sin(Math.PI*u)*.25,lerp(a.z,b.z,u))}P.needsUpdate=true}}
 const ZONE={x:15,z:-16,r:21};// takeoff zone: a generous circle so waves are easy to get into
@@ -3066,13 +3070,13 @@ window.addEventListener('keydown',e=>{
   if(k==='m'){if(typeof amDev==='function'&&amDev()){if(e.repeat)return;const P=$('adminPanel');if(P)P.remove();else adminOpen();return}toggleMute();return}// M: admin panel for the developers, mute for everyone else
   if(G.mode==='play'){
     if(k==='escape'){if($('summary').hidden)setPaused(!G.paused);return}
-    if(ROOM.on&&duoKey(k,e.repeat))return;
+    if(duoKey(k,e.repeat))return;
     if(k==='e'&&G.phase==='paddle'&&!G.paused){if(G.walk){if(storyNearVan())stBackToVan();return}if(G.story&&!G.walk&&duckWindow()===3){G.duckQ=G.time+3.2;popup('Ready… you\'ll duck under when it arrives',null,false);return}tryDuck();return}
     if(k==='v'&&!G.paused){G.fp=!G.fp;popup(G.fp?'First person (V to switch back)':'Chase camera',null,false);return}
     if(k==='enter'&&(ROOM.on||amDev())&&$('summary').hidden&&!G.paused){e.preventDefault();openChat();return}
     if(k==='enter'&&!$('summary').hidden){nextWave();return}
     if(e.repeat)return;keys[k]=true;if(G.paused)return;
-    if(k==='j'&&!G.paused){if(TOW.on)towStop();else if(towAvail())towStart();else popup('Tow-in is for giant days: Jaws, Mavericks, Nazaré or any big swell',null,true);return}
+    if(k==='j'&&!G.paused){if(TOW.on)towStop();else if(towAvail())towStart();else popup('The jet ski comes out when the waves are 10 ft or bigger',null,true);return}
     if(k==='t'){const show=$('trickList').classList.contains('off');setTricks(show);try{localStorage.setItem('shellbreak.tl',show?'1':'0')}catch(_){}}
     if(k==='shift'&&G.air&&!G.air.auto){G.air.auto=TAU;flashTrick('360')}
     if(G.phase==='ride'&&!G.air&&!G.wipeT&&!G.endT){
@@ -3439,7 +3443,7 @@ function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);re
   const zoneIn=Math.hypot(G.px-ZONE.x,G.pz-ZONE.z)<ZONE.r+3;G.inZone=zoneIn;
   const target=keys['w']&&!(G.duckT>0)?(zoneIn&&W.state==='approach'?4.3:3.6)*(G.padK||1):0;padSpeed(dt,target);
   G.px+=Math.sin(G.heading)*G.pspeed*dt;G.pz+=Math.cos(G.heading)*G.pspeed*dt;
-  G.pz=clamp(G.pz,-60,G.story?SHORE_Z+2:SHORE_Z-8);G.px=clamp(G.px,-50,330);if(G.towing&&DUO.rope){G.pspeed=0;if(DUO.go&&duoLetGo())return}else if(G.towing){towHolder(TOW.rope_len||9);G.pspeed=0;if(TOW.rel){TOW.rel=false;towRelease();return}}if(storyPaddleIn())return;
+  G.pz=clamp(G.pz,DUO.t?-380:-60,G.story?SHORE_Z+2:SHORE_Z-8);G.px=clamp(G.px,DUO.t?-400:-50,DUO.t?420:330);if(G.towing&&DUO.rope){G.pspeed=0;if(DUO.go&&duoLetGo())return}else if(G.towing){towHolder(TOW.rope_len||9);G.pspeed=0;if(TOW.rel){TOW.rel=false;towRelease();return}}if(storyPaddleIn())return;
   if(W.state==='idle'){if(roomWaves()){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}else{W.timer-=dt;if(W.timer<=0)spawnWave()}}
   if(W.state==='approach'){
     const rel=G.pz-W.crestZ;
@@ -3491,13 +3495,13 @@ function buildLineup(){FREE.riders.length=0;for(const L of LINEUP){scene.remove(
    you can still drop in and share it, and the next one doesn't fight as hard. Lose two in a row and the third is yours if you go for it. Now and then one drops in further along your wave. */
 const FREE={decided:-1,riders:[],owe:0};const LOCAL_NAMES=['Kai','Mele','Noa','Tama','Leilani','Ika','Koa','Nalu','Ari','Moana'];
 const freeOn=()=>G.mode==='play'&&!SP.pool&&!CT.on&&!ROOM.on&&!RP.on&&!DW.on&&!SV.on&&!TUT.on;// scored modes and the lesson are yours alone
-function freePick(){FREE.decided=W.num;const you=G.phase==='paddle'&&!G.walk&&!G.paddlingOut;
+function freePick(){FREE.decided=W.num;const you=G.phase==='paddle'&&!G.walk&&!G.paddlingOut&&!DUO.t;if(DUO.npc)return;
   const free=LINEUP.filter(L=>!L.sf&&L.st!=='duck').sort((a,b)=>Math.abs(a.x-W.peak)-Math.abs(b.x-W.peak));if(!free.length)return;
   const race=you&&FREE.owe<2&&Math.random()<.92;
   const go=(L,dir,race)=>{L.name=L.name||LOCAL_NAMES[(LINEUP.indexOf(L)*3+Math.floor(Math.random()*3))%LOCAL_NAMES.length];if(L.skill==null)L.skill=rnd(.3,.95);
     L.sf={st:'pos',t:0,dir,race,tx:(race?clamp(G.px,W.peak-12,W.peak+12):W.peak)+dir*(race?-rnd(2.5,4):rnd(2,5)),tz:rnd(-15,-10),deep:FREE.owe?rnd(-1,1):rnd(1,2)+2*L.skill}};
   const d=SP.dir||(Math.random()<.5?1:-1);go(free[0],d,race);if(free[1]&&Math.random()<.5)go(free[1],SP.dir||-d,false)}
-const playerWants=()=>G.phase==='paddle'&&!G.walk&&!G.paddlingOut&&Math.abs(G.px-W.peak)<26&&G.pz>W.crestZ-1&&G.pz<W.crestZ+16*WSF&&G.pspeed>1&&Math.cos(G.heading)>.3;
+const playerWants=()=>!DUO.t&&G.phase==='paddle'&&!G.walk&&!G.paddlingOut&&Math.abs(G.px-W.peak)<26&&G.pz>W.crestZ-1&&G.pz<W.crestZ+16*WSF&&G.pspeed>1&&Math.cos(G.heading)>.3;
 const freeCatchAt=s=>s.race?Math.max(8*WSF,4.6*WS*KD().face):4.6*WS*KD().face;// a racer gets into the wave as early as you can
 function freeCatch(L){const s=L.sf,R=L.S.root,same=FREE.riders.some(o=>o.sf.dir===s.dir);let max=rnd(10,17);
   if(same||W.caught&&Math.abs(L.x-W.peak)>=30){freeBack(L);return}
@@ -3750,7 +3754,7 @@ function updateHud(){
   const ck=G.dir>0||G.phase!=='ride'?'<kbd>A</kbd> / <kbd>D</kbd>':'<kbd>D</kbd> / <kbd>A</kbd>';const tc=$('tlCarve');if(tc._k!==ck){tc.innerHTML=ck;tc._k=ck}
   const spd=G.phase==='ride'?(G.air?Math.hypot(G.air.vx,G.air.vy):G.V):DUO.rope&&duoRole()==='s'?DUO.rv:G.pspeed;
   {const f=clamp(spd/21,0,1),sw=$('speedWrap');$('speedVal').textContent=Math.round(spd*3.6);$('speedArc').style.strokeDasharray=(f*100).toFixed(1)+' 100';sw.classList.toggle('fast',f>.85);
-   const pm=G.phase==='ride'?G.pumpMeter:0,n=Math.ceil(pm*6-.05),flow=pm>.6;if(sw._n!==n||sw._f!==flow){sw._n=n;sw._f=flow;[...$('pumpSegs').children].forEach((e,i)=>e.classList.toggle('on',i<n));sw.classList.toggle('flow',flow);$('pumpTxt').textContent=flow?'Flowing':''}}
+   const skiing=duoRole()==='d'&&G.phase==='paddle',pm=G.phase==='ride'?G.pumpMeter:skiing?DUO.ski.fuel:0,n=Math.ceil(pm*6-.05),flow=pm>.6;if(sw._n!==n||sw._f!==flow){sw._n=n;sw._f=flow;[...$('pumpSegs').children].forEach((e,i)=>e.classList.toggle('on',i<n));sw.classList.toggle('flow',flow);$('pumpTxt').textContent=flow&&!skiing?'Flowing':''}const pl=$('pumpTxt').previousElementSibling,pt=skiing?'Boost':'Pump';if(pl.textContent!==pt)pl.textContent=pt}
   drawMap();if(!$('summary').hidden)return;
   if(G.phase==='paddle'){
     if(DUO.t&&duoHint()){}else if(W.remote&&W.state!=='idle')hint(ROOM.on&&ROOM.opt.party?'Party wave! '+W.remote.name+' is riding it. Paddle <kbd>W</kbd> onto the open shoulder, ahead of the whitewater, to join them.':W.remote.name+(CT.on?' has priority on this wave in the heat. Wait for the next one!':!ROOM.on?' is riding this one. Paddle <kbd>W</kbd> onto the open shoulder to share it, or wait for the next wave!':' has this wave (party waves are off). Wait for the next one!'));
@@ -3817,7 +3821,7 @@ $('hfCredits').addEventListener('click',()=>toast('🎨','Credits','Made for the
 function showMenus(){if(TOW.on)towStop();if(G.story&&G.mode==='play'){stBackToVan();return}if(G.mode==='story'||ST.on)stLeave();$('uwTint').style.opacity=0;if(ROOM.on)setTimeout(roomTrack,50);$('chat').hidden=true;G.mode='menu';G.paused=false;$('gameHud').hidden=true;$('topbar').hidden=false;W.state='idle';W.timer=1;rebuildSurfer(save.eq);G.menuYaw=0;go('home');$('btnSurf').focus({preventScroll:true})}
 function setPaused(p){G.paused=p;$('pause').hidden=!p;$('pLeave').hidden=!ROOM.on;if(p)$('pResume').focus({preventScroll:true})}
 function setTricks(show){const tl=$('trickList');tl.classList.toggle('off',!show);tl.querySelector('.tlHead .lbl:last-child').innerHTML=show?'<kbd>T</kbd> hide':'<kbd>T</kbd> show'}
-function startGame(){initAudio();setTimeout(()=>{if(towAvail()&&G.phase==='paddle'&&!TOW.on)popup('Giant day! Press J to get towed in by the jet ski',null,false)},7000);clearTimeout(G.kindTip);G.kindTip=setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle'&&!G.walk){const K=KD();popup(K.label+': '+K.tip,null,false)}},4000);let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
+function startGame(){initAudio();setTimeout(()=>{if(towAvail()&&G.phase==='paddle'&&!TOW.on)popup('Big waves! Press J for the jet ski',null,false)},7000);clearTimeout(G.kindTip);G.kindTip=setTimeout(()=>{if(G.mode==='play'&&G.phase==='paddle'&&!G.walk){const K=KD();popup(K.label+': '+K.tip,null,false)}},4000);let tls=false;try{tls=localStorage.getItem('shellbreak.tl')==='1'}catch(_){}setTricks(tls);$('airBadge').hidden=true;G.mode='play';G.paused=false;showOnly(null);$('topbar').hidden=true;$('nameTag').hidden=true;$('gameHud').hidden=false;$('hint').hidden=false;
   {const c=coldness(),k=dayKey()+SP.id;if(c.cold<=.8&&c.hot<=1){if(save.suitBonus!==k){save.suitBonus=k;setTimeout(()=>{addShells(5);toast('🌡️','Right suit for '+c.temp+'°C water','+5 shells for dressing for the day')},1200)}}
    else toast(c.cold>.8?'🥶':'🥵','Water '+c.temp+'°C today','Wear '+suitFor(c.temp)+' (Locker) for a small shell bonus. No worries if not.')}
   rebuildSurfer(save.eq);W.num=0;W.queue=[];W.setN=0;resetSession();if(ROOM.on){roomTrack();ROOM.pending=null;renderChat()}G.camPos.set(G.px-1,2.5,G.pz-6);G.camLook.set(G.px,0,G.pz+6);viewShift=0;camera.clearViewOffset();if(document.activeElement)document.activeElement.blur()}
@@ -4879,7 +4883,7 @@ function roomOpt(k){return ROOM.on?!!ROOM.opt[k]:false}
 window.roomOpt=roomOpt;
 function setRoomOpt(k,v){const o=loadRoomOpt();o[k]=v;try{localStorage.setItem('shellbreak.roomopt',JSON.stringify(o))}catch(_){}if(!ROOM.on||ROOM.isHost()){ROOM.opt=Object.assign({},ROOM.opt,{[k]:v});if(ROOM.me){ROOM.me.opt=ROOM.opt;roomTrack()}}}
 function roomOptBox(el,edit){const box=el('div','ropt');const o=ROOM.on?ROOM.opt:loadRoomOpt();
-  for(const [k,t,d] of [['party','Enable party waves','Friends can ride the same wave together'],['paddleOut','Enable paddle outs','Paddle out through the waves: go over them, or duck-dive under with E'],['tow','Enable jet ski tow-ins','At big wave spots two friends can team up: one drives, one gets towed in']]){
+  for(const [k,t,d] of [['party','Enable party waves','Friends can ride the same wave together'],['paddleOut','Enable paddle outs','Paddle out through the waves: go over them, or duck-dive under with E'],['tow','Enable jet ski tow-ins','When the waves are 10 ft or bigger, friends can drive the ski, pick each other up and tow each other in']]){
     const lb=el('label');const cb=el('input');cb.type='checkbox';cb.checked=!!o[k];cb.disabled=!edit;cb.onchange=()=>{setRoomOpt(k,cb.checked);renderRoom()};
     const sp=el('span',null,t);sp.appendChild(el('small',null,d+(edit?'':' (the host decides)')));lb.append(cb,sp);box.appendChild(lb)}return box}
 function myName(){return (NET.token&&NET.name)||save.name||'Surfer'}
@@ -5031,7 +5035,7 @@ function roomJump(n,id,cz,px){const k=ROOM.wv&&ROOM.wv[n];if(!k||G.mode!=='play'
 function roomWave(m){if(G.story&&!roomSameStory(m.id))return;if(G.mode==='story')return;ROOM.wv=ROOM.wv||{};ROOM.wv[m.n]={m,at:Date.now()};for(const k in ROOM.wv)if(+k<m.n-6)delete ROOM.wv[k];const c=ROOM.clock;c.n=Math.max(c.n,m.n);c.q=m.q.slice();c.setN=m.setN;c.setI=m.setI;if(clockOwner().id!==myId)c.timer=m.q.length?12:24;
   if(canTakeWave())spawnWave(m);else ROOM.pending={m,t:Date.now()}}
 function roomState(m){if(m.heat&&(!ROOM.heat||ROOM.heat.id!==m.heat.id))heatStart(m.heat,true);if(clockOwner().id===myId)return;const c=ROOM.clock;c.timer=m.t;c.n=Math.max(c.n,m.n);c.setN=m.setN;c.setI=m.setI;c.q=m.q}
-function roomCatch(m){const P=ROOM.peers[m.id],name=P?P.name:'A friend';if(!ROOM.taken[m.n])ROOM.taken[m.n]=m.id;
+function roomCatch(m){const P=ROOM.peers[m.id],name=m.ln!=null&&LOCAL_NAMES[m.ln]||(P?P.name:'A friend');if(!ROOM.taken[m.n])ROOM.taken[m.n]=m.id;
   if(G.mode==='play'&&W.rid!==m.n&&G.phase==='paddle'&&ROOM.wv&&ROOM.wv[m.n]&&!(W.caught)){spawnWave(ROOM.wv[m.n].m);if(ROOM.pending&&ROOM.pending.m.n<=m.n)ROOM.pending=null}
   if(G.mode!=='play'||W.rid!==m.n)return;
   if(G.phase==='paddle'&&(W.state==='approach'||!W.remote)){W.remote={id:m.id,name};W.remoteDir=m.dir;W.owner=m.id;W.state='breaking';W.speed=2.6;W.peak=m.peak;W.px=m.px!=null?m.px:m.peak;W.crestZ=m.cz;popup(duoIsMate(m.id)?name+' is up and riding! Steer clear of the whitewater':ROOM.opt.party?name+' caught it! Paddle onto the shoulder to join':name+' caught it!',null,!ROOM.opt.party&&!duoIsMate(m.id))}
@@ -8941,7 +8945,7 @@ window.addEventListener('keydown',e=>{if(e.isTrusted&&PAD.on){PAD.on=false;docum
 
 /* ---------- touch: two thumbs. Left thumb carves (and pumps), right thumb does the tricks; the labels change with what you're doing ---------- */
 const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
- sets:{paddle:[['w','Paddle',1],['e','Duck'],['c','Look']],paddleJ:[['w','Paddle',1],['e','Duck'],['c','Look'],['j','Jet ski']],skiD:[['w','Gas',1],['s','Brake'],['c','Look'],['j','Team']],skiS:[[' ','Let go',1],['c','Look'],['j','Team']],ride:[[' ','Tuck',1],['q','Snap'],['e','Cutback'],['s','Stall']],air:[[' ','Grab',1],['g','Stalefish'],['w','Flip'],['shift','360']],walk:[['w','Walk',1],['e','Van']],story:[['w','Go',1],['s','Brake'],['e','Use'],['v','View']]},
+ sets:{paddle:[['w','Paddle',1],['e','Duck'],['c','Look']],paddleJ:[['w','Paddle',1],['e','Duck'],['c','Look'],['j','Jet ski']],skiD:[['w','Gas',1],['s','Brake'],['shift','Boost'],['j','Team']],skiS:[[' ','Let go',1],['c','Look'],['j','Team']],ride:[[' ','Tuck',1],['q','Snap'],['e','Cutback'],['s','Stall']],air:[[' ','Grab',1],['g','Stalefish'],['w','Flip'],['shift','360']],walk:[['w','Walk',1],['e','Van']],story:[['w','Go',1],['s','Brake'],['e','Use'],['v','View']]},
  set(on){if(TCH.on===on)return;TCH.on=on;document.body.classList.toggle('touch',on);if(!on)TCH.drop();TCH.ctx=''},
  drop(){for(const id in TCH.ptr){vkUp(TCH.ptr[id].k);TCH.ptr[id].b.classList.remove('on')}TCH.ptr={}},
  tick(){const el=$('touchPad'),show=TCH.on&&!inMenu()&&!RP.on;if(el.hidden===show){el.hidden=!show;if(!show)TCH.drop()}if(!show)return;
@@ -12794,108 +12798,131 @@ window.__crowd={CROWD,tick:crowdTick,cheer:crowdCheer};
    The driver's game owns the ski; the surfer's game owns the surfer and decides the moment they let go, so neither waits on the network.
    Both run the same rope from the ski's path, and while you're on the rope your wave is lined up with the driver's.
    The pairing travels inside the normal position updates (tw), so a lost message fixes itself; only the invitation uses its own event. */
-const DUO={t:null,card:'',offer:null,ask:null,join:null,seen:0,at:0,rope:false,tr:{x:0,z:0},lat:0,latV:0,rv:0,ok:false,spc:false,towed:false,skis:{},pk:{},fr:0,
-  ski:{x:0,z:0,y:0,vy:0,sea:0,h:0,v:0,tn:0,hit:0}},DUO_L=9;
+const DUO={t:null,card:'',offer:null,ask:null,join:null,seen:0,at:0,rope:false,tr:{x:0,z:0},lat:0,latV:0,rv:0,ok:false,spc:false,towed:false,skis:{},pk:{},fr:0,npc:null,npcL:null,wkS:new Set(),
+  ski:{x:0,z:0,y:0,vy:0,sea:0,h:0,v:0,tn:0,hit:0,sl:0,fuel:1,boost:0,air:0}},DUO_L=9;
 const duoRole=()=>!DUO.t?'':DUO.t.d===myId?'d':'s';
 const duoMate=()=>!DUO.t?null:ROOM.peers[DUO.t.d===myId?DUO.t.s:DUO.t.d]||null;
-const duoName=()=>{const P=duoMate();return P?P.name:'your mate'};
+const duoSoloOn=()=>!!DUO.t&&!DUO.t.s;// on the ski with nobody on the rope yet
+const duoName=()=>{if(DUO.npc)return DUO.npc.name;const P=duoMate();return P?P.name:'your mate'};
 const duoEsc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const bigDay=()=>!!SP&&!SP.pool&&((SP.ft&&SP.ft[0]>=18)||SPH>=12);
-const duoCan=()=>ROOM.on&&G.mode==='play'&&!G.story&&!SP.pool&&!SPEC.on&&!!ROOM.opt.tow;
+// the ski comes out whenever today's waves reach 10 ft
+function bigDay(){if(!SP||SP.pool)return false;if(SP.ft&&SP.ft[0]>=18||SPH>=12)return true;return !TUT.on&&!CT.on&&!DW.on&&(SPH>=8.55||!!SP.report&&SP.report.hi>=10)}
+const duoCan=()=>G.mode==='play'&&!G.story&&!SP.pool&&!SPEC.on&&(ROOM.on?!!ROOM.opt.tow:!!DUO.t||freeOn()&&towAvail());
 const duoFree=()=>{const ok=new Set(roomMembers().filter(m=>m.tv).map(m=>m.id));return Object.values(ROOM.peers).filter(P=>ok.has(P.id)&&P.k&&P.k.ph!=='beach'&&P.k.s===SP.id&&!P.ss&&Date.now()-P.last<5000&&!P.k.tw)};
 const duoIsMate=id=>!!DUO.t&&DUO.t.d===myId&&DUO.t.s===id;
 
 /* ---- pairing up ---- */
 function duoSend(m){roomSend('tw',m)}
 function duoOpen(){if(G.phase!=='paddle'||G.walk)return;
+  if(DUO.ask&&!(DUO.t&&DUO.t.s)){duoAccept();return}
   if(DUO.t){duoCard(DUO.card==='team'?'':'team');return}
-  if(DUO.ask){duoAccept();return}
   if(DUO.offer){duoSend({a:'x',o:DUO.offer.o});DUO.offer=null;duoCard('');popup('Tow-in called off',null,false);return}
   if(DUO.card){duoCard('');return}
   if(!duoCan()){popup(ROOM.opt.tow?'Jet skis can\'t come here':'The host has jet ski tow-ins switched off',null,true);return}
-  if(!bigDay()){popup('Jet ski tow-ins are for giant days: Jaws, Mavericks, Nazaré or any big swell',null,true);return}
-  if(!duoFree().length){popup(Object.values(ROOM.peers).some(P=>P.vis&&!P.k.tw)?'Your mate needs to refresh their game to use the jet ski':'You need a mate out here to tow with',null,true);return}
+  if(!bigDay()){popup('The jet ski comes out when the waves are 10 ft or bigger',null,true);return}
   duoCard('offer')}
-function duoOffer(r){const o=Math.random().toString(36).slice(2,9);DUO.offer={o,r,at:Date.now()};duoSend({a:'offer',o,r});duoCard('wait');sfx('tap')}
+// the ski is yours straight away; mates get asked, and you can also just ride up to someone
+function duoSolo(){const K=DUO.ski;DUO.t={q:0,d:myId,s:''};DUO.at=DUO.seen=Date.now();DUO.rope=DUO.sled=DUO.ok=DUO.towed=false;DUO.wait=0;DUO.join=DUO.ask=null;Object.assign(K,{x:G.px,z:G.pz,h:G.heading,v:0,tn:0,hit:0,vy:0,sl:0,air:0});K.y=K.sea=seaY(K.x,K.z);G.pspeed=0;G.duckT=G.duckDv=0;G.paddlingOut=false;popup('You\'re on the ski!',ROOM.on?'Ride up to a mate or a local to pick them up':'Ride up to a local to give them a tow',false);sfx('shell');sendT=0;renderRoomHud()}
+// your mate has gone: keep driving on your own
+function duoAlone(msg){if(duoRole()!=='d'){duoEnd(msg);return}DUO.t={q:0,d:myId,s:''};DUO.rope=DUO.sled=DUO.towed=false;DUO.was=0;duoCard('');popup(msg,'You still have the ski',false);sendT=0;renderRoomHud()}
+function duoOffer(r){if(!ROOM.on){duoCard('');if(r==='d')duoSolo();else towStart();return}if(r==='d'&&!DUO.t)duoSolo();if(r==='s'&&!duoFree().length&&!Object.values(ROOM.peers).some(P=>P.vis&&P.k.tw&&!P.k.tw.s)){duoCard('');popup(Object.values(ROOM.peers).some(P=>P.vis&&!P.k.tw)?'Your mate needs to refresh their game to use the jet ski':'You need a mate out here to tow you',null,true);return}
+  const o=DUO.offer&&DUO.offer.r===r?DUO.offer.o:Math.random().toString(36).slice(2,9);DUO.offer={o,r,at:Date.now()};DUO.re=Date.now()+9000;duoSend({a:'offer',o,r});duoCard(r==='d'?'':'wait');sfx('tap')}
 function duoAccept(){const A=DUO.ask;if(!A)return;DUO.ask=null;DUO.join={id:A.id,o:A.o,n:0,next:0};duoCard('');popup('Hooking up the rope…',null,false)}
 function duoNo(){const A=DUO.ask;DUO.ask=null;duoCard('');if(A)duoSend({a:'no',to:A.id,o:A.o})}
 function duoGot(m){if(!m||typeof m.id!=='string'||!ROOM.peers[m.id])return;const P=ROOM.peers[m.id];
-  if(m.a==='offer'){if(DUO.t||DUO.join||!duoCan()||typeof m.o!=='string'||(m.r!=='d'&&m.r!=='s'))return;
+  if(m.a==='offer'){if(DUO.t&&DUO.t.s||DUO.join||!duoCan()||typeof m.o!=='string'||(m.r!=='d'&&m.r!=='s'))return;
     if(DUO.offer){if(DUO.offer.r!==m.r||m.id<myId){if(m.id<myId){DUO.offer=null;DUO.ask={id:m.id,o:m.o,r:m.r,at:Date.now()};duoAccept()}}return}// both asked at once: one of the two asks wins, so you still end up together
     DUO.ask={id:m.id,o:m.o,r:m.r,at:Date.now()};if(!DUO.card||DUO.card==='offer')duoCard('ask');sfx('shell')}
   else if(m.a==='x'){if(DUO.ask&&DUO.ask.id===m.id){DUO.ask=null;if(DUO.card==='ask')duoCard('')}if(DUO.join&&DUO.join.id===m.id)DUO.join=null}
   else if(m.to!==myId)return;
   else if(m.a==='yes'){const O=DUO.offer;
-    if(O&&O.o===m.o&&!DUO.t){DUO.offer=null;duoTeam(O.r==='d'?myId:m.id,O.r==='d'?m.id:myId,1);duoSend({a:'go',to:m.id,q:1,d:DUO.t.d,s:DUO.t.s})}
+    if(O&&O.o===m.o&&!(DUO.t&&DUO.t.s)){DUO.offer=null;duoTeam(O.r==='d'?myId:m.id,O.r==='d'?m.id:myId,1);duoSend({a:'go',to:m.id,q:1,d:DUO.t.d,s:DUO.t.s})}
     else if(DUO.t&&(DUO.t.d===m.id||DUO.t.s===m.id))duoSend({a:'go',to:m.id,q:DUO.t.q,d:DUO.t.d,s:DUO.t.s});
     else duoSend({a:'no',to:m.id,o:m.o,late:1})}
   else if(m.a==='go'){if(DUO.join&&DUO.join.id===m.id)duoAdopt(m,m.id)}
-  else if(m.a==='no'){if(m.late&&DUO.join&&DUO.join.id===m.id){DUO.join=null;popup(P.name+' is already towing',null,true)}else if(DUO.offer&&DUO.offer.o===m.o&&duoFree().length<2){DUO.offer=null;duoCard('');popup(P.name+' said not now',null,true)}}
-  else if(m.a==='end'&&DUO.t&&(DUO.t.d===m.id||DUO.t.s===m.id))duoEnd(P.name+' ended the tow')}
+  else if(m.a==='no'){if(m.late&&DUO.join&&DUO.join.id===m.id){DUO.join=null;popup(P.name+' is already towing',null,true)}else if(DUO.offer&&DUO.offer.o===m.o&&duoFree().length<2){DUO.offer=null;DUO.re=Date.now()+25000;duoCard('');popup(P.name+' said not now',null,true)}}
+  else if(m.a==='end'&&DUO.t&&(DUO.t.d===m.id||DUO.t.s===m.id))duoAlone(P.name+' got off the rope')}
 // take on the pairing the other person's game is showing (theirs is newer than yours, or you were waiting for it)
 function duoAdopt(t,from){const ok=(t.d===myId&&t.s===from)||(t.s===myId&&t.d===from),q=t.q|0;if(!ok||q<1)return;
-  if(DUO.t){if(DUO.t.d!==from&&DUO.t.s!==from||q<=DUO.t.q)return}else if(!(DUO.join&&DUO.join.id===from))return;
+  if(DUO.t&&DUO.t.s){if(DUO.t.d!==from&&DUO.t.s!==from||q<=DUO.t.q)return}else if(!(DUO.join&&DUO.join.id===from))return;
   duoTeam(t.d,t.s,q)}
 function duoTeam(d,s,q){const was=duoRole(),old=DUO.t,K=DUO.ski,M=DUO.pk[d]||DUO.pk[old?old.d:''];
-  const mp=was==='d'&&duoMate()?{x:duoMate().cur.x,z:duoMate().cur.z}:null;DUO.t={q,d,s};DUO.at=DUO.seen=Date.now();DUO.join=DUO.offer=DUO.ask=null;duoCard('');const r=duoRole();
+  const mp=was==='d'&&duoMate()?{x:duoMate().cur.x,z:duoMate().cur.z}:null;DUO.t={q,d,s};DUO.at=DUO.seen=Date.now();DUO.join=DUO.offer=DUO.ask=null;npcDrop();DUO.sled=false;DUO.wait=0;DUO.was=0;duoCard('');const r=duoRole();
   if(r!==was){G.pspeed=0;G.duckT=G.duckDv=0;DUO.lat=DUO.latV=0;DUO.ok=false;DUO.towed=false;
     if(r==='d'){const p=was==='s'&&M?M:null;Object.assign(K,{x:p?p.x:G.px,z:p?p.z:G.pz,h:p?p.h:G.heading,v:p?p.v:0,tn:0,hit:0,vy:0});K.y=K.sea=seaY(K.x,K.z);DUO.rope=false}
     else{if(surfer)surfer.holder.visible=true;DUO.rope=false;if(mp){G.px=mp.x;G.pz=mp.z;DUO.pk[d]={x:K.x,z:K.z,h:K.h,v:K.v,tx:K.x,tz:K.z,th:K.h,vx:0,vz:0,vh:0,hit:0}}}}
-  popup(r==='d'?'You\'re driving! Pull up beside '+duoName():'You\'re on the rope with '+duoName(),r==='d'?'W gas · S brake · A D steer':'A D swing wide · Space to let go',false);sfx('shell');sendT=0;renderRoomHud()}
+  popup(r==='d'?'You\'re driving! Pull up beside '+duoName():'You\'re on the rope with '+duoName(),r==='d'?'W gas · S brake · A D steer · Shift boost':'A D swing wide · Space to let go',false);sfx('shell');sendT=0;renderRoomHud()}
 function duoSwap(){const P=duoMate();duoCard('');if(!DUO.t||!P)return;if(G.phase!=='paddle'||P.ph==='ride'){popup('Swap once the ride is over',null,true);return}duoTeam(DUO.t.s,DUO.t.d,DUO.t.q+1)}
-function duoEnd(msg,tell){if(!DUO.t&&!DUO.offer&&!DUO.join&&!DUO.ask&&!DUO.card)return;const t=DUO.t;if(tell){if(t)duoSend({a:'end',to:t.d===myId?t.s:t.d});else if(DUO.offer)duoSend({a:'x',o:DUO.offer.o})}
-  DUO.t=DUO.offer=DUO.ask=DUO.join=null;DUO.rope=DUO.ok=DUO.towed=false;duoCard('');if(surfer)surfer.holder.visible=true;if(t&&G.phase==='paddle'){G.pspeed=0;G.towing=false;$('duckBadge').hidden=true}if(msg&&t)popup(msg,null,false);renderRoomHud()}
+function duoEnd(msg,tell){if(!DUO.t&&!DUO.offer&&!DUO.join&&!DUO.ask&&!DUO.card)return;const t=DUO.t;if(tell){if(t&&t.s)duoSend({a:'end',to:t.d===myId?t.s:t.d});else if(DUO.offer)duoSend({a:'x',o:DUO.offer.o})}
+  npcDrop();DUO.t=DUO.offer=DUO.ask=DUO.join=null;DUO.rope=DUO.ok=DUO.towed=DUO.sled=false;DUO.wait=0;if(t&&G.phase==='paddle'&&(G.pz<-60||G.px<-50||G.px>330||G.pz>ZONE.z+30)){G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0}duoCard('');if(surfer)surfer.holder.visible=true;if(t&&G.phase==='paddle'){G.pspeed=0;G.towing=false;$('duckBadge').hidden=true}if(msg&&t)popup(msg,null,false);renderRoomHud()}
 function duoCard(k){DUO.card=k;let c=$('duoCard');if(!c){if(!k)return;c=retEl('div','hud card');c.id='duoCard';c.hidden=true;$('gameHud').appendChild(c)}
   if(!k){c.hidden=true;return}c.innerHTML='';const A=DUO.ask,who=A&&ROOM.peers[A.id]?ROOM.peers[A.id].name:'Your mate';
-  const V={offer:['🚤 Jet ski tow-in','One of you drives, the other holds the rope and gets whipped onto the wave.',['q','I\'ll drive',()=>duoOffer('d')],['e','Tow me in',()=>duoOffer('s')]],
+  const V={offer:['🚤 Jet ski',ROOM.on?'Drive the ski and tow your mates or the locals, or get towed onto the wave yourself.':'Drive the ski and tow the locals, or get towed onto the wave yourself.',['q','I\'ll drive',()=>duoOffer('d')],['e','Tow me in',()=>duoOffer('s')]],
     wait:['🚤 Asking your mates…','The first one to say yes is your tow partner. You can keep surfing.',['j','Cancel',duoOpen]],
     ask:A&&A.r==='d'?['🚤 '+who+' wants to tow you in','They drive the jet ski. You hold the rope and let go on the wave.',['j','Get on the rope',duoAccept],['','Not now',duoNo]]:['🚤 '+who+' wants a tow','You drive the jet ski and pull them onto the wave.',['j','Drive the ski',duoAccept],['','Not now',duoNo]],
-    team:['🚤 Towing with '+duoName(),duoRole()==='d'?'You\'re driving.':'You\'re on the rope.',['q','Swap places',duoSwap],['e','End the tow',()=>duoEnd('Tow-in finished',true)]]}[k];
+    team:duoSoloOn()&&!ROOM.on?['🚤 On the jet ski','Pull up beside a local and they grab the rope.',['e','Get off the ski',()=>duoEnd('Off the ski',true)]]:duoSoloOn()?['🚤 On the jet ski','Ride up to a mate or a local in the water to pick them up.',['q','Call your mates',()=>{duoOffer('d');popup('Asked your mates to hop on',null,false)}],['e','Get off the ski',()=>duoEnd('Off the ski',true)]]:['🚤 Towing with '+duoName(),duoRole()==='d'?'You\'re driving.':'You\'re on the rope.',['q','Swap places',duoSwap],['e','End the tow',()=>duoEnd('Tow-in finished',true)]]}[k];
   c.append(retEl('b',null,V[0]),retEl('small',null,V[1]));const row=retEl('div','duoRow');DUO.keys={};
   V.slice(2).forEach(([key,t,f],i)=>{const b=retEl('button','btn '+(i?'ghost':'gold'));b.type='button';if(key){b.appendChild(retEl('kbd',null,keyName(key)));DUO.keys[key]=f}b.appendChild(document.createTextNode(t));b.addEventListener('click',()=>{b.blur();f()});row.appendChild(b)});c.appendChild(row);c.hidden=G.phase!=='paddle'}
 // keys while you play in a room; true means the key has been dealt with
-function duoKey(k,rep){if(!ROOM.on)return false;
+function duoKey(k,rep){if(!ROOM.on&&!DUO.t&&!DUO.card&&!(k==='j'&&!TOW.on&&duoCan()&&G.phase==='paddle'&&!G.walk&&!G.paused))return false;
   if(G.paused||SPEC.on||!$('summary').hidden)return k==='j';
   if(k==='j'){if(!rep)duoOpen();return true}
   if(DUO.card&&G.phase==='paddle'&&DUO.keys&&DUO.keys[k]&&(k==='q'||k==='e')){if(!rep)DUO.keys[k]();return true}
+  if(k==='e'&&G.phase==='paddle'&&duoRole()==='s'&&(DUO.rope||DUO.wait)){if(!rep)duoHop();return true}
   return k==='e'&&G.phase==='paddle'&&(duoRole()==='d'||DUO.rope)}
+// E: swap between the sled and the rope, or if you're still waiting in the water, swim back out to the buoys
+function duoHop(){if(!DUO.rope){DUO.wait=0;G.px=ZONE.x;G.pz=ZONE.z-2;G.heading=0;popup('Back out at the buoys',null,false);return}
+  if(DUO.sled){DUO.sled=false;DUO.hop=1;DUO.tr.x=G.px;DUO.tr.z=G.pz;DUO.lat=DUO.latV=0;popup('On the rope!','A D to swing wide',false)}else if(Math.abs(DUO.rv)<8){DUO.sled=true;DUO.hop=1;popup('On the sled','E to go back on the rope',false)}else popup('Too fast to climb on. Ask for less gas',null,true);sfx('tap')}
 
 /* ---- driving ---- */
 function duoWave(dt){// the driver's copy of the wave keeps rolling the way it does for anyone sitting in the water
-  if(W.state==='idle'){const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}
+  if(W.state==='idle'){if(!roomWaves()){W.timer-=dt;if(W.timer<=0)spawnWave()}else{const c=ROOM.clock;W.timer=c.timer;W.queue=c.q;W.setN=c.setN;W.setI=c.setI}}
   if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3.5;W.px=W.peak}
   if(W.state==='breaking'&&W.crestZ>END_Z-3)W.state='done';
-  if(W.state==='done'){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null}}}
+  if(W.state==='done'){W.doneT+=dt;if(waveGone()){W.state='idle';W.remote=null;if(!roomWaves())W.timer=W.queue.length?1.5:rnd(9,13)}}}
 const duoLoose=()=>W.state==='approach'||W.state==='breaking'&&!W.caught&&!W.remote;// a wave nobody is on yet
 function duoDrive(dt){if(duoRole()!=='d')return false;const K=DUO.ski,P=duoMate(),rope=DUO.rope;G.paddlingOut=G.caughtInside=false;G.washT=0;
-  // when the ride is over the surfer is put back out at the buoys, so the ski goes back out with them and you're both ready for the next wave
-  if(P){if(P.ph==='ride')DUO.was=1;else if(DUO.was&&P.k&&P.k.ph==='paddle'){DUO.was=0;if(Math.hypot(P.k.x-K.x,P.k.z-K.z)>16){Object.assign(K,{x:P.k.x+4,z:P.k.z+5,h:0,v:0,tn:0,hit:0,vy:0});if(!peerOnWave()&&W.state!=='approach'){W.state='idle';W.remote=null}K.y=K.sea=seaY(K.x,K.z);popup('Back out with '+P.name,null,false)}}}
+  // when the ride is over the surfer waits in the water where it ended, and the ski goes in to get them
+  if(P){if(P.ph==='ride')DUO.was=1;else if(DUO.was&&P.k&&P.k.ph==='paddle'){DUO.was=0;popup('Go and pick up '+P.name+'!',null,false)}}
   duoWave(dt);
   if(K.hit>0){K.hit-=dt;K.v*=Math.exp(-dt*3);K.z+=Math.min(W.speed,3)*.7*dt*(K.hit>1?1:0);if(K.hit<=0){K.hit=0;if(W.state!=='idle')K.z=Math.min(K.z,W.crestZ-10*WSF);K.h=0;K.v=0;popup('Back on the ski',null,false)}}
   else{const gas=!!keys['w'],brk=!!keys['s'],rel=K.z-W.crestZ;let top=rope?15:19;if(!rope&&P&&P.k&&P.k.ph==='paddle')top=clamp(Math.hypot(P.cur.x-K.x,P.cur.z-K.z)*.9,4,19);// slows down by itself as you come up to your mate
     // on the gas in front of a wave, pointed at the beach: ease off or speed up so the surfer sits right where they can let go
-    if(rope&&gas&&duoLoose()&&Math.cos(K.h)>.5&&rel>2&&rel<70&&W.crestZ>-70)top=clamp((W.speed+(DUO_L+1.5+2.7*WSF-rel)*.9)/Math.cos(K.h),3.2,top);
-    const want=gas?top:brk?-2.6:0,rate=gas?(want<K.v?2.4:1.5):brk?(K.v>0?2.6:1.2):.55;K.v+=(want-K.v)*(1-Math.exp(-dt*rate));
+    if(rope&&!DUO.sled&&gas&&!keys['shift']&&duoLoose()&&Math.cos(K.h)>.5&&rel>2&&rel<48&&W.crestZ>-70)top=clamp((W.speed+(DUO_L+1.5+2.7*WSF-rel)*.9)/Math.cos(K.h),3.2,top);
+    const bo=gas&&!!keys['shift']&&K.fuel>(K.boost?0:.2)&&K.v>3&&(rope||top>=15);if(bo&&!K.boost){sfx('splash');shake(.1)}K.boost=bo?1:0;K.fuel=clamp(K.fuel+dt*(bo?-.42:.2),0,1);if(bo)top+=6.5;// a short burst on Shift that fills up again
+    const want=gas?top:brk?-2.6:0,rate=gas?(want<K.v?2.4:bo?2.6:1.5):brk?(K.v>0?2.6:1.2):.55;K.v+=(want-K.v)*(1-Math.exp(-dt*rate));
     const w=(keys['a']?1:0)-(keys['d']?1:0);K.tn=lerp(K.tn,w,1-Math.exp(-dt*7));K.h+=1.75*K.tn*(.3+.7*smooth(0,5,Math.abs(K.v)))*(1-.3*smooth(8,19,K.v))*(K.v<-.4?-1:1)*dt;K.h=wrapAng(K.h);
-    K.x+=Math.sin(K.h)*K.v*dt;K.z+=Math.cos(K.h)*K.v*dt;const x=clamp(K.x,-60,330),z=clamp(K.z,-64,SHORE_Z-9);if(x!==K.x||z!==K.z){K.v*=Math.exp(-dt*3);K.x=x;K.z=z}
+    // the hull carves: the back slides out a little in a hard turn, scrubs some speed, then grips again
+    const grip=K.air>.05?.4:1;K.sl=clamp(K.sl+K.tn*smooth(5,15,K.v)*1.5*dt,-.5,.5)*Math.exp(-dt*2.6*grip);K.v*=1-Math.min(.5,Math.abs(K.sl)*.55*dt);const co=K.h-K.sl;K.x+=Math.sin(co)*K.v*dt;K.z+=Math.cos(co)*K.v*dt;duoEdge(K,dt);
     if(W.state==='breaking'||W.state==='done'){const p=waveAt(K.x),r=K.z-W.crestZ;if(p.H>1.5&&r>-1.5&&(p.b>.35&&r<3.2*WSF||p.c>.55&&p.b<=.35&&r<2.2*WSF&&r>.4)){K.hit=2.6;K.vy=5;burst(K.x,K.y+1,K.z,0,6,2,170,5,1.1);shake(.4);sfx('wipe');popup('The whitewater rolled you!',null,true)}}}
   // floats on the water, and jumps when it drops away underneath
-  const sea=seaY(K.x,K.z),vs=clamp((sea-K.sea)/Math.max(dt,.004),-9,9);K.sea=sea;K.vy-=13*dt;K.y+=K.vy*dt;if(K.y<=sea||K.y>sea+9){if(K.vy<-5&&K.hit<=0){burst(K.x,sea,K.z,0,3,0,30,3,.8);sfx('land')}K.y=sea;K.vy=vs}
+  const sea=seaY(K.x,K.z),vs=Math.abs(sea-K.sea)>1.2?0:clamp((sea-K.sea)/Math.max(dt,.004),-9,Math.abs(K.z-W.crestZ)<26*WSF||farY(K.x,K.z)>.4?6.5:1);K.sea=sea;K.vy-=13*dt;K.y+=K.vy*dt;if(K.y<=sea||K.y>sea+9){if(K.vy<-2.5&&K.air>.18&&K.hit<=0){skiLand(K.x,sea,K.z,K.h,clamp(-K.vy/7,.4,1.4));sfx('land');shake(.12);if(K.air>.7)popup(K.air>1.2?'Huge air!':'Ski air!',K.air.toFixed(1)+' s off the water',false)}K.y=sea;K.vy=vs*(K.v>9?1.12:1);K.air=0}else if(K.y>sea+.12)K.air+=dt;
   G.px=K.x;G.pz=K.z;G.heading=K.h;G.pspeed=Math.abs(K.v);G.inZone=true;G.towing=true;$('duckBadge').hidden=true;
   // the same rope the surfer's own game is running
-  const pt=P&&P.k&&P.k.tw,on=!!(pt&&pt.r&&P.k.ph==='paddle'&&K.hit<=0);if(on&&!DUO.rope){DUO.tr.x=P.cur.x;DUO.tr.z=P.cur.z;DUO.lat=0;popup(P.name+' is on the rope!',null,false)}DUO.rope=on;
-  if(on){DUO.lat=lerp(DUO.lat,clamp(+pt.l||0,-7,7),1-Math.exp(-dt*10));duoTrail(K.x,K.z,K.h)}
+  const pt=P&&P.k&&P.k.tw,on=!!(pt&&pt.r&&P.k.ph==='paddle'&&K.hit<=0);if(on&&!DUO.rope){DUO.tr.x=P.cur.x;DUO.tr.z=P.cur.z;DUO.lat=0;popup(P.name+' is on the rope!',null,false)}DUO.rope=on;DUO.sled=on&&pt.r===2;if(!DUO.t.s)npcTow(dt);
+  if(DUO.npc){}else if(on&&DUO.sled){duoSledAt(K.x,K.z,K.h);DUO.tr.x=DUO.sx;DUO.tr.z=DUO.sz;DUO.lat=0}else if(on){DUO.lat=lerp(DUO.lat,clamp(+pt.l||0,-7,7),1-Math.exp(-dt*10));duoTrail(K.x,K.z,K.h)}
   return true}
+
+// the edge of the bay: the ski is turned back round towards the middle instead of running into a wall
+const DUO_B={x:360,far:-330,near:SHORE_Z-20};
+function duoEdge(K,dt){const ox=Math.max(0,Math.abs(K.x-ZONE.x)-DUO_B.x),of=Math.max(0,DUO_B.far-K.z),on=Math.max(0,K.z-DUO_B.near),o=Math.max(ox,of,on*2);if(o<=0){DUO.edge=0;return}
+  const tx=ox?Math.sign(ZONE.x-K.x):0,tz=of?1:on?-1:0,want=Math.atan2(tx,tz),d=wrapAng(want-K.h);if(Math.abs(d)>.5&&Math.abs(K.v)>.6)K.h=wrapAng(K.h+Math.sign(d)*Math.min(3.4,.6+o*.28)*dt);
+  const out=Math.cos(d)<0;if(out)K.v*=Math.exp(-dt*Math.min(2.2,o*.1));K.x=clamp(K.x,ZONE.x-DUO_B.x-30,ZONE.x+DUO_B.x+30);K.z=clamp(K.z,DUO_B.far-30,SHORE_Z-8);
+  if(!DUO.edge){DUO.edge=1;popup(on?'Too shallow for the ski':'That\'s far enough out','Turning you back round',true)}}
+function duoSledAt(x,z,h){DUO.th=h;DUO.sx=x-Math.sin(h)*2.5;DUO.sz=z-Math.cos(h)*2.5}
 
 /* ---- the rope: the surfer trails the ski like a trailer, plus however far they've swung out to the side ---- */
 function duoTrail(x,z,h){const T=DUO.tr,hx=x-Math.sin(h)*1.5,hz=z-Math.cos(h)*1.5;let dx=hx-T.x,dz=hz-T.z,d=Math.hypot(dx,dz);if(d>DUO_L){T.x=hx-dx/d*DUO_L;T.z=hz-dz/d*DUO_L}
   const a=d>.5?Math.atan2(dx,dz):h;DUO.th=a;DUO.sx=T.x+Math.cos(a)*DUO.lat;DUO.sz=T.z-Math.sin(a)*DUO.lat}
-function duoRope(dt){if(duoRole()!=='s')return false;const P=duoMate(),M=duoPredict(DUO.t.d,dt);
-  if(!P||!M||M.hit||G.washT>0||G.caughtInside||G.walk){if(DUO.rope){DUO.rope=false;DUO.ok=false;G.pspeed=0;if(M&&M.hit)popup('The ski got rolled! It\'ll come back for you',null,true)}return false}
-  if(!DUO.rope){if(Math.hypot(M.x-G.px,M.z-G.pz)<10.5&&Math.abs(M.v)<13&&!(G.duckT>0)&&!(G.duckDv>0)){DUO.rope=true;DUO.tr.x=G.px;DUO.tr.z=G.pz;DUO.lat=DUO.latV=0;DUO.spc=true;popup('Got the rope!','A D to swing wide',false);sfx('tap')}else return false}
+function duoRope(dt){if(duoRole()!=='s')return false;if(DUO.wait)G.washT=0,G.caughtInside=false,G.paddlingOut=false;const P=duoMate(),M=duoPredict(DUO.t.d,dt),inside=G.pz>ZONE.z+16;
+  if(!P||!M||M.hit||G.washT>0||G.caughtInside||G.walk){if(DUO.rope){DUO.rope=DUO.sled=false;DUO.ok=false;G.pspeed=0;DUO.wait=1;if(M&&M.hit)popup('The ski got rolled! It\'ll come back for you',null,true)}return false}
+  if(!DUO.rope){if(Math.hypot(M.x-G.px,M.z-G.pz)<(inside?8:10.5)&&Math.abs(M.v)<(inside?11:13)&&!(G.duckT>0)&&!(G.duckDv>0)){DUO.rope=true;DUO.sled=inside;DUO.hop=0;DUO.wait=0;DUO.tr.x=G.px;DUO.tr.z=G.pz;DUO.lat=DUO.latV=0;DUO.spc=true;popup(inside?'Picked up! Hold on to the sled':'Got the rope!',inside?'E to go on the rope':'A D to swing wide',false);sfx('tap')}else return false}
   duoSync(P);
+  if(!DUO.sled)DUO.so=null;
+  if(DUO.sled){const k=1-Math.exp(-dt*9),q=DUO.so=DUO.so||{x:G.px-M.x,z:G.pz-M.z},f=Math.exp(-dt*3);duoSledAt(M.x,M.z,M.h);if(q.on==null){q.x=G.px-DUO.sx;q.z=G.pz-DUO.sz;q.on=1}q.x*=f;q.z*=f;G.px=DUO.sx+q.x;G.pz=DUO.sz+q.z;G.heading=wrapAng(G.heading+wrapAng(M.h-G.heading)*k);DUO.tr.x=G.px;DUO.tr.z=G.pz;DUO.lat=DUO.latV=0;DUO.rv=Math.abs(M.v);DUO.ok=false;DUO.spc=!!keys[' '];
+    if(!DUO.hop&&M.z<ZONE.z+4){DUO.sled=false;popup('Out the back! You\'re on the rope','A D to swing wide',false)}return true}
   const w=(keys['a']?1:0)-(keys['d']?1:0),go=smooth(2,6,M.v);DUO.latV+=(w*15*go-DUO.lat*1.3-DUO.latV*1.7)*dt;DUO.lat=clamp(DUO.lat+DUO.latV*dt,-6.5,6.5);
-  const ox=G.px,oz=G.pz;duoTrail(M.x,M.z,M.h);G.px=clamp(DUO.sx,-60,330);G.pz=clamp(DUO.sz,-78,SHORE_Z-8);G.heading=G.heading+wrapAng(DUO.th+clamp(DUO.latV*.09,-.5,.5)-G.heading)*(1-Math.exp(-dt*6));
+  const ox=G.px,oz=G.pz;duoTrail(M.x,M.z,M.h);G.px=DUO.sx;G.pz=Math.min(DUO.sz,SHORE_Z-8);G.heading=G.heading+wrapAng(DUO.th+clamp(DUO.latV*.09,-.5,.5)-G.heading)*(1-Math.exp(-dt*6));
   const v=Math.hypot(G.px-ox,G.pz-oz)/Math.max(dt,.004);DUO.rv=lerp(DUO.rv,Math.min(v,24),1-Math.exp(-dt*5));
   // can you let go here?
   const rel=G.pz-W.crestZ,r=Math.abs(G.px-W.peak),side=G.px>=W.peak?1:-1,mine=W.state==='approach'?W.crestZ>-34&&r<40:W.state==='breaking'&&!W.caught&&(!W.remote||ROOM.opt.party)&&W.peak+r-W.px>2&&W.peak+r-W.px<55&&(!SP.dir||side===SP.dir||r<10);
@@ -12918,28 +12945,28 @@ function duoPos(m,O){const P=ROOM.peers[m.id];if(!P)return;const t=m.tw;
   if(t&&typeof t==='object'){duoAdopt(t,m.id);if(DUO.t&&t.d===DUO.t.d&&t.s===DUO.t.s)DUO.seen=Date.now();
     const k=t.k;if(t.d===m.id&&Array.isArray(k)&&k.slice(0,4).every(Number.isFinite)){const o=DUO.pk[m.id],q=o||(DUO.pk[m.id]={x:k[0],z:k[1],h:k[2]}),sdt=o&&o.t?(m.t-o.t)/1000:0,ok=sdt>.03&&sdt<.7,cl=v=>clamp(v,-26,26);
       if(ok){q.vx=cl((k[0]-q.tx)/sdt);q.vz=cl((k[1]-q.tz)/sdt);q.vh=clamp(wrapAng(k[2]-q.th)/sdt,-3,3)}else if(!o||sdt>=.7){q.vx=q.vz=q.vh=0}
-      if(Math.hypot(q.x-k[0],q.z-k[1])>18){q.x=k[0];q.z=k[1];q.h=k[2]}q.t=m.t;q.tx=k[0];q.tz=k[1];q.th=k[2];q.v=k[3];q.hit=k[4]?1:0;q.at=Date.now();
+      if(Math.hypot(q.x-k[0],q.z-k[1])>18){q.x=k[0];q.z=k[1];q.h=k[2]}q.t=m.t;q.tx=k[0];q.tz=k[1];q.th=k[2];q.v=k[3];q.hit=k[4]?1:0;q.boost=k[5]?1:0;q.up=clamp(+k[6]||0,0,9);q.at=Date.now();
       // when it was sent, by the steadiest clock we have: the quickest update so far sets the offset, so a late one doesn't make the ski jerk
       const off=performance.now()-m.t;q.off=q.off==null?off:Math.min(off,q.off+.4)}}
   else if(DUO.pk[m.id])delete DUO.pk[m.id]}
 function duoPredict(id,dt){const q=DUO.pk[id];if(!q)return null;if(q.fr===DUO.fr)return q;q.fr=DUO.fr;if(q.t==null)return q;const age=clamp((performance.now()-q.t-(q.off||0))/1000,0,.45);
   const e=1-Math.exp(-dt*8);q.x+=q.vx*dt;q.z+=q.vz*dt;q.h+=q.vh*dt;q.x+=(q.tx+q.vx*age-q.x)*e;q.z+=(q.tz+q.vz*age-q.z)*e;q.h=wrapAng(q.h+wrapAng(q.th+q.vh*Math.min(age,.2)-q.h)*e);return q}
 function duoPack(){const f2=v=>Math.round(v*100)/100,t=DUO.t,m={q:t.q,d:t.d,s:t.s};
-  if(t.d===myId){const K=DUO.ski;m.k=[f2(K.x),f2(K.z),f2(K.h),G.paused?0:f2(K.v),K.hit>0?1:0];if(!G.paused&&W.rid&&duoLoose())m.w=[W.rid,f2(W.crestZ),W.state==='breaking'?1:0,f2(W.px)]}
-  else{m.r=DUO.rope&&G.phase==='paddle'?1:0;m.l=f2(DUO.lat)}return m}
+  if(t.d===myId){const K=DUO.ski;m.k=[f2(K.x),f2(K.z),f2(K.h),G.paused?0:f2(K.v),K.hit>0?1:0,K.boost,f2(Math.max(0,K.y-K.sea))];if(!G.paused&&W.rid&&duoLoose())m.w=[W.rid,f2(W.crestZ),W.state==='breaking'?1:0,f2(W.px)];const o=locPack(f2);if(o)m.o=o}
+  else{m.r=DUO.rope&&G.phase==='paddle'?DUO.sled?2:1:0;m.l=f2(DUO.lat)}return m}
 
 /* ---- drawing ---- */
 function duoSkiGet(id){let g=DUO.skis[id];if(!g){g=skiBody(peerColor(id));scene.add(g);const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(14*3),3));const rope=new THREE.Line(rg,new THREE.LineBasicMaterial({color:'#ffcf3a'}));rope.frustumCulled=false;rope.visible=false;scene.add(rope);
-    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.34,8),new THREE.MeshStandardMaterial({color:'#20262c',roughness:.6}));bar.visible=false;scene.add(bar);DUO.skis[id]=g;g.userData={rope,bar,y:null}}return g}
-function duoSkiDrop(id){const g=DUO.skis[id];if(!g)return;for(const o of [g,g.userData.rope,g.userData.bar]){scene.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material)q.material.dispose()})}delete DUO.skis[id]}
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.34,8),new THREE.MeshStandardMaterial({color:'#20262c',roughness:.6}));bar.visible=false;scene.add(bar);DUO.skis[id]=g;g.userData.rope=rope;g.userData.bar=bar}return g}
+function duoSkiDrop(id){const g=DUO.skis[id];if(!g)return;for(const o of [g,g.userData.rope,g.userData.bar,g.userData.wake&&g.userData.wake.m].filter(Boolean)){scene.remove(o);o.traverse(q=>{if(q.geometry)q.geometry.dispose();if(q.material)q.material.dispose()})}delete DUO.skis[id]}
 function duoSkiPlace(g,x,y,z,h,v,tn,hit,dt){const a=seaY(x+Math.sin(h)*1.5,z+Math.cos(h)*1.5),b=seaY(x-Math.sin(h)*1.5,z-Math.cos(h)*1.5),U=g.userData;
-  U.p=lerp(U.p||0,clamp(Math.atan2(a-b,3),-.8,.8)+.09*smooth(3,12,v),1-Math.exp(-dt*9));U.r=lerp(U.r||0,-tn*.28*smooth(1,9,v),1-Math.exp(-dt*7));
-  g.position.set(x,y+.06,z);g.rotation.order='YZX';g.rotation.set(U.r+(hit?Math.sin(G.time*7)*1.1:0),h-Math.PI/2,U.p);
-  if(v>2.5&&!hit)for(let n=dt*v*5;n>0;n--)if(Math.random()<n){const fx=Math.sin(h),fz=Math.cos(h);emit(x-fx*1.7+rnd(-.35,.35),y+.15,z-fz*1.7+rnd(-.35,.35),-fx*v*.28+rnd(-1,1),rnd(1.4,3.4),-fz*v*.28+rnd(-1,1),rnd(.22,.55),.8,rnd(.5,1),.6,.9)}}
+  const up=y-seaY(x,z)>.15,vy=(y-(U.ly==null?y:U.ly))/Math.max(dt,.004);U.ly=y;U.vy=lerp(U.vy||0,clamp(vy,-9,9),1-Math.exp(-dt*8));U.p=lerp(U.p||0,up?clamp(U.vy*.055,-.45,.5):clamp(Math.atan2(a-b,3),-.8,.8)+.09*smooth(3,12,v)+.05*(U.boost||0),1-Math.exp(-dt*(up?4:9)));U.r=lerp(U.r||0,-tn*.42*smooth(1,11,v),1-Math.exp(-dt*7))+Math.sin(G.time*9.5)*.0022*v*(up?0:1);if(U.steer)U.steer.rotation.y=tn*.5;
+  g.position.set(x,y-.03+.07*smooth(3,12,v),z);g.rotation.order='YZX';g.rotation.set(U.r+(hit?Math.sin(G.time*7)*1.1:0),h-Math.PI/2,U.p);
+  skiFx(g,x,y,z,h,v,tn,hit,up,dt)}
 // sitting on the ski: legs either side, hands on the bars
 function duoSeat(S,x,y,z,h,v,tn,hit,g){S.holder.visible=false;if(S.leash)S.leash.visible=false;const r=S.root;r.quaternion.identity();r.rotation.order='YXZ';
   if(hit){poseSurfer(S,'wipe',G.time%3);S.holder.visible=false;r.rotation.set(0,h,0);r.position.set(x+1.2,y-.1,z);return}
-  poseSurfer(S,'sit',G.time,{look:-tn*.5});const U=g.userData;r.rotation.set(-(U.p||0),h,U.r||0);r.position.set(x,y+.06,z);
+  poseSurfer(S,'sit',G.time,{look:-tn*.5});const U=g.userData;r.rotation.set(-(U.p||0),h,U.r||0);r.position.set(x,g.position.y,z);
   S.body.position.set(0,0,0);S.hips.position.set(0,.57+S.R.SI,-.50);S.hips.rotation.set(.10,0,0);S.spine.rotation.set(.34+.12*smooth(4,15,v),-tn*.16,-tn*.12);S.neck.rotation.set(-.28,-tn*.35,0);
   chFoot(S,0,-.42,.26,-.14,-.10,-.35,1);chFoot(S,1,.42,.26,-.14,.10,.35,1);chHand(S,0,-.29,.85,.21-tn*.05,-.8,-.3,-.5);chHand(S,1,.29,.85,.21+tn*.05,.8,-.3,-.5);for(const a of S.arms)a.hand.rotation.set(-.35,0,0)}
 // on the rope: up on the board and leaning back against the pull, or sitting in the water until the ski gets going
@@ -12947,36 +12974,101 @@ function duoRider(S,x,z,h,lat,latV,v,t){const y=seaY(x,z),a=seaY(x+Math.sin(h),z
   if(!up){r.rotation.set(pitch,h,0);r.position.set(x,y+.02,z);poseSurfer(S,'sit',t,{look:0});chHand(S,1,.10,.62,.55,.8,-.2,-.5);return}
   r.rotation.set(pitch-.05,h,clamp(-latV*.05,-.3,.3));r.position.set(x,y+.07,z);poseSurfer(S,'stand',t,{crouch:.5+.08*Math.sin(t*2.1),lean:clamp(latV*.06,-.4,.4),tilt:clamp(latV*.05,-.3,.3),twist:.35,fwd:-.35,sway:Math.sin(t*1.7)*.04,arm:0,air:0});
   chHand(S,0,-.10,1.02,.66,-.7,-.6,-.1);chHand(S,1,.12,1.00,.62,.7,-.6,-.1);for(const q of S.arms)q.hand.rotation.set(-.2,0,0)
-  if(Math.random()<(G.dt||.016)*v*2.4)emit(x-Math.sin(h)*.8+rnd(-.25,.25),y+.1,z-Math.cos(h)*.8+rnd(-.25,.25),rnd(-1,1),rnd(.8,2.2),rnd(-1,1),rnd(.15,.35),.75,rnd(.35,.7),.5,.6)}
+  riderFx(S,x,y,z,h,latV,v)}
 const dvA=new THREE.Vector3(),dvB=new THREE.Vector3(),dvC=new THREE.Vector3();
+// lying on the rescue sled behind the ski, holding its handles
+function duoSledPose(S,g,h){S.holder.visible=false;if(S.leash)S.leash.visible=false;poseSurfer(S,'paddle',0,{ph:.6});S.holder.visible=false;const r=S.root;dvA.set(-2.15,.13,0).applyEuler(g.rotation).add(g.position);r.quaternion.identity();r.rotation.order='YXZ';r.rotation.set(-(g.userData.p||0),h,g.userData.r||0);r.position.copy(dvA);chHand(S,0,-.27,.18,.62,-.8,-.3,.2);chHand(S,1,.27,.18,.62,.8,-.3,.2)}
 function duoRopeDraw(g,h,S){const R=g.userData.rope,B=g.userData.bar;R.visible=B.visible=!!S;if(!S)return;dvA.set(-1.5,.46,0).applyEuler(g.rotation).add(g.position);S.root.updateMatrixWorld(true);(S.arms[0].hand||S.arms[0].el).getWorldPosition(dvB);(S.arms[1].hand||S.arms[1].el).getWorldPosition(dvC);dvB.add(dvC).multiplyScalar(.5);
   const L=dvA.distanceTo(dvB),sag=clamp(DUO_L+1.2-L,0,4)*.35+.06,P=R.geometry.attributes.position;for(let i=0;i<14;i++){const u=i/13,x=lerp(dvA.x,dvB.x,u),z=lerp(dvA.z,dvB.z,u);P.setXYZ(i,x,Math.max(lerp(dvA.y,dvB.y,u)-Math.sin(Math.PI*u)*sag,seaY(x,z)+.03),z)}P.needsUpdate=true;
   B.position.copy(dvB);B.rotation.set(Math.PI/2,0,S.root.rotation.y+Math.PI/2,'YXZ');B.rotation.set(0,S.root.rotation.y,Math.PI/2,'YXZ')}
 // your own body, called while the game places the player
-function duoPlace(S){const r=duoRole(),K=DUO.ski;if(r==='d'){const g=duoSkiGet(myId),dt=G.dt||.016;duoSkiPlace(g,K.x,K.y,K.z,K.h,K.v,K.tn,K.hit>0,dt);duoSeat(S,K.x,K.y,K.z,K.h,K.v,K.tn,K.hit>0,g);return true}
+function duoPlace(S){const r=duoRole(),K=DUO.ski;if(r==='d'){const g=duoSkiGet(myId),dt=G.dt||.016;g.userData.boost=K.boost;duoSkiPlace(g,K.x,K.y,K.z,K.h,K.v,K.tn,K.hit>0,dt);duoSeat(S,K.x,K.y,K.z,K.h,K.v,K.tn,K.hit>0,g);return true}
+  if(r==='s'&&DUO.rope&&DUO.sled&&DUO.skis[DUO.t.d]){duoSledPose(S,DUO.skis[DUO.t.d],G.heading);return true}if(r==='s'&&DUO.wait&&!DUO.rope&&!S.holder.visible)S.holder.visible=true;
   if(r==='s'&&DUO.rope){duoRider(S,G.px,G.pz,G.heading,DUO.lat,DUO.latV,DUO.rv,G.time);return true}return false}
 function duoDraw(dt){const live={};
   for(const P of Object.values(ROOM.peers)){const t=P.k&&P.k.tw;if(!t||!P.vis){if(P.duoD){P.duoD=0;P.S.holder.visible=true}continue}
-    if(t.d===P.id&&P.k.ph==='paddle'){const M=duoPredict(P.id,dt);if(!M)continue;live[P.id]=1;P.duoD=1;const g=duoSkiGet(P.id),y=M.y=lerp(M.y==null?seaY(M.x,M.z):M.y,seaY(M.x,M.z),1-Math.exp(-dt*14)),tn=clamp((M.vh||0)/1.4,-1,1);g.visible=true;duoSkiPlace(g,M.x,y,M.z,M.h,M.v,tn,M.hit,dt);duoSeat(P.S,M.x,y,M.z,M.h,M.v,tn,M.hit,g);P.cur.x=M.x;P.cur.z=M.z;P.cur.y=y;P.label.position.set(M.x,y+2.4,M.z)}
+    if(t.d===P.id&&P.k.ph==='paddle'){const M=duoPredict(P.id,dt);if(!M)continue;live[P.id]=1;P.duoD=1;const g=duoSkiGet(P.id),y=M.y=lerp(M.y==null?seaY(M.x,M.z):M.y,seaY(M.x,M.z)+(M.up||0),1-Math.exp(-dt*14)),tn=clamp((M.vh||0)/1.4,-1,1);g.visible=true;g.userData.boost=M.boost;duoSkiPlace(g,M.x,y,M.z,M.h,M.v,tn,M.hit,dt);duoSeat(P.S,M.x,y,M.z,M.h,M.v,tn,M.hit,g);P.cur.x=M.x;P.cur.z=M.z;P.cur.y=y;P.label.position.set(M.x,y+2.4,M.z)}
     else{if(P.duoD){P.duoD=0;P.S.holder.visible=true}
-      if(t.s===P.id&&t.r&&P.k.ph==='paddle'){const mine=duoIsMate(P.id)&&DUO.rope,D=mine?DUO.ski:DUO.pk[t.d];if(mine){P.cur.x=DUO.sx;P.cur.z=DUO.sz}const h=P.k.k?+P.k.k[0]||0:0;P.dh=P.dh==null?h:P.dh+wrapAng(h-P.dh)*(1-Math.exp(-dt*10));const l=+t.l||0;P.dlv=lerp(P.dlv||0,clamp((l-(P.dl==null?l:P.dl))/Math.max(dt,.004),-6,6),1-Math.exp(-dt*4));P.dl=lerp(P.dl==null?l:P.dl,l,1-Math.exp(-dt*10));
+      if(t.s===P.id&&t.r===2&&P.k.ph==='paddle'&&DUO.skis[t.d]){const g=DUO.skis[t.d];P.duoD=1;duoSledPose(P.S,g,g.rotation.y+Math.PI/2);P.cur.x=P.S.root.position.x;P.cur.z=P.S.root.position.z;P.cur.y=P.S.root.position.y;P.label.position.set(P.cur.x,P.cur.y+1.7,P.cur.z)}
+      else if(t.s===P.id&&t.r&&P.k.ph==='paddle'){const mine=duoIsMate(P.id)&&DUO.rope,D=mine?DUO.ski:DUO.pk[t.d];if(mine){P.cur.x=DUO.sx;P.cur.z=DUO.sz}const h=P.k.k?+P.k.k[0]||0:0;P.dh=P.dh==null?h:P.dh+wrapAng(h-P.dh)*(1-Math.exp(-dt*10));const l=+t.l||0;P.dlv=lerp(P.dlv||0,clamp((l-(P.dl==null?l:P.dl))/Math.max(dt,.004),-6,6),1-Math.exp(-dt*4));P.dl=lerp(P.dl==null?l:P.dl,l,1-Math.exp(-dt*10));
         duoRider(P.S,P.cur.x,P.cur.z,P.dh,l,P.dlv,D?Math.abs(D.v):5,G.time+P.t*.1);P.cur.y=P.S.root.position.y;P.label.position.set(P.cur.x,P.cur.y+2.5,P.cur.z)}}}
   if(duoRole()==='d'&&G.mode==='play'&&G.phase==='paddle'){live[myId]=1;duoSkiGet(myId).visible=true}
   for(const id in DUO.skis){if(!live[id]){duoSkiDrop(id);continue}
-    const sid=id===myId?DUO.t.s:ROOM.peers[id].k.tw.s,me=sid===myId,Q=ROOM.peers[sid],S=me?(DUO.rope&&G.phase==='paddle'&&duoRole()==='s'?surfer:null):Q&&Q.vis&&Q.k.tw&&Q.k.tw.r&&Q.k.ph==='paddle'?Q.S:null;duoRopeDraw(DUO.skis[id],0,S)}
-  duoStrip();duoSound()}
+    const lo=id===myId?DUO.npc:locOn(ROOM.peers[id]);if(lo){duoRopeDraw(DUO.skis[id],0,lo.S);continue}const sid=id===myId?DUO.t.s:ROOM.peers[id].k.tw.s,me=sid===myId,Q=ROOM.peers[sid],S=me?(DUO.rope&&!DUO.sled&&G.phase==='paddle'&&duoRole()==='s'?surfer:null):Q&&Q.vis&&Q.k.tw&&Q.k.tw.r===1&&Q.k.ph==='paddle'?Q.S:null;duoRopeDraw(DUO.skis[id],0,S)}
+  duoStrip();riderWakes(dt);skiPuffs(dt)}
+/* ---- wake, spray and engine ---- */
+const SKW={M:60,life:4.2,mat:null};
+// a churned white strip with two arms opening out on either side; each ski and each towed board leaves one behind
+function skiWake(wide){const M=SKW.M,g=new THREE.BufferGeometry(),ix=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(M*2*3),3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('aT',new THREE.BufferAttribute(new Float32Array(M*2*4),4).setUsage(THREE.DynamicDrawUsage));for(let i=0;i<M-1;i++){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}g.setIndex(ix);
+  if(!SKW.mat)SKW.mat=new THREE.ShaderMaterial({uniforms:{uFoam:{value:COL.foam}},side:THREE.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+    vertexShader:'attribute vec4 aT;varying vec4 vT;void main(){vT=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform vec3 uFoam;varying vec4 vT;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){float age=vT.y;if(age>=1.)discard;float e=abs(vT.x),wd=.7+age*3.;
+  float w=n(vec2(vT.z*1.8,vT.x*wd*2.6))*.38+n(vec2(vT.z*5.,vT.x*wd*6.))*.30+n(vec2(vT.z*13.,vT.x*wd*14.))*.20+n(vec2(vT.z*30.,vT.x*wd*32.))*.12;
+  float arm=smoothstep(.60,.86,e)*smoothstep(1.,.90,e)*(1.-age*.6),core=smoothstep(mix(.85,.30,smoothstep(0.,.35,age)),0.,e)*(1.-smoothstep(.10,.95,age));
+  float a=smoothstep(.22+.30*age,.60+.22*age,w)*max(arm*.6,core)*(1.-age)*smoothstep(0.,.03,age)*vT.w;
+  gl_FragColor=vec4(uFoam*.95,a*.95);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+ }`});
+  const m=new THREE.Mesh(g,SKW.mat);m.frustumCulled=false;m.renderOrder=.5;m.visible=false;scene.add(m);return{m,q:[],t:0,u:0,wide,at:0}}
+function skiWakeStep(K,x,z,h,v,on,dt){const R=K.q,M=SKW.M;K.at=G.time;for(const q of R)q.a+=dt/SKW.life;while(R.length&&R[0].a>=1)R.shift();const L=R[R.length-1];if(L&&Math.hypot(L.x-x,L.z-z)>9)R.length=0;K.t-=dt;
+  if(on&&v>.8&&K.t<=0){K.t=SKW.life/(M-3);K.u+=v*K.t;if(R.length>=M-1)R.shift();R.push({x,z,sx:Math.cos(h),sz:-Math.sin(h),a:0,u:K.u,v:smooth(.8,7,v)})}
+  const n=R.length;K.m.visible=n>2;if(n<3)return;const P=K.m.geometry.attributes.position.array,A=K.m.geometry.attributes.aT.array;
+  for(let i=0;i<M;i++){const q=R[Math.min(i,n-1)],w=K.wide*(.42+3.1*q.a);for(let k=0;k<2;k++){const s=k?1:-1,j=i*2+k,px=q.x+q.sx*w*s,pz=q.z+q.sz*w*s;P[j*3]=px;P[j*3+1]=seaY(px,pz)+.02;P[j*3+2]=pz;A[j*4]=s;A[j*4+1]=q.a;A[j*4+2]=q.u;A[j*4+3]=q.v}}
+  K.m.geometry.attributes.position.needsUpdate=K.m.geometry.attributes.aT.needsUpdate=true}
+const skiRate=r=>Math.floor(r)+(Math.random()<r%1?1:0);
+// torn white water: every puff is cut up by noise, so it reads as flying drops instead of round dots
+const SKP={N:1400,i:0,live:0,m:null};
+function skiPuff(x,y,z,vx,vy,vz,size,a,life,grow){if(!SKP.m){const N=SKP.N,g=new THREE.BufferGeometry(),at=(n,k)=>{const q=new THREE.BufferAttribute(new Float32Array(N*k),k).setUsage(THREE.DynamicDrawUsage);g.setAttribute(n,q);return q.array};SKP.P=at('position',3);SKP.D=at('aD',4);SKP.V=new Float32Array(N*6);SKP.g=g;
+    SKP.m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uScale:sprayMat.uniforms.uScale,uFogCol:sprayMat.uniforms.uFogCol,uFogNear:sprayMat.uniforms.uFogNear,uFogFar:sprayMat.uniforms.uFogFar},
+      vertexShader:'attribute vec4 aD;uniform float uScale;varying vec4 vD;varying float vZ;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);mv.y+=aD.x*.34;gl_Position=projectionMatrix*mv;vZ=-mv.z;gl_PointSize=aD.z>=1.?0.:min(aD.x*uScale/max(vZ,.5),260.);vD=aD;}',
+      fragmentShader:`uniform vec3 uFogCol;uniform float uFogNear,uFogFar;varying vec4 vD;varying float vZ;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec2 p=gl_PointCoord-.5;float r=length(p)*2.;if(r>1.)discard;float s=vD.w*37.,c=cos(s),k=sin(s);p=mat2(c,k,-k,c)*p;
+  float w=n(p*8.+s)*.40+n(p*21.+s*2.)*.36+n(p*46.+s*3.)*.24,cut=mix(.30,.62,vD.z)+r*r*.30,a=smoothstep(cut,cut+.24,w)*vD.y*(1.-vD.z*vD.z)*smoothstep(.4,1.6,vZ);if(a<.01)discard;
+  gl_FragColor=vec4(mix(vec3(1.1,1.14,1.16)*(.86+.24*w),uFogCol,smoothstep(uFogNear,uFogFar,vZ)),a);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+ }`}));for(let k=0;k<N;k++)SKP.D[k*4+2]=1;SKP.m.frustumCulled=false;scene.add(SKP.m)}
+  const C=waterUniforms.uClip.value;if(x<C.x||x>C.y||z<C.z||z>C.w)return;const i=SKP.i;SKP.i=(i+1)%SKP.N;SKP.P.set([x,y,z],i*3);SKP.D.set([size,a,0,Math.random()],i*4);SKP.V.set([vx,vy,vz,1/life,grow,y-.12],i*6);SKP.live=2}
+function skiPuffs(dt){if(!SKP.m)return;SKP.m.visible=SKP.live>0;if(SKP.live<=0)return;SKP.live-=dt;const P=SKP.P,D=SKP.D,V=SKP.V,f=Math.exp(-dt*.7);for(let i=0;i<SKP.N;i++){const d=i*4,v=i*6,p=i*3;if(D[d+2]>=1)continue;D[d+2]+=dt*V[v+3];D[d]+=V[v+4]*dt;V[v]*=f;V[v+2]*=f;V[v+1]-=9*dt;P[p]+=V[v]*dt;P[p+1]+=V[v+1]*dt;P[p+2]+=V[v+2]*dt;if(V[v+1]<0&&P[p+1]<V[v+5])D[d+2]+=dt*7}
+  SKP.g.attributes.position.needsUpdate=SKP.g.attributes.aD.needsUpdate=true}
+function skiFx(g,x,y,z,h,v,tn,hit,up,dt){const U=g.userData,fx=Math.sin(h),fz=Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h),wet=!hit&&!up;U.wake=U.wake||skiWake(1);skiWakeStep(U.wake,x-fx*1.3,z-fz*1.3,h,v,wet,dt);if(!wet||v<1.5)return;const bo=U.boost?1.3:1,s=smooth(2,15,v);
+  // the jet: a plume thrown up and back that arcs over behind the ski
+  for(let n=skiRate(dt*(12+75*s)*bo);n>0;n--)skiPuff(x-fx*1.8+rnd(-.12,.12),y+.1,z-fz*1.8+rnd(-.12,.12),fx*v*rnd(.0,.35)+rx*rnd(-.7,.7),rnd(1.2,2.4+2.6*s)*(U.boost?1.1:1),fz*v*rnd(.0,.35)+rz*rnd(-.7,.7),rnd(.3,.6),.95,rnd(.45,.95),.9);
+  // sheets peeling off the hull; the outside rail throws a fan in a hard turn
+  for(const sd of [-1,1]){const k=Math.max(0,tn*sd)*smooth(5,13,v);for(let n=skiRate(dt*(16*s+90*k));n>0;n--){const f=rnd(-1,.7);skiPuff(x+fx*f+rx*sd*.6,y+.08,z+fz*f+rz*sd*.6,fx*v*rnd(.35,.6)+rx*sd*rnd(1.2,2.4+4*k),rnd(.5,1.2+2.8*k),fz*v*rnd(.35,.6)+rz*sd*rnd(1.2,2.4+4*k),rnd(.2,.42+.25*k),.9,rnd(.3,.6+.3*k),.9)}}}
+function skiLand(x,y,z,h,k){const rx=Math.cos(h),rz=-Math.sin(h),fx=Math.sin(h),fz=Math.cos(h);for(let i=0;i<Math.round(80*k);i++){const sd=Math.random()<.5?-1:1,f=rnd(-1.3,1.5);skiPuff(x+fx*f+rx*sd*.5,y+.05,z+fz*f+rz*sd*.5,rx*sd*rnd(1.5,5)*k+fx*rnd(0,4),rnd(1.2,4.5)*k,rz*sd*rnd(1.5,5)*k+fz*rnd(0,4),rnd(.35,.8),.95,rnd(.4,.95),1)}}
+// the board on the rope: a thin wake, and spray off the rail when the surfer swings
+function riderFx(S,x,y,z,h,latV,v){const dt=G.dt||.016;S.wk=S.wk||skiWake(.42);DUO.wkS.add(S);skiWakeStep(S.wk,x-Math.sin(h)*.5,z-Math.cos(h)*.5,h,v,true,dt);const sd=latV>0?-1:1,k=smooth(1,5,Math.abs(latV)),rx=Math.cos(h),rz=-Math.sin(h);
+  for(let n=skiRate(dt*(14*smooth(3,12,v)+60*k));n>0;n--){const f=rnd(-.8,.2);skiPuff(x+Math.sin(h)*f+rx*sd*.2,y+.06,z+Math.cos(h)*f+rz*sd*.2,Math.sin(h)*v*.3+rx*sd*rnd(.6,1.4+4*k),rnd(.6,1.4+2.4*k),Math.cos(h)*v*.3+rz*sd*rnd(.6,1.4+4*k),rnd(.16,.38),.9,rnd(.3,.65),.7)}}
+// wakes left by boards that aren't being towed any more fade out by themselves
+function riderWakes(dt){for(const S of DUO.wkS){const K=S.wk;if(!K){DUO.wkS.delete(S);continue}if(K.at===G.time)continue;if(!K.q.length||G.mode!=='play'){scene.remove(K.m);K.m.geometry.dispose();S.wk=null}else{const L=K.q[K.q.length-1];skiWakeStep(K,L.x,L.z,0,0,false,dt)}}}
+// two detuned engine notes plus the rush of water; the revs climb with the throttle and scream when the jet leaves the water
+function duoSound(){const r=duoRole(),solo=!r&&TOW.on&&TOW.m&&TOW.m.visible,M=r==='d'?DUO.ski:r==='s'?DUO.pk[DUO.t.d]:solo?TOW:null;if(!AC)return;
+  if(!DUO.eng){if(!M)return;const o=AC.createOscillator(),o2=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain(),nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const ns=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();ns.buffer=nb;ns.loop=true;nf.type='bandpass';nf.Q.value=.6;nf.frequency.value=900;
+    o.type='sawtooth';o2.type='sawtooth';lf.type='square';lg.gain.value=.35;f.type='lowpass';f.Q.value=2.5;f.frequency.value=420;g.gain.value=ng.gain.value=0;const am=AC.createGain();am.gain.value=.65;lf.connect(lg).connect(am.gain);o.connect(am);o2.connect(am);am.connect(f).connect(g);const out=AC._out||AC.destination;g.connect(out);ns.connect(nf).connect(ng).connect(out);for(const q of [o,o2,lf,ns])q.start();DUO.eng={o,o2,lf,f,g,nf,ng,rev:0}}
+  const E=DUO.eng,t=AC.currentTime,v=M?Math.abs(M.v||0):0,d=M?r==='d'?0:Math.hypot(M.x-G.px,M.z-G.pz):99,air=M&&(r==='d'?M.air>.12:M.up>.3),gas=r==='d'?!!keys['w']:v>3,on=M&&!M.hit&&!muted&&!G.paused&&G.mode==='play',near=(1-smooth(12,70,d))*(r==='d'?1:.65);
+  E.rev=lerp(E.rev,clamp(v/19+(gas?.12:0)+(M&&M.boost?.18:0)+(air&&gas?.35:0),0,1.35),.12);const hz=44+E.rev*118;E.g.gain.setTargetAtTime(on?(.014+.026*E.rev)*near:0,t,.07);E.ng.gain.setTargetAtTime(on&&!air?.035*smooth(2,18,v)*near:0,t,.09);E.nf.frequency.setTargetAtTime(600+v*55,t,.1);
+  E.o.frequency.setTargetAtTime(hz,t,.05);E.o2.frequency.setTargetAtTime(hz*1.507,t,.05);E.lf.frequency.setTargetAtTime(hz*.5,t,.05);E.f.frequency.setTargetAtTime(260+E.rev*1500,t,.07)}
+
 // a strip on the water shows where the surfer should be when the wave picks them up; it turns green when they can let go
-function duoStrip(){let m=DUO.strip;const show=!!DUO.t&&G.mode==='play'&&G.phase==='paddle'&&DUO.rope&&W.state==='approach'&&W.crestZ>-64;if(!m){if(!show)return;const g=new THREE.PlaneGeometry(1,1,12,3);m=DUO.strip=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ffd166',transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m.frustumCulled=false;m.renderOrder=1;scene.add(m)}
+function duoStrip(){let m=DUO.strip;const show=!!DUO.t&&G.mode==='play'&&G.phase==='paddle'&&DUO.rope&&!DUO.sled&&W.state==='approach'&&W.crestZ>-64;if(!m){if(!show)return;const g=new THREE.PlaneGeometry(1,1,12,3);m=DUO.strip=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#ffd166',transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m.frustumCulled=false;m.renderOrder=1;scene.add(m)}
   m.visible=show;if(!show)return;const P=m.geometry.attributes.position;for(let i=0;i<=12;i++)for(let j=0;j<=3;j++){const x=W.peak+(i/12-.5)*44,z=W.crestZ+lerp(1,5.2*WSF,j/3);P.setXYZ(j*13+i,x,seaY(x,z)+.09,z)}P.needsUpdate=true;
   const rel=DUO.sz-W.crestZ,ok=duoRole()==='s'?DUO.ok:W.crestZ>-34&&rel>.6&&rel<5.5*WSF&&Math.abs(DUO.sx-W.peak)<40;DUO.okD=ok;m.material.color.set(ok?'#4dff9a':'#ffd166');m.material.opacity=(ok?.36:.26)+.08*Math.sin(G.time*6)}
-function duoSound(){const r=duoRole(),M=r==='d'?DUO.ski:r==='s'?DUO.pk[DUO.t.d]:null;if(!AC)return;if(!DUO.eng){if(!M)return;const o=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=420;g.gain.value=0;o.connect(f);o2.connect(f);f.connect(g).connect(AC._out||AC.destination);o.start();o2.start();DUO.eng={o,o2,f,g}}
-  const E=DUO.eng,t=AC.currentTime,v=M?Math.abs(M.v||0):0,d=M?r==='d'?0:Math.hypot(M.x-G.px,M.z-G.pz):99,on=M&&!M.hit&&!muted&&!G.paused&&G.mode==='play';E.g.gain.setTargetAtTime(on?(.018+.03*smooth(0,15,v))*(1-smooth(12,70,d))*(r==='d'?1:.7):0,t,.08);const hz=46+v*6.2+(r==='d'&&keys['w']?10:0);E.o.frequency.setTargetAtTime(hz,t,.1);E.o2.frequency.setTargetAtTime(hz*.5,t,.1);E.f.frequency.setTargetAtTime(300+v*45,t,.1)}
 
 /* ---- words on screen ---- */
 function duoHint(){const r=duoRole();if(!r)return false;const P=duoMate(),nm=duoEsc(duoName()),K=DUO.ski,crest=W.state==='approach',secs=Math.max(1,Math.ceil(W.timer));
   if(r==='d'){if(K.hit>0)hint('Rolled! You\'ll pop up out the back in a moment');
-    else if(P&&P.ph==='ride')hint(nm+' is riding! Steer <kbd>A</kbd> <kbd>D</kbd> away from the whitewater, then go and pick them up');
-    else if(!DUO.rope)hint('Pull up beside '+nm+(P?' ('+Math.round(Math.hypot(P.cur.x-K.x,P.cur.z-K.z))+' m away)':'')+'. <kbd>W</kbd> gas · <kbd>S</kbd> brake · <kbd>A</kbd> <kbd>D</kbd> steer');
+    else if(P&&P.ph==='ride')hint(nm+' is riding! Steer <kbd>A</kbd> <kbd>D</kbd> away from the whitewater, then ride over and pick them up');
+    else if(DUO.npcL&&DUO.npcL.sf&&DUO.npcL.sf.st==='ride'&&!DUO.npc)hint(DUO.npcL.name+' is riding! Steer <kbd>A</kbd> <kbd>D</kbd> away from the whitewater, then pick someone else up');
+    else if(duoSoloOn()&&!DUO.npc)hint('<kbd>W</kbd> gas · <kbd>S</kbd> brake · <kbd>A</kbd> <kbd>D</kbd> steer · <kbd>Shift</kbd> boost. '+(ROOM.on?'Ride up to a mate or a local to pick them up':'Ride up to a local to give them a tow'));
+    else if(DUO.sled)hint(nm+' is on the sled. Drive out past the yellow buoys and they\'ll go on the rope');
+    else if(!DUO.rope)hint('Pull up beside '+nm+(P?' ('+Math.round(Math.hypot(P.cur.x-K.x,P.cur.z-K.z))+' m away)':'')+'. <kbd>W</kbd> gas · <kbd>S</kbd> brake · <kbd>A</kbd> <kbd>D</kbd> steer · <kbd>Shift</kbd> boost');
     else if(K.z>ZONE.z+30&&(!crest||K.z-W.crestZ>38))hint('You\'re a long way in. Turn around and drive out past the yellow buoys');
     else if(crest&&DUO.okD)hint('Perfect! Hold it there with <kbd>W</kbd> while '+nm+' lets go');
     else if(crest&&K.z<W.crestZ+DUO_L+3)hint('The wave has gone under you. Swing around for the next one');
@@ -12984,31 +13076,98 @@ function duoHint(){const r=duoRole();if(!r)return false;const P=duoMate(),nm=duo
     else if(crest)hint('Wave coming! Point at the beach and hold <kbd>W</kbd>. The ski matches the wave, so '+nm+' ends up on the strip');
     else if(W.state==='idle')hint('Next wave in '+secs+'s. Keep '+nm+' near the yellow buoys · <kbd>J</kbd> swap or stop');
     else hint('Drive back out past the buoys for the next wave');return true}
-  const M=DUO.pk[DUO.t.d];if(!DUO.rope){if(W.remote&&W.state!=='idle'||crest&&G.pz-W.crestZ<26)return false;hint(M?nm+' is '+Math.round(Math.hypot(M.x-G.px,M.z-G.pz))+' m away with the ski. Wait for the rope, or paddle <kbd>W</kbd> to meet them':'Waiting for the ski…');return true}
+  const M=DUO.pk[DUO.t.d];if(!DUO.rope){if(!DUO.wait&&(W.remote&&W.state!=='idle'||crest&&G.pz-W.crestZ<26))return false;hint(M?nm+' is '+Math.round(Math.hypot(M.x-G.px,M.z-G.pz))+' m away with the ski. Paddle <kbd>W</kbd> to meet them'+(DUO.wait?' · <kbd>E</kbd> swim back to the buoys':''):'Waiting for the ski…');return true}
+  if(DUO.sled){hint('On the sled. Hold on while '+nm+' drives you out · <kbd>E</kbd> go on the rope');return true}
   if(DUO.ok)hint('The wave has you! Press <kbd>Space</kbd> now');else if(crest)hint('Wave coming! Hang on. When the strip turns green, press <kbd>Space</kbd>');else hint('On the rope. Swing wide with <kbd>A</kbd> <kbd>D</kbd> · '+(W.state==='idle'?'next wave in '+secs+'s · ':'')+'<kbd>J</kbd> swap or stop');return true}
 function duoBadge(b){b.hidden=!(W.state==='approach'&&W.crestZ>-60||DUO.ok);if(b.hidden)return;b.classList.remove('late');b.classList.toggle('soon',!DUO.ok);const h=swapKeys(DUO.ok?(TCH.on?'Let go!':'Let go! Press <kbd>Space</kbd>'):'Hang on…');if(b._d!==h||b.innerHTML!==h){b.innerHTML=h;b._d=h}}
 function duoCam(tgt,want,look,b,sg){const r=duoRole();if(!r||r==='s'&&!DUO.rope)return;const sx=Math.sin(G.heading),sz=Math.cos(G.heading),tow=r==='d'&&DUO.rope,d=tow?18:r==='d'?8:7,u=tow?7.6:r==='d'?3.6:3,f=tow?(b>.5?16:1):7;
   want.set(tgt.x-sx*d*sg,tgt.y+u,tgt.z-sz*d*sg);look.set(tgt.x+sx*f*sg,tgt.y+(tow?.2:.8)+b*3,tgt.z+sz*f*sg)}
 function duoCamLift(want){if(!DUO.t||duoRole()==='s'&&!DUO.rope||W.state==='idle')return;const y=seaY(want.x,want.z);want.y=Math.max(want.y,y+2.2+smooth(2,8,y)*4.5*CAMS)}// look over the top of the swell, not into the back of it
-function duoChip(){if(!duoCan()||!(DUO.t||bigDay()))return'';return DUO.t?'Towing with '+duoName():DUO.offer?'Asking…':DUO.ask?'Tow-in invite!':duoFree().length?'Jet ski tow-in':''}
+function duoChip(){if(!duoCan()||!(DUO.t||bigDay()))return'';return DUO.t?duoSoloOn()?'On the jet ski':'Towing with '+duoName():DUO.offer?'Asking…':DUO.ask?'Tow-in invite!':'Jet ski'}
 
 /* ---- joining it to the rest of the game ---- */
 const _duPos=roomPos;roomPos=function(m){const r=_duPos.apply(this,arguments);if(m)duoPos(m);return r};
 const _duTick=roomTick;roomTick=function(dt){DUO.fr++;const r=_duTick.apply(this,arguments);if(!ROOM.on)return r;const now=Date.now();
-  if(G.mode==='play'){duoDraw(dt);const c=$('duoCard');if(c&&DUO.card)c.hidden=G.phase!=='paddle'||!$('summary').hidden}
+  if(DUO.t)duoSound();else if(DUO.eng&&DUO.eng.rev>0&&!TOW.on){DUO.eng.rev=0;skiHush()}
+  locTick(dt);if(G.mode==='play'){duoDraw(dt);const c=$('duoCard');if(c&&DUO.card)c.hidden=G.phase!=='paddle'||!$('summary').hidden}
   if((DUO.t||DUO.offer||DUO.ask||DUO.join)&&!duoCan())duoEnd(ROOM.opt.tow?null:'The host switched jet skis off',true);
-  if(DUO.t&&now-DUO.seen>7000)duoEnd(duoName()+' dropped off the tow');
-  if(DUO.offer&&now-DUO.offer.at>30000){duoSend({a:'x',o:DUO.offer.o});DUO.offer=null;duoCard('');popup('No one took the tow. Press J to ask again',null,true)}
+  if(DUO.t&&DUO.t.s&&now-DUO.seen>7000)duoAlone(duoName()+' dropped off the tow');
+  if(duoSoloOn()&&!DUO.offer&&now>(DUO.re||0)&&G.phase==='paddle'){const P=duoFree().find(P=>P.ph==='paddle'&&Math.hypot(P.cur.x-DUO.ski.x,P.cur.z-DUO.ski.z)<18);if(P){duoOffer('d');popup('Asking '+P.name+' to hop on',null,false)}}
+  if(DUO.offer&&now-DUO.offer.at>30000){duoSend({a:'x',o:DUO.offer.o});DUO.offer=null;if(!duoSoloOn()){duoCard('');popup('No one took the tow. Press J to ask again',null,true)}}
   if(DUO.ask&&now-DUO.ask.at>30000){DUO.ask=null;if(DUO.card==='ask')duoCard('')}
   const J=DUO.join;if(J&&now>J.next){if(J.n++>=5){DUO.join=null;popup('Couldn\'t reach them. Press J to try again',null,true)}else{J.next=now+1000;duoSend({a:'yes',to:J.id,o:J.o})}}
   return r};
-const _duReset=resetSession;resetSession=function(){const r=_duReset.apply(this,arguments);DUO.rope=DUO.ok=DUO.go=false;if(duoRole()==='d'){Object.assign(DUO.ski,{x:ZONE.x+6,z:ZONE.z-12,h:0,v:0,tn:0,hit:0,vy:0})}return r};
-const _duMenus=showMenus;showMenus=function(){duoEnd(null,true);for(const id in DUO.skis)duoSkiDrop(id);if(DUO.strip)DUO.strip.visible=false;if(DUO.eng)DUO.eng.g.gain.value=0;return _duMenus.apply(this,arguments)};
-const _duLeave=roomLeave;roomLeave=async function(){duoEnd(null,true);for(const id in DUO.skis)duoSkiDrop(id);DUO.pk={};if(DUO.strip)DUO.strip.visible=false;if(DUO.eng)DUO.eng.g.gain.value=0;return _duLeave.apply(this,arguments)};
+const _duReset=resetSession;resetSession=function(){npcDrop();const p=G.phase==='ride'&&duoRole()==='s'&&surfer?{x:surfer.root.position.x,z:surfer.root.position.z}:null,r=_duReset.apply(this,arguments);DUO.rope=DUO.ok=DUO.go=DUO.sled=false;DUO.wait=0;if(p){G.px=clamp(p.x,ZONE.x-350,ZONE.x+350);G.pz=clamp(p.z,ZONE.z,46);G.heading=Math.PI;G.paddlingOut=false;DUO.wait=1;G.camPos.set(G.px,3.5,G.pz+7);popup('Wait here, '+duoName()+' is coming to get you','E to swim back to the buoys',false)}if(duoRole()==='d'){Object.assign(DUO.ski,{x:ZONE.x+6,z:ZONE.z-12,h:0,v:0,tn:0,hit:0,vy:0,sl:0,boost:0})}return r};
+const _duMenus=showMenus;showMenus=function(){duoEnd(null,true);for(const id in DUO.skis)duoSkiDrop(id);if(DUO.strip)DUO.strip.visible=false;skiHush();return _duMenus.apply(this,arguments)};
+const _duLeave=roomLeave;roomLeave=async function(){duoEnd(null,true);for(const id in DUO.skis)duoSkiDrop(id);DUO.pk={};if(DUO.strip)DUO.strip.visible=false;skiHush();return _duLeave.apply(this,arguments)};
 const _duRide=roomRide;roomRide=function(m){const r=_duRide.apply(this,arguments);if(m&&duoIsMate(m.id)&&DUO.towed){DUO.towed=false;const n=clamp(5+Math.floor((+m.sc||0)/500),5,25);addShells(n);popup('Nice tow! '+duoName()+' scored '+(+m.sc||0).toLocaleString(),'+'+n+' shells',false)}return r};
 const _duCatch=roomCatch;roomCatch=function(m){if(m&&duoIsMate(m.id)&&DUO.rope)DUO.towed=true;return _duCatch.apply(this,arguments)};
-const _duStart=startGame;startGame=function(){const r=_duStart.apply(this,arguments);if(ROOM.on)setTimeout(()=>{if(duoCan()&&bigDay()&&!DUO.t&&!DUO.card&&G.phase==='paddle'&&duoFree().length)popup('Giant day! Press J to team up on the jet ski','One drives, one gets towed in',false)},7000);return r};
-window.__duo={DUO,duoRole,duoOpen,duoFree};
+const _duStart=startGame;startGame=function(){const r=_duStart.apply(this,arguments);if(ROOM.on)setTimeout(()=>{if(duoCan()&&bigDay()&&!DUO.t&&!DUO.card&&G.phase==='paddle')popup('Big waves! Press J for the jet ski','Pick up your mates and tow them in',false)},7000);return r};
+function skiHush(){const E=DUO.eng;if(!E)return;for(const g of [E.g,E.ng]){g.gain.cancelScheduledValues(0);g.gain.value=0}}
+// the solo tow-in gets a real person on the ski, and the same wake, lean and sound
+function towDress(dt){const g=TOW.m;if(!g)return;const U=g.userData;if(!g.visible){if(TOW.S)TOW.S.root.visible=false;if(U.wake)U.wake.m.visible=false;if(DUO.eng&&!ROOM.on)skiHush();return}
+  if(!TOW.S){const S=TOW.S=buildSurfer(Object.assign({},defaultSave.eq,{char:'chHuman'}));S.root.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(S.root)}
+  const vh=wrapAng(TOW.h-(U.lh==null?TOW.h:U.lh))/Math.max(dt,.004);U.lh=TOW.h;U.tn=lerp(U.tn||0,clamp(vh/1.6,-1,1),1-Math.exp(-dt*5));const y=seaY(TOW.x,TOW.z);duoSkiPlace(g,TOW.x,y,TOW.z,TOW.h,TOW.v,U.tn,false,dt);TOW.S.root.visible=true;duoSeat(TOW.S,TOW.x,y,TOW.z,TOW.h,TOW.v,U.tn,false,g);duoSound()}
+const _duTow=towFrame;towFrame=function(dt){_duTow.apply(this,arguments);if(!ROOM.on)towDress(dt)};
+// tells you when a newer version of the game has gone live while your page was open
+const NEWV={base:Date.parse(document.lastModified)||0,on:false,b:null,at:0};
+async function newvLook(){if(NEWV.on||document.hidden||!/^https:$/.test(location.protocol)||Date.now()-NEWV.at<60000)return;NEWV.at=Date.now();try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),t=r.ok?Date.parse(r.headers.get('last-modified')||''):0;if(t>NEWV.base+5000)newvShow()}catch(e){}}
+function newvShow(){NEWV.on=true;const b=NEWV.b=document.createElement('button');b.type='button';b.id='newvBtn';b.className='btn gold';b.textContent='New version of the game: refresh';b.hidden=true;b.onclick=()=>{if(ROOM.on&&ROOM.code)location.href=location.pathname+'?join='+ROOM.code;else location.reload()};document.body.appendChild(b);newvTick()}
+function newvTick(){if(NEWV.b)NEWV.b.hidden=!(G.mode==='menu'||G.paused||ROOM.on&&G.mode==='play'&&G.phase==='paddle'&&!DUO.t)}
+setInterval(newvTick,700);setInterval(newvLook,150000);setTimeout(newvLook,20000);document.addEventListener('visibilitychange',newvLook);
+/* ---- towing the locals: pull up beside one and they grab the rope, then let go on the wave by themselves ----
+   Out on your own these are the surfers already in the lineup. In a room every game puts the same three out by the buoys, and whoever tows one sends where they are. */
+const LOC={a:[],spot:'',on:false};
+function locSeed(i){const eq={};for(const k in defaultSave.eq){const it=SLOT[k].items;eq[k]=it[(i*11+k.length*17+3)%it.length].id}return Object.assign(eq,{char:'chHuman',head:'headNone',eyes:'eyNone',art:'artNone'})}
+function locBuild(){for(let i=0;i<3;i++){const S=buildSurfer(locSeed(i));scene.add(S.root);const hx=ZONE.x+[-19,4,22][i],hz=ZONE.z+[4,11,6][i];LOC.a.push({i,S,x:hx,z:hz,hx,hz,ph:i*2.1,yaw:Math.PI,st:'sit',sf:null,skill:.55,name:LOCAL_NAMES[(i*3+1)%LOCAL_NAMES.length]})}}
+// which local a friend is towing, once we have their picture of them
+function locOn(P){const o=P&&P.k&&P.k.tw&&P.k.tw.o;return o&&o.m===0?LOC.a[o.i]||null:null}
+function locPack(f2){const L=DUO.npcL;if(!L||L.i==null)return null;const s=L.sf,m=DUO.npc===L?0:!s?3:s.st==='ride'?1:s.st==='fall'?4:2;if(m===3){DUO.npcL=null;return null}return m===1?{i:L.i,m,x:f2(L.x),e:f2(s.d),s:f2(s.s),t:f2(s.th),d:s.dir,o:f2(s.om),n:W.rid}:{i:L.i,m,x:f2(L.x),z:f2(L.z),h:f2(m?L.yaw:DUO.nh||0),l:f2(m?0:DUO.lat)}}
+function locTick(dt){const on=duoCan()&&bigDay();if(!on&&!LOC.a.length)return;if(!LOC.a.length)locBuild();const own={};
+  for(const P of Object.values(ROOM.peers)){const o=P.vis&&P.k&&P.k.tw&&P.k.tw.o;if(o&&LOC.a[o.i]&&LOC.a[o.i]!==DUO.npcL)own[o.i]=[P,o]}
+  for(const L of LOC.a){const S=L.S,R=S.root;R.visible=on;if(!on){if(L===DUO.npcL)npcDrop();continue}if(L===DUO.npc)continue;
+    if(own[L.i]){const [P,o]=own[L.i],e=1-Math.exp(-dt*10);if(![o.x].every(Number.isFinite))continue;L.sf=null;if(L.own!==P.id){L.own=P.id;L.rx=o.x;L.rz=+o.z||L.z}
+      if(o.m===1&&o.n===W.rid&&W.state!=='idle'){L.rd=lerp(L.rd==null||L.rn!==o.n?+o.e||0:L.rd,+o.e||0,e);L.rn=o.n;L.rx=W.peak+(o.d<0?-1:1)*(W.px-W.peak+L.rd);L.rs=lerp(L.rs==null?o.s:L.rs,clamp(+o.s||0,0,1),e);L.rt=lerp(L.rt||0,+o.t||0,e);const f=peerOrient({S},L.rx,L.rs,L.rt,o.d<0?-1:1,+o.o||0,null);R.position.set(L.rx,f.y+.03,W.crestZ+f.z);S.holder.visible=true;poseSurfer(S,'stand',G.time,{crouch:.5,tilt:clamp((+o.o||0)*.12,-.38,.38),arm:.3});L.x=L.rx;L.z=R.position.z;L.rz=L.z;continue}
+      const D=DUO.pk[P.id];L.rx=lerp(L.rx,o.x,e);L.rz=lerp(L.rz,+o.z||0,e);L.yaw=wrapAng(L.yaw+wrapAng((+o.h||0)-L.yaw)*e);L.x=L.rx;L.z=L.rz;
+      if(o.m===0){const l=+o.l||0;L.lv=lerp(L.lv||0,clamp((l-(L.ll==null?l:L.ll))/Math.max(dt,.004),-6,6),1-Math.exp(-dt*4));L.ll=l;duoRider(S,L.rx,L.rz,L.yaw,l,L.lv,D?Math.abs(D.v):5,G.time)}else locFloat(L,o.m===4?'wipe':'paddle',dt);continue}
+    L.own='';if(freeTick(L,dt))continue;L.x=lerp(L.x,L.hx,1-Math.exp(-dt*.5));L.z=lerp(L.z,L.hz,1-Math.exp(-dt*.5));L.yaw=Math.PI+Math.sin(G.time*.13+L.ph)*.4;locFloat(L,'sit',dt)}}
+function locFloat(L,po,dt){const y=seaY(L.x,L.z),a=seaY(L.x+Math.sin(L.yaw),L.z+Math.cos(L.yaw)),R=L.S.root;L.S.holder.visible=true;R.quaternion.identity();R.rotation.order='YXZ';R.rotation.set(-Math.atan2(a-y,1)*.8,L.yaw,0);R.position.set(L.x,y+.02,L.z);if(po==='paddle')L.pp=(L.pp||0)+dt*3;poseSurfer(L.S,po,G.time+L.ph,po==='paddle'?{ph:L.pp}:{look:Math.sin(G.time*.4+L.ph)*.8})}
+// let go of whoever is on the rope; they paddle back to where they sit
+function npcDrop(){const L=DUO.npc;if(!L)return;DUO.npc=null;DUO.rope=false;if(L.S.holder)L.S.holder.visible=true;L.yaw=Math.PI;L.sf={st:'back',t:0}}
+function npcTow(dt){const K=DUO.ski,L0=DUO.npc;if(!L0){const l=DUO.npcL,ls=l&&l.sf&&l.sf.st;if(K.hit>0||Math.abs(K.v)>8||ls==='ride'||ls==='fall'||ls==='kick')return;let best=null,bd=7.5;for(const L of ROOM.on?LOC.a:LINEUP){if(!L.S.root.visible||L.own||L.sf&&L.sf.st!=='back'&&L.sf.st!=='pos')continue;const d=Math.hypot(L.x-K.x,L.z-K.z);if(d<bd){bd=d;best=L}}
+    if(!best||duoFree().some(P=>P.ph==='paddle'&&Math.hypot(P.cur.x-K.x,P.cur.z-K.z)<bd+3))return;
+    best.name=best.name||LOCAL_NAMES[(LINEUP.indexOf(best)*3+1)%LOCAL_NAMES.length];if(best.skill==null)best.skill=rnd(.3,.95);best.sf={st:'tow',t:0};DUO.npc=DUO.npcL=best;DUO.rope=true;DUO.tr.x=best.x;DUO.tr.z=best.z;DUO.lat=DUO.latV=0;DUO.nh=K.h;DUO.nok=0;popup(best.name+' is on the rope!','Pull them onto a wave',false);sfx('tap');return}
+  const L=L0;if(K.hit>0||L.sf.st!=='tow'){npcDrop();return}
+  DUO.rope=true;L.sf.t+=dt;const want=Math.sin(G.time*.5+L.ph)*1.6*smooth(4,10,K.v);DUO.latV+=((want-DUO.lat)*2-DUO.latV*1.7)*dt;DUO.lat+=DUO.latV*dt;duoTrail(K.x,K.z,K.h);L.x=DUO.sx;L.z=DUO.sz;DUO.nh=wrapAng(DUO.nh+wrapAng(DUO.th-DUO.nh)*(1-Math.exp(-dt*6)));L.yaw=DUO.nh;
+  duoRider(L.S,L.x,L.z,DUO.nh,DUO.lat,DUO.latV,Math.abs(K.v),G.time+L.ph);
+  const rel=L.z-W.crestZ,r=Math.abs(L.x-W.peak),ok=W.state==='approach'&&W.crestZ>-32&&r<38&&rel>.6&&rel<5.2*WSF;DUO.nok=ok?DUO.nok+dt:0;if(DUO.nok>.45)npcGo(L)}
+// they let go and take the wave
+function npcGo(L){DUO.npc=null;DUO.rope=false;const dir=SP.dir||(L.x>=W.peak?1:-1);W.remote={id:ROOM.on?myId:'local',name:L.name};W.remoteDir=dir;W.owner=ROOM.on?myId:'local';W.state='breaking';W.speed=2.8*(SP.run||1);W.peak=L.x-dir*7;W.px=W.peak;
+  L.sf={st:'ride',t:0,d:7,ph:0,s:.8,th:-.5,om:0,air:null,max:rnd(11,17),dir,p0:L.S.root.position.clone(),q0:L.S.root.quaternion.clone(),tow:1};if(!ROOM.on)FREE.riders.push(L);else{FREE.riders.length=0;roomSend('c',{n:W.rid,peak:W.peak,px:W.px,dir,cz:W.crestZ,ln:LOCAL_NAMES.indexOf(L.name)})}
+  addShells(3);popup('Nice tow! '+L.name+' is up and riding','+3 shells',false);sfx('splash');sendT=0}
+// the same upkeep as in a room, for when you're out on your own
+function duoAloneTick(dt){if(!DUO.t&&!DUO.card&&!Object.keys(DUO.skis).length&&!DUO.wkS.size&&!(SKP.live>0))return;if(LOC.a.length)for(const L of LOC.a)L.S.root.visible=false;DUO.fr++;if(DUO.t&&!duoCan())duoEnd(null,true);if(DUO.t)duoSound();else if(DUO.eng&&DUO.eng.rev>0&&!TOW.on){DUO.eng.rev=0;skiHush()}if(G.mode==='play'){duoDraw(dt);const c=$('duoCard');if(c&&DUO.card)c.hidden=G.phase!=='paddle'||!$('summary').hidden}}
+const _npcFree=freeTick;freeTick=function(L,dt){return L===DUO.npc?true:_npcFree(L,dt)};
+/* ---- seeing the next waves from far away: each wave still to come is drawn on the horizon with the wave's own shape and water, and rolls in to where the real one takes over ---- */
+const FARW={m:[],n:3,z0:-72,far:-440,sec:new Float32Array(NMAIN*2)};
+function farMesh(){const g=new THREE.BufferGeometry();for(const k of ['position','normal','aFoam','aThin'])g.setAttribute(k,waveGeo.attributes[k].clone());g.setAttribute('aLip',waveGeo.attributes.aLip);g.setIndex(waveGeo.index);for(const q of waveGeo.groups)g.addGroup(q.start,q.count,q.materialIndex);if(!FARW.mat){const u={uFogNear:{value:260},uFogFar:{value:2400}};FARW.mat=waveMesh.material.map(q=>new THREE.ShaderMaterial({uniforms:Object.assign({},q.uniforms,u),side:q.side,transparent:q.transparent,defines:q.defines,vertexShader:q.vertexShader,fragmentShader:q.fragmentShader}))}const m=new THREE.Mesh(g,FARW.mat);m.frustumCulled=false;m.visible=false;// less haze on them, so a set stands out as dark lines on the horizon
+  scene.add(m);return{m,key:'',z:0,a:0,peak:0,hs:1,cx:0,on:false}}
+// one snapshot of the wave as it looks when it first rises; after that only its position changes
+function farSnap(R,cx){const keep={state:W.state,crestZ:W.crestZ,peak:W.peak,hs:W.hs,cx:W.cx},v=waveMesh.visible;Object.assign(W,{state:'approach',crestZ:FARW.z0,peak:R.peak,hs:R.hs,cx:0});updateWaveMesh(cx);section(waveAt(R.peak));FARW.sec.set(secMain);R.H=waveAt(R.peak).H;for(const k of ['position','normal','aFoam','aThin']){R.m.geometry.attributes[k].array.set(waveGeo.attributes[k].array);R.m.geometry.attributes[k].needsUpdate=true}R.thin=Float32Array.from(waveGeo.attributes.aThin.array);{const P=R.m.geometry.attributes.position.array;for(let k=1;k<P.length;k+=3)P[k]-=.45*(1-smooth(0,.6,P[k]))}R.ny=R.thin.map((_,k)=>waveGeo.attributes.normal.array[k*3+1]);R.th=-1;R.na=-1;Object.assign(W,keep);waveMesh.visible=v;R.cx=cx}
+function farTick(dt){const on=G.mode==='play'&&!G.story&&!SP.pool&&!G.walk&&G.phase==='paddle'&&!TUT.on&&!(UW.k>0),room=roomWaves(),idle=W.state==='idle',q=room?ROOM.clock.q||[]:W.queue||[],T=room?ROOM.clock.timer:W.timer,cam=camera.position.x;
+  for(let i=0;i<FARW.n;i++){let R=FARW.m[i];if(!R){if(!on)return;R=FARW.m[i]=farMesh()}
+    // a set that hasn't been drawn up yet: its first wave comes from about here
+    const w=q[i]||(i===0&&!q.length?{peak:ZONE.x-SP.dir*6,hs:.85}:null);let z=null;
+    if(on&&w){if(room||idle)z=FARW.z0-7.2*(Math.max(0,T)+(room?12*i:0))-(room?0:86*i);else z=Math.min(-118-86*i,(R.on?R.z:-260-86*i)+7.2*dt)}
+    if(z==null||z<FARW.far){R.on=false;R.m.visible=false;R.a=R.up=0;continue}
+    const key=SP.id+'|'+SPH.toFixed(2)+'|'+w.peak.toFixed(1)+'|'+(w.hs||1).toFixed(2);if(R.key!==key||Math.abs(R.cx-cam)>80){R.key=key;R.peak=w.peak;R.hs=w.hs||1;farSnap(R,cam)}
+    // the clock from the host arrives in small steps, so ease onto it; a wave that has just moved up a place jumps straight there
+    R.z=R.on&&Math.abs(R.z-z)<30?R.z+7.2*dt*(room||idle?1:0)+(z-R.z-7.2*dt*(room||idle?1:0))*(1-Math.exp(-dt*3)):z;if(R.z>FARW.z0)R.z=FARW.z0;R.on=true;R.up=Math.min(1,(R.up||0)+dt/5);R.a=smooth(0,1,R.up)*smooth(FARW.far,-330,R.z)*(1+.8*smooth(-100,-260,R.z));R.m.visible=R.a>.01;const th=Math.min(1,R.a)*lerp(1,.12,smooth(-84,-190,R.z));if(Math.abs(th-R.th)>.03||Math.abs(R.a-R.na)>.04*R.a){R.th=th;R.na=R.a;const A=R.m.geometry.attributes.aThin,B=R.m.geometry.attributes.normal,q=1/Math.max(.0004,R.a*R.a);for(let k=0;k<A.array.length;k++){A.array[k]=R.thin[k]*th;B.array[k*3+1]=R.ny[k]*q}A.needsUpdate=B.needsUpdate=true}R.m.position.z=R.z-FARW.z0;R.m.scale.y=Math.max(.001,R.a);R.m.position.y=-.16*Math.max(0,1-R.a)}}
+// height of those waves, so a ski can ride over them out the back
+function farY(x,z){let y=0;for(const R of FARW.m){if(!R.on||z>R.z+170||z<R.z-150)continue;const rel=z-R.z,S=FARW.sec;for(let i=1;i<NMAIN;i++){const a=S[i*2-2],b=S[i*2];if((rel<=a&&rel>=b)||(rel>=a&&rel<=b)){y=Math.max(y,lerp(S[i*2-1],S[i*2+1],(rel-a)/((b-a)||1e-6))*R.H*(.86+.14*Math.exp(-Math.pow((x-R.peak)/45,2)))*R.a);break}}}return y}
+const _farSea=seaY;seaY=function(x,z){const y=_farSea(x,z);return FARW.m.length&&(W.state==='idle'||z<W.crestZ-8)?Math.max(y,farY(x,z)):y};
+const _farTow=towFrame;towFrame=function(dt){_farTow.apply(this,arguments);farTick(dt);if(!ROOM.on)duoAloneTick(dt)};
+window.__duo={FARW,NEWV,newvShow,DUO,duoRole,duoOpen,duoFree};
 /*DUO-JS-END*/
 /*LIVE-JS*/
 /* ---------- things the developers change for everyone from the admin panel: on/off switches, an announcement on the home page, and player lookup ---------- */
