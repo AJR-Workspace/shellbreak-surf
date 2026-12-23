@@ -762,15 +762,6 @@ body.touch #secHud{top:calc(168px + env(safe-area-inset-top,0px));padding:5px 10
 .dan summary{cursor:pointer;margin-top:8px;font-size:12.5px;color:#c7dbe2}.dan .note{opacity:.78;font-size:12.5px;line-height:1.45}
 @media(max-width:620px){#adminPanel .row input[type=number]{width:76px}.dan .danTiles{grid-template-columns:repeat(2,1fr)}.dan .cols{grid-template-columns:1fr}}
 /*/DAN-CSS*/
-/*REQ-CSS*/
-.rq{margin-top:12px;display:grid;gap:12px;font:700 14px Nunito,sans-serif}.rq[hidden]{display:none}
-.rq textarea{box-sizing:border-box;width:100%;min-height:84px;resize:vertical;border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.4 Nunito,sans-serif}.rq textarea:focus{outline:0;border-color:#ffc04d}.rq textarea::placeholder{color:#c7dbe2;opacity:.75}
-.rq .rqSend{display:flex;align-items:center;gap:10px}.rq .rqSend .btn{margin-left:auto;flex-shrink:0}.rq .rqMsg{font-size:13px;line-height:1.4;color:#c7dbe2}
-.rq h4{margin:2px 0 -4px;font:900 15px Nunito,sans-serif}.rq .rqList{display:grid;gap:8px}
-.rq .rqIt{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;display:grid;gap:6px;min-width:0}.rq .rqIt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.4}
-.rq .rqTop{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c7dbe2}.rq .rqSt{margin-left:auto;border-radius:999px;padding:3px 10px;font-weight:900;font-size:12px;color:#04202b;background:#c7dbe2;white-space:nowrap}
-.rq .rqSt[data-s=approved]{background:#8fd0ff}.rq .rqSt[data-s=doing]{background:#ffc04d}.rq .rqSt[data-s=done]{background:#7be0a0}.rq .rqSt[data-s=declined]{background:#f0a79a}.rq .rqNote{font-size:13px;color:#ffe2a8}
-/*/REQ-CSS*/
 /*HOME-CSS*/
 #metaCard{display:none!important}#metaCard.show{display:grid!important}
 #home #metaCard.show{width:min(380px,calc(100vw - 32px));box-sizing:border-box;top:calc(72px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 130px);z-index:30;overscroll-behavior:contain;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:hmIn .22s ease-out}
@@ -977,6 +968,23 @@ body.fpOn #gameHud,body.fpOn #toasts,body.fpOn #vig,body.fpOn #lens,body.fpOn #t
 #fpRec{position:fixed;right:18px;top:calc(16px + env(safe-area-inset-top,0px));z-index:41;padding:6px 11px;border-radius:99px;background:rgba(4,32,43,.72);color:#fff;font:800 14px var(--body)}#fpRec::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4a36;margin-right:7px}
 body.fpTall{background:#02090d}
 /*/FREE-CSS*/
+/*REQ-CSS*/
+.rq{margin-top:12px;display:grid;gap:12px;font:700 14px Nunito,sans-serif}.rq[hidden]{display:none}
+.rq textarea{box-sizing:border-box;width:100%;min-height:84px;resize:vertical;border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.4 Nunito,sans-serif}.rq textarea:focus{outline:0;border-color:#ffc04d}.rq textarea::placeholder{color:#c7dbe2;opacity:.75}
+.rq .rqSend{display:flex;align-items:center;gap:10px}.rq .rqSend .btn{margin-left:auto;flex-shrink:0}.rq .rqMsg{font-size:13px;line-height:1.4;color:#c7dbe2}
+.rq h4{margin:2px 0 -4px;font:900 15px Nunito,sans-serif}.rq .rqList{display:grid;gap:8px}
+.rq .rqIt{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;display:grid;gap:6px;min-width:0}.rq .rqIt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.4}
+.rq .rqTop{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c7dbe2}.rq .rqSt{margin-left:auto;border-radius:999px;padding:3px 10px;font-weight:900;font-size:12px;color:#04202b;background:#c7dbe2;white-space:nowrap}
+.rq .rqSt[data-s=approved]{background:#8fd0ff}.rq .rqSt[data-s=doing]{background:#ffc04d}.rq .rqSt[data-s=done]{background:#7be0a0}.rq .rqSt[data-s=declined]{background:#f0a79a}.rq .rqNote{font-size:13px;color:#ffe2a8}
+/*/REQ-CSS*/
+/*UPD-CSS*/
+.upd{margin-top:12px;display:grid;gap:10px;font:700 14px Nunito,sans-serif}.upd .upMsg{font-size:13px;line-height:1.4;color:#c7dbe2;white-space:pre-line}.upd .upMsg.bad{color:#ffe2a8}.upd .upList{display:grid;gap:8px}
+.upd .upIt{background:rgba(255,255,255,.07);border-radius:14px;padding:12px;display:grid;gap:8px;min-width:0}.upd h4{margin:0;font:900 16px/1.3 Nunito,sans-serif;overflow-wrap:anywhere}
+.upd .upTop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#c7dbe2}.upd .upSt{margin-left:auto;border-radius:999px;padding:3px 10px;font-weight:900;font-size:12px;color:#04202b;background:#c7dbe2;white-space:nowrap}.upd .upSt[data-s=ready]{background:#7be0a0}.upd .upSt[data-s=clash]{background:#f0a79a}.upd .upSt[data-s=live]{background:#ffc04d}
+.upd summary{cursor:pointer;color:#8fd0ff;font-weight:900}.upd details p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.45}
+.upd .upAct{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.upd .upAct a{color:#c7dbe2;font-size:13px}.upd .upAct small{flex-basis:100%;font-size:13px;line-height:1.4;color:#ffe2a8}
+.upd .upMsg:empty{display:none}
+/*/UPD-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -9450,12 +9458,12 @@ const _danAO=adminOpen;adminOpen=function(){_danAO();const P=$('adminPanel');if(
   for(const k in B){B[k].setAttribute('role','tab');B[k].onclick=()=>show(k);tabs.appendChild(B[k])}card.append(tabs,cmd,an);todDraw();show(DAN.tab)};
 /*/DAN-JS*/
 /*REQ-JS*/
-/* ---------- the Requests slide in the admin panel: a developer types what they want changed; it waits for Andrew's OK ---------- */
+/* ---------- the Requests slide in the admin panel: a developer types what they want changed; it gets built, and Andrew puts it live ---------- */
 const REQ={on:false,draft:'',busy:false,seq:0,ST:{new:'🆕 New',approved:'👍 Approved',doing:'🔨 In progress',done:'✅ Done',declined:'✖ Not this time'}};
 function reqDraw(list,L){list.replaceChildren();if(!L||!L.length){list.appendChild(danEl('div','rqMsg','No requests yet. Yours will show up here.'));return}
   for(const r of L){const it=danEl('div','rqIt'),top=danEl('div','rqTop'),st=danEl('span','rqSt',REQ.ST[r.status]||r.status);st.dataset.s=r.status;
     top.append(danEl('b',null,r.by),danEl('span',null,new Date(r.at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})),st);it.append(top,danEl('p',null,r.body));
-    if(r.note)it.appendChild(danEl('div','rqNote',r.note));else if(r.status==='new')it.appendChild(danEl('div','rqMsg',r.seen?'Waiting for Andrew’s OK':'Waiting to be picked up'));list.appendChild(it)}}
+    if(r.note)it.appendChild(danEl('div','rqNote',r.note));else if(r.status==='new')it.appendChild(danEl('div','rqMsg',r.seen?'Waiting to be built':'Waiting to be picked up'));list.appendChild(it)}}
 async function reqLoad(list){const q=++REQ.seq;try{const L=await rpc('surf_dev_requests',{p_token:NET.token});if(q===REQ.seq&&list.isConnected)reqDraw(list,L)}
   catch(e){if(q===REQ.seq&&list.isConnected&&!list.querySelector('.rqIt')){const b=danEl('button','btn','Try again');b.onclick=()=>reqLoad(list);list.replaceChildren(danEl('div','rqMsg',e.code==='not_dev'?'Requests are only for the developer accounts.':'Couldn’t load the requests. Check the connection.'),b)}}}
 function reqPane(){const w=danEl('div','rq'),t=danEl('textarea'),row=danEl('div','rqSend'),msg=danEl('div','rqMsg'),b=danEl('button','btn gold','Send request'),list=danEl('div','rqList');
@@ -9464,10 +9472,10 @@ function reqPane(){const w=danEl('div','rq'),t=danEl('textarea'),row=danEl('div'
   // typing here must never reach the game or the panel's own M key
   t.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))b.click()});
   b.onclick=async()=>{const x=t.value.trim();if(REQ.busy||x.length<3)return;REQ.busy=true;count();msg.textContent='Sending…';const q=++REQ.seq;
-    try{const L=await rpc('surf_dev_request_add',{p_token:NET.token,p_body:x});t.value='';msg.textContent='Sent ✓ Andrew has to OK it before anything gets built.';if(q===REQ.seq)reqDraw(list,L)}
+    try{const L=await rpc('surf_dev_request_add',{p_token:NET.token,p_body:x});t.value='';msg.textContent='Sent ✓ It gets picked up within the hour (7am to 9pm Sydney time).';if(q===REQ.seq)reqDraw(list,L)}
     catch(e){msg.textContent=e.code==='too_many'?'That’s 20 requests today. Send more tomorrow.':e.code==='not_dev'?'Requests are only for the developer accounts.':'That didn’t send. Your text is still here, so try again.'}
     finally{REQ.busy=false;count()}};
-  row.append(msg,b);w.append(danEl('div','rqMsg','Type a change you want in the game. It works from any computer. Andrew says yes or no, then it gets built.'),t,row,danEl('h4',null,'All requests'),list);list.appendChild(danEl('div','rqMsg','Loading…'));count();w.list=list;w.box=t;return w}
+  row.append(msg,b);w.append(danEl('div','rqMsg','Type a change you want in the game. It works from any computer. It gets picked up within the hour (7am to 9pm Sydney time) and built, then Andrew puts it live.'),t,row,danEl('h4',null,'All requests'),list);list.appendChild(danEl('div','rqMsg','Loading…'));count();w.list=list;w.box=t;return w}
 const _reqAO=adminOpen;adminOpen=function(){_reqAO();const P=$('adminPanel');if(!P)return;const card=P.querySelector('.card'),tabs=card.querySelector('.atabs');if(!tabs)return;
   const pane=reqPane(),mine=danEl('button',null,'💡 Requests'),others=[...tabs.children];mine.setAttribute('role','tab');tabs.appendChild(mine);card.appendChild(pane);
   const show=on=>{REQ.on=on;pane.hidden=!on;mine.setAttribute('aria-selected',on);if(on){others[0].click();REQ.on=true;pane.hidden=false;mine.setAttribute('aria-selected',true);others.forEach(b=>b.setAttribute('aria-selected',false));for(const e of card.children)if(e.previousElementSibling===tabs||e.classList.contains('dan'))e.hidden=true;reqLoad(pane.list)}};
@@ -12505,6 +12513,44 @@ const _lvAO=adminOpen;adminOpen=function(){_lvAO.apply(this,arguments);const P=$
 try{const c=JSON.parse(localStorage.getItem('shellbreak.live')||'null');if(c&&Array.isArray(c.off)&&c.off.length)liveApply({off:c.off,ann:null})}catch(_){}
 liveFetch();setInterval(()=>{if(!document.hidden)liveFetch()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.at>60000)liveFetch()});
 /*/LIVE-JS*/
+/*UPD-JS*/
+/* ---------- the Updates slide in the admin panel: the owner sees finished updates and puts one live. The server checks the account and holds the GitHub key ---------- */
+const UPD={on:false,own:null,items:null,key:true,live:{},busy:false,seq:0,ST:{ready:'✅ Ready',checking:'⏳ Checking',waiting:'⏳ Checks not passed',clash:'⚠️ Needs a fix',draft:'✏️ Not finished'},
+  WHY:{checking:'GitHub is checking this one. It takes a few seconds.',waiting:'A check on this one is still running or has failed, so it can’t go live yet.',clash:'It clashes with something that went live after it was made. Claude has to fix it before it can go live.',draft:'This one is parked or still being worked on, so it can’t go live from here.'},
+  ERR:{no_key:'The GitHub key isn’t set up yet, so nothing can go live from here.',bad_key:'The GitHub key has run out or is wrong. It needs a new one.',refused:'GitHub said no. The key may be missing a permission, or GitHub is busy.',changed:'This update changed since you opened the list. Have another look, then try again.',not_ready:'This one isn’t ready to go live yet.',gone:'This update isn’t open any more.',not_owner:'Only Gman’s account can put updates live.',not_dev:'Only Gman’s account can put updates live.',not_signed_in:'Sign in again to use this.',offline:'Can’t reach the game server. Check the connection.'}};
+const updErr=e=>UPD.ERR[e&&e.code]||'That didn’t work. Try again.';
+async function updCall(a){let r,j=null;try{r=await fetch(NET.url+'/functions/v1/game-updates',{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token:NET.token},a))});j=await r.json().catch(()=>null)}
+  catch(e){const er=new Error('offline');er.code='offline';throw er}if(!r.ok||!j||j.error){const er=new Error('updates');er.code=j&&j.error;throw er}return j}
+const updReady=()=>(UPD.items||[]).filter(u=>u.state==='ready'&&!UPD.live[u.n]).length;
+function updPane(tab){const w=danEl('div','upd'),msg=danEl('div','upMsg'),list=danEl('div','upList');let ask=null,tm=0;const open=new Set();msg.setAttribute('role','status');
+  const say=(t,bad)=>{msg.textContent=t;msg.classList.toggle('bad',!!bad)};
+  const name=()=>{const n=updReady();tab.textContent='🚀 Updates'+(n?' ('+n+')':'')};
+  const draw=()=>{name();list.replaceChildren();const L=(UPD.items||[]).filter(u=>!UPD.live[u.n]),done=Object.values(UPD.live);
+    for(const u of done){const it=danEl('div','upIt'),top=danEl('div','upTop'),st=danEl('span','upSt','🚀 Going live');st.dataset.s='live';top.append(danEl('span',null,'Update '+u.n),st);it.append(top,danEl('h4',null,u.title),danEl('div','upMsg','Players get it in about 2 minutes, the next time they open or reload the game.'));list.appendChild(it)}
+    if(!L.length&&!done.length)list.appendChild(danEl('div','upMsg','Nothing is waiting. Finished updates show up here.'));
+    for(const u of L){const it=danEl('div','upIt'),top=danEl('div','upTop'),st=danEl('span','upSt',UPD.ST[u.state]||u.state),act=danEl('div','upAct');st.dataset.s=u.state;
+      top.append(danEl('span',null,'Update '+u.n+', '+new Date(u.at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})),st);it.append(top,danEl('h4',null,u.title));
+      if(u.text){const d=danEl('details'),p=danEl('p',null,u.text);d.append(danEl('summary',null,'What’s in it'),p);d.open=open.has(u.n);d.addEventListener('toggle',()=>d.open?open.add(u.n):open.delete(u.n));it.appendChild(d)}
+      const a=danEl('a',null,'See it on GitHub');a.href='https://github.com/AJR-Workspace/shellbreak-surf/pull/'+Number(u.n);a.target='_blank';a.rel='noopener noreferrer';
+      if(u.state!=='ready')act.appendChild(danEl('small',null,UPD.WHY[u.state]||''));
+      else if(!UPD.key)act.appendChild(danEl('small',null,UPD.ERR.no_key));
+      else if(ask===u.n){const y=danEl('button','btn gold',UPD.busy?'Putting it live…':'Yes, put it live'),n=danEl('button','btn','Cancel');y.disabled=n.disabled=UPD.busy;n.onclick=()=>{ask=null;draw()};y.onclick=()=>go(u);act.append(danEl('small',null,'This changes the game for every player. Put it live now?'),y,n)}
+      else{const m=danEl('button','btn gold','Put it live');m.disabled=UPD.busy;m.setAttribute('aria-label','Put it live: '+u.title);m.onclick=()=>{ask=u.n;say('');draw();for(const b of list.querySelectorAll('.upAct .btn'))if(b.textContent==='Cancel')b.focus({preventScroll:true})};act.appendChild(m)}
+      act.appendChild(a);it.appendChild(act);list.appendChild(it)}};
+  const go=async u=>{if(UPD.busy)return;UPD.busy=true;UPD.seq++;say('');draw();try{await updCall({action:'merge',n:u.n,sha:u.sha});UPD.live[u.n]=u;say('“'+u.title+'” is going live ✓')}catch(e){say(updErr(e),true)}finally{UPD.busy=false;ask=null;if(w.isConnected||tab.isConnected){draw();w.load()}}};
+  // while GitHub is still working one out, look again soon; otherwise every 30 seconds
+  w.load=async()=>{clearTimeout(tm);if(!tab.isConnected)return;const q=++UPD.seq;try{const r=await updCall({action:'list'});if(q!==UPD.seq)return;UPD.items=r.items;UPD.key=r.key;for(const n in UPD.live)if(r.items.some(u=>u.n==n&&u.sha!==UPD.live[n].sha))delete UPD.live[n];if(ask!=null&&!r.items.some(u=>u.n===ask&&u.state==='ready'))ask=null;if(list.querySelector('.upLoad'))say('');draw()}
+    catch(e){if(q!==UPD.seq)return;if(UPD.items)draw();else{const b=danEl('button','btn','Try again');b.onclick=()=>{b.disabled=true;w.load()};list.replaceChildren(danEl('div','upMsg',updErr(e)),b)}}
+    clearTimeout(tm);tm=setTimeout(()=>{if(!tab.isConnected)return;if(UPD.busy||document.hidden||!w.isConnected){tm=setTimeout(w.load,30000);return}w.load()},(UPD.items||[]).some(u=>u.state==='checking')?4000:30000)};
+  w.append(danEl('div','upMsg','Finished updates wait here until you put them live. Only your account can do this.'),msg,list);if(UPD.items)draw();else list.appendChild(danEl('div','upMsg upLoad','Loading…'));return w}
+const _updAO=adminOpen;adminOpen=function(){_updAO.apply(this,arguments);const P=$('adminPanel');if(!P||!NET.token)return;const card=P.querySelector('.card'),tabs=card.querySelector('.atabs');if(!tabs)return;
+  const add=()=>{if(!P.isConnected||tabs.querySelector('.upTab'))return;const others=[...tabs.children],mine=danEl('button','upTab','🚀 Updates'),pane=updPane(mine);mine.setAttribute('role','tab');mine.setAttribute('aria-selected',false);tabs.appendChild(mine);
+    const clear=()=>{UPD.on=false;pane.remove();mine.setAttribute('aria-selected',false)};others.forEach(b=>b.addEventListener('click',clear));
+    // same as the slides before it: the older ones go back to the first, then this one covers it
+    mine.onclick=()=>{others[0].click();UPD.on=true;for(let e=tabs.nextElementSibling;e;e=e.nextElementSibling)e.hidden=true;others.forEach(b=>b.setAttribute('aria-selected',false));mine.setAttribute('aria-selected',true);card.appendChild(pane);card.scrollTop=0;pane.load()};
+    if(UPD.on)mine.onclick();else pane.load()};
+  const tok=NET.token;if(UPD.own===tok)add();else{UPD.on=false;UPD.items=null;UPD.live={};rpc('surf_dev_owner',{p_token:tok}).then(y=>{if(y===true&&tok===NET.token){UPD.own=tok;add()}}).catch(()=>{})}};
+/*/UPD-JS*/
 
 /*FREE-JS*/
 /* ================= Free play (Shift+P): a place to film clips =================
