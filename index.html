@@ -2996,13 +2996,13 @@ function nextWave(){$('summary').hidden=true;$('hint').hidden=false;resetSession
 /* ================= Replays & favourite waves ================= */
 // every ride is recorded at 20 fps (wave + rider state), so it can be played back with the normal chase camera
 const REC={on:false,f:[],t:0,acc:0,rideAt:0,meta:null},RP={on:false};
-function recStart(){REC.on=true;REC.f=[];REC.t=0;REC.acc=1;REC.rideAt=G.rideAt;
+function recStart(){REC.on=true;REC.f=[];REC.sl=[];REC.wh=[];REC.slN=0;REC.t=0;REC.acc=1;REC.rideAt=G.rideAt;
   REC.meta={spot:SP.id,SPH,WS,WSF,CAMS,END_Z,seed:W.seed,peak:W.peak,hs:W.hs||1,dir:G.dir,beach:!!G.beachRun,eq:Object.assign({},save.eq)}}
 function recTick(dt){if(!REC.on)return;REC.t+=dt;REC.acc+=dt;if(REC.acc<.05)return;REC.acc=0;const a=G.air,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
   const k=(keys['a']?1:0)|(keys['d']?2:0)|(keys[' ']?4:0)|(keys['q']?8:0);
-  REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0),r2(G.slY||0)]);
+  REC.f.push([r3(REC.t),r2(W.crestZ),r2(W.px),r2(W.cx||0),r2(W.t),W.state==='done'?2:1,r2(G.x),r3(G.s),r3(G.theta),r2(G.V),r3(G.om||0),a?r2(a.y):-999,a?r3(a.spin):0,a?r3(a.flip):0,a?r2(a.vy):0,r3(G.wipeT||0),r3(G.cutT||0),k,G.score,G.closed?1:0,r2(G.wipeV||0),r2(G.slY||0)]);if(REC.slN++%2===0)seaRec(REC.t-dt);
   if(REC.f.length>20*90)REC.on=false}
-function recFinish(){REC.on=false;if(REC.f.length<10)return null;return{meta:REC.meta,f:REC.f}}
+function recFinish(){REC.on=false;if(REC.f.length<10)return null;const o={meta:REC.meta,f:REC.f};if(REC.sl.length)o.sl=REC.sl;if(REC.wh.length)o.wh=REC.wh;return o}
 const FAV_KEY='shellbreak.favs';
 let FAVMEM=SANDBOX?[]:null;// used when the browser won't let us store (private mode); favourites then last for this visit
 function favLoad(){if(FAVMEM)return FAVMEM.slice();try{const v=JSON.parse(localStorage.getItem(FAV_KEY)||'[]');return Array.isArray(v)?v:[]}catch(_){return[]}}
@@ -5112,8 +5112,8 @@ const SL={dol:null,pod:[],podT:0,podIn:rnd(45,90),podOn:false,podDur:0,podPaid:0
 function isDawn(){return todNow()>5.4&&todNow()<8.2}
 function updateSealife(dt){const on=G.mode==='play'&&!RP.on&&!(SP&&SP.pool)&&!TUT.on;
   if(!SL.dol){for(let i=0;i<4;i++){const d={m:makeDolphin(),ph:0,x:0,z:0,vx:0,vz:0,yaw:0,rel:-2.4,vr:0,air:false,wait:0,pit:0,arch:0,bank:0,turn:0,beat:.2,sw:rnd(0,TAU),a:0,off:0,oz:0,sp:rnd(.96,1.05),hop:i===3?.85:rnd(1.15,1.5)};d.m.scale.setScalar(i===3?.66:rnd(.95,1.08));SL.pod.push(d)}/* the fourth is a calf */;SL.dol=1;SL.wh=makeWhale()}
-  if(!on){for(const d of SL.pod)d.m.visible=false;SL.wh.visible=false;return}
-  const ride=G.phase==='ride'&&!G.wipeT,rw=ride?riderWorld():null,px=ride?rw.x:G.px,pz=ride?rw.z:G.pz;
+  if(!on){if(G.mode==='play'&&RP.on)seaReplay(dt);else{for(const d of SL.pod)d.m.visible=false;SL.wh.visible=false}return}
+  const riding=G.phase==='ride',ride=riding&&!G.wipeT,rw=riding?riderWorld():null,px=riding?rw.x:G.px,pz=riding?rw.z:G.pz;if(ride){SL.cx=px;SL.cz=pz}
   // ---- dolphin pod ----
   SL.podIn-=dt;if(!SL.podOn&&SL.podIn<0&&!G.walk){SL.podOn=true;SL.podT=0;SL.podDur=rnd(24,36);SL.side=Math.random()<.5?-1:1;SL.leapIn=2.4;SL.ch=G.heading;SL.cx=px+Math.sin(SL.ch)*6.4;SL.cz=pz+Math.cos(SL.ch)*6.4;SL.pod.forEach((d,i)=>{d.a=(SL.side>0?Math.PI:0)-SL.side*(i*.27);d.off=(i%2?-.8:.5)+i*.25;d.oz=rnd(-3,3)-i*1.2;d.ph=-i*.7;d.rel=-2.4;d.vr=0;d.air=false;d.wait=0;d.pit=0;d.vx=d.vz=0;const w=SL.side*(-16-i*1.6);d.x=SL.cx+Math.cos(SL.ch)*w;d.z=SL.cz-Math.sin(SL.ch)*w;d.yaw=Math.atan2(Math.sin(SL.ch)*SL.side,Math.cos(SL.ch)*SL.side)});
     if(!SL.podPaid){SL.podPaid=1;setTimeout(()=>{popup('🐬 A pod of dolphins is swimming with you!',null,false);addShells(3)},800)}else popup('🐬 Dolphins!',null,false)}
@@ -5127,7 +5127,7 @@ function updateSealife(dt){const on=G.mode==='play'&&!RP.on&&!(SP&&SP.pool)&&!TU
       else{// sweep a long loop just in front of you, always moving forward
         const A=8+d.off,B=2.9+d.off*.5,sa=Math.sin(d.a),ca=Math.cos(d.a);d.a+=SL.side*dt*4.8*d.sp/Math.hypot(A*sa,B*ca);const rx=Math.cos(SL.ch),rz=-Math.sin(SL.ch);tx=SL.cx+rx*A*Math.cos(d.a)-rz*B*Math.sin(d.a);tz=SL.cz+rz*A*Math.cos(d.a)+rx*B*Math.sin(d.a);}
       if(leaving&&!ride){const v=Math.hypot(d.vx,d.vz)||1,go=5/v;d.x+=d.vx*go*dt;d.z+=d.vz*go*dt}
-      else{const k=1-Math.exp(-dt*(ride?6:3));d.x=lerp(d.x,tx,k);d.z=lerp(d.z,tz,k)}
+      else{if(Math.hypot(tx-d.x,tz-d.z)>30&&SL.podT>.5){d.x=tx;d.z=tz;d.rel=-2.4;d.vr=0;d.air=false}const k=1-Math.exp(-dt*(ride?6:3));d.x=lerp(d.x,tx,k);d.z=lerp(d.z,tz,k)}
       if(!ride){const clear=(x,z,R)=>{const ex=d.x-x,ez=d.z-z,q=Math.hypot(ex,ez);if(q<R&&q>.01){const w=Math.min(R-q,dt*14);d.x+=ex/q*w;d.z+=ez/q*w}};clear(px,pz,2.2);if(!ROOM.on)for(const L of LINEUP)if(L.S.root.visible)clear(L.x,L.z,2)}// go round the surfers, not through them
       if(dt>0&&!(leaving&&!ride)){const q=1-Math.exp(-dt*8),cap=v=>clamp(v,-16,16);d.vx=lerp(d.vx,cap((d.x-ox)/dt),q);d.vz=lerp(d.vz,cap((d.z-oz)/dt),q)}
       const hs=Math.hypot(d.vx,d.vz),surf=heightAt(d.x,d.z),wasUp=d.rel>-.05;let turn=0;
@@ -5145,18 +5145,35 @@ function updateSealife(dt){const on=G.mode==='play'&&!RP.on&&!(SP&&SP.pool)&&!TU
       const m=d.m;m.visible=d.rel>-2.2;m.position.set(d.x,y,d.z);m.rotation.set(d.bank+Math.sin(G.time*1.3+i*2)*.06,d.yaw,d.pit);m.userData.sw.set(d.sw,d.beat,d.arch,d.turn)}}
   // ---- humpback breaching out the back at sunrise ----
   if(isDawn()&&SL.whT<0){SL.whIn-=dt;if(SL.whIn<0){SL.whT=0;SL.whIn=rnd(70,130);const ang=rnd(-.5,.5);SL.whx=px+Math.sin(ang)*rnd(40,90);SL.whz=pz-rnd(85,115);SL.whyaw=rnd(0,TAU);SL.whs=rnd(1.3,1.6)}}
-  const wh=SL.wh;if(SL.whT>=0){SL.whT+=dt;const t=SL.whT-3,X=SL.whx,Z=SL.whz,sc=SL.whs;// 3 s of blowing first, then the breach
-    if(t<0){wh.visible=false;if(Math.random()<dt*(t>-1.2?60:8))emit(X+rnd(-.4,.4),.5,Z+rnd(-.4,.4),rnd(-.6,.6),rnd(6,10),rnd(-.6,.6),rnd(1.2,2.4),.75,rnd(1.2,2),1.2,1.6);
-      if(t>-.1&&!SL.whSaid){SL.whSaid=1;popup('🐋 Whale breaching out the back!',null,false);if(!SL.whPaid){SL.whPaid=1;addShells(5)}}}
+  if(SL.whT>=0){SL.whT+=dt;if(SL.whT>2.9&&!SL.whSaid){SL.whSaid=1;popup('🐋 Whale breaching out the back!',null,false);if(!SL.whPaid){SL.whPaid=1;addShells(5)}}
+    if(!whaleDraw(SL.whT,dt,SL.whx,SL.whz,SL.whs,SL.whyaw)){SL.whT=-1;SL.whSaid=0}}
+}
+// draws the whale T seconds into its show (used live and in replays); false once it is over
+function whaleDraw(T,dt,X,Z,sc,whyaw){const wh=SL.wh,t=T-3;// 3 s of blowing first, then the breach
+    if(t<0){wh.visible=false;if(Math.random()<dt*(t>-1.2?60:8))emit(X+rnd(-.4,.4),.5,Z+rnd(-.4,.4),rnd(-.6,.6),rnd(6,10),rnd(-.6,.6),rnd(1.2,2.4),.75,rnd(1.2,2),1.2,1.6);}
     else if(t<6.5){wh.visible=true;let y,pit,roll;
       if(t<1.6){const u=t/1.6,e=1-Math.pow(1-u,2);y=-13+19*e;pit=1.25;roll=.6*u}
       else if(t<3.4){const u=(t-1.6)/1.8;y=6-9*u*u;pit=lerp(1.25,-.15,smooth(0,1,u));roll=lerp(.6,1.9,u)}
       else{const u=(t-3.4)/3.1;y=-3-10*u;pit=-.15-.3*u;roll=1.9+.3*u}
-      wh.scale.setScalar(sc);wh.position.set(X,y*sc,Z);wh.rotation.y=SL.whyaw;wh.rotation.z=pit;wh.rotation.x=roll;
+      wh.scale.setScalar(sc);wh.position.set(X,y*sc,Z);wh.rotation.y=whyaw;wh.rotation.z=pit;wh.rotation.x=roll;
       if(t<1.6&&Math.random()<dt*40)emit(X+rnd(-2,2),.3,Z+rnd(-2,2),rnd(-2,2),rnd(4,9),rnd(-2,2),rnd(1.5,3),.85,rnd(1,1.6),.6,1.2);// water sheeting off as it rises
-      if(t>3.25&&!SL.whSplash){SL.whSplash=1;for(let k=0;k<5;k++)burst(X+rnd(-5,5)*sc,0,Z+rnd(-5,5)*sc,0,9,0,90,7,3.2);shake(.08);sfx('splash')}}
-    else{wh.visible=false;SL.whT=-1;SL.whSaid=0;SL.whSplash=0}}
-}
+      if(t>3.25&&t-dt<=3.25){for(let k=0;k<5;k++)burst(X+rnd(-5,5)*sc,0,Z+rnd(-5,5)*sc,0,9,0,90,7,3.2);shake(.08);sfx('splash')}}
+    else{wh.visible=false;return false}
+  return true}
+// replays: (t: the animals have not moved yet this frame) the pod is saved ten times a second while it is around, and a whale as the moment and place it started
+function seaRec(t){if(!SL.dol||SP.pool||TUT.on)return;const c=v=>Math.round(v*100)/100;
+  if(SL.whT>=0){const s=c(t-SL.whT),l=REC.wh[REC.wh.length-1];if(!l||s-l[0]>5)REC.wh.push([s,c(SL.whx),c(SL.whz),c(SL.whs),c(SL.whyaw)])}
+  if(!SL.podOn)return;const o=[c(t)];SL.pod.forEach((d,i)=>{if(d.m.visible){const m=d.m;o.push([i,c(m.position.x),c(m.position.y),c(m.position.z),c(m.rotation.x),c(m.rotation.y),c(m.rotation.z),c(d.arch)])}});if(o.length>1)REC.sl.push(o)}
+function seaReplay(dt){const rec=RP.rec,t=Math.min(RP.t,RP.end),step=t-(SL.rpT==null?t:SL.rpT),run=step>0&&step<.3&&SL.rpRec===rec;SL.rpT=t;SL.rpRec=rec;// run: playing on, not looped or skipped
+  for(const d of SL.pod)d.m.visible=false;SL.wh.visible=false;
+  for(const w of rec.wh||[]){const T=t-w[0];if(T>=0&&T<9.5)whaleDraw(T,run?step:0,w[1],w[2],w[3],w[4])}
+  const F=rec.sl;if(!F||!F.length)return;let a=0,b=F.length-1;if(t<F[0][0]-.15||t>F[b][0]+.15)return;while(b-a>1){const m=(a+b)>>1;if(F[m][0]<=t)a=m;else b=m}
+  const A=F[a],B=F[b],gap=B[0]-A[0],u=gap>.5?0:clamp((t-A[0])/Math.max(1e-3,gap),0,1);if(gap>.5&&t-A[0]>.15)return;
+  for(let k=1;k<A.length;k++){const p=A[k],n=B.find((z,j)=>j&&z[0]===p[0])||p,q=Math.hypot(n[1]-p[1],n[3]-p[3])>6?p:n,L=j=>p[j]+(q[j]-p[j])*u,g=(x,y)=>Math.atan2(Math.sin(y-x),Math.cos(y-x)),d=SL.pod[p[0]],m=d.m;
+    m.visible=true;m.position.set(L(1),L(2),L(3));m.rotation.set(L(4),p[5]+g(p[5],q[5])*u,L(6));m.userData.sw.set(t*9.5*d.sp+p[0]*1.7,.2,L(7),0);
+    const yaw=m.rotation.y,surf=heightAt(m.position.x,m.position.z),up=m.position.y>surf-.05,hi=L(7)>.045;
+    if(run&&d.rpUp!=null&&up!==d.rpUp&&hi)burst(m.position.x+Math.cos(yaw)*(up?0:.7),surf,m.position.z-Math.sin(yaw)*(up?0:.7),Math.cos(yaw)*1.5,up?1.3:2,-Math.sin(yaw)*1.5,up?14:26,up?.9:1.3,up?.3:.42);d.rpUp=up;
+    if(run&&up&&hi&&Math.random()<step*30)emit(m.position.x-Math.cos(yaw)*1.1,m.position.y-.1,m.position.z+Math.sin(yaw)*1.1,0,-.5,0,rnd(.05,.11),.7,.5,.5,.1)}}
 function updateSea(dt){if(PIECES.length&&(!G.wipeT||G.mode!=='play'))updatePieces(0);const S=SEA,on=G.mode==='play'&&!RP.on;S.school.visible=on;if(!on){S.fin.visible=false;S.jm.visible=false;S.body.visible=false;return}
   const cx=G.phase==='ride'?wx(G.x):G.px,cz=G.phase==='ride'?riderWorld().z:G.pz;
   for(const g of S.groups){g.t-=dt;const far=Math.hypot(g.x-cx,g.z-cz)>45;if(far||g.t<0&&Math.random()<.01){if(far){const a=rnd(0,TAU),r=rnd(8,28);g.x=cx+Math.cos(a)*r;g.z=cz+Math.sin(a)*r}g.h+=rnd(-1.2,1.2);g.t=rnd(3,8)}
