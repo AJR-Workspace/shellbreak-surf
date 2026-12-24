@@ -14206,7 +14206,7 @@ const spitLite=()=>TCH.on||!GFX.post||PHG.lv>0?.45:1;
   float sz=aA.z+aA.w*t;gl_PointSize=min(sz*uScale/d,uMax);vec4 nr=projectionMatrix*vec4(mv.xy,min(mv.z+sz*.75,-.3),1.);gl_Position.z=nr.z/nr.w*gl_Position.w;// tested against the wave at its near side, so puffs don't get sliced where they touch the face
  
   float a=aB.y*mix(min(1.,t*2.8),min(1.,u*14.),k)*(1.-u)*smoothstep(2.,8.,d);
-  if(d<-me.z+1.)a*=mix(.1,1.,smoothstep(.7,4.2,length(mv.xy*(me.z/mv.z)-me.xy)));// thinner right in front of you, so you can always see what you're doing
+  if(d<-me.z+1.)a*=mix(.015,1.,smoothstep(1.,4.6,length(mv.xy*(me.z/mv.z)-me.xy)));// thinner right in front of you, so you can always see what you're doing
   vec4 v2=modelViewMatrix*vec4(p+aV*e*.02,1.);vec2 s=v2.xy/-v2.z-mv.xy/-mv.z;float l=length(s);s=l>1e-5?s/l:vec2(1.,0.);vA=vec4(a,k,s);vB=vec3(fract(aB.z)*61.,d,u);}`,
    fragmentShader:`uniform vec3 uFogCol,uSun,uSky;uniform float uFogNear,uFogFar;varying vec4 vA;varying vec3 vB;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
