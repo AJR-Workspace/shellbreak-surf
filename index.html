@@ -1152,6 +1152,22 @@ body:has(#home:not([hidden])) #toasts{width:360px}}
 #xmasCard .xList li{grid-template-columns:25px 1fr}
 #seasBig[hidden]{display:none}
 /*/SEAS-CSS*/
+/*LINEUP-CSS*/
+/* the Live view button beside SURF, and the surf cam it opens */
+#home #homeCol .lvRow{display:flex;gap:8px;margin:10px 14px 12px}#home #homeCol .lvRow #btnSurf{margin:0;flex:1;width:auto;min-width:0}
+#lvBtn{flex:none;width:82px;display:grid;place-content:center;justify-items:center;gap:6px;border:1px solid rgba(255,255,255,.45);border-radius:10px;background:#0b2a3f;color:#fff;font:900 13.5px/1.1 var(--body);cursor:pointer;white-space:nowrap}
+@media (min-width:1080px) and (min-height:600px){#lvBtn{border-radius:0}#btnSurf .kk{gap:9px}}
+#lvBtn:hover{background:#123c58;border-color:#fff}#lvBtn:focus-visible,#lvCam button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lvDot{width:9px;height:9px;border-radius:50%;background:#ff3b3b;flex:none;animation:lvDot 1.6s ease-in-out infinite}@keyframes lvDot{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.lvDot{animation:none}}
+#lvCam{position:fixed;inset:0;z-index:40;pointer-events:none;color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;justify-content:space-between;gap:12px}#lvCam[hidden]{display:none}
+#lvCam button{pointer-events:auto;min-height:46px;cursor:pointer}#lvCam .lvTop,#lvCam .lvBot{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}#lvCam .lvBot{align-items:flex-end}
+.lvInfo{display:grid;gap:5px;justify-items:start;min-width:0;text-shadow:0 1px 3px rgba(0,20,30,.9),0 0 14px rgba(0,20,30,.7)}.lvLive{display:flex;align-items:center;gap:7px;padding:4px 9px;background:rgba(4,24,36,.8);font:900 13px/1.2 var(--body);text-shadow:none}
+.lvInfo b{font:400 clamp(26px,3.4vw,44px)/1 var(--display);font-style:italic}.lvInfo span.r{font:800 15px/1.3 var(--body)}
+.lvWho{display:grid;gap:4px;max-width:min(520px,58vw);padding:9px 13px;background:rgba(4,24,36,.8);font:800 14.5px/1.35 var(--body)}.lvWho div[hidden]{display:none}.lvWho .real{color:#8df0b4}
+.lvActs{display:flex;gap:10px;flex:none}.lvActs .btn{font-size:19px;padding:9px 18px;border-radius:0}#lvCam .lvX{width:46px;flex:none;border:1px solid rgba(255,255,255,.5);background:rgba(4,24,36,.8);color:#fff;font:900 17px var(--body)}
+body.lvOn #topbar,body.lvOn #nameTag,body.lvOn .hfoot,body.lvOn #logo10,body.lvOn #vig{display:none!important}
+@media (max-width:640px){#lvCam .lvBot{flex-direction:column;align-items:stretch}.lvWho{max-width:none}.lvActs .btn{flex:1;font-size:17px;padding:9px 10px}}
+/*/LINEUP-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -3771,7 +3787,7 @@ function buildLineup(){FREE.riders.length=0;for(const L of LINEUP){scene.remove(
    They compete with you: someone goes for every wave, and nearly always tries to get deeper than you and into it first. Paddle out deeper to hold them off. If one beats you,
    you can still drop in and share it, and the next one doesn't fight as hard. Lose two in a row and the third is yours if you go for it. Now and then one drops in further along your wave. */
 const FREE={decided:-1,riders:[],owe:0};const LOCAL_NAMES=['Kai','Mele','Noa','Tama','Leilani','Ika','Koa','Nalu','Ari','Moana'];
-const freeOn=()=>!PKS.on&&G.mode==='play'&&!SP.pool&&!CT.on&&!ROOM.on&&!RP.on&&!DW.on&&!SV.on&&!TUT.on;// scored modes and the lesson are yours alone
+const freeOn=()=>lvSolo()||!PKS.on&&G.mode==='play'&&!SP.pool&&!CT.on&&!ROOM.on&&!RP.on&&!DW.on&&!SV.on&&!TUT.on;// scored modes and the lesson are yours alone
 function freePick(){FREE.decided=W.num;const you=G.phase==='paddle'&&!G.walk&&!G.paddlingOut&&!DUO.t;if(DUO.npc||towOn())return;
   const free=LINEUP.filter(L=>!L.sf&&L.st!=='duck').sort((a,b)=>Math.abs(a.x-W.peak)-Math.abs(b.x-W.peak));if(!free.length)return;
   const race=you&&FREE.owe<2&&Math.random()<.92;
@@ -14623,6 +14639,64 @@ const _ssUX=updateXmas;updateXmas=function(dt){if((SEAS.chk-=dt)<=0){SEAS.chk=.2
 seasCheck();
 window.__seas={SEAS,seasAt,seasFire};
 /*/SEAS-JS*/
+/*LINEUP-JS*/
+/* ---------- Live view: a surf cam of the spot on the home screen ----------
+   On your own it shows the computer surfers riding real sets; in a room it shows the mates who are out there, on the room's own waves.
+   Other players surf in their own games, so they are only counted, and never named. Nothing here earns, saves or sends anything. */
+const LV={on:false,cam:0,cut:false,num:0,phase:'paddle',x:0,sent:'',txt:'',p:new THREE.Vector3(),l:new THREE.Vector3()},LV_CAMS=['Beach','Channel','Drone'];
+function lvSolo(){return LV.on&&!ROOM.on}
+function lvReal(){// signed-in players surfing this spot right now; null when we can't know
+  if(!NET.token||!FR.lobby||!FR.lobby.presenceState()[myId])return null;const me=String(NET.name||'').toLowerCase();return Object.keys(FR.online).filter(k=>k!==me&&FR.online[k].play&&FR.online[k].sp===SP.id).length}
+function lvWho(){const w=$('lvCam').querySelectorAll('.lvWho div'),s=[];
+  if(ROOM.on){const L=Object.values(ROOM.peers).filter(P=>P.vis&&!(P.k&&P.k.spec)).map(P=>P.name);s[0]='';s[1]=L.length?'Real players from your room: '+L.join(', '):'Nobody from your room is out here right now.'}
+  else{const n=LINEUP.length,r=lvReal();s[0]=n?n+' computer surfers in the water':'Nobody in the water right now';s[1]=r?r+(r===1?' real player is':' real players are')+' surfing this spot in their own '+(r===1?'game':'games')+', so you can\'t see them here':''}
+  const t=s.join('|');if(t===LV.txt)return;LV.txt=t;w.forEach((e,i)=>{e.textContent=s[i];e.hidden=!s[i]})}
+function lvCam(i){LV.cam=i;LV.cut=true;$('lvView').textContent='View: '+LV_CAMS[i]}
+function lvOpen(){if(LV.on||G.mode!=='menu'||SP.pool)return;initAudio();hmClose();$('xmasCard').classList.remove('show');LV.on=true;LV.was=-1;LV.phase=G.phase;G.phase='cam';LV.txt='';LV.wait=0;
+  W.state='idle';W.timer=.3;W.queue=[];W.rid=0;W.owner=W.remote=null;W.caught=false;FREE.decided=-1;
+  const c=$('lvCam');c.querySelector('b').textContent=SP.name;const r=SP.report||surfReport(SP);c.querySelector('.r').textContent=r.lo+'–'+r.hi+' ft · '+r.wind;
+  showOnly(null);c.hidden=false;document.body.classList.add('lvOn');viewShift=0;lvCam(LV.cam);lvWho();$('lvSurf').focus({preventScroll:true})}
+function lvOff(){if(!LV.on)return;LV.on=false;G.phase=LV.phase;$('lvCam').hidden=true;document.body.classList.remove('lvOn');freeReset();W.state='idle';W.timer=.4;W.queue=[];W.owner=W.remote=null;W.rid=0;if(surfer)surfer.root.visible=true;camera.near=.1;camera.updateProjectionMatrix();
+  G.camPos.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+sgNear());G.camLook.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3)}
+{const b=retEl('button');b.id='lvBtn';b.type='button';b.append(retEl('i','lvDot'),'Live view');b.addEventListener('click',lvOpen);const row=retEl('div','lvRow'),sf=$('btnSurf');sf.replaceWith(row);row.append(sf,b);
+ const c=retEl('div');c.id='lvCam';c.hidden=true;c.setAttribute('role','region');c.setAttribute('aria-label','Live view of the lineup');
+ const top=retEl('div','lvTop'),info=retEl('div','lvInfo'),live=retEl('span','lvLive'),x=retEl('button','lvX','✕'),bot=retEl('div','lvBot'),who=retEl('div','lvWho'),acts=retEl('div','lvActs'),v=retEl('button','btn'),s=retEl('button','btn gold','Surf here');
+ live.append(retEl('i','lvDot'),'Live view');info.append(live,retEl('b'),retEl('span','r'));x.type=v.type=s.type='button';x.setAttribute('aria-label','Close live view');v.id='lvView';s.id='lvSurf';who.append(retEl('div'),retEl('div','real'));
+ x.addEventListener('click',()=>go('home'));v.addEventListener('click',()=>lvCam((LV.cam+1)%LV_CAMS.length));s.addEventListener('click',()=>startGame());
+ top.append(info,x);acts.append(v,s);bot.append(who,acts);c.append(top,bot);document.body.appendChild(c)}
+// leaving: any other page, or any way into the water (Esc and the controller's B already go to the home page)
+{const _go=go;go=function(id){const was=LV.on;lvOff();const r=_go.apply(this,arguments);if(was&&(!id||id==='home'))$('lvBtn').focus({preventScroll:true});return r}}
+{const _sg=startGame;startGame=function(){lvOff();return _sg.apply(this,arguments)}}
+{const _mb=menuBtns;menuBtns=function(){return LV.on?[...$('lvCam').querySelectorAll('button')]:_mb.apply(this,arguments)}}
+// the waves: the same sets you get when you surf there. In a room they come from the room
+{const _mw=updateMenuWaves;updateMenuWaves=function(){if(!LV.on)return _mw.apply(this,arguments);
+  if(W.state==='idle'&&W.timer<=0&&!ROOM.on){if(!W.queue.length)newSet();const q=W.queue.shift();spawnWave();W.peak=q.peak;W.hs=q.hs;W.crestZ=-72;W.num++}
+  if(W.state==='approach'&&W.crestZ>=0){W.state='breaking';W.speed=3;W.px=W.peak}
+  if((W.state==='breaking'||W.state==='done')&&W.crestZ>END_Z){W.state='idle';W.timer=W.queue.length?1.5:6}}}
+// your mates: drawn as if you were out there, with nothing sent back
+{const _rt=roomTick;roomTick=function(dt){if(!LV.on||G.mode!=='menu')return _rt.apply(this,arguments);const p=G.phase,x=G.px,z=G.pz;G.mode='play';G.phase='paddle';G.px=ZONE.x;G.pz=-95;try{return _rt.apply(this,arguments)}finally{G.mode='menu';G.phase=p;G.px=x;G.pz=z}}}
+{const _rs=roomSend;roomSend=function(ev){if(LV.on&&(ev==='p'||ev==='c'||ev==='r'))return;return _rs.apply(this,arguments)}}
+{const _ct=canTakeWave;canTakeWave=function(){return LV.on?!peerOnWave()&&(W.state==='idle'||W.state==='done'||W.state==='breaking'&&W.crestZ>12):_ct.apply(this,arguments)}}
+{const _t=tick;tick=function(dt){if(LV.on&&(G.mode!=='menu'||!$('home').hidden))lvOff();_t.apply(this,arguments);if(LV.on&&(LV.wait=(LV.wait||0)-dt)<=0){LV.wait=.5;lvWho()}}}
+{const _ps=placeSurfer;placeSurfer=function(){_ps.apply(this,arguments);if(LV.on&&surfer)surfer.root.visible=false}}
+// (from the beach, the flat front edge of a wave that is still far out shows as a pale strip, so it joins the picture a little later)
+{const _wm=updateWaveMesh;updateWaveMesh=function(cx){_wm.call(this,LV.on?LV.x:cx);if(LV.on&&W.crestZ<-56)waveMesh.visible=false};const _ws=waveSpray;waveSpray=function(dt,cx){return _ws.call(this,dt,LV.on?LV.x:cx)}}
+// three cameras. Each one turns to follow whoever is up
+const lvRider=()=>FREE.riders[0]||(ROOM.on?Object.values(ROOM.peers).find(P=>P.vis&&P.ph==='ride'):null);
+{const _uc=updateCamera;updateCamera=function(dt){if(!LV.on||G.mode!=='menu')return _uc.apply(this,arguments);
+  const o=lvRider(),r=o&&o.S.root.position,nd=o&&(o.sf?o.sf.dir:o.k&&o.k.k&&o.k.k[3])||SP.dir||LV.d||1,tx=r?r.x:ZONE.x,tz=r?r.z:ZONE.z,P=LV.p,L=LV.l;let f=46;if(nd!==LV.d){LV.d=nd;LV.cut=true}const d=nd;lipUniforms.uAlpha.value=1;
+  if(LV.cam===0){P.set(ZONE.x+d*16,4+9*CAMS,SHORE_Z+12);L.set(lerp(ZONE.x,tx,.8),1.4*CAMS,-12);f=15*Math.max(1,CAMS)}
+  else if(LV.cam===1){P.set(Math.max(d*ZONE.x+56*WSF,d*tx+26*CAMS)*d,3.4*CAMS,tz+16*CAMS);L.set(tx,1.6*CAMS,tz-2)}
+  else{P.set(lerp(ZONE.x,tx,.8)+d*10,30*CAMS,tz+36*CAMS);L.set(tx,0,tz-3)}
+  P.y=Math.max(P.y,heightAt(P.x,P.z)+1.4);
+  if(LV.cut&&LV.cam!==1&&LV.was===LV.cam)LV.cut=false;LV.was=LV.cam;
+  if(LV.cut){LV.cut=false;G.camPos.copy(P);G.camLook.copy(L);LV.x=ZONE.x}else{const k=1-Math.exp(-dt*(r?4:1.6));G.camPos.lerp(P,k);G.camLook.lerp(L,k)}
+  LV.x=lerp(LV.x,tx,1-Math.exp(-dt*2));camera.up.set(0,1,0);G.camPos.y=Math.max(G.camPos.y,heightAt(G.camPos.x,G.camPos.z)+1.2);camera.position.copy(G.camPos);camera.lookAt(G.camLook);if(innerWidth<innerHeight)f*=1.35;if(Math.abs(camera.fov-f)>.01||camera.near!==2){camera.fov=f;camera.near=2;/* nothing is close, and the far water stops flickering */camera.updateProjectionMatrix()}}}
+// tell the lobby which spot you're at, so the count is right (the Playing slide's own version already does)
+{const _lt=lobbyTrack;lobbyTrack=function(){if(typeof playMe==='function'||!FR.lobby||!NET.token)return _lt.apply(this,arguments);const m={name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play',sp:SP.id};LV.sent=JSON.stringify(m);FR.lobby.track(m).catch(()=>{})};
+ setInterval(()=>{if(typeof playMe==='function'||!FR.lobby||!NET.token||!FR.lobby.presenceState()[myId])return;if(JSON.stringify({name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play',sp:SP.id})!==LV.sent)lobbyTrack()},3000)}
+window.__lv={LV,lvOpen,lvOff};
+/*/LINEUP-JS*/
 })();
 </script>
 
