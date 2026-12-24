@@ -134,30 +134,39 @@ body.artOn #game{background:transparent}
 #stPhone .chRow{display:grid;gap:3px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.06);margin-bottom:5px;font-size:12.5px}#stPhone .chRow.on{box-shadow:inset 0 0 0 2px #ffd166}#stPhone .chRow.locked{opacity:.5}#stPhone .chRow.done{opacity:.75}
 #stPhone .chRow small.ok{opacity:.6;text-decoration:line-through}#stPhone .chBtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}#stPhone .chBtns .btn{font-size:11.5px;padding:5px 9px}#stPhone .chCars{display:block;opacity:.8;margin-top:4px}
 /* the tutorial card: one line, one key. Everything else on the screen waits until it's over */
-body.tutoring #gameHud>.hud:not(#tutor):not(#retBanner):not(#bailTxt),body.tutoring #toasts,body.tutoring #todBtn{display:none!important}
-#gameHud>#tutor{box-sizing:border-box;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom,0px));width:min(600px,calc(100vw - 32px));padding:16px 24px 18px;text-align:center;pointer-events:auto}
+body.tutoring #gameHud>.hud:not(#tutor):not(#speedWrap),body.tutoring #toasts,body.tutoring #todBtn,body.tutoring:not(.tuSpeed) #gameHud>#speedWrap,body.tutoring #popups{display:none!important}
+#gameHud>#tutor{--ed:0 0 3px #0b0b0c,0 2px 10px rgba(0,0,0,.55);box-sizing:border-box;left:50%;transform:translateX(-50%);top:calc(20px + env(safe-area-inset-top,0px));width:min(900px,calc(100vw - 32px));text-align:center;color:#fff;pointer-events:none}
 #tutor[hidden],#tutor [hidden]{display:none!important}
-#tutor .tuStep{display:grid;justify-items:center;gap:8px}
-#tutor .tuRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;font:900 25px/1.2 var(--body);min-height:56px}
-#tutor .tuRow b:empty{display:none}
-#tutor .tuK{display:inline-block;min-width:54px;padding:9px 16px;border-radius:12px;background:var(--sun);color:var(--ink);font:900 25px/1.2 var(--body);box-shadow:0 5px 0 #b8862c;animation:tuTap 1s ease-in-out infinite}
-#tutor .tuK.down{animation:none;transform:translateY(4px);box-shadow:0 1px 0 #b8862c;background:#7ff0c8}
-#tutor .tuK.dim{animation:none;background:rgba(255,255,255,.22);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3)}
-@keyframes tuTap{50%{transform:translateY(4px);box-shadow:0 1px 0 #b8862c}}
-#tutor .tuSub{font:700 15px/1.35 var(--body);min-height:20px;opacity:.9}
-#tutor .tbar{display:block;width:min(320px,70%);height:10px;border-radius:99px;background:rgba(4,32,43,.6);overflow:hidden}#tutor .tbar.off{visibility:hidden}#tutor .tbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2fc4a8,#ffd166)}
-#tutor .tuDots{display:flex;gap:7px}#tutor .tuDots i{width:9px;height:9px;border-radius:99px;background:rgba(255,255,255,.28)}#tutor .tuDots .ok{background:#2fc4a8}#tutor .tuDots .at{background:var(--sun);width:22px}
-#tutor .tuSkip{position:absolute;top:10px;right:10px;font:800 13px var(--body);padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(4,32,43,.55);color:inherit;cursor:pointer}
-#gameHud>#tutor.hello{bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px));padding:52px 28px 28px}
-#gameHud>#tutor.pre{bottom:auto;top:calc(30px + env(safe-area-inset-top,0px))}/* sitting in the water, the surfer is low on the screen */
-#tutor h2{margin:0 0 8px;font-size:32px;line-height:1.1}#tutor .tuKeys{margin:0 0 18px;font:700 17px/1.45 var(--body)}#tutor .tuGo{width:auto;min-width:190px;font-size:22px}
-#ctlLearn{width:auto;margin:4px 0 6px}
+#tutor p,#tutor ol,#tutor h2{margin:0}
+#tutor .tuStep{display:grid;justify-items:center;gap:10px}
+#tutor .tuBig,#tutor h2{font:400 clamp(36px,4.4vw,58px)/1.12 "Knewave",var(--display);-webkit-text-stroke:9px #0b0b0c;paint-order:stroke fill;stroke-linejoin:round;text-wrap:balance;min-height:1.12em}
+#tutor .tuSub,#tutor .tuKeys{font:800 clamp(17px,1.6vw,21px)/1.4 var(--body);-webkit-text-stroke:5px #0b0b0c;paint-order:stroke fill;stroke-linejoin:round;min-height:1.4em;white-space:pre-wrap;text-wrap:balance}
+#tutor kbd{display:inline-block;min-width:1.5em;margin:0 .08em;padding:.02em .32em .06em;box-sizing:border-box;border-radius:.26em;background:var(--sun);color:#2b1c00;font:900 .82em/1.3 var(--body);-webkit-text-stroke:0;vertical-align:.06em;box-shadow:0 .1em 0 #a8741c,0 0 0 3px #0b0b0c,0 .1em 0 3px #0b0b0c}
+#tutor .tuSub kbd{background:#fff;color:#0b0b0c;box-shadow:0 0 0 2px #0b0b0c;min-width:1.6em}
+#tutor .tuBig kbd{animation:tuTap 1s ease-in-out infinite}#tutor .tuBig kbd.down{animation:none;background:#7ff0c8;transform:translateY(.07em)}
+@keyframes tuTap{50%{transform:translateY(.09em)}}
+#tutor .yay .tuBig{animation:tuYay .45s cubic-bezier(.2,1.5,.4,1)}@keyframes tuYay{0%{transform:scale(.6);opacity:0}}
+#tutor .tbar{display:block;width:min(280px,60%);height:10px;border-radius:99px;background:rgba(11,11,12,.7);box-shadow:0 0 0 2px #0b0b0c;overflow:hidden}#tutor .tbar.off{visibility:hidden}#tutor .tbar i{display:block;height:100%;border-radius:99px;background:var(--sun)}
+#tutor .tuDots{display:flex;gap:8px}#tutor .tuDots i{width:10px;height:10px;border-radius:99px;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px #0b0b0c}#tutor .tuDots .ok{background:#7ff0c8}#tutor .tuDots .at{background:var(--sun);width:26px}
+#tutor .tuBoard{display:grid;justify-items:center;gap:6px;margin-top:4px;transition:opacity .15s}#tutor .tuBoard.off{opacity:0}#tutor .tuBoard div{display:flex;gap:6px}#tutor .tuBoard div:nth-child(1){margin-left:4px}#tutor .tuBoard div:nth-child(2){margin-left:-72px}
+#tutor .tuCap{position:relative;display:grid;place-items:center;box-sizing:border-box;width:42px;height:38px;border-radius:8px;border:2px solid rgba(255,255,255,.55);background:rgba(11,11,12,.42);color:rgba(255,255,255,.75);font:900 16px var(--body)}
+#tutor .tuCap b{font:inherit}#tutor .tuCap small{position:absolute;right:4px;bottom:0;font:800 11px/1.3 var(--body);opacity:.85}#tutor .tuCap.shift{width:72px;font-size:14px}#tutor .tuCap.space{width:186px;height:32px;font-size:14px}
+#tutor .tuCap.pair{border-color:var(--sun);color:#fff}#tutor .tuCap.hot{background:var(--sun);border-color:#fff;color:#2b1c00;box-shadow:0 0 0 3px #0b0b0c,0 0 22px 6px rgba(255,209,102,.65);animation:tuPop .9s ease-in-out infinite}#tutor .tuCap.down{animation:none;background:#7ff0c8;color:#04202b;transform:translateY(3px)}
+@keyframes tuPop{50%{transform:scale(1.14)}}
+#tutor .tuSkip{position:fixed;top:2px;right:0;pointer-events:auto;font:800 15px var(--body);padding:9px 18px;border-radius:99px;border:2px solid rgba(255,255,255,.7);background:rgba(11,11,12,.55);color:#fff;cursor:pointer}
+#gameHud>#tutor.hello{top:clamp(16px,9vh,110px)}#tutor .tuHello{display:grid;justify-items:center;gap:16px}#tutor h2{font-size:clamp(40px,6vw,82px);-webkit-text-stroke-width:12px}
+#tutor .tuPlan{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;padding:0;list-style:none;counter-reset:p}#tutor .tuPlan li{counter-increment:p;display:flex;align-items:center;gap:9px;font:400 24px/1.2 "Knewave",var(--display);-webkit-text-stroke:6px #0b0b0c;paint-order:stroke fill;stroke-linejoin:round}#tutor .tuPlan li::before{content:counter(p);display:grid;place-items:center;width:30px;height:30px;border-radius:99px;background:#fff;color:#0b0b0c;font:900 16px var(--body);-webkit-text-stroke:0;box-shadow:0 0 0 2px #0b0b0c}
+#tutor .tuGo{width:auto;min-width:210px;font-size:26px;pointer-events:auto}
+#ctlLearn,#ctlTricks{width:auto;margin:4px 8px 6px 0}
 #touchPad button.tOff{opacity:0;pointer-events:none}#touchPad button.tHot{background:var(--sun);color:#3a2500;border-color:#fff;animation:tuGlow .9s ease-in-out infinite}
 @keyframes tuGlow{50%{box-shadow:0 0 0 12px rgba(255,209,102,.4)}}
-body.touch #gameHud>#tutor:not(.hello){bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));width:min(430px,calc(100vw - 200px));padding:10px 16px 12px}body.touch.tutoring #retBanner{display:none}body.touch #tutor .tuRow{min-height:40px;font-size:19px}body.touch #tutor .tuK{font-size:18px;padding:6px 12px;min-width:44px}body.touch #tutor .tuSub{font-size:13px}
-body.touch #tutor:not(.hello) .tuSkip{top:auto;bottom:-42px;right:50%;transform:translateX(50%)}
-@media (max-width:760px){body.touch #gameHud>#tutor:not(.hello){top:calc(66px + env(safe-area-inset-top,0px));width:calc(100vw - 24px)}}
-@media (prefers-reduced-motion:reduce){#tutor .tuK,#touchPad button.tHot{animation:none}}/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}#metaBody .crwForm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#metaBody .crwForm .btn.full{flex:1 1 100%}#metaBody .crwTitle{font:400 20px var(--display)}#metaBody .crwForm input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:0;background:rgba(0,0,0,.25);color:#fff;font:700 13px var(--body)}#metaBody .crwForm input.tag{flex:0 0 70px;text-transform:uppercase}#metaBody .crwForm input.code{text-transform:uppercase}#metaBody .crwForm .btn{width:auto;padding:8px 12px;font-size:14px}#metaBody .crwCard{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin:6px 0}#metaBody .crwName{display:flex;align-items:center;gap:8px;font:400 20px var(--display)}#metaBody .crwTag{margin-left:6px;padding:1px 6px;border-radius:6px;background:#7fe3cf;color:#04202b;font:900 10.5px var(--body);vertical-align:middle}#metaBody .crwKick{border:0;padding:0 5px;font-size:11px;background:rgba(255,255,255,.1);color:#fff;border-radius:6px;cursor:pointer;margin-left:6px}#metaBody .crwLeave{width:100%;margin-top:4px;font-size:13px;padding:6px}#metaBody .crwMsg{color:#ffd166}#metaBody .sznBar{height:10px;border-radius:6px;background:rgba(0,0,0,.3);overflow:hidden;margin:2px 0 8px}#metaBody .sznBar i{display:block;height:100%;background:linear-gradient(90deg,#2fd3c4,#ffd166)}#metaBody .sznBuy{width:100%;margin:0 0 8px;font-size:14px;padding:7px}#metaBody .sznBuy:disabled{opacity:.6;cursor:default}#metaBody .sznGrid{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px;align-items:stretch}#metaBody .sznH{font:900 11px var(--body);opacity:.7;text-transform:uppercase;letter-spacing:.05em}#metaBody .sznN{display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.05);font:900 12px var(--body);opacity:.6}#metaBody .sznN.on{background:#2fd3c4;color:#04202b;opacity:1}#metaBody .sznCell{display:flex;align-items:center;gap:6px;padding:6px 7px;border:0;border-radius:9px;background:rgba(255,255,255,.06);color:inherit;font:800 11.5px var(--body);text-align:left;opacity:.55;min-height:34px}#metaBody .sznCell.prem{background:rgba(243,197,91,.08)}#metaBody .sznCell.ready{opacity:1;cursor:pointer;box-shadow:inset 0 0 0 1.5px #ffd166}#metaBody .sznCell.got{opacity:.85;color:#7fe3cf}#metaBody .sznSw{flex:0 0 12px;height:30px;border-radius:6px}body.watching #hint,body.watching #speedWrap,body.watching #scoreBox,body.watching #goalBox,body.watching #coach,body.watching #touchPad .tpL,body.watching #touchPad .tpR{display:none!important}.specAsk{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:90;display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(6,30,40,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);font:800 14px var(--body);max-width:min(380px,calc(100vw - 32px))}.specAsk .row2{display:flex;gap:6px}.specAsk .btn{flex:1;font-size:14px;padding:7px}.flist .jn.wt{margin-left:4px}/*SHOP-CSS*/
+body.touch #gameHud>#tutor:not(.hello){top:calc(8px + env(safe-area-inset-top,0px));width:min(560px,calc(100vw - 190px))}body.touch #tutor .tuStep{gap:5px}body.touch #tutor .tuBig{font-size:30px;-webkit-text-stroke-width:7px}body.touch #tutor .tuSub{font-size:15px;-webkit-text-stroke-width:4px}
+body.touch #gameHud>#tutor.hello{top:max(8px,5vh)}body.touch #tutor .tuHello{gap:10px}body.touch #tutor h2{font-size:clamp(36px,8vmin,60px)}body.touch #tutor .tuPlan li{font-size:19px}body.touch #tutor .tuPlan li::before{width:25px;height:25px;font-size:14px}
+@media (orientation:landscape){body.touch #gameHud>#tutor:not(.hello) .tuSkip{right:calc(10px - max(50vw - 280px,95px))}}
+@media (orientation:portrait){body.touch #gameHud>#tutor:not(.hello){width:calc(100vw - 20px);top:calc(58px + env(safe-area-inset-top,0px))}#tutor .tuSkip{top:-50px}body.touch #gameHud>#tutor.hello{top:calc(70px + env(safe-area-inset-top,0px))}#gameHud>#tutor.hello .tuSkip{top:-58px}}
+@media (max-height:860px){body:not(.touch) #tutor .tuBoard{position:fixed;left:calc(80px - max(16px,50vw - 450px));top:4px}}
+@media (max-height:560px),(max-width:1120px){body:not(.touch) #tutor .tuBoard{left:calc(60px - max(16px,50vw - 450px));transform:scale(.8);transform-origin:0 0}}
+@media (prefers-reduced-motion:reduce){#tutor kbd,#tutor .tuCap,#tutor .tuBig,#touchPad button.tHot{animation:none!important}}/*/RET-CSS*//*ONL-CSS*/#metaBody .onBack{padding:4px 10px;font-size:13px;margin:0 0 6px;width:auto}#metaBody .dwGo{width:100%;margin:6px 0}#metaBody .invLink{display:grid;gap:6px;margin:8px 0}#metaBody .invLink code{display:block;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font-size:12px;word-break:break-all;user-select:all}#metaBody .dwGo:disabled{opacity:.55;cursor:default}#metaBody .crwForm{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#metaBody .crwForm .btn.full{flex:1 1 100%}#metaBody .crwTitle{font:400 20px var(--display)}#metaBody .crwForm input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:0;background:rgba(0,0,0,.25);color:#fff;font:700 13px var(--body)}#metaBody .crwForm input.tag{flex:0 0 70px;text-transform:uppercase}#metaBody .crwForm input.code{text-transform:uppercase}#metaBody .crwForm .btn{width:auto;padding:8px 12px;font-size:14px}#metaBody .crwCard{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin:6px 0}#metaBody .crwName{display:flex;align-items:center;gap:8px;font:400 20px var(--display)}#metaBody .crwTag{margin-left:6px;padding:1px 6px;border-radius:6px;background:#7fe3cf;color:#04202b;font:900 10.5px var(--body);vertical-align:middle}#metaBody .crwKick{border:0;padding:0 5px;font-size:11px;background:rgba(255,255,255,.1);color:#fff;border-radius:6px;cursor:pointer;margin-left:6px}#metaBody .crwLeave{width:100%;margin-top:4px;font-size:13px;padding:6px}#metaBody .crwMsg{color:#ffd166}#metaBody .sznBar{height:10px;border-radius:6px;background:rgba(0,0,0,.3);overflow:hidden;margin:2px 0 8px}#metaBody .sznBar i{display:block;height:100%;background:linear-gradient(90deg,#2fd3c4,#ffd166)}#metaBody .sznBuy{width:100%;margin:0 0 8px;font-size:14px;padding:7px}#metaBody .sznBuy:disabled{opacity:.6;cursor:default}#metaBody .sznGrid{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px;align-items:stretch}#metaBody .sznH{font:900 11px var(--body);opacity:.7;text-transform:uppercase;letter-spacing:.05em}#metaBody .sznN{display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.05);font:900 12px var(--body);opacity:.6}#metaBody .sznN.on{background:#2fd3c4;color:#04202b;opacity:1}#metaBody .sznCell{display:flex;align-items:center;gap:6px;padding:6px 7px;border:0;border-radius:9px;background:rgba(255,255,255,.06);color:inherit;font:800 11.5px var(--body);text-align:left;opacity:.55;min-height:34px}#metaBody .sznCell.prem{background:rgba(243,197,91,.08)}#metaBody .sznCell.ready{opacity:1;cursor:pointer;box-shadow:inset 0 0 0 1.5px #ffd166}#metaBody .sznCell.got{opacity:.85;color:#7fe3cf}#metaBody .sznSw{flex:0 0 12px;height:30px;border-radius:6px}body.watching #hint,body.watching #speedWrap,body.watching #scoreBox,body.watching #goalBox,body.watching #coach,body.watching #touchPad .tpL,body.watching #touchPad .tpR{display:none!important}.specAsk{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:90;display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(6,30,40,.94);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4);font:800 14px var(--body);max-width:min(380px,calc(100vw - 32px))}.specAsk .row2{display:flex;gap:6px}.specAsk .btn{flex:1;font-size:14px;padding:7px}.flist .jn.wt{margin-left:4px}/*SHOP-CSS*/
 #shopBtn{border:0;background:var(--sun);color:#11202b;font:400 17px var(--display);font-style:italic;padding:0 12px;cursor:pointer;letter-spacing:.02em}
 #shopBtn:hover{filter:brightness(1.08)}
 #shop .card{width:min(560px,100%);display:grid;gap:12px;text-align:left}
@@ -1329,7 +1338,7 @@ body:has(#home:not([hidden])) #toasts{width:360px}}
     <h2>How to surf</h2>
     <p class="tip">You start sitting out the back, past where the waves break. Watch the surf map for the next wave. Turn to face the beach and paddle hard as it reaches you.</p>
     <p class="tip"><b>Arrow keys work too:</b> <span class="kbd">↑</span> is W, <span class="kbd">←</span> is A, <span class="kbd">↓</span> is S and <span class="kbd">→</span> is D. They also move around the menus.</p>
-    <button class="btn gold" id="ctlLearn" type="button">▶ Teach me on a real wave (1 minute)</button>
+    <button class="btn gold" id="ctlLearn" type="button">▶ Teach me to surf (1 minute)</button><button class="btn gold" id="ctlTricks" type="button">▶ Teach me tricks (1 minute)</button>
     <div class="ctlGrid">
       <div class="ctl"><h3>1 · Out the back</h3>
         <p><span class="kbd">W</span> Paddle</p>
@@ -1434,7 +1443,7 @@ body:has(#home:not([hidden])) #toasts{width:360px}}
   <div class="hud card" id="goalBox" hidden></div>
   <div class="hud" id="comboBox" hidden><b>×2</b><small></small><span class="cbar"><i></i></span></div>
   <div class="hud card" id="coach" hidden></div>
-  <div class="hud card" id="tutor" role="status" hidden></div>
+  <div class="hud" id="tutor" role="status" hidden></div>
   <div class="hud" id="retBanner"></div>
   <div class="hud card" id="twistHud" hidden></div>
   <div class="hud card" id="clipTip" hidden></div>
@@ -3474,7 +3483,7 @@ function railReset(){RAIL.k=RAIL.hold=RAIL.min=RAIL.vis=RAIL.auto=SPN.q=0;SPN.on
 const railShift=()=>!!keys['shift']&&!RAIL.mute;
 function railAir(){if(!keys['shift'])RAIL.mute=false;else if(RAIL.hold>.25)RAIL.mute=true;railReset()}
 function railWant(w,turn,up,down,d,dt){
-  const sh=!!keys['shift'],on=sh&&up!==down&&G.V>6&&!(G.snapT>0)&&!G.sl&&!(G.cutT>0)&&!(G.floatT>0)&&!(G.nose>.2)&&!TUT.on&&!RAIL.auto;
+  const sh=!!keys['shift'],on=sh&&up!==down&&G.V>6&&!(G.snapT>0)&&!G.sl&&!(G.cutT>0)&&!(G.floatT>0)&&!(G.nose>.2)&&(!TUT.on||tutStep()==='carve')&&!RAIL.auto;
   if(!sh){RAIL.hold=0;RAIL.mute=false}else if(on)RAIL.hold+=dt;
   RAIL.k+=((on||RAIL.auto?1:0)-RAIL.k)*Math.min(1,dt*(on?6:4));if(RAIL.k<.004)RAIL.k=0;
   const th=G.theta,k=RAIL.k;
@@ -8557,37 +8566,66 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
 }
 /*RET-JS*/
 /* ---------- the tutorial: one key at a time, on a real wave that waits for you ----------
-   hello and paddle and catch happen sitting in the water (TUT.on is still false), the rest on the wave (TUT.on is true).
+   Two lessons. The first (a new player's first wave) is paddle, catch, steer, speed, barrel, jump. The second is optional and teaches tricks.
+   hello, paddle and catch happen sitting in the water (TUT.on is still false), the rest on the wave (TUT.on is true).
    When a step is waiting for a key the world drops into slow motion, and if nobody finds the key the game presses it for them, so nobody can get stuck. */
-const TUT={on:false,step:0,t:0,hold:0,taps:0,spLen:null,falls:0,done:0,k:1,auto:'',oops:'',oopsT:0,idle:0};
+const TUT={on:false,two:false,step:0,t:0,hold:0,taps:0,spLen:null,falls:0,done:0,k:1,auto:null,oops:'',oopsT:0,idle:0,won:0,say:'',sayT:0,rdy:false};
 const TUT_STEPS=['hello','paddle','catch','up','down','pump','barrel','air','out'];
+const TUT_TWO=['hello','catch','snap','cutback','carve','spin','out'];
 const TUT_HELP=9,TUT_MAX=25,TUT_PUMPS=6;// seconds on one step before the game shows it for you; A/D swaps needed
-const tutStep=()=>TUT_STEPS[TUT.step];
+const tutList=()=>TUT.two?TUT_TWO:TUT_STEPS,tutStep=()=>tutList()[TUT.step];
 const tutLive=()=>RET.ftue===1&&G.mode==='play'&&!G.story&&!ROOM.on&&!CT.on&&!SP.pool&&!RP.on;
 const tutUp=()=>G.dir>0?'a':'d',tutDown=()=>G.dir>0?'d':'a';
-// the one key this step needs
-function tutKey(){const s=tutStep();return s==='paddle'||s==='catch'?'w':s==='up'||s==='air'?tutUp():s==='down'?tutDown():s==='barrel'?' ':s==='pump'?(G.lastDir===1?'d':'a'):''}
-function tutGo(n){tutRelease();TUT.step=TUT_STEPS.indexOf(n);TUT.t=TUT.hold=TUT.taps=TUT.idle=0;TUT.lastDir=0;TUT.oops=''}
-function tutPress(k){if(TUT.auto===k)return;tutRelease();TUT.auto=k;vkDown(k)}
-function tutRelease(){if(TUT.auto){const k=TUT.auto;TUT.auto='';vkUp(k)}}
-function retTutStart(){if(RET.ftue!==1||TUT.on)return;TUT.on=true;tutGo('up');TUT.yay='🤙 You\'re surfing!';TUT.falls=0;TUT.done=0;G.beachRun=true;TUT.spLen=SP.len;SP.len=1e9;retBanner('🤙','You\'re surfing!','You stand up by yourself','gold')}
-function retTutStop(){tutRelease();if(!TUT.on)return;TUT.on=false;SP.len=TUT.spLen;G.tutCurl=false}
-const TUT_YAY={up:['👍','Nice!'],down:['👍','You can steer!'],pump:['⚡','So fast!'],barrel:['🌀','You got barrelled!'],air:['🛫','What a jump!']};
-function retTutNext(late){const y=late?['👍','Good try!']:TUT_YAY[tutStep()];tutGo(TUT_STEPS[TUT.step+1]);sfx('shell');TUT.yay=y?y[0]+' '+y[1]:'';if(y)retBanner(y[0],y[1],'','gold');
-  if(tutStep()==='out'){G.tutCurl=false;TUT.done=1;SP.len=TUT.spLen}}
+// the keys this step needs right now (only the big turn needs two at once)
+function tutKeys(){const s=tutStep();if(TUT.won||TUT.on&&TUT.sayT>0||G.endT||G.wipeT)return[];return s==='paddle'?['w']:s==='catch'?(G.phase==='paddle'&&tutNear()?['w']:[]):s==='up'?[tutUp()]:s==='down'?[tutDown()]:s==='pump'?[G.lastDir===1?'d':'a']:!TUT.rdy?[]:
+  s==='barrel'?[' ']:s==='air'?(G.air?[]:[tutUp()]):s==='spin'?(G.air&&TUT.spun?[]:[tutUp()]):s==='snap'?['q']:s==='cutback'?['e']:s==='carve'?['shift',tutDown()]:[]}
+const tutNear=()=>W.state==='approach'&&G.pz-W.crestZ<8;
+const tutHeld=()=>{const K=tutKeys();return K.length>0&&K.every(k=>keys[k])};
+function tutGo(n){tutRelease();TUT.step=Math.max(0,tutList().indexOf(n));TUT.t=TUT.hold=TUT.taps=TUT.idle=TUT.won=0;TUT.lastDir=0;TUT.oops='';TUT.rdy=TUT.spun=false;TRL.on=false}
+function tutPress(K){if(TUT.auto&&TUT.auto.join()===K.join())return;tutRelease();TUT.auto=K.slice();for(const k of K)vkDown(k)}
+function tutRelease(){if(TUT.auto){const K=TUT.auto;TUT.auto=null;for(const k of K)vkUp(k)}}
+function tutSay(t,s){TUT.say=t;TUT.sayT=s||1.5}
+function retTutStart(){if(RET.ftue!==1||TUT.on)return;TUT.on=true;tutGo(TUT.two?'snap':'up');TUT.falls=0;TUT.done=0;G.beachRun=true;TUT.spLen=SP.len;SP.len=1e9;tutSay(TUT.two?'You\'re up!':'You\'re surfing!',1.2)}
+function retTutStop(){tutRelease();TRL.on=false;tutTrailDraw();if(!TUT.on)return;TUT.on=false;SP.len=TUT.spLen;G.tutCurl=false}
+const TUT_YAY={up:'Nice!',down:'You can steer!',pump:'So fast!',barrel:'You got barrelled!',air:'What a jump!',snap:'Big spray!',cutback:'Smooth!',carve:'Huge turn!',spin:'You spun it!'};
+// a step is done: say so, let them enjoy it for a moment, then move on (tutClock does the moving on)
+function retTutNext(late){if(TUT.won)return;tutRelease();TUT.won=.001;TRL.on=false;tutSay(late?'Good try!':TUT_YAY[tutStep()],1.4);sfx('shell')}
+function tutOn(){tutGo(tutList()[TUT.step+1]);if(tutStep()==='out'){G.tutCurl=false;TUT.done=1;SP.len=TUT.spLen}}
 // runs before the ride physics every frame while the tutorial wave is going
-function retTutTick(dt){if(!TUT.on)return;if(G.phase!=='ride'){retTutStop();return}const s=tutStep();
+function retTutTick(dt){if(!TUT.on)return;if(G.phase!=='ride'){retTutStop();return}const s=tutStep(),won=TUT.won>0;
   if(s!=='out'){W.crestZ=Math.min(W.crestZ,END_Z-10*WSF-25);W.cx=0}// hold the wave until the steps are done
   // the curl keeps its distance by itself: well behind you while you learn to steer, over your head for the barrel
-  if(!G.wipeT&&!G.endT){const d=waveAt(wx(G.x)).d,want=s==='barrel'?4.5:20,e=want-d;if(s==='out'?d<8&&!G.toBeach:Math.abs(e)>(s==='barrel'?1:3))W.px-=clamp(e*1.5,-6,14)*dt}
-  if(G.air){keys.a=keys.d=keys.w=keys.s=false;return}// no spins yet: every jump lands straight
-  G.tutCurl=s==='barrel';if(s==='up'||s==='down'||s==='pump')G.s=Math.min(G.s,.8);// stay on the open face, where the camera can see you
-  if(s==='up'||s==='down'){if(keys[tutKey()])TUT.hold+=dt;if(TUT.hold>.6)retTutNext()}
-  else if(s==='pump'){if(G.lastDir&&G.lastDir!==TUT.lastDir){if(TUT.lastDir)TUT.taps++;TUT.lastDir=G.lastDir;TUT.idle=0}if(TUT.taps>=TUT_PUMPS)retTutNext()}
-  else if(s==='barrel'){G.s+=(.5-G.s)*Math.min(1,1.5*dt);if(G.inCurl&&keys[' '])TUT.hold+=dt;if(TUT.hold>1.4){bankBarrel('you made it out');retTutNext()}}
-  else if(s==='air'){G.V=Math.max(G.V,airSpeed()+1);G.airReady=1}}
+  const d=waveAt(wx(G.x)).d,tube=s==='barrel'&&!won;
+  if(!G.wipeT&&!G.endT){const want=tube?4.5:s==='out'?20:28,e=want-d;if(s==='out'?d<8&&!G.toBeach:Math.abs(e)>(tube?1:3))W.px-=clamp(e*1.5,tube?-12:-6,14)*dt}
+  const up=tutUp(),down=tutDown();
+  if(G.air){keys.w=keys.s=keys[down]=false;const a=G.air,sp=Math.abs(a.spin);// every jump comes down straight. The spin stops by itself after one full turn, or when there's no time left for more
+    if(s!=='spin'||sp>5.3||a.vy<-3){if(s==='spin'&&(sp>5.3||a.vy<-3))TUT.spun=true;keys[up]=false}return}
+  G.tutCurl=tube;if(won){if(TUT.two){keys.shift=keys.e=keys.q=keys.a=keys.d=false}return}
+  if(s==='up'&&d<21&&TUT.t<5)TUT.sayT=Math.max(TUT.sayT,.1);// out from under the lip first
+  if(s==='up'||s==='down'||s==='pump')G.s=Math.min(G.s,.8);// stay on the open face, where the camera can see you
+  const mid=y=>{G.s+=(y-G.s)*Math.min(1,1.5*dt);G.V=Math.max(G.V,12)},calm=Math.abs(G.theta)<.45&&d>13&&!RAIL.own&&!(G.snapT>0);
+  if(s==='up'||s==='down'){if(keys[tutKeys()[0]])TUT.hold+=dt;tutTrailTick(s);if(TUT.hold>.55&&TRL.got>=TRL.N-2||TUT.hold>.95)retTutNext()}
+  else if(s==='pump'){if(G.lastDir&&G.lastDir!==TUT.lastDir){if(TUT.lastDir)TUT.taps++;TUT.lastDir=G.lastDir;TUT.idle=0}G.V=Math.max(G.V,Math.min(maxSpeed(),10+TUT.taps*1.2));/* every swap shows on the speed dial */if(TUT.taps>=TUT_PUMPS)retTutNext()}
+  else if(s==='barrel'){TUT.rdy=!!G.inCurl;G.s+=(.5-G.s)*Math.min(1,1.5*dt);if(G.inCurl&&keys[' '])TUT.hold+=dt;if(TUT.hold>1.4){bankBarrel('you made it out');retTutNext()}}
+  else if(s==='air'||s==='spin'){if(d>17||TUT.t>5)TUT.rdy=true;if(TUT.rdy){G.V=Math.max(G.V,airSpeed()+(s==='spin'?4:1));G.airReady=1}else{keys[up]=false;mid(.4)}}
+  else if(s==='snap'){// the game rides you up to the lip, all you do is hit the key
+    G.V=Math.max(G.V,11);keys[down]=false;keys[up]=(d>21||TUT.t>5)&&G.theta<.65&&G.s<.86;if((d>21||TUT.t>5)&&G.s>.72&&G.theta>.3)TUT.rdy=true;if(TUT.rdy){G.s=clamp(G.s,.72,.9);G.theta=clamp(G.theta,.3,.8);G.snapCD=0}}
+  else if(s==='cutback'){keys[up]=keys[down]=false;mid(.55);if(calm&&G.s>.35)TUT.rdy=true;G.cutCD=0}
+  else if(s==='carve'){keys[up]=false;const both=keys.shift&&keys[down];if(!TUT.rdy){mid(.75);if(calm&&G.s>.55)TUT.rdy=true}if(!TUT.rdy||!both&&!RAIL.own)keys[down]=false;if(both)TUT.hold+=dt;if(RAIL.own&&RAIL.min<-2.1)retTutNext()}}
 // falling off on the tutorial wave just puts you back on, ahead of the curl
-function retTutRecover(){TUT.falls++;const d=waveAt(wx(G.x)).d;G.x+=(10-d);G.V=Math.max(G.V,10);G.s=.6;G.theta=-.2;G.om=0;G.air=null;G.lipT=0;G.barrelT=0;G.barrelPts=0;G.slip=0}
+function retTutRecover(){TUT.falls++;const d=waveAt(wx(G.x)).d;G.x+=(10-d);G.V=Math.max(G.V,10);G.s=.6;G.theta=-.2;G.om=0;G.air=null;G.lipT=0;G.barrelT=0;G.barrelPts=0;G.slip=0;railReset()}
+/* the gold trail on the wave: exactly the line you ride if you hold the key, so there is something to steer at */
+const TRL={on:false,N:7,x:[],s:[],got:0,n:0,hit:[],m:null};
+function tutTrailLay(s){const turn=2.6*shapeStats().turn*(.85+.15*clamp(G.V/12,0,1.4)),len=waveAt(wx(G.x)).H*2.4+1,sg=s==='up'?1:-1;let th=G.theta,om=G.om,x=G.x,y=G.s,t=0,i=0;
+  while(i<TRL.N&&t<3){const w=t<.55?sg*turn:-th*1.8;om+=(w-om)*Math.min(1,7/60);th=clamp(th+om/60,-1.25,1.25);x+=G.V*Math.cos(th)/60;y=clamp(y+G.V*Math.sin(th)/60/len,.03,.8);t+=1/60;if(t>=.24+i*.12){TRL.x[i]=x;TRL.s[i]=y;TRL.hit[i]=0;i++}}
+  TRL.on=true;TRL.got=TRL.n=0}
+function tutTrailTick(s){if(!TRL.on||!TUT.hold||TRL.n>=TRL.N)tutTrailLay(s);
+  while(TRL.n<TRL.N&&G.x>=TRL.x[TRL.n]-.4){const ok=Math.abs(G.s-TRL.s[TRL.n])<.3;TRL.hit[TRL.n]=ok?1:-1;if(ok){TRL.got++;sfx('pump')}TRL.n++}}
+function tutTrailDraw(){let m=TRL.m;if(!TRL.on){if(m)m.visible=false;return}
+  if(!m){const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fffbe6');g.addColorStop(.36,'#ffd84d');g.addColorStop(.52,'#ffb300');g.addColorStop(.58,'rgba(255,170,0,.45)');g.addColorStop(1,'rgba(255,170,0,0)');q.fillStyle=g;q.fillRect(0,0,64,64);
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRL.N*3),3));m=TRL.m=new THREE.Points(geo,new THREE.PointsMaterial({map:new THREE.CanvasTexture(c),size:1,transparent:true,depthTest:false,depthWrite:false,fog:false}));m.frustumCulled=false;m.renderOrder=6;scene.add(m)}
+  const P=m.geometry.attributes.position;let v=false;for(let i=0;i<TRL.N;i++){if(TRL.hit[i]){P.setXYZ(i,0,-999,0);continue}const x=wx(TRL.x[i]),f=facePos(x,TRL.s[i]);P.setXYZ(i,x,f.y+.45,W.crestZ+f.z+.3);v=true}
+  P.needsUpdate=true;m.visible=v;m.material.size=(.95+.2*Math.sin(performance.now()/130))*CAMS}
 /* ================= Retention: first wave fast, session goals, combo meter, rank bar after every ride, next unlock =================
    Self-contained. It hooks the game by wrapping a few existing functions (trick, meta*, endRide, careerRide, updateHud...),
    so the rest of the code stays as it was. State lives in save.ret. */
@@ -8600,12 +8638,12 @@ function retBanner(icon,title,sub,cls){const b=$('retBanner');if(!b)return;b.cla
 
 /* ---------- 1. First wave inside 10 seconds for a brand new player ---------- */
 function retIsNew(){return !RET.ftue&&!(save.waves>0)&&!(M.stats&&M.stats.rides)&&!location.search}
-function retFtueStart(again){if(G.mode!=='menu'||ROOM.on||ST.on)return;RET.ftue=1;RT.tutBack=again?SP.id:null;persist();startGame()}
+function retFtueStart(again,two){if(G.mode!=='menu'||ROOM.on||ST.on)return;clearTimeout(RT.doneT);TUT.two=!!two;RET.ftue=1;RT.tutBack=again?SP.id:null;persist();startGame()}
 // a line of help above the sea on the first few waves after the tutorial
 function retCoach(html,cls){const c=$('coach');if(!c)return;if(!html){c.hidden=true;return}c.hidden=false;
   if(!c._m){c._m=retEl('div','cmsg');c.append(c._m)}
   const k='hud card '+(cls||'');if(c.className!==k)c.className=k;if(c._h!==html){c._h=html;c._m.innerHTML=html}}
-function retFtueDone(skip){if(RET.ftue===2)return;retTutStop();RET.ftue=2;RET.help=3;TUT.done=0;persist();tutPaint();
+function retFtueDone(skip){if(RET.ftue===2)return;const two=TUT.two;retTutStop();RET.ftue=2;if(!two)RET.help=3;TUT.done=0;persist();tutPaint();
   if(skip&&G.mode==='play')retBanner('🤙','Have fun out there!','The lesson is under How to play if you want it','gold')}
 function retCoachTick(){const rel=G.pz-W.crestZ;if(!(RET.help>0)||RET.ftue!==2||G.mode!=='play'||G.phase!=='paddle'||G.walk||G.story||G.paddlingOut||G.caughtInside||ROOM.on||CT.on||RP.on||SP.pool||!$('summary').hidden){retCoach(null);return}
   if(W.state==='approach'&&rel>-1)retCoach(rel<16?'<b class="now">HOLD <kbd>W</kbd> NOW!</b> Paddle to catch it':'Wave coming! Get ready to hold <kbd>W</kbd>',rel<16?'big pulse':'big');
@@ -8683,13 +8721,13 @@ function retSummary(){const box=$('sumRet');if(!box)return;box.innerHTML='';cons
 /* ---------- hooks into the existing game ---------- */
 const _retTrick=trick;trick=function(name,points,shells,detail,silent){_retTrick(name,points,shells,detail,silent);if(G.phase==='ride'&&!G.wipeT)retComboAdd(name,points)};
 const _retMB=metaBarrel;metaBarrel=function(t){_retMB(t);if(t>=1)retEv('barrels');retEv('tube',t);};
-const _retMA=metaAir;metaAir=function(h,f){_retMA(h,f);retEv('airs');if(h>=2)retEv('spins');if(TUT.on&&tutStep()==='air')retTutNext()};
+const _retMA=metaAir;metaAir=function(h,f){_retMA(h,f);retEv('airs');if(h>=2)retEv('spins');if(TUT.on&&(tutStep()==='air'||tutStep()==='spin'&&h>0))retTutNext()};
 const _retMT=metaTrick;metaTrick=function(name){const n=name.toLowerCase();if(n==='snap'||n==='cutback')_retMT(name);else if(n.includes('snap')){M.stats.snaps++;if(M.stats.snaps>=25)award('snap25');persist()}
   if(n.includes('snap')){retEv('snaps');if(n.includes('vertical'))retEv('vsnaps')}else if(n.includes('cutback'))retEv('cutbacks');else if(n.includes('tail slide'))retEv('slides')};
 chProg=function(){};// the old 3 daily challenges are replaced by the 5 daily quests
 const _retMC=metaCatch;metaCatch=function(){_retMC();retEv('catches');if(typeof retDailySpot==='function'&&!G.story&&SP.id===retDailySpot().id)retEv('sotd')};
 const _retMR=metaRide;metaRide=function(complete,score){_retMR(complete,score);if(complete)retEv('ends');retEv('best',score);
-  if(RET.ftue===1){const fin=TUT.done;retTutStop();if(fin)setTimeout(()=>retFtueDone(),2200);else tutGo('catch')}};
+  if(RET.ftue===1){const fin=TUT.done;retTutStop();if(fin)RT.doneT=setTimeout(()=>retFtueDone(),2200);else tutGo('catch')}};
 const _retWipe=wipeout;wipeout=function(reason){if(TUT.on&&!G.wipeT){retComboLose();retTutRecover();return}if(!G.wipeT)retComboLose();_retWipe(reason)};
 const _retCC=closeoutCrash;closeoutCrash=function(){if(TUT.on){W.cx=0;retTutRecover();return}_retCC()};
 const _retUR=updateRide;updateRide=function(dt){retTutTick(dt);_retUR(dt)};
@@ -8944,60 +8982,81 @@ const _stchGo=go;go=function(id){_stchGo(id);stchHud()};
 stchState();
 if(!$('chapHud')){const h=document.createElement('div');h.id='chapHud';h.className='card';h.hidden=true;document.body.appendChild(h)}
 window.__stch={STCH,stchState,stchEv,stchCheck,stchTarget,stchHud};
-/* ---------- the tutorial's clock, card and keys ---------- */
-const _tutSpot=airSpot;airSpot=function(){return TUT.on?tutStep()==='air':_tutSpot()};
+/* ---------- the tutorial's clock, words and keys ---------- */
+const _tutSpot=airSpot;airSpot=function(){return TUT.on?(tutStep()==='air'||tutStep()==='spin')&&TUT.rdy&&!TUT.won:_tutSpot()};
 const _tutStart=startGame;startGame=function(){
-  if(RET.ftue===1){if(ROOM.on||CT.on||G.story){RET.ftue=2;persist()}else{TUT.done=0;tutGo('hello');save.spot='pipeline';applySpot(SPOTS.find(z=>z.id==='pipeline')||SPOTS[0])}}
+  if(RET.ftue===1){if(ROOM.on||CT.on||G.story){RET.ftue=2;TUT.two=false;persist()}else{TUT.done=0;tutGo('hello');save.spot='pipeline';applySpot(SPOTS.find(z=>z.id==='pipeline')||SPOTS[0])}}
   _tutStart.apply(this,arguments);clearTimeout(RET.ftue===1?G.kindTip:0)};
 const _tutGo=go;go=function(id){const r=_tutGo(id);if(G.mode==='menu'&&(RET.ftue===1||RT.tutBack)&&(!id||id==='home')){// left the lesson halfway: a new player starts it again next time, a replay just ends
-  const back=RT.tutBack;RT.tutBack=null;retTutStop();TUT.k=1;if(back){RET.ftue=2;persist();if(back!==SP.id)chooseSpot(back,true)}tutPaint()}return r};
-const _tutSum=stSumStory;stSumStory=function(){_tutSum.apply(this,arguments);if(G.noRecord){$('sumTitle').textContent='You can surf!';$('sumReason').textContent='Now try one on your own. Hold '+tutKeyLabel('w')+' when the wave reaches you'}};
+  const back=RT.tutBack;RT.tutBack=null;retTutStop();TUT.k=1;TUT.two=false;if(back){RET.ftue=2;persist();if(back!==SP.id)chooseSpot(back,true)}tutPaint()}return r};
+const _tutSum=stSumStory;stSumStory=function(){_tutSum.apply(this,arguments);let b=$('sumTricks');if(!b){b=retEl('button','btn','Learn tricks');b.id='sumTricks';b.type='button';b.addEventListener('click',()=>{b.blur();tutTricks()});$('sumNext').after(b)}
+  b.hidden=!tutRide()||TUT.two;
+  if(tutRide()){$('sumTitle').textContent=TUT.two?'Nice tricks!':'You can surf!';$('sumReason').textContent=TUT.two?'Mix them together on one wave for a big score':'Now catch one on your own: hold '+tutKeyLabel('w')+' when the wave reaches you'}};
+const tutRide=()=>G.noRecord&&!FP.on&&!G.fpRide&&!ROOM.on&&!G.story;// these results are from a lesson
+// the second lesson, from the results of the first one or from How to play
+function tutTricks(){clearTimeout(RT.doneT);retFtueDone();$('summary').hidden=true;showMenus();retFtueStart(true,true)}
 // before each frame: move the step along in real seconds, and say how fast the world should run
 function tutClock(dt){if(!tutLive()||!$('summary').hidden){TUT.k=1;return 1}
-  const s=tutStep(),k=tutKey(),down=!!k&&!!keys[k],rel=G.pz-W.crestZ;let slow=1;TUT.t+=dt;TUT.idle+=dt;TUT.oopsT-=dt;FREE.decided=W.num;// the other surfers leave this one to you
-  if(!TUT.on&&(s==='hello'||s==='paddle')){W.state='idle';W.timer=.3;W.queue=[{peak:ZONE.x,hs:1}];W.setN=1;W.setI=0}
-  if(s==='paddle'){if(down)TUT.hold+=dt;if(TUT.hold>1.2){tutGo('catch');sfx('shell')}else if(TUT.t>TUT_HELP)tutPress('w')}
-  else if(s==='catch'&&G.phase==='paddle'){const near=W.state==='approach'&&rel<8;if(!near){TUT.idle=0;if(TUT.auto)tutRelease()}else if(!down){slow=rel<5?.015:.06;if(TUT.idle>TUT_HELP)tutPress('w')}}
-  else if(TUT.on&&!G.wipeT&&!G.endT&&!G.air){
-    const ready=s==='barrel'?G.inCurl:true;if(!ready)TUT.idle=0;
-    if(s==='up'||s==='down'||s==='air'||s==='barrel'){if(ready&&!down&&TUT.idle>(s==='up'?2.2:1.1))slow=.1;if(TUT.idle>TUT_HELP)tutPress(k)}
-    else if(s==='pump'){if(TUT.idle>1.6)slow=.25;if(TUT.t>TUT_HELP&&TUT.idle>1.2||TUT.t>TUT_HELP*2){if(!(TUT.at>G.time)){TUT.at=G.time+.3;tutPress(TUT.auto?(TUT.auto==='a'?'d':'a'):k)}}else if(TUT.auto)tutRelease()}
+  const s=tutStep(),K=tutKeys(),down=tutHeld(),rel=G.pz-W.crestZ;let slow=1;TUT.t+=dt;TUT.idle+=dt;TUT.oopsT-=dt;TUT.sayT-=dt;FREE.decided=W.num;// the other surfers leave this one to you
+  if(TUT.won){TUT.won+=dt;if(TUT.won>1.1&&!RAIL.own&&!G.air&&!(G.snapT>0)&&!G.wipeT||TUT.won>6)tutOn()}
+  else if(!TUT.on&&(s==='hello'||s==='paddle')){W.state='idle';W.timer=.3;W.queue=[{peak:ZONE.x,hs:1}];W.setN=1;W.setI=0;
+    if(s==='paddle'){if(down)TUT.hold+=dt;if(TUT.hold>1.2){tutGo('catch');tutSay('That\'s it!',1.2);sfx('shell')}else if(TUT.t>TUT_HELP)tutPress(['w'])}}
+  else if(s==='catch'&&G.phase==='paddle'){if(!tutNear()){TUT.idle=0;if(TUT.auto)tutRelease()}else if(!down){slow=rel<5?.015:.06;if(TUT.idle>TUT_HELP)tutPress(['w'])}}
+  else if(TUT.on&&s!=='out'&&!G.wipeT&&!G.endT&&!(G.air&&(s!=='spin'||TUT.spun))){
+    if(!K.length)TUT.idle=0;
+    if(s==='pump'){if(TUT.idle>1.6)slow=.25;if(TUT.t>TUT_HELP&&TUT.idle>1.2||TUT.t>TUT_HELP*2){if(!(TUT.at>G.time)){TUT.at=G.time+.3;tutPress([TUT.auto?(TUT.auto[0]==='a'?'d':'a'):K[0]])}}else if(TUT.auto)tutRelease()}
+    else if(K.length){if(G.air)slow=down?.5:.12;else if(!down&&TUT.idle>(s==='up'?1.6:s==='snap'?.05:.5))slow=s==='snap'?.05:.1;if(TUT.idle>(G.air?3:TUT_HELP))tutPress(K)}
     else if(TUT.auto)tutRelease()}
-  else if(G.air&&TUT.auto)tutRelease();
+  else if(TUT.auto)tutRelease();
   // once the game is showing a step, other keys can't cancel it, and no step on the wave lasts longer than TUT_MAX seconds whatever is pressed
-  if(TUT.auto){keys[TUT.auto]=true;for(const o of ['a','d','s'])if(o!==TUT.auto)keys[o]=false}
-  if(TUT.on&&s!=='out'&&TUT.t>TUT_MAX&&!G.air&&!G.wipeT&&!G.endT&&tutStep()===s)retTutNext(true);
-  TUT.k+=(slow-TUT.k)*Math.min(1,dt*(slow<TUT.k?7:14));if(s==='catch'&&slow<.05)TUT.k=Math.min(TUT.k,.06);return TUT.k}
+  if(TUT.auto){for(const k of TUT.auto)keys[k]=true;for(const o of ['a','d','s'])if(!TUT.auto.includes(o))keys[o]=false}
+  if(TUT.on&&s!=='out'&&!TUT.won&&TUT.t>TUT_MAX&&!G.air&&!G.wipeT&&!G.endT&&tutStep()===s)retTutNext(true);
+  TUT.k+=(slow-TUT.k)*Math.min(1,dt*(slow<TUT.k?(s==='snap'?16:7):14));if(s==='catch'&&slow<.05)TUT.k=Math.min(TUT.k,.06);return TUT.k}
 const _tutTick=tick;tick=function(dt){if(G.paused||RET.ftue!==1){if(RET.help>0&&RET.ftue===2)FREE.decided=W.num;/* no one races a beginner for their first waves */_tutTick(dt);if(RET.ftue!==1&&!$('tutor').hidden)tutPaint();return}_tutTick(dt*tutClock(dt));tutPaint()};
-// what the card says: one short line, one key
-function tutText(){const s=tutStep(),k=tutKey(),down=!!k&&!!keys[k],me=!!TUT.auto,rel=G.pz-W.crestZ;
-  if(s==='paddle')return[k,'Hold',TCH.on?'':'to paddle',me?'Watch, like this':'Keep holding it',TUT.hold/1.2];
-  if(s==='catch')return W.state==='approach'&&rel<8?[k,'Hold','now!',me?'Watch, like this':'Paddle and the wave picks you up',null]:['','Here comes your wave','','Wait for it…',null];
-  if(s==='up')return[k,'Hold','to ride up the wave',me?'Watch, like this':'The wave waits for you',TUT.hold/.6];
-  if(s==='down')return[k,'Hold','to ride back down',me?'Watch, like this':'',TUT.hold/.6];
-  if(s==='pump')return[k,'Tap','','Left, right, left, right. That makes you go fast',TUT.taps/TUT_PUMPS];
-  if(s==='barrel')return G.inCurl||down?[k,'Hold',TCH.on?'inside the wave':'to tuck inside the wave',me?'Watch, like this':'Surfers call this a barrel',TUT.hold/1.4]:['','The wave is curling over you','','Get ready…',null];
-  if(s==='air')return G.air?['','You\'re flying!','','Enjoy it, you land by yourself',null]:[k,'Hold','to jump off the top',me?'Watch, like this':'',null];
-  return G.beachBail?['','You made it to the beach!','','',null]:['','You did it!','','Enjoy the ride to the beach',null]}
-const tutKeyLabel=k=>{const n=keyName(k);return n==='Space'?'Space':n},TUT_ARROW={w:'↑',a:'←',d:'→'};
-function tutBuild(el){el.innerHTML='<div class="tuHello"><h2>Let\'s catch your first wave</h2><p class="tuKeys"></p><button type="button" class="btn gold tuGo">Start</button></div><div class="tuStep"><div class="tuDots"></div><div class="tuRow"><b class="tuA"></b><span class="tuK"></span><span class="tuK tuK2"></span><b class="tuB"></b></div><small class="tuSub"></small><span class="tbar"><i></i></span></div><button type="button" class="tuSkip">Skip</button>';
-  const q=c=>el.querySelector(c);el._q={hello:q('.tuHello'),keys:q('.tuKeys'),step:q('.tuStep'),dots:q('.tuDots'),a:q('.tuA'),k:q('.tuK'),k2:q('.tuK2'),b:q('.tuB'),sub:q('.tuSub'),bar:q('.tbar'),fill:q('.tbar i'),skip:q('.tuSkip')};
-  for(let i=1;i<TUT_STEPS.length-1;i++)el._q.dots.appendChild(retEl('i'));
+// a snap or a cutback counts the moment it starts
+const _tutTrick=trick;trick=function(name){const r=_tutTrick.apply(this,arguments);if(TUT.on&&!TUT.won){const s=tutStep(),n=String(name).toLowerCase();if(s==='snap'&&n.includes('snap')||s==='cutback'&&n.includes('cutback'))retTutNext()}return r};
+// what it says: a few big words, one small line, how far along. {} is where the key goes
+function tutText(){const s=tutStep(),me=!!TUT.auto,up=tutUp(),down=tutDown(),K=tutKeys(),T=TCH.on,show=(big,sub,p)=>[big,me?'Watch, like this':sub||'',p];
+  if(TUT.won||TUT.sayT>0&&!me)return[TUT.say,'',null,1];
+  if(s==='paddle')return show(T?'Hold {w}':'Hold {w} to paddle','Keep holding it down',TUT.hold/1.2);
+  if(s==='catch')return K.length?show('Hold {w} now!','Paddle, and the wave picks you up'):['Here comes your wave','Wait for it…',null];
+  if(s==='up')return show('Hold {'+up+'} to go up','Follow the gold trail',TUT.hold/.6);
+  if(s==='down')return show('Hold {'+down+'} to go down','Follow the gold trail',TUT.hold/.6);
+  if(s==='pump')return show('Tap {a} {d} {a} {d}','Side to side makes you go faster',TUT.taps/TUT_PUMPS);
+  if(s==='barrel')return K.length?show(T?'Hold {space}':'Hold {space} to tuck in','You\'re inside the wave. That\'s a barrel!',TUT.hold/1.4):['The wave is curling over you','Get ready…',null];
+  if(s==='air')return G.air?['You\'re flying!','You land by yourself',null]:K.length?show('Hold {'+up+'} to jump','Ride up and off the top'):['Out you come!','',null];
+  if(s==='snap')return K.length?show(T?'Tap {q}':'Tap {q} to snap','A quick, sharp turn at the top of the wave'):['Up to the top…','',null];
+  if(s==='cutback')return K.length?show(T?'Tap {e}':'Tap {e} to cut back','Turns you round, back to the best part of the wave'):['Out on the open wave…','',null];
+  if(s==='carve')return K.length?show('Hold {shift} and {'+down+'}','A big, deep turn. Let go to come back',TUT.hold/.8):['One more turn…','',null];
+  if(s==='spin')return G.air?(TUT.spun?['Coming in to land','',null]:show('Keep holding {'+up+'}','You\'re spinning!')):K.length?show('Hold {'+up+'} to jump','Then keep holding it to spin'):['Now a big jump…','',null];
+  return G.beachBail?['You made it to the beach!','',null]:['You did it!',(TUT.two?T?'{q}   {e}   {shift}+{'+down+'} big turn   {'+up+'} in the air to spin':'Snap {q}   Cutback {e}   Big turn {shift}+{'+down+'}   Spin {'+up+'} in the air':'Up {'+up+'}   Down {'+down+'}   '+(T?'':'Barrel ')+'{space}'+(T?' in the barrel':'')+'   Jump: {'+up+'} off the top'),null]}
+const tutKeyLabel=k=>{const n=keyName(k);return n==='SHIFT'?'Shift':n},TUT_ARROW={w:'↑',a:'←',s:'↓',d:'→'};
+// a small picture of the keyboard, so you can find the key without reading
+const TUT_BOARD=[['q','w','e'],['shift','a','s','d'],[' ']];
+function tutBuild(el){el.innerHTML='<div class="tuHello"><h2></h2><p class="tuKeys"></p><ol class="tuPlan"></ol><button type="button" class="btn gold tuGo">Start</button></div><div class="tuStep"><div class="tuDots"></div><p class="tuBig"></p><p class="tuSub"></p><span class="tbar"><i></i></span><div class="tuBoard" aria-hidden="true"></div></div><button type="button" class="tuSkip">Skip</button>';
+  const q=c=>el.querySelector(c);el._q={hello:q('.tuHello'),h2:q('h2'),keys:q('.tuKeys'),plan:q('.tuPlan'),step:q('.tuStep'),dots:q('.tuDots'),big:q('.tuBig'),sub:q('.tuSub'),bar:q('.tbar'),fill:q('.tbar i'),board:q('.tuBoard'),caps:{},skip:q('.tuSkip')};
+  for(const r of TUT_BOARD){const d=retEl('div');for(const k of r){const c=retEl('span','tuCap '+(k===' '?'space':k==='shift'?'shift':''));c.append(retEl('b',null,tutKeyLabel(k)));if(TUT_ARROW[k])c.append(retEl('small',null,TUT_ARROW[k]));d.append(c);el._q.caps[k]=c}el._q.board.append(d)}
   q('.tuGo').addEventListener('click',e=>{e.currentTarget.blur();tutBegin()});q('.tuGo').tabIndex=q('.tuSkip').tabIndex=-1;
   q('.tuSkip').addEventListener('pointerdown',e=>{e.preventDefault();retFtueDone(true)})}
-function tutBegin(){if(tutStep()!=='hello')return;initAudio();tutGo('paddle')}
-function tutPaint(){const el=$('tutor'),on=tutLive()&&$('summary').hidden;document.body.classList.toggle('tutoring',on);
-  if(el.hidden===on)el.hidden=!on;const pads=document.querySelectorAll('#touchPad button[data-k]');
-  if(!on){for(const b of pads)b.classList.remove('tOff','tHot');return}
-  if(!el._q)tutBuild(el);const Q=el._q,set=(e,t)=>{if(e._t!==t){e._t=t;e.textContent=t}},s=tutStep(),hello=s==='hello';
-  el.classList.toggle('hello',hello);el.classList.toggle('pre',!hello&&!TUT.on);Q.hello.hidden=!hello;Q.step.hidden=hello;Q.skip.hidden=!!G.beachBail;
-  if(hello){const h=TCH.on?'It takes about a minute. Just press the button that glows.':PAD.on?'It takes about a minute. One button at a time.':'It takes about a minute. One key at a time, and the wave waits for you.';set(Q.keys,h)}
-  else{const x=tutText(),oops=TUT.oopsT>0&&x[0];set(Q.a,x[1]);set(Q.b,x[2]);set(Q.sub,oops?'That was '+TUT.oops+'. Look for '+tutKeyLabel(x[0]):TCH.on&&TUT.on&&TUT.yay&&TUT.t<1.6?TUT.yay:x[3]);
-    const cap=(e,c,hot)=>{e.hidden=!c;if(!c)return;set(e,tutKeyLabel(c)+(PAD.on||TCH.on||!TUT_ARROW[c]?'':' or '+TUT_ARROW[c]));e.classList.toggle('down',hot&&!!keys[c]);e.classList.toggle('dim',!hot)},two=s==='pump';
-    cap(Q.k,two?'a':x[0],!two||x[0]==='a');cap(Q.k2,two?'d':'',x[0]==='d');// for speed both keys show and the next one lights up
-    Q.bar.classList.toggle('off',x[4]==null);Q.fill.style.width=Math.round(clamp(x[4]||0,0,1)*100)+'%';
-    [...Q.dots.children].forEach((d,i)=>{d.className=i+1<TUT.step?'ok':i+1===TUT.step?'at':''})}
-  const hot=hello?'':tutText()[0];for(const b of pads){b.classList.toggle('tHot',b.dataset.k===hot);b.classList.toggle('tOff',b.dataset.k!==hot&&!(s==='pump'&&'ad'.includes(b.dataset.k)))}}
+function tutBegin(){if(tutStep()!=='hello')return;initAudio();tutGo(tutList()[1])}
+const TUT_PLAN=[['Catch it','Steer','Barrel','Jump'],['Snap','Cutback','Big turn','Spin']];
+// put the words on screen, with each {key} drawn as a key cap
+function tutWrite(e,t){if(e._t===t)return;e._t=t;e.textContent='';for(const p of t.split(/(\{\w+\})/)){const m=/^\{(\w+)\}$/.exec(p);if(!m){if(p)e.append(p);continue}const k=m[1]==='space'?' ':m[1],n=retEl('kbd',null,tutKeyLabel(k));n.dataset.t=k;e.append(n)}}
+function tutPaint(){const el=$('tutor'),on=tutLive()&&$('summary').hidden,B=document.body.classList;B.toggle('tutoring',on);
+  if(el.hidden===on)el.hidden=!on;const pads=document.querySelectorAll('#touchPad button[data-k]');tutTrailDraw();
+  if(!on){B.remove('tuSpeed');for(const b of pads)b.classList.remove('tOff','tHot');return}
+  if(!el._q)tutBuild(el);const Q=el._q,s=tutStep(),hello=s==='hello',K=hello?[]:tutKeys(),L=tutList();B.toggle('tuSpeed',s==='pump');
+  el.classList.toggle('hello',hello);Q.hello.hidden=!hello;Q.step.hidden=hello;Q.skip.hidden=!!G.beachBail||s==='out';
+  if(hello){if(Q.two!==TUT.two){Q.two=TUT.two;Q.h2.textContent=TUT.two?'Learn some tricks':'Catch your first wave';Q.plan.textContent='';for(const t of TUT_PLAN[+TUT.two])Q.plan.append(retEl('li',null,t))}
+    tutWrite(Q.keys,TCH.on?'Press the button that glows. The wave waits for you.':PAD.on?'One button at a time. The wave waits for you.':'Press the key that lights up. The wave waits for you.')}
+  else{const x=tutText(),oops=TUT.oopsT>0&&K.length&&!TUT.auto;tutWrite(Q.big,x[0]);tutWrite(Q.sub,oops?'That was '+TUT.oops+'. Look for {'+(K[0]===' '?'space':K.find(k=>!keys[k])||K[0])+'}':x[1]);
+    Q.step.classList.toggle('yay',!!x[3]);for(const n of Q.big.children)n.classList.toggle('down',K.includes(n.dataset.t)&&!!keys[n.dataset.t]);
+    Q.bar.classList.toggle('off',x[2]==null);Q.fill.style.width=Math.round(clamp(x[2]||0,0,1)*100)+'%';
+    if(Q.dots.children.length!==L.length-2){Q.dots.textContent='';for(let i=1;i<L.length-1;i++)Q.dots.append(retEl('i'))}
+    [...Q.dots.children].forEach((d,i)=>{const n=TUT.step+(TUT.won?1:0);d.className=i+1<n?'ok':i+1===n?'at':''});
+    const kb=!TCH.on&&!PAD.on&&K.length>0&&!G.air;Q.board.classList.toggle('off',!kb);Q.board.hidden=TCH.on||PAD.on;
+    if(kb)for(const k in Q.caps){const c=Q.caps[k],two=s==='pump'&&(k==='a'||k==='d');c.classList.toggle('hot',K.includes(k));c.classList.toggle('pair',two&&!K.includes(k));c.classList.toggle('down',(K.includes(k)||two)&&!!keys[k])}}
+  for(const b of pads){const k=b.dataset.k;b.classList.toggle('tHot',K.includes(k));b.classList.toggle('tOff',!K.includes(k)&&!(s==='pump'&&'ad'.includes(k)))}}
 // keys: arrows work as W A S D while surfing, and in the tutorial only the keys it teaches do anything
 const ARROWS={arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'},arrowHeld={};
 window.addEventListener('keydown',e=>{if(!e.isTrusted||G.mode!=='play'||RP.on||(FP.on&&FP.cam===2)||e.ctrlKey||e.metaKey||e.altKey||(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))return;
@@ -9006,12 +9065,12 @@ window.addEventListener('keydown',e=>{if(!e.isTrusted||G.mode!=='play'||RP.on||(
   if(arrow)k=arrow;
   if(live){if(k==='escape'||k==='m'||k==='tab')return;
     if(tutStep()==='hello'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&(k==='enter'||k===' '||k==='w'))tutBegin();return}
-    const want=tutKey();if(!e.repeat&&want&&k!==want&&!(tutStep()==='pump'&&(k==='a'||k==='d'))){TUT.oops=arrow?TUT_ARROW[k]||'↓':k===' '?'Space':k.length>1?k[0].toUpperCase()+k.slice(1):k.toUpperCase();TUT.oopsT=1.6}
-    if(!'wad '.includes(k)){e.preventDefault();e.stopImmediatePropagation();return}}
+    const want=tutKeys();if(!e.repeat&&want.length&&!want.includes(k)&&!(tutStep()==='pump'&&(k==='a'||k==='d'))){TUT.oops=arrow?TUT_ARROW[k]||'↓':k===' '?'Space':k.length>1?k[0].toUpperCase()+k.slice(1):k.toUpperCase();TUT.oopsT=1.6}
+    if(!'wad '.includes(k)&&!want.includes(k)){e.preventDefault();e.stopImmediatePropagation();return}}
   if(arrow){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!arrowHeld[k]){arrowHeld[k]=1;vkDown(k)}}},true);
 window.addEventListener('keyup',e=>{const k=ARROWS[e.key.toLowerCase()];if(k&&arrowHeld[k]){delete arrowHeld[k];vkUp(k)}},true);
-window.addEventListener('blur',()=>{for(const k in arrowHeld)delete arrowHeld[k];TUT.auto=''});
-$('ctlLearn').addEventListener('click',()=>{if(G.mode!=='menu')showMenus();if(ROOM.on||ST.on){toast('🌊','Leave your room first','Then come back for the lesson');return}retFtueStart(true)});
+window.addEventListener('blur',()=>{for(const k in arrowHeld)delete arrowHeld[k];TUT.auto=null});
+for(const [id,two] of [['ctlLearn',false],['ctlTricks',true]])$(id).addEventListener('click',()=>{if(G.mode!=='menu')showMenus();if(ROOM.on||ST.on){toast('🌊','Leave your room first','Then come back for the lesson');return}retFtueStart(true,two)});
 /*/RET-JS*/
 /*PERF-JS*/
 /* ================= The Performance Update: graded landings, rhythm pumping, barrel immersion, retry the same wave, honest scores =================
