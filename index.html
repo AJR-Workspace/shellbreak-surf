@@ -12837,6 +12837,19 @@ const _cdPanel=renderSpotPanel;renderSpotPanel=function(){_cdPanel.apply(this,ar
   p.querySelectorAll('.rpGrid>div').forEach((d,i)=>d.insertBefore(retEl('i',null,['💨','⏱️','🌙','🌡️'][i]||''),d.firstChild));{const seen=new Set();p.querySelectorAll('.facts span').forEach(f=>{const t=f.textContent.toLowerCase();if(seen.has(t))f.remove();else seen.add(t)})}p.scrollTop=0;spStrip()};
 const _cdAu=auMap;auMap=function(){_cdAu.apply(this,arguments);spStrip()};
 /*/CARDS-JS*/
+/*SPOTPIC-JS*/
+/* ---------- real pictures of every spot (art/<id>.webp, art/<id>-s.webp for small tiles): spArt puts them on any canvas, and still paints a spot that has none ---------- */
+const SPIC={ids:'pipeline jaws teahupoo mavericks nazare snapper uluwatu jbay cloudbreak hossegor skeleton malibu freshwater avalon bungan narrabeen deewhy solander kirra bells shipstern thebox'.split(' '),right:'jaws mavericks snapper jbay malibu avalon bungan deewhy solander kirra bells shipstern thebox'.split(' '),img:{},v:1};// right = breaks towards the right of the picture
+const _spArt=spArt;spArt=function(c,s){
+  c._spot=s.id;if(!SPIC.ids.includes(s.id))return _spArt(c,s);
+  const k=s.id+(c.width<=300?'-s':''),im=SPIC.img[k]||(SPIC.img[k]=Object.assign(new Image(),{src:'art/'+k+'.webp?v='+SPIC.v}));
+  const put=()=>{if(c._spot!==s.id)return;const w=c.width,h=c.height,r=c.clientWidth&&c.clientHeight?c.clientWidth/c.clientHeight:w/h,z=c.id==='spotCanvas'?.8:1,iw=im.naturalWidth*z,ih=im.naturalHeight*z,sw=Math.min(iw,ih*r),sh=Math.min(ih,iw/r);// fills the frame, centred on the wave; the home card moves in closer, with the wave above and beside the name
+    const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(iw-sw)/2+im.naturalWidth*(1-z)*(SPIC.right.includes(s.id)?.8:0),im.naturalHeight*(1-z)*.95+(ih-sh)*.43,sw,sh,0,0,w,h)};
+  if(im.complete&&im.naturalWidth)return put();
+  if(im.complete&&im.src&&im._bad)return _spArt(c,s);
+  const p=PAL[s.pal]||PAL.tropical,g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,c.height);q.addColorStop(0,p.sky);q.addColorStop(.42,p.hor);q.addColorStop(.46,p.glass);q.addColorStop(1,p.deep);g.fillStyle=q;g.fillRect(0,0,c.width,c.height);// sky and sea until it arrives
+  im.addEventListener('load',put,{once:true});im.addEventListener('error',()=>{im._bad=1;if(c._spot===s.id)_spArt(c,s)},{once:true})};
+/*/SPOTPIC-JS*/
 /*WX-JS*/
 /* ================= Weather: clear, cloudy, rain and storms =================
    Solo surfs: O cycles it, or pick it in the Sky pop-up. Story mode already has fronts rolling through; storms are now part of them.
