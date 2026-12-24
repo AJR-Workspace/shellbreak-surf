@@ -990,6 +990,36 @@ body.fpTall{background:#02090d}
 .upd .upAct{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.upd .upAct a{color:#c7dbe2;font-size:13px}.upd .upAct small{flex-basis:100%;font-size:13px;line-height:1.4;color:#ffe2a8}
 .upd .upMsg:empty{display:none}
 /*/UPD-CSS*/
+/*STAGE-CSS*/
+/* home screen on computers: spot and SURF on the left, a row of picture tiles along the bottom. Smaller screens keep the HOME and CARDS layout */
+#hcWave,#hcBig,#homeCol .sgT,#homeCol .sgP{display:none}
+@media (min-width:1080px) and (min-height:600px){
+#home{--t:clamp(104px,18.5vh,190px);--cw:clamp(420px,31vw,560px)}
+#home #homeCol{width:auto;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px));display:grid;--n:6;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) var(--t);gap:12px;overflow:visible;pointer-events:none}
+#homeCol:has(#hcStory[hidden]),#homeCol:has(#hcXmas[hidden]){--n:5!important}#homeCol:has(#hcStory[hidden]):has(#hcXmas[hidden]){--n:4!important}
+#homeCol>*,#homeCol .hrow>*{pointer-events:auto}#homeCol .hrow{display:contents}
+#home #homeCol #hcCareer{grid-area:1/1/2/-1;width:var(--cw)}
+/* the main thing to press */
+#home #homeCol #playCard{grid-area:2/1/3/-1;width:var(--cw);display:grid;grid-template:auto minmax(0,1fr) auto auto/auto 1fr;justify-items:start;align-self:start;height:100%;max-height:600px;min-height:0;box-sizing:border-box}#homeCol #playCard>:not(.poToggle){grid-column:1/-1;justify-self:stretch}#homeCol #playCard>.poToggle{grid-row:4}
+#home #homeCol .spotArt{height:auto;min-height:70px;margin-top:8px}#homeCol .spotArt::after{background:linear-gradient(0deg,rgba(4,20,34,.8),rgba(4,20,34,.12) 62%,transparent)}
+#home #homeCol .spotArt .meta b{font-size:clamp(25px,2.5vw,40px);margin:2px 0 8px}#home #homeCol .spotArt .change{font-size:15px;padding:7px 14px}
+#home #homeCol #btnSurf{background:linear-gradient(180deg,#ffe08a,#ffc233);font-size:clamp(34px,3.2vw,50px);padding:8px 22px}#homeCol #btnSurf:hover{filter:brightness(1.05)}
+/* picture tiles */
+#home #homeCol .sg{grid-row:3;display:block;height:auto;min-height:0;min-width:0;padding:0;border-radius:16px;overflow:visible;background:none;isolation:isolate;box-shadow:0 12px 26px rgba(12,10,40,.4)}
+#home #homeCol .sg>*{display:none}#home #homeCol .sg::before,#home #homeCol .sg::after{display:none}
+#home #homeCol .sg>.sgP{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;clip-path:inset(0 round 16px)}#home #homeCol .sgP svg{display:block;position:absolute;inset:0;width:100%;height:100%;transition:transform .25s}.sgP canvas{position:absolute;left:0;top:-45%;width:100%;height:145%;transition:transform .25s}.sg:hover .sgP canvas{transform:scale(1.06)}#home #homeCol .sg:hover .sgP svg{transform:scale(1.06)}
+.sgP::after{content:'';position:absolute;inset:0;border-radius:16px;background:linear-gradient(transparent 34%,rgba(8,10,34,.82) 88%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}.sg:hover .sgP::after{box-shadow:inset 0 0 0 3px var(--sun)}#homeCol .sg.hot .sgP::after{box-shadow:inset 0 0 0 3px #ffd166}
+#home #homeCol .sg>.sgT{display:grid;gap:3px;position:absolute;left:12px;right:10px;bottom:10px;text-align:left}
+#home #homeCol .sg .sgT b{padding:0;font:400 clamp(18px,1.62vw,30px)/1 var(--display);font-style:italic;color:#fff;white-space:normal;text-shadow:0 2px 0 rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.5);text-wrap:balance}
+#home #homeCol .sg .sgT small{display:block;font:800 clamp(12px,.92vw,15px)/1.2 var(--body);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home #homeCol .sg>.bang{display:grid}#home #homeCol .sg>.bang[hidden]{display:none}#home #homeCol .sg[hidden]{display:none}
+#homeCol #hcStory{order:1}#homeCol #hcContest{order:2}#homeCol #hcPeaks{order:3}#homeCol #hcWave{order:4}#homeCol #hcBig{order:5}#homeCol #hcXmas{order:6}#home #homeCol .sg{grid-column:auto;margin:0}
+#home #xmasCard.show{top:calc(160px + env(safe-area-inset-top,0px));right:max(24px,env(safe-area-inset-right,0px))}
+/* the name sits over the surfer's head and the notices stay clear of the tiles */
+#nameTag{left:57%;bottom:auto;top:calc(40vh - 38px);font-size:19px}
+body:has(#home:not([hidden])) #toasts{bottom:calc(60px + clamp(104px,18.5vh,190px) + env(safe-area-inset-bottom,0px));width:360px}}
+@media (min-width:1080px) and (min-height:600px) and (max-height:700px){#home #homeCol .sg .sgT small{display:none}#homeCol .gmHead{padding-top:8px}}
+/*/STAGE-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -14017,6 +14047,40 @@ function pkStop(){if(!PKS.on)return;if(TOW.on)towStop();pkSkis({});if(ROOM.on&&R
 {const row=document.querySelector('#homeCol .hrow');if(row){const b=retEl('button','hc mini pk');b.type='button';b.id='hcPeaks';b.innerHTML='<svg viewBox="0 0 80 60" aria-hidden="true" fill="#eafcff"><path d="M2 54Q18 50 24 22Q32 50 46 54z" opacity=".75"/><path d="M26 56Q46 50 54 6Q62 50 78 56z"/></svg><b>Peaks everywhere</b>';b.addEventListener('click',()=>{b.blur();pkStart()});row.appendChild(b)}}
 window.__pk={PKS,pkStart,pkStop,W,G,TOW,ZONE};
 /*/PEAKS-JS*/
+/*STAGE-JS*/
+/* ---------- home screen on computers: every way to play is a picture tile (shown by STAGE-CSS from 1080 x 600 up) ---------- */
+{const col=$('homeCol'),wave=retEl('button','hc'),big=retEl('button','hc');wave.id='hcWave';big.id='hcBig';wave.type=big.type='button';col.append(wave,big);
+ for(const [b,tab] of [[wave,'dwave'],[big,'surv']])b.addEventListener('click',()=>{b.blur();hmClose();homePanel('metaCard',tab)});
+ const part=(q,at)=>{const e=document.querySelector(q).cloneNode(true);return '<g transform="'+at+'">'+e.outerHTML.replace(/url\(#hcG\)/g,'#ffc63d')+'</g>'};
+ const sky=(id,...c)=>'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'+c.map((k,i)=>'<stop offset="'+i/(c.length-1)+'" stop-color="'+k+'"/>').join('')+'</linearGradient></defs><rect width="240" height="150" fill="url(#'+id+')"/>';
+ const tree=(()=>{const g=$('hcXmas').querySelectorAll('.scn>g');return '<g transform="translate(-393 0) scale(1.45)">'+g[0].outerHTML+g[1].outerHTML+'</g>'})();
+ const peak=(x,y,s,o)=>'<g transform="translate('+x+' '+y+') scale('+s+')" opacity="'+o+'"><path d="M-62 40Q-22 34 0 0Q8 34 62 40z" fill="#0d8fae"/><path d="M-62 40Q-22 34 0 0Q-6 30-20 40z" fill="#5fe0d2"/><path d="M0 0Q-9 15-23 25-12 25-7 20-6 30 1 26 6 33 14 27 5 18 0 0z" fill="#fff"/></g>';
+ const art={
+  hcStory:sky('sgS','#3b2a6e','#d8567a','#ffb35c')+'<circle cx="150" cy="58" r="40" fill="#ffd98a" opacity=".35"/><circle cx="150" cy="58" r="25" fill="#fff0b8"/><path d="M0 74q26-34 54-22t40-20 44 24 46-28 56 30v24H0z" fill="#6b3570" opacity=".75"/><rect y="76" width="240" height="14" fill="#2a6f8e"/><path d="M0 88q110-8 240-2v64H0z" fill="#e2b06a"/><path d="M0 97h240v53H0z" fill="#38334a"/><path class="dash" d="M-40 116h330" stroke="#ffd166" stroke-width="3" stroke-dasharray="16 14"/>'+part('#hcStory .vn','translate(-251 -17) scale(1.36)'),
+  hcContest:sky('sgC','#2a1040','#a3173f','#ff7a1f')+'<g fill="#ffd166" opacity=".2"><path d="M120 58L60-20h34zM120 58L112-30h34zM120 58L190-20h40zM120 58L260 20v34zM120 58L-20 10v32zM120 58L-10 120h40zM120 58L250 130h-44z"/></g>'+part('#hcContest .cf','translate(-405 -18) scale(1.5)')+'<path d="M92 86h56v64H92z" fill="#fff"/><path d="M36 102h56v48H36z" fill="#d5dbe8"/><path d="M148 108h56v42h-56z" fill="#c4a07c"/>'+part('#hcContest .cup','translate(-408 -8) scale(1.5)'),
+  hcPeaks:sky('sgP','#7fd3f0','#dff6f4','#19a7bd')+'<path d="M0 62h240v88H0z" fill="#0f7f9d"/>'+peak(48,34,.72,.8)+peak(186,28,.86,.85)+peak(116,18,1.7,1)+'<path d="M0 88q30-8 60 0t60 0 60 0 60 0v62H0z" fill="#0a5f86"/><path d="M0 92q30-8 60 0t60 0 60 0 60 0" fill="none" stroke="#bff4ee" stroke-width="2.4" opacity=".8"/>',
+  hcBig:sky('sgB','#101736','#2c3f78','#5a6fa8')+'<g fill="#0b1230" opacity=".55"><ellipse cx="50" cy="14" rx="70" ry="18"/><ellipse cx="170" cy="8" rx="90" ry="18"/></g><path d="M52 26l-13 22h9l-7 20 20-27h-10l9-15z" fill="#ffe27a"/><path d="M0 150V104Q52 98 92 58 124 22 176 20q46 4 48 46-20-26-46-18-30 12-24 50 6 34 86 38v14z" fill="#0e6f93"/><path d="M0 150V120Q66 112 104 72 130 42 170 38q-34 18-30 60 4 36 60 52z" fill="#23a3b8"/><path d="M92 58Q124 22 176 20q46 4 48 46-3-9-9-14-2 8-9 5-4-9-13-9-6 7-14 2-9-7-17-2-7 9-14 3-24 0-56 7z" fill="#f4fdff"/><g transform="translate(112 92)"><path d="M-15 11q15 6 31-2-13-3-31 2z" fill="#ffd166"/><path d="M-3 7l1-8 5-6 5 5-4 8M2-6l-9-3M4-6l9-2" stroke="#14182c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="4" cy="-11" r="3.6" fill="#14182c"/></g>',
+  hcXmas:sky('sgX','#7d0f26','#b3122b','#0f4a35')+tree+[...Array(12)].map((_,i)=>'<circle cx="'+(10+i*20)+'" cy="'+(12+(i*37)%70)+'" r="'+(1.4+i%3*.7)+'" fill="#fff" opacity=".75"/>').join('')+'<path d="M0 104q60-12 120-4t120-4v54H0z" fill="#f4fbff"/>'};
+ for(const [id,name] of [['hcStory','Story mode'],['hcContest','Contest'],['hcPeaks','Peaks everywhere'],['hcWave','Daily wave'],['hcBig','Big-wave survival'],['hcXmas','Holiday Swell']]){const b=$(id);if(!b)continue;b.classList.add('sg');const p=retEl('span','sgP'),t=retEl('span','sgT');p.setAttribute('aria-hidden','true');
+  if(art[id])p.innerHTML='<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice">'+art[id]+'</svg>';else{const c=document.createElement('canvas');c.width=480;c.height=435;p.appendChild(c)}
+  t.append(retEl('b',null,name),retEl('small'));b.append(p,t)}
+}
+const sgBig=matchMedia('(min-width:1080px) and (min-height:600px)'),SGW={};
+const _sgHC=renderHomeCards;renderHomeCards=function(){_sgHC();try{
+  const put=(id,s,n)=>{const b=$(id);if(!b)return;b.querySelector('.sgT small').textContent=s;if(n)b.querySelector('.sgT b').textContent=n},c=stchCur(),d=dwSpec(),left=DW_TRIES-dwTries(),B=svBest();
+  put('hcStory',c?c.t:'All chapters done');put('hcContest',$('hcContestSub').textContent,$('hcContestName').textContent);put('hcPeaks','No line-up, waves all over');
+  put('hcWave',NET.token&&!left?'Done, back tomorrow':spName(d.sp)+(NET.token?' · '+left+(left===1?' try':' tries')+' left':''));put('hcBig',B.waves?'Your best: '+B.ft+' ft':'From 6 ft up to 60 ft');put('hcXmas',M.gift===dayKey()?hmXmas():'🎁 Present ready');
+  if(SGW.id!==d.id){SGW.id=d.id;spArt($('hcWave').querySelector('canvas'),d.sp)}}catch(e){console.warn(e)}};
+// the panel is headed with the mode it was opened for
+const _sgRM=refreshMeta;refreshMeta=function(){_sgRM.apply(this,arguments);const t={dwave:'Daily wave',surv:'Survival'}[metaTab]||'Quests',c=$('metaCard');c.querySelector('.mHead h2').textContent=t;c.setAttribute('aria-label',t)};
+// the spot picture is taller here, so it's painted to match
+const _sgDS=drawSpotCard;drawSpotCard=function(){_sgDS();if(!sgBig.matches)return;const c=$('spotCanvas'),r=c.getBoundingClientRect();if(r.width<50)return;c.width=1000;c.height=Math.round(1000*Math.min(.8,r.height/r.width));spArt(c,SP)};
+{let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(G.mode==='menu'&&!$('home').hidden)drawSpotCard()},200)});const go0=go;go=function(id){const r=go0.apply(this,arguments);if(id==='home'&&sgBig.matches)drawSpotCard();return r}}
+// left and right (arrow keys or controller) walk along the tiles, instead of dropping to the small links underneath
+const sgStep=(dx)=>{const f=document.activeElement;if(!dx||!sgBig.matches||!f||!f.classList.contains('sg'))return false;const l=[...document.querySelectorAll('#homeCol .sg')].filter(e=>e.offsetWidth).sort((a,b)=>a.offsetLeft-b.offsetLeft),n=l[l.indexOf(f)+dx];if(n)n.focus({preventScroll:true});return !!n};
+const _sgAM=arrowMenu;arrowMenu=function(dx,dy){if(!sgStep(dx))_sgAM(dx,dy)};
+const _sgMM=menuMove;menuMove=function(dx,dy){if(!sgStep(dx))_sgMM(dx,dy)};
+/*/STAGE-JS*/
 })();
 </script>
 
