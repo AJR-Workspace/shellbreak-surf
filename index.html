@@ -415,21 +415,23 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #levelTag b{font-family:var(--display);font-weight:400;font-size:20px;display:block;line-height:1.1}
 #scoreBox{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);text-align:center}
 #rideScore{font-family:var(--display);font-size:44px;line-height:1;text-shadow:0 3px 0 rgba(4,32,43,.6),0 0 20px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
-#popups{top:max(150px,26%);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+#popups{top:max(150px,26%);left:50%;transform:translateX(-50%);display:flex;width:max-content;flex-direction:column;align-items:center;gap:6px}
 .pop{font-family:var(--display);font-size:34px;color:var(--foam);text-shadow:0 3px 0 var(--sea),0 0 22px rgba(47,196,168,.75);animation:pop 1.7s forwards;white-space:nowrap}
 #bailTxt{top:30%;left:50%;font-family:var(--display);font-size:clamp(54px,9vw,96px);line-height:1;color:var(--sun);text-shadow:0 4px 0 var(--sea),0 0 26px rgba(4,32,43,.55);pointer-events:none;z-index:30}
 .pop small{font-family:var(--body);font-weight:900;font-size:19px;color:var(--sun);margin-left:8px}
 .pop.bad{color:var(--coral)}
-.tcard{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 26px 12px;border-radius:18px;overflow:hidden;
-  background:linear-gradient(160deg,rgba(6,44,58,.92),rgba(9,74,86,.88));box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.18);animation:tcIn 2.3s cubic-bezier(.2,1.4,.4,1) forwards;white-space:nowrap}
-.tcard .tag{font:900 11px var(--body);letter-spacing:.16em;text-transform:uppercase;padding:3px 10px;border-radius:99px;color:#04202b;background:var(--tc,#2fc4a8)}
-.tcard .nm{font-family:var(--display);font-size:38px;line-height:1;background:linear-gradient(180deg,#fff 30%,var(--tc2,#9ffcef));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(4,32,43,.7))}
-.tcard .dt{font:900 15px var(--body);color:#e9fbff;opacity:.9}
-.tcard .row{display:flex;gap:8px}
-.tcard .row span{font:900 14px var(--body);padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12)}
-.tcard .row .pts{color:var(--sun)}
-.tcard::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:tcShine 1.2s .15s ease-out}
-.tcard.air{--tc:#ffc04d;--tc2:#ffe39a}.tcard.barrel{--tc:#2fe0c4;--tc2:#a8fff0}.tcard.turn{--tc:#ff8f6b;--tc2:#ffd0bf}
+/* trick names: brush lettering straight on the picture, no box. The dark edge (::before, under the ::after that holds the colour) keeps it readable over bright water */
+.tcard{--ln:clamp(38px,min(7.6vw,10.5vh),74px);--ink2:#06202e;display:grid;justify-items:center;gap:calc(var(--ln)*.06);max-width:94vw;text-align:center;font-family:"Knewave",var(--display);font-weight:400;animation:tcIn 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
+.tcard .nm{position:relative;isolation:isolate;font-size:var(--ln);line-height:1.08;padding:.04em .16em .24em;margin-bottom:-.2em;text-wrap:balance;color:transparent}
+.tcard .nm::before,.tcard .nm::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;text-wrap:inherit}
+.tcard .nm::before{z-index:-1;color:var(--ink2);-webkit-text-stroke:.17em var(--ink2);stroke-linejoin:round;text-shadow:.05em .08em 0 var(--ink2),0 .1em .35em rgba(4,24,36,.45)}
+.tcard .nm::after{background:linear-gradient(180deg,#fff 18%,var(--tc2,#9ffcef) 46%,var(--tc,#2fc4a8) 82%);-webkit-background-clip:text;background-clip:text}
+.tcard .nm.long{font-size:calc(var(--ln)*.74)}
+.tcard .dt,.tcard .row{color:#fff;-webkit-text-stroke:.24em var(--ink2);paint-order:stroke fill;stroke-linejoin:round}
+.tcard .dt{display:none;font-size:max(17px,calc(var(--ln)*.3));line-height:1.2;text-wrap:balance}.tcard.note .dt,.tcard.g1 .dt{display:block}
+.tcard .row{font-size:max(20px,calc(var(--ln)*.4));line-height:1.1}.tcard .row .pts{color:var(--sun)}
+.tcard.g3 .row::before{content:'Perfect! ';color:#fff}
+.tcard.air{--tc:#ff8a1f;--tc2:#ffd84d}.tcard.barrel{--tc:#12bfae;--tc2:#7dfbe6}.tcard.turn{--tc:#ff4f6d;--tc2:#ffb38a}
 @keyframes tcIn{0%{transform:scale(.3) rotate(-6deg);opacity:0}10%{transform:scale(1.08) rotate(1deg);opacity:1}18%{transform:scale(1) rotate(0)}82%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px) scale(.96)}}
 @keyframes tcShine{to{left:130%}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.12);opacity:1}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
@@ -509,7 +511,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
   #nameTag{bottom:auto;top:calc(72px + env(safe-area-inset-top,0px));left:50%}
 }
 @media (max-height:620px){#home .stat{display:none}}
-@media (prefers-reduced-motion:reduce){.pop,.bump{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.pop,.bump{animation-duration:.01s}.tcard{animation:none}}
 /* online: account button, sign-in modal, world leaderboard */
 #acctBtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;height:42px;padding:0 12px;font-weight:900;font-size:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;max-width:180px}
 #acctBtn svg{width:20px;height:20px;flex:none}#acctBtn span{overflow:hidden;text-overflow:ellipsis}
@@ -704,7 +706,7 @@ body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #s
 #beatBig[hidden],#landGrade[hidden]{display:none}
 #landGrade{left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:4px;--g:#ff7a59;text-shadow:0 2px 6px rgba(0,0,0,.5)}#landGrade div{width:150px;height:8px;border-radius:9px;background:rgba(0,0,0,.4);overflow:hidden}#landGrade i{display:block;height:100%;background:var(--g)}#landGrade b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;color:var(--g)}
 #landGrade.g1{--g:#ffc04d}#landGrade.g2{--g:#7fe9d0}#landGrade.g3{--g:#ffe27a}
-.tcard.g3 .dt{color:#ffe27a}.tcard.g1 .dt{color:#ffb27a}
+
 #barrelBadge .depth{display:block;height:6px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:4px}#barrelBadge .depth i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe9d0,#ffd166)}
 #summary li.tot{border-top:1px solid var(--line);padding:4px 0;color:#ffd166;position:sticky;bottom:0;background:#08303d}
 .bootErr{max-width:min(460px,calc(100vw - 48px));text-align:center;display:grid;gap:14px;justify-items:center}.bootErr small{line-height:1.5}
@@ -3066,17 +3068,20 @@ function updateShellHud(b){$('shellCount').textContent=save.shells;$('shellCount
 function addShells(n){if(n<=0)return;save.shells+=n;G.earned+=n;persist();updateShellHud(true);sfx('shell')}
 function popup(text,pts,bad){const d=document.createElement('div');d.className='pop'+(bad?' bad':'');d.textContent=text;if(pts){const s=document.createElement('small');s.textContent=pts;d.appendChild(s)}$('popups').appendChild(d);setTimeout(()=>d.remove(),1800)}
 function flashTrick(t){const el=document.querySelector('#trickList .tl[data-t="'+t+'"]');if(!el)return;el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('hit'),900)}
-function trickCard(kind,name,pts,shells,detail){const box=$('popups');while(box.children.length>2)box.firstChild.remove();
-  const d=document.createElement('div');d.className='tcard '+kind;const tag=document.createElement('span');tag.className='tag';tag.textContent={air:'Air',barrel:'Barrel',turn:'Turn'}[kind]||'Trick';
-  const nm=document.createElement('div');nm.className='nm';nm.textContent=name;d.append(tag,nm);
-  if(detail){const dt=document.createElement('div');dt.className='dt';dt.textContent=detail;d.appendChild(dt)}
-  const row=document.createElement('div');row.className='row';const a=document.createElement('span');a.className='pts';a.textContent='+'+pts.toLocaleString();row.appendChild(a);
-  if(shells){const b=document.createElement('span');b.textContent='+'+shells+' shells';row.appendChild(b)}d.appendChild(row);box.appendChild(d);setTimeout(()=>d.remove(),2300)}
+// a trick's name as lettering on the screen, with its points under it. note = show the detail line too (for messages; bobbled tricks always show why)
+function trickCard(kind,name,pts,shells,detail,note=true){const box=$('popups');while(box.children.length>2)box.firstChild.remove();
+  const d=document.createElement('div');d.className='tcard '+kind+(note?' note':'');
+  const nm=document.createElement('div');nm.className='nm'+(name.length>15?' long':'');nm.textContent=nm.dataset.t=name;d.append(nm);
+  if(pts){const row=document.createElement('div');row.className='row';const a=document.createElement('span');a.className='pts';a.textContent='+'+pts.toLocaleString();row.append(a);const t=/([\d.]+) seconds inside/.exec(detail||'');if(t&&!note)row.append(' '+t[1]+'s');d.append(row)}
+  if(detail){const dt=document.createElement('div');dt.className='dt';dt.textContent=detail;d.append(dt)}
+  box.appendChild(d);setTimeout(()=>d.remove(),2300)}
+// what surfers call it: a flip with a full spin or more is a cork, so 720° is "Cork 7". Only what you read changes; the rest of the game still gets the full name
+function trickLabel(name,detail){const m=/(\d+)° spin/.exec(detail||'');return m&&+m[1]>=360?name.replace(/rodeo flip|flip rotor/i,c=>(/^[A-Z]/.test(c)?'Cork ':'cork ')+Math.floor(m[1]/100)):name}
 function trick(name,points,shells,detail,silent){const n=name.toLowerCase();
   if(n.includes('snap'))flashTrick('snap');else if(n.includes('cutback'))flashTrick('cutback');else if(n.includes('barrel'))flashTrick('barrel');
   else if(G.air||n.includes('air')||n.includes('rotor')||n.includes('flip')||/\d{3}/.test(n)||n.includes('superman')){flashTrick('air');if(/\d{3}/.test(n))flashTrick('360');if(n.includes('flip'))flashTrick('flip');if(n.includes('rotor')||n.includes('reverse'))flashTrick('spin');if(n.includes('grab'))flashTrick('grab');if(n.includes('superman'))flashTrick('super')}
-G.score+=points;G.tricks.push([name,points]);metaTrick(name);$('rideScore').textContent=G.score.toLocaleString();
-  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end')||/floater|tow-in|rebound|takeoff|rotation|tail slide|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
+const label=trickLabel(name,detail);G.score+=points;G.tricks.push([label,points]);metaTrick(name);$('rideScore').textContent=G.score.toLocaleString();
+  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('bobbled')||n.includes('end')||/floater|tow-in|rebound|takeoff|rotation|tail slide|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,label,points,shells,detail,false)}if(shells)addShells(shells)}
 const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
