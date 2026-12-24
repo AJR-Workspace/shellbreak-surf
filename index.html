@@ -988,6 +988,12 @@ body.fpTall{background:#02090d}
 .upd .upAct{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.upd .upAct a{color:#c7dbe2;font-size:13px}.upd .upAct small{flex-basis:100%;font-size:13px;line-height:1.4;color:#ffe2a8}
 .upd .upMsg:empty{display:none}
 /*/UPD-CSS*/
+/*PLAY-CSS*/
+.pln{margin-top:12px;display:grid;gap:10px;font:700 14px Nunito,sans-serif}.pln .pnMsg{font-size:13px;line-height:1.4;color:#c7dbe2}.pln .pnMsg:empty{display:none}.pln .pnMsg.bad{color:#ffe2a8}.pln ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pln li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px;min-width:0}.pln li>i{flex:none;width:10px;height:10px;border-radius:50%;background:#7f97a0}.pln li.on>i{background:#7be0a0;box-shadow:0 0 0 4px rgba(123,224,160,.18)}
+.pln .pnWho{flex:1;min-width:0;display:grid;gap:2px}.pln .pnWho b{font:900 17px/1.2 Nunito,sans-serif;overflow-wrap:anywhere}.pln .pnWho small{font-size:12.5px;line-height:1.35;color:#c7dbe2}.pln li .btn{flex:none;font-size:15px;padding:8px 16px}.pln li .btn:disabled{opacity:.6;cursor:default}
+#playAsk small{font-weight:700;font-size:12.5px;line-height:1.35;color:#c7dbe2}
+/*/PLAY-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -5217,10 +5223,10 @@ async function friendRemove(name){try{await rpc('surf_friend_remove',{p_token:NE
 async function lobbyJoin(){if(!NET.token||FR.lobby)return;let sb;try{sb=await loadSupabase()}catch(e){return}if(FR.lobby||!NET.token)return;
   const ch=sb.channel('surf-lobby',{config:{presence:{key:myId}}});FR.lobby=ch;
   ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),on={};for(const k in st){const m=st[k][0];if(m&&m.name){const key=m.name.toLowerCase();if(!on[key]||m.room)on[key]=m}}FR.online=on;if(!$('room').hidden)renderRoom()});
-  ch.on('broadcast',{event:'wr'},({payload})=>onlWatchReq(payload));ch.on('broadcast',{event:'wa'},({payload})=>onlWatchOk(payload));
+  ch.on('broadcast',{event:'wr'},({payload})=>onlWatchReq(payload));ch.on('broadcast',{event:'wa'},({payload})=>onlWatchOk(payload));ch.on('broadcast',{event:'ja'},({payload})=>playAsked(payload));
   ch.subscribe(st=>{if(st==='SUBSCRIBED')lobbyTrack()})}
 function lobbyTrack(){if(!FR.lobby)return;if(!NET.token){const ch=FR.lobby;FR.lobby=null;FR.online={};try{ch.untrack();sbClient.removeChannel(ch)}catch(_){}return}
-  FR.lobby.track({name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play'}).catch(()=>{})}
+  FR.lobby.track(playMe()).catch(()=>{})}
 function ago(t){if(!t)return'';const s=(Date.now()-new Date(t))/1000;return s<3600?Math.max(1,Math.round(s/60))+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'}
 function friendsBlock(el){const w=el('div','sect');w.appendChild(el('span','lbl','Friends'));
   if(!NET.token){const b=el('button','back','Sign in to add friends and see when they’re online');b.type='button';b.onclick=openAccount;w.appendChild(b);return w}
@@ -13865,6 +13871,70 @@ function pkStop(){if(!PKS.on)return;if(TOW.on)towStop();for(const P of PKS.a)pkD
 {const row=document.querySelector('#homeCol .hrow');if(row){const b=retEl('button','hc mini pk');b.type='button';b.id='hcPeaks';b.innerHTML='<svg viewBox="0 0 80 60" aria-hidden="true" fill="#eafcff"><path d="M2 54Q18 50 24 22Q32 50 46 54z" opacity=".75"/><path d="M26 56Q46 50 54 6Q62 50 78 56z"/></svg><b>Peaks everywhere</b>';b.addEventListener('click',()=>{b.blur();pkStart()});row.appendChild(b)}}
 window.__pk={PKS,pkStart,pkStop,W,G,TOW,ZONE};
 /*/PEAKS-JS*/
+/*PLAY-JS*/
+/* ---------- the Playing slide in the admin panel: who is online right now, with a Join button ----------
+   The lobby presence (signed-in players only) says who is here and what they're doing. Someone in a room is joined straight away.
+   Someone on their own gets asked first: the server writes the ask down, so only a real developer account can send one, and a yes opens a room. */
+const PLAY={on:false,ask:null,busy:false,guests:0,sent:'',say:null,seen:new Set(),
+  DO:{menu:'On the home screen',surf:'Surfing',story:'In Story mode',lesson:'Doing the first wave lesson',contest:'In a contest',challenge:'In a daily or survival run',park:'At the wave park',film:'Filming clips'},
+  ERR:{not_dev:'Only the developer accounts can do this.',not_signed_in:'Sign in again to use this.',no_player:'That player can’t be found any more.',offline:'Can’t reach the game server. Check the connection.'}};
+// what this player is doing. Things that would be spoilt by a visitor (the lesson, contests, challenges) can't be joined
+function playDo(){if(G.mode==='story'||G.story)return 'story';if(RET.ftue===1||TUT.on)return 'lesson';if(G.mode!=='play')return 'menu';if(CT.on)return 'contest';if(DW.on||SV.on)return 'challenge';if(SP.pool)return 'park';if(FP.on||PKS.on||RP.on)return 'film';return 'surf'}
+const playFree=d=>d==='surf'||d==='story'||d==='menu';
+function playMe(){return {name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play',do:playDo(),sp:SP.id}}
+const playHere=()=>!!FR.lobby&&!!NET.token&&!!(FR.lobby.presenceState()[myId]);// the lobby knows about me
+setInterval(()=>{if(!playHere())return;const s=JSON.stringify(playMe());if(s!==PLAY.sent){PLAY.sent=s;lobbyTrack()}},3000);
+const playWait=async(ok,ms)=>{const t=Date.now()+ms;while(!ok()&&Date.now()<t)await new Promise(r=>setTimeout(r,250));return ok()};
+// ---- the player's side: a small yes/no card
+async function playAsked(m){if(!m||!NET.token||!NET.name||String(m.to)!==NET.name.toLowerCase()||typeof m.id!=='string'||PLAY.seen.has(m.id))return;PLAY.seen.add(m.id);
+  let a;try{a=await rpc('surf_join_ask',{p_token:NET.token,p_id:m.id})}catch(e){return}if(!a||!a.by)return;
+  const reply=room=>rpc('surf_join_answer',{p_token:NET.token,p_id:m.id,p_room:room}).catch(()=>{});
+  if(ROOM.on){reply(ROOM.code);return}if(!playFree(playDo())){reply(null);return}
+  const old=$('playAsk');if(old)old.remove();const d=onEl('div','specAsk');d.id='playAsk';d.setAttribute('role','dialog');d.setAttribute('aria-label',a.by+' wants to join you');
+  d.append(onEl('b',null,'🏄 '+a.by+' wants to surf with you'),onEl('small',null,a.by+' helps make Hang 10. Saying yes opens a room for the two of you, and you can leave it any time.'));
+  const y=onEl('button','btn gold','Let them join'),n=onEl('button','btn ghost','No thanks'),row=onEl('div','row2');y.type=n.type='button';row.append(y,n);d.appendChild(row);document.body.appendChild(d);sfx('shell');
+  const kill=setTimeout(()=>d.remove(),40000),shut=()=>{clearTimeout(kill);d.remove()};n.onclick=()=>{shut();reply(null)};
+  y.onclick=async()=>{shut();if(!ROOM.on){if(!playFree(playDo())){reply(null);return}await roomJoin(newCode(),true);await playWait(()=>ROOM.on,10000)}
+    if(!ROOM.on){reply(null);toast('🏄','Couldn’t open a room','Check your internet and try again');return}if(G.mode==='menu')startGame();reply(ROOM.code)}}
+// ---- the developer's side
+async function playEnter(code,name){PLAY.busy=true;const P=$('adminPanel');if(P)P.remove();
+  try{for(let i=0;i<3&&G.mode!=='menu';i++)showMenus();await roomJoin(code,false);await playWait(()=>ROOM.on||!ROOM.ch,10000);
+    if(!ROOM.on){toast('🏄','Couldn’t join '+name,roomMsg&&!/…$/.test(roomMsg)?roomMsg:'The room may have closed');return}
+    const t=roomMembers().find(m=>String(m.acct||'').toLowerCase()===name.toLowerCase());if(G.mode!=='menu')return;if(t&&t.st){go('home');storyStart()}else startGame()}finally{PLAY.busy=false}}
+async function playJoin(name){if(PLAY.busy||PLAY.ask)return;const m=FR.online[name.toLowerCase()];if(!m){playSay(name+' just left.',true);return}
+  if(m.room){playEnter(m.room,name);return}
+  const ask=PLAY.ask={name,id:null};playSay('Asking '+name+'…');
+  try{ask.id=await rpc('surf_dev_join',{p_token:NET.token,p_name:name});lobbySend('ja',{to:name.toLowerCase(),id:ask.id});playSay('Asked '+name+'. You’ll join as soon as they say yes, even if you close this.');
+    const end=Date.now()+48000;while(Date.now()<end&&PLAY.ask===ask){await new Promise(r=>setTimeout(r,2500));if(PLAY.ask!==ask)return;const s=await rpc('surf_dev_join_state',{p_token:NET.token,p_id:ask.id}).catch(()=>null);if(!s||PLAY.ask!==ask)continue;
+      if(s.room){PLAY.ask=null;playSay('');playEnter(s.room,name);return}if(s.no){PLAY.ask=null;playSay(name+' can’t right now.',true,true);return}}
+    if(PLAY.ask===ask){PLAY.ask=null;playSay('No answer from '+name+'. Try again in a bit.',true,true)}}
+  catch(e){if(PLAY.ask===ask)PLAY.ask=null;playSay(PLAY.ERR[e&&e.code]||'That didn’t work. Try again.',true)}}
+function playSay(t,bad,far){PLAY.msg=[t,!!bad];if(PLAY.say&&PLAY.say())return;if(far&&t)toast('🏄',t,'')}
+function playList(){const me=String(NET.name||'').toLowerCase(),n={};for(const k in FR.online){const r=FR.online[k].room;if(r)n[r]=(n[r]||0)+1}
+  return Object.keys(FR.online).filter(k=>k!==me).map(k=>{const m=FR.online[k],d=PLAY.DO[m.do]?m.do:'',room=/^[A-Z]{4}$/.test(m.room||'')?m.room:'',sp=SPOTS.find(s=>s.id===m.sp),on=d?d!=='menu':!!(m.play||room);
+    let txt=d==='surf'&&sp?'Surfing '+sp.name:d?PLAY.DO[d]:m.play?'Surfing':'Online',no='';
+    if(room){txt+=room===ROOM.code&&ROOM.on?' · in your room':' · in room '+room+(n[room]>1?' with '+(n[room]-1)+' more':'');if(ROOM.on&&room===ROOM.code)no='With you';else if(n[room]>=ROOM_MAX)no='Full'}
+    else if(!d){txt+=' · has an older version open, so Join works after they reload';no='Join'}else if(!playFree(d)){txt+=' · can’t be joined until they finish';no='Busy'}else if(on)txt+=' · on their own';
+    return {name:String(m.name).slice(0,24),txt,no,on}}).sort((a,b)=>b.on-a.on||a.name.localeCompare(b.name))}
+function playPane(tab){const w=danEl('div','pln'),msg=danEl('div','pnMsg'),list=danEl('ul'),none=danEl('div','pnMsg'),guest=danEl('div','pnMsg');let sig='',gAt=0;msg.setAttribute('role','status');
+  const lead=danEl('div','pnMsg');w.append(lead,msg,list,none,guest);
+  const draw=()=>{const L=playList(),on=L.filter(p=>p.on).length,ready=playHere(),s=JSON.stringify([L,ready,PLAY.ask&&PLAY.ask.name,PLAY.guests,ROOM.on,PLAY.msg]);if(s===sig)return;sig=s;tab.textContent='🏄 Playing'+(on?' ('+on+')':'');
+    lead.textContent='Everyone signed in right now. If they’re on their own, they get asked first.'+(ROOM.on?' Joining someone takes you out of room '+ROOM.code+'.':'');
+    msg.textContent=PLAY.msg?PLAY.msg[0]:'';msg.classList.toggle('bad',!!(PLAY.msg&&PLAY.msg[1]));
+    const had=list.contains(document.activeElement)?document.activeElement.dataset.n:null;list.replaceChildren();
+    for(const p of L){const li=danEl('li',p.on?'on':''),who=danEl('div','pnWho'),asked=PLAY.ask&&PLAY.ask.name===p.name,b=danEl('button','btn'+(p.no?'':' gold'),p.no||(asked?'Asked…':'Join'));who.append(danEl('b',null,p.name),danEl('small',null,p.txt));b.type='button';b.dataset.n=p.name;b.disabled=!!p.no||!!PLAY.ask;b.setAttribute('aria-label',b.textContent+': '+p.name);b.onclick=()=>playJoin(p.name);li.append(danEl('i'),who,b);list.appendChild(li);if(had===p.name&&!b.disabled)b.focus({preventScroll:true})}
+    none.textContent=L.length?'':ready?'Nobody else is signed in right now.':'Looking for players…';
+    guest.textContent=PLAY.guests?PLAY.guests+(PLAY.guests===1?' more person is':' more people are')+' playing without an account. They have no name to show and can’t be joined.':''};
+  const look=()=>{if(!tab.isConnected){clearInterval(tm);if(PLAY.say===say)PLAY.say=null;return}if(Date.now()-gAt>30000&&!document.hidden){gAt=Date.now();rpc('surf_dev_playing',{p_token:NET.token}).then(r=>{PLAY.guests=+(r&&r.guests)||0;if(tab.isConnected)draw()}).catch(()=>{})}draw()};
+  const say=()=>{if(!w.isConnected)return false;draw();return true};PLAY.say=say;const tm=setInterval(look,1000);w.look=look;lobbyJoin();return w}
+const _plAO=adminOpen;adminOpen=function(){_plAO.apply(this,arguments);const P=$('adminPanel');if(!P||!NET.token)return;const card=P.querySelector('.card'),tabs=card.querySelector('.atabs');if(!tabs)return;
+  if(!PLAY.ask)PLAY.msg=null;const others=[...tabs.children],mine=danEl('button','plTab','🏄 Playing');mine.setAttribute('role','tab');mine.setAttribute('aria-selected',false);tabs.appendChild(mine);const pane=playPane(mine);
+  const clear=()=>{PLAY.on=false;pane.remove();mine.setAttribute('aria-selected',false)};others.forEach(b=>b.addEventListener('click',clear));
+  // the Updates slide can turn up a moment later, so listen on the whole row as well
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==mine&&pane.isConnected)clear()});
+  mine.onclick=()=>{others[0].click();PLAY.on=true;for(let e=tabs.nextElementSibling;e;e=e.nextElementSibling)e.hidden=true;others.forEach(b=>b.setAttribute('aria-selected',false));mine.setAttribute('aria-selected',true);card.appendChild(pane);card.scrollTop=0;pane.look()};
+  if(PLAY.on)mine.onclick();else pane.look()};
+/*/PLAY-JS*/
 })();
 </script>
 
