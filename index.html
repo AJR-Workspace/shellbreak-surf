@@ -13883,7 +13883,7 @@ function playDo(){if(G.mode==='story'||G.story)return 'story';if(RET.ftue===1||T
 const playFree=d=>d==='surf'||d==='story'||d==='menu';
 function playMe(){return {name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play',do:playDo(),sp:SP.id}}
 const playHere=()=>!!FR.lobby&&!!NET.token&&!!(FR.lobby.presenceState()[myId]);// the lobby knows about me
-setInterval(()=>{if(!playHere())return;const s=JSON.stringify(playMe());if(s!==PLAY.sent){PLAY.sent=s;lobbyTrack()}},3000);
+setInterval(()=>{if(!playHere())return;const s=JSON.stringify(playMe());if(s!==PLAY.sent){PLAY.sent=s;roomTrack()}},3000);
 const playWait=async(ok,ms)=>{const t=Date.now()+ms;while(!ok()&&Date.now()<t)await new Promise(r=>setTimeout(r,250));return ok()};
 // ---- the player's side: a small yes/no card
 async function playAsked(m){if(!m||!NET.token||!NET.name||String(m.to)!==NET.name.toLowerCase()||typeof m.id!=='string'||PLAY.seen.has(m.id))return;PLAY.seen.add(m.id);
@@ -13895,12 +13895,12 @@ async function playAsked(m){if(!m||!NET.token||!NET.name||String(m.to)!==NET.nam
   const y=onEl('button','btn gold','Let them join'),n=onEl('button','btn ghost','No thanks'),row=onEl('div','row2');y.type=n.type='button';row.append(y,n);d.appendChild(row);document.body.appendChild(d);sfx('shell');
   const kill=setTimeout(()=>d.remove(),40000),shut=()=>{clearTimeout(kill);d.remove()};n.onclick=()=>{shut();reply(null)};
   y.onclick=async()=>{shut();if(!ROOM.on){if(!playFree(playDo())){reply(null);return}await roomJoin(newCode(),true);await playWait(()=>ROOM.on,10000)}
-    if(!ROOM.on){reply(null);toast('🏄','Couldn’t open a room','Check your internet and try again');return}if(G.mode==='menu')startGame();reply(ROOM.code)}}
+    if(!ROOM.on){reply(null);toast('🏄','Couldn’t open a room','Check your internet and try again');return}if(G.mode==='menu')startGame();else roomTrack();reply(ROOM.code)}}
 // ---- the developer's side
 async function playEnter(code,name){PLAY.busy=true;const P=$('adminPanel');if(P)P.remove();
   try{for(let i=0;i<3&&G.mode!=='menu';i++)showMenus();await roomJoin(code,false);await playWait(()=>ROOM.on||!ROOM.ch,10000);
     if(!ROOM.on){toast('🏄','Couldn’t join '+name,roomMsg&&!/…$/.test(roomMsg)?roomMsg:'The room may have closed');return}
-    const t=roomMembers().find(m=>String(m.acct||'').toLowerCase()===name.toLowerCase());if(G.mode!=='menu')return;if(t&&t.st){go('home');storyStart()}else startGame()}finally{PLAY.busy=false}}
+    const t=roomMembers().find(m=>String(m.acct||'').toLowerCase()===name.toLowerCase());if(G.mode!=='menu')return;const l=FR.online[name.toLowerCase()];if(t&&t.st||l&&l.room===code&&l.do==='story'){go('home');storyStart()}else startGame()}finally{PLAY.busy=false}}
 async function playJoin(name){if(PLAY.busy||PLAY.ask)return;const m=FR.online[name.toLowerCase()];if(!m){playSay(name+' just left.',true);return}
   if(m.room){playEnter(m.room,name);return}
   const ask=PLAY.ask={name,id:null};playSay('Asking '+name+'…');
