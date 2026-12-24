@@ -1094,13 +1094,20 @@ body.touch .tcard{--ln:clamp(30px,min(6vw,9.5vh),52px)}body.touch .pop{text-alig
 /*/HUD2-CSS*/
 /*STAGE-CSS*/
 /* home screen on computers: a Modes button on top of the spot and SURF card; it opens a chooser with a picture tile for every mode. Smaller screens keep the HOME and CARDS layout */
-#sgBtn,#sgHead,#hcWave,#hcBig,#homeCol .sgT,#homeCol .sgP{display:none}
+#sgBtn,#sgHead,#hcCareer .sgC,#hcCareer .scnC,#hcWave,#hcBig,#homeCol .sgT,#homeCol .sgP{display:none}
 @media (min-width:1080px) and (min-height:600px){
-#home{--t:clamp(122px,21.5vh,215px);--cw:clamp(420px,31vw,560px)}
+#home{--t:clamp(122px,21.5vh,215px);--cw:clamp(392px,28.5vw,500px)}
 #home #homeCol{width:auto;right:max(38px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:var(--cw) repeat(3,minmax(0,1fr));grid-template-rows:auto 54px var(--t) var(--t) minmax(0,1fr);gap:12px 28px;isolation:isolate;overflow:visible;pointer-events:none}
 #homeCol>*,#homeCol .hrow>*{pointer-events:auto}#homeCol .hrow{display:contents}
 #home #homeCol #hcCareer{grid-area:1/1/2/-1;width:var(--cw)}
-/* the Modes button, joined to the top of the card */
+/* career: your rank badge, how far along you are, and the badge you're chasing */
+#home #homeCol #hcCareer{display:grid;grid-template-columns:62px minmax(0,1fr) 46px;align-items:center;gap:0 14px;height:98px;padding:0 14px;border-radius:0;background:radial-gradient(130% 170% at 0 0,var(--rc,#2fb98a),transparent 58%),linear-gradient(100deg,#0c2036,#12304d 60%,#0b1c30);box-shadow:0 12px 26px rgba(12,10,40,.4),inset 0 0 0 1px rgba(255,255,255,.18)}
+#home #homeCol #hcCareer>*{display:none}#home #homeCol #hcCareer>.sgC{display:grid}#home #homeCol #hcCareer>.scnC{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.sgC{position:relative;min-width:0}.sgC.now{justify-items:center}.sgC svg{display:block;width:62px;height:72px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}.sgC.nxt{justify-items:center;gap:3px}.sgC.nxt svg{width:38px;height:44px;opacity:.75}.sgC.nxt small{font:900 9.5px/1 var(--body);letter-spacing:.1em;opacity:.85}
+.sgC.mid{gap:7px;text-shadow:0 2px 6px rgba(0,0,0,.5)}.sgC.mid b{font:400 25px/1 var(--display);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}.sgC .lb{display:block;height:13px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transform:skewX(-14deg);overflow:hidden}.sgC .lb i{display:block;height:100%;background:linear-gradient(90deg,var(--rc,#2fb98a),#ffe28a)}
+.sgC .ln{display:flex;justify-content:space-between;gap:8px;font:800 12.5px/1 var(--body);white-space:nowrap}.sgC .ln span:last-child{color:#ffe28a}
+.hc.career.near .sgC .lb i{background:linear-gradient(90deg,#ffb52e,#fff,#ffb52e);background-size:200% 100%;animation:cdBar 1.8s linear infinite}
+/* the Modes button */
 #home #homeCol #sgBtn{all:unset;pointer-events:auto;box-sizing:border-box;cursor:pointer;position:relative;grid-area:2/1;display:flex;align-items:center;gap:12px;padding:0 16px;color:#fff;background:linear-gradient(100deg,#5a2fc2,#8a3fd6 55%,#e0508f);box-shadow:0 12px 26px rgba(12,10,40,.4),inset 0 0 0 1px rgba(255,255,255,.2)}
 #sgBtn svg{width:26px;height:26px;flex:none}#sgBtn b{font:400 27px/1 var(--display);font-style:italic;text-shadow:0 2px 0 rgba(0,0,0,.3)}#sgBtn small{flex:1;min-width:0;font:800 13px/1.2 var(--body);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sgBtn i{font:400 22px/1 var(--display);transition:transform .15s}#sgBtn[aria-expanded=true] i{transform:rotate(90deg)}
 #sgBtn:hover{filter:brightness(1.1)}#home #homeCol #sgBtn:focus-visible{outline:3px solid var(--sun);outline-offset:2px;z-index:1}#sgBtn .bang{right:-9px;top:-10px}#sgBtn .bang[hidden],#sgBtn[aria-expanded=true] .bang{display:none}
@@ -1109,7 +1116,7 @@ body.touch .tcard{--ln:clamp(30px,min(6vw,9.5vh),52px)}body.touch .pop{text-alig
 #homeCol.modes #sgHead{display:flex;position:relative;grid-area:2/2/3/-1;align-items:center;justify-content:space-between;font:400 26px/1 var(--display);color:#fff}#sgHead button{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font:900 16px var(--body);cursor:pointer}
 #home #homeCol:not(.modes) .sg{display:none}#home:has(#homeCol.modes) #logo10,body:has(#homeCol.modes) #nameTag{visibility:hidden}
 /* the main thing to press: square corners */
-#home #homeCol #playCard{grid-area:3/1/6/2;margin-top:-12px;border-radius:0;width:var(--cw);display:grid;grid-template:auto minmax(0,1fr) auto auto/auto 1fr;justify-items:start;align-self:start;height:min(600px,calc(100dvh - 226px - clamp(104px,18.5vh,190px)));min-height:0;box-sizing:border-box}#homeCol #playCard>:not(.poToggle){grid-column:1/-1;justify-self:stretch}#homeCol #playCard>.poToggle{grid-row:4}
+#home #homeCol #playCard{grid-area:3/1/6/2;margin-top:22px;border-radius:0;width:var(--cw);display:grid;grid-template:auto minmax(0,1fr) auto auto/auto 1fr;justify-items:start;align-self:start;height:clamp(244px,calc((100dvh - 226px - clamp(104px,18.5vh,190px))*.85),500px);min-height:0;box-sizing:border-box}#homeCol #playCard>:not(.poToggle){grid-column:1/-1;justify-self:stretch}#homeCol #playCard>.poToggle{grid-row:4}
 #home #homeCol .spotArt{border-radius:0;height:auto;min-height:70px;margin-top:8px}#homeCol .spotArt::after{background:linear-gradient(0deg,rgba(4,20,34,.8),rgba(4,20,34,.12) 62%,transparent)}
 #home #homeCol .spotArt .meta b{font-size:clamp(25px,2.5vw,40px);margin:2px 0 8px}#home #homeCol .spotArt .change{font-size:15px;padding:7px 14px}
 #home #homeCol #btnSurf{border-radius:0;background:linear-gradient(180deg,#ffe08a,#ffc233);font-size:clamp(34px,3.2vw,50px);padding:8px 22px}#homeCol #btnSurf:hover{filter:brightness(1.05)}
@@ -1125,8 +1132,8 @@ body.touch .tcard{--ln:clamp(30px,min(6vw,9.5vh),52px)}body.touch .pop{text-alig
 #home #homeCol .sg>.bang{display:grid}#home #homeCol .sg>.bang[hidden]{display:none}#home #homeCol .sg[hidden]{display:none}
 #homeCol #hcStory{order:1}#homeCol #hcContest{order:2}#homeCol #hcPeaks{order:3}#homeCol #hcWave{order:4}#homeCol #hcBig{order:5}#homeCol #hcXmas{order:6}#home #homeCol .sg{grid-column:auto;margin:0}
 #home #xmasCard.show{top:calc(160px + env(safe-area-inset-top,0px));right:max(24px,env(safe-area-inset-right,0px))}
-/* the name sits over the surfer's head */
-#nameTag{left:54.4%;bottom:auto;top:calc(40vh - 38px);font-size:19px}
+/* the name follows the surfer's head (sgFrame) */
+#nameTag{bottom:auto;font-size:19px;transform:translate(-50%,-100%)}
 body:has(#home:not([hidden])) #toasts{width:360px}}
 /*/STAGE-CSS*/
 </style>
@@ -3898,7 +3905,7 @@ function updateCamera(dt){
   const tgt=surfer.root.position;
   if(G.mode!=='play'||G.phase!=='ride')lipUniforms.uAlpha.value=1;
   if(G.mode!=='play'){
-    want.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+9.4);look.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
+    want.set(MENU_POS.x+.3,MENU_POS.y+1.3,MENU_POS.z+sgNear());look.set(MENU_POS.x,MENU_POS.y+1.2,MENU_POS.z-3);
     G.camPos.lerp(want,1-Math.exp(-dt*3));G.camLook.lerp(look,1-Math.exp(-dt*3));camera.position.copy(G.camPos);camera.lookAt(G.camLook);{const f=(G.baseFov||66)*.55;if(Math.abs(camera.fov-f)>.01){camera.fov=f;camera.updateProjectionMatrix()}}return}
   if(G.phase==='paddle'){
     G.lookBack=lerp(G.lookBack,keys['c']?1:0,1-Math.exp(-dt*5));
@@ -14242,6 +14249,25 @@ const _sgDS=drawSpotCard;drawSpotCard=function(){_sgDS();if(!sgBig.matches)retur
 const sgStep=(dx)=>{const f=document.activeElement;if(!dx||!sgBig.matches||!f||!f.classList.contains('sg'))return false;const l=[...document.querySelectorAll('#homeCol .sg')].filter(e=>e.offsetWidth&&e.offsetTop===f.offsetTop).sort((a,b)=>a.offsetLeft-b.offsetLeft),n=l[l.indexOf(f)+dx];if(n)n.focus({preventScroll:true});return !!n||dx<0};
 const _sgAM=arrowMenu;arrowMenu=function(dx,dy){if(!sgStep(dx))_sgAM(dx,dy)};
 const _sgMM=menuMove;menuMove=function(dx,dy){if(!sgStep(dx))_sgMM(dx,dy)};
+// ---- career bar: a badge for every rank
+const SG_RANK=['#5fb6e8','#2fb98a','#58c24a','#e8a030','#f0703a','#e84a78','#a45cf0','#5f7dff','#ffc63d'];
+const sgBadge=(i,off)=>{const c=off?'#7f93a8':SG_RANK[i]||SG_RANK[8],st=i>=6?3:i>=3?2:1;return '<svg viewBox="0 0 62 72" aria-hidden="true"><path d="M31 2l27 9v27q0 21-27 32Q4 59 4 38V11z" fill="#fff"/><path d="M31 6.500l23 7.700v24q0 17.500-23 27.300Q8 55.700 8 38.200v-24z" fill="'+c+'"/><path d="M31 6.500l23 7.700v24q0 17.500-23 27.300z" fill="#000" opacity=".16"/><path d="M8 40q8-8 15 0t15 0 16-1q-1 17-23 26.500Q9 56 8 40z" fill="#fff" opacity=".28"/><text x="31" y="42" font-family="Lilita One" font-size="31" text-anchor="middle" fill="#fff" stroke="#14182c" stroke-width="5" paint-order="stroke" stroke-linejoin="round">'+(i+1)+'</text>'+[...Array(st)].map((_,k)=>'<path transform="translate('+(31+(k-(st-1)/2)*11)+' 53)" d="M0-5l1.500 3.200 3.500.4-2.600 2.400.7 3.500L0 2.800-3.100 4.500l.7-3.500L-5-1.400l3.500-.4z" fill="#ffe28a" stroke="#14182c" stroke-width="1.200" paint-order="stroke"/>').join('')+'</svg>'};
+{const b=$('hcCareer');b.insertAdjacentHTML('beforeend','<svg class="scnC" viewBox="0 0 440 98" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="#fff" opacity=".1"><path d="M300 0h46l-56 98h-46zM360 0h16l-56 98h-16zM392 0h40l-56 98h-40z"/></g><path d="M0 84q28-12 55 0t55 0 55 0 55 0 55 0 55 0 55 0 55 0v20H0z" fill="#5fe3d0" opacity=".28"/><path d="M0 91q28-10 55 0t55 0 55 0 55 0 55 0 55 0 55 0 55 0v10H0z" fill="#fff" opacity=".18"/></svg><span class="sgC now"></span><span class="sgC mid"><b></b><span class="lb"><i></i></span><span class="ln"><span></span><span></span></span></span><span class="sgC nxt"></span>');
+ const _r=renderHomeCards;renderHomeCards=function(){_r();try{const i=ladderIdx(),nx=LADDER[i+1],q=s=>b.querySelector(s),f=nx?(CR.cp-LADDER[i][1])/(nx[1]-LADDER[i][1]):1;b.style.setProperty('--rc',SG_RANK[i]);q('.now').innerHTML=sgBadge(i);q('.nxt').innerHTML=nx?sgBadge(i+1,true)+'<small>NEXT</small>':'<span style="font-size:34px">🏆</span>';q('.mid b').textContent=LADDER[i][0];q('.lb i').style.width=Math.max(3,Math.min(100,f*100))+'%';
+  const l=b.querySelectorAll('.ln span');l[0].textContent=nx?CR.cp+' / '+nx[1]+' CP':CR.cp+' CP';l[1].textContent=nx?(nx[1]-CR.cp)+' to '+nx[0]:'Top of the ladder'}catch(e){console.warn(e)}}}
+// ---- your club's flag, planted in the sand behind you
+const SGF={k:null,g:null};
+const sgClub=()=>save.club&&CLUBS[save.club]&&clubIn(save.club)?save.club:Object.keys(CLUBS).filter(clubIn).pop()||null;
+function sgFlagArt(k){const C=CLUBS[k],c=document.createElement('canvas');c.width=768;c.height=480;const g=c.getContext('2d');g.fillStyle=C.col;g.fillRect(0,0,768,480);g.fillStyle=C.col2;g.beginPath();g.moveTo(0,300);g.bezierCurveTo(180,200,300,420,480,330);g.bezierCurveTo(600,270,680,300,768,250);g.lineTo(768,480);g.lineTo(0,480);g.fill();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=12;g.beginPath();g.moveTo(0,300);g.bezierCurveTo(180,200,300,420,480,330);g.bezierCurveTo(600,270,680,300,768,250);g.stroke();
+ clubDecal(g,k,400,240,390);g.fillStyle='rgba(255,255,255,.9)';g.fillRect(0,0,26,480);const t=new THREE.CanvasTexture(c);t.anisotropy=8;if('encoding' in t)t.encoding=THREE.sRGBEncoding;return t}
+function sgFlag(){const k=sgClub();if(k===SGF.k)return;SGF.k=k;if(SGF.g){scene.remove(SGF.g);SGF.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});SGF.g=null}if(!k)return;
+ const G2=new THREE.Group(),w=2.3,h=1.44,pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.038,2.8,10),new THREE.MeshStandardMaterial({color:'#e9dcc0',roughness:.6})),top=new THREE.Mesh(new THREE.SphereGeometry(.07,14,10),new THREE.MeshStandardMaterial({color:'#ffd166',roughness:.35,metalness:.5})),fl=new THREE.Mesh(new THREE.PlaneGeometry(w,h,26,8).translate(w/2,0,0),new THREE.MeshStandardMaterial({map:sgFlagArt(k),side:THREE.DoubleSide,roughness:.85}));
+ pole.position.y=1.2;top.position.y=2.63;fl.position.set(.03,1.82,0);for(const m of [pole,top,fl])m.castShadow=true;G2.add(pole,top,fl);const x=MENU_POS.x+1.75,z=MENU_POS.z-2.6;G2.position.set(x,sandY(z),z);G2.rotation.y=-.12;scene.add(G2);SGF.g=G2;SGF.f=fl;SGF.p=fl.geometry.attributes.position;SGF.b=SGF.p.array.slice()}
+// ---- on the home page: closer to the surfer, the name over their head, the flag blowing
+const sgHome=()=>G.mode==='menu'&&!$('home').hidden&&sgBig.matches,sgNear=()=>sgHome()?6.1:9.4,_sgV=new THREE.Vector3();
+const _sgUC=updateCamera;updateCamera=function(dt){_sgUC.apply(this,arguments);const on=sgHome(),n=$('nameTag');if(on)sgFlag();if(SGF.g){SGF.g.visible=on;
+  if(on){const P=SGF.p,B=SGF.b,t=G.time*3.2;for(let i=0;i<P.count;i++){const x=B[i*3],y=B[i*3+1],a=x/2.3;P.setZ(i,Math.sin(x*3.1-t+y*.6)*.13*a+Math.sin(x*6.3-t*1.7)*.035*a);P.setY(i,y-.1*a*a+Math.sin(x*2.4-t)*.03*a)}P.needsUpdate=true;SGF.f.geometry.computeVertexNormals()}}
+ if(on){camera.updateMatrixWorld();_sgV.set(MENU_POS.x,MENU_POS.y+1.92,MENU_POS.z).project(camera);n.style.left=((_sgV.x+1)*50).toFixed(2)+'%';n.style.top=((1-_sgV.y)*50).toFixed(2)+'%'}else if(n.style.left)n.style.left=n.style.top=''};
 /*/STAGE-JS*/
 /*PHONE-JS*/
 /* ================= Phones and tablets: every action has a button, messages keep out of the way, and the picture adapts to the phone ================= */
