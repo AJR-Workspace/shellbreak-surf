@@ -12922,8 +12922,8 @@ function duoDrive(dt){if(duoRole()!=='d')return false;const K=DUO.ski,P=duoMate(
     // on the gas in front of a wave, pointed at the beach: ease off or speed up so the surfer sits right where they can let go
     if(rope&&!DUO.sled&&gas&&!keys['shift']&&duoLoose()&&Math.cos(K.h)>.5&&rel>2&&rel<48&&W.crestZ>-70)top=clamp((W.speed+(DUO_L+1.5+2.7*WSF-rel)*.9)/Math.cos(K.h),3.2,top);
     const bo=gas&&!!keys['shift']&&K.fuel>(K.boost?0:.2)&&K.v>3&&(rope||top>=15);if(bo&&!K.boost){sfx('splash');shake(.1)}K.boost=bo?1:0;K.fuel=clamp(K.fuel+dt*(bo?-.42:.2),0,1);if(bo)top+=6.5;// a short burst on Shift that fills up again
-    const want=gas?top:brk?-2.6:0,rate=gas?(want<K.v?2.4:bo?2.6:1.5):brk?(K.v>0?2.6:1.2):.55;K.v+=clamp((want-K.v)*rate,-(gas?7:brk?12:5),bo?13:9.5)*dt;// builds up and washes off like something heavy
-    const w=(keys['a']?1:0)-(keys['d']?1:0);K.tn+=(w-K.tn)*(1-Math.exp(-dt*(w?5.5:9)));K.h+=1.95*K.tn*(.3+.7*smooth(0,4,Math.abs(K.v)))*(1-.40*smooth(8,20,K.v))*(K.v<-.4?-1:1)*dt;K.h=wrapAng(K.h);
+    const want=gas?top:brk?-2.6:0,rate=gas?(want<K.v?2.4:bo?2.6:1.5):brk?(K.v>0?2.6:1.2):.55;K.v+=clamp((want-K.v)*rate,-(gas?14:brk?14:6.5),bo?17:15)*dt;// builds up and washes off like something heavy
+    const w=(keys['a']?1:0)-(keys['d']?1:0);K.tn+=(w-K.tn)*(1-Math.exp(-dt*(w?5.5:9)));K.h+=1.95*K.tn*(.3+.7*smooth(0,4,Math.abs(K.v)))*(1-.34*smooth(8,20,K.v))*(K.v<-.4?-1:1)*dt;K.h=wrapAng(K.h);
     // the hull carves: the back steps out a touch in a hard turn, scrubs some speed, then bites again
     const grip=K.air>.05?.4:1;K.sl=clamp(K.sl+K.tn*smooth(6,17,K.v)*.8*dt,-.24,.24)*Math.exp(-dt*3.6*grip);K.v*=1-Math.min(.5,(Math.abs(K.sl)*.4+.10*K.tn*K.tn*smooth(6,14,K.v))*dt);const co=K.h-K.sl;K.x+=Math.sin(co)*K.v*dt;K.z+=Math.cos(co)*K.v*dt;duoEdge(K,dt);
     if(W.state==='breaking'||W.state==='done'){const p=waveAt(K.x),r=K.z-W.crestZ;if(p.H>1.5&&r>-1.5&&(p.b>.35&&r<3.2*WSF||p.c>.55&&p.b<=.35&&r<2.2*WSF&&r>.4)){K.hit=2.6;K.vy=5;burst(K.x,K.y+1,K.z,0,6,2,170,5,1.1);shake(.4);sfx('wipe');popup('The whitewater rolled you!',null,true)}}}
