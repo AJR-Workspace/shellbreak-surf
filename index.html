@@ -3535,7 +3535,7 @@ function updateRide(dt){
   // the end of the wave: it carries you onto the sand. Where there is no beach (wave pools, The Reef) the wall ahead throws all at once and closes back toward you
   if(G.beachRun){if(!G.toBeach&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){G.toBeach=Math.max(W.speed,(SHORE_Z-W.crestZ)/11);if(!TUT.on)popup('Ride it to the beach!',null,false)}
     if(G.toBeach)W.speed=Math.min(G.toBeach,W.speed+2*dt);// the last stretch in never takes more than about 12 seconds
-    const left=SHORE_Z-BAIL.out-riderWorld().z;if(left<16)shallows(dt,Math.max(0,left));
+    const left=SHORE_Z-BAIL.out-riderRaw().z;if(left<16)shallows(dt,Math.max(0,left));
     if(!G.air&&left<=0||W.crestZ>SHORE_Z)beachBail()}
   else if(!W.cx&&!G.air&&(W.crestZ>END_Z-10*WSF||(SP.len||KD().len)&&W.px-W.peak>(SP.len||KD().len))){W.cx=G.x+Math.max(40,G.V*4);trickCard('barrel','Closeout ahead!',0,0,'Pull in for one last barrel');sfx('splash')}
   if(W.cx){W.cx-=(5+3*WSF)*dt;const gap=W.cx-G.x;
@@ -3803,7 +3803,12 @@ const lsA=new THREE.Vector3(),lsB=new THREE.Vector3(),lsM=new THREE.Vector3();
 function updateLeash(S){if(!S.leash)return;const show=G.mode!=='play'||G.phase==='ride';S.leash.visible=show;if(!show)return;
   S.root.updateMatrixWorld(true);S.legs[G.dir>0?0:1].ft.getWorldPosition(lsA);lsB.set(0,.075,-S.dim.len/2+.05);S.board.localToWorld(lsB);
   S.root.worldToLocal(lsA);S.root.worldToLocal(lsB);const d=lsA.distanceTo(lsB);lsM.copy(lsA).add(lsB).multiplyScalar(.5);lsM.y-=Math.max(.05,.5-d*.3);
-  const crv=new THREE.QuadraticBezierCurve3(lsA.clone(),lsM.clone(),lsB.clone());S.leash.geometry.dispose();S.leash.geometry=new THREE.TubeGeometry(crv,14,.006,4,false)}
+  const g=S.leash.geometry,at=g.attributes.position;if(!at||at.count!==75){g.dispose();S.leash.geometry=new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(lsA.clone(),lsM.clone(),lsB.clone()),14,.006,4,false);S.leash.frustumCulled=false;return}// the same tube is bent every frame, not rebuilt
+  const P=at.array,N=g.attributes.normal.array;for(let i=0,k=0;i<=14;i++){const t=i/14,a=(1-t)*(1-t),b=2*t*(1-t),c=t*t;const x=lsA.x*a+lsM.x*b+lsB.x*c,y=lsA.y*a+lsM.y*b+lsB.y*c,z=lsA.z*a+lsM.z*b+lsB.z*c;
+    let tx=(lsM.x-lsA.x)*(1-t)+(lsB.x-lsM.x)*t,ty=(lsM.y-lsA.y)*(1-t)+(lsB.y-lsM.y)*t,tz=(lsM.z-lsA.z)*(1-t)+(lsB.z-lsM.z)*t,l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l;
+    let ux=-tz,uz=tx;l=Math.hypot(ux,uz);if(l<1e-3){ux=1;uz=0}else{ux/=l;uz/=l}const vx=ty*uz,vy=tz*ux-tx*uz,vz=-ty*ux;
+    for(let j=0;j<=4;j++,k+=3){const h=j*Math.PI/2,s=Math.sin(h),q=-Math.cos(h),nx=ux*q+vx*s,ny=vy*s,nz=uz*q+vz*s;N[k]=nx;N[k+1]=ny;N[k+2]=nz;P[k]=x+nx*.006;P[k+1]=y+ny*.006;P[k+2]=z+nz*.006}}
+  at.needsUpdate=g.attributes.normal.needsUpdate=true}
 function placeSurfer(){
   const S=surfer;{const wk=G.mode==='play'?1:0;if(S.wetK!==wk){S.wetK=wk;for(const m of S.wet)m.clearcoat=wk?.45:.02}}
   if(!S.menuProps)S.menuProps=menuProps(S);S.menuProps.visible=G.mode!=='play';
@@ -3856,7 +3861,7 @@ function fpCamera(dt){const S=surfer;S.root.updateMatrixWorld(true);S.headG.getW
     up.set(0,1,0).applyAxisAngle(new THREE.Vector3(G.dir,0,0),clamp((G.om||0)*.06,-.25,.25))}
   fwd.normalize();fpEye.addScaledVector(fwd,.08);fpEye.y+=.04;
   G.fpF=G.fpF?G.fpF.lerp(fwd,1-Math.exp(-dt*8)):fwd.clone();G.fpU=G.fpU?G.fpU.lerp(up,1-Math.exp(-dt*5)):up.clone();
-  camera.position.copy(fpEye);if(G.shake>0){const k=G.shake*.6;camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k);G.shake=Math.max(0,G.shake-dt*1.2)}
+  camera.position.copy(fpEye);camShake(.6,dt);
   camera.up.copy(G.fpU);fpLook.copy(fpEye).addScaledVector(G.fpF,10);camera.lookAt(fpLook);camera.up.set(0,1,0);
   const fovT=(G.baseFov||66)+10+(G.phase==='ride'?clamp((G.V-8)*.5,0,8):0);if(Math.abs(camera.fov-fovT)>.02){camera.fov=lerp(camera.fov,fovT,1-Math.exp(-dt*3));camera.updateProjectionMatrix()}
   G.camPos.copy(camera.position);G.camLook.copy(fpLook)}
@@ -3880,20 +3885,20 @@ function updateCamera(dt){
   }else{
     // chase cam: behind the surfer and out in front of the curtain; slides inside the tube when the surfer is barrelled
     const pr=waveAt(wx(G.x));G.barrelCam=lerp(G.barrelCam,smooth(.3,.65,pr.c)*(pr.d>-6&&G.s<.85&&!G.air?1:0),1-Math.exp(-dt*2.5));const b=G.barrelCam;
-    G.airCam=lerp(G.airCam||0,G.air?1:0,1-Math.exp(-dt*3));const ty=G.air?lerp(tgt.y,facePos(wx(G.x),1).y,.25):tgt.y;
+    G.airCam=lerp(G.airCam||0,G.air?1:0,1-Math.exp(-dt*3));const ty=lerp(tgt.y,facePos(wx(G.x),1).y,.25*G.airCam);
     section(pr);let lipZ=-99;for(let i=0;i<NLIP;i++)lipZ=Math.max(lipZ,secLip[i*2]);// stay out in front of where the lip lands
     const ac=G.airCam,ox=wx(G.x-(7.5+3*ac)*CAMS),oy=ty+(3.4+1.5*ac)*CAMS,oz=Math.max(tgt.z+(5.8+4*ac)*CAMS,W.crestZ+lipZ+3.5*CAMS);
     const f=facePos(wx(G.x-2.8),.4);vC.set(0,-f.dz,f.dy).normalize();
     const ir=pr.H*.24,ix=wx(G.x-2.8),iy=f.y+vC.y*ir+.3,iz=W.crestZ+f.z+vC.z*ir;
     want.set(ox,oy-1.3*b*CAMS,oz-1.2*b*CAMS);lipUniforms.uAlpha.value=1-.52*b;
-    look.set(tgt.x+10*CAMS*G.dir,ty+lerp(.9,.7,b)*CAMS,tgt.z-lerp(1.6,.3,b));tubeCam(b,tgt);
+    look.set(tgt.x+10*CAMS*G.dir,ty+lerp(.9,.7,b)*CAMS,tgt.z-lerp(1.6,.3,b));tubeCam(b,tgt);camRide(want,look,dt);
     if(G.wipeT&&G.beachBail){const k=smooth(.05,1,G.wipeT);vC.set(tgt.x-G.dir*2.8,Math.max(tgt.y,.2)+1.9,tgt.z+5.2);want.lerp(vC,k);vC.set(tgt.x+G.dir*.4,Math.max(tgt.y,0)+.75,tgt.z);look.lerp(vC,k)}// ease in close so you see the bail
     else if(G.wipeT){want.y+=1.2;want.x-=G.dir}
   }
   if(CT.watch&&G.endT)watchCam(want,look);// watching a rival from the ride summary
-  G.camPos.lerp(want,1-Math.exp(-dt*5));G.camLook.lerp(look,1-Math.exp(-dt*7));camera.position.copy(G.camPos);if(G.phase==='paddle'&&G.duckDv>.25){const hy=heightAt(camera.position.x,camera.position.z)-.5*CAMS;if(camera.position.y>hy){camera.position.y=hy;G.camPos.y=hy}}
-  if(G.shake>0){const k=G.shake;camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k);G.shake=Math.max(0,G.shake-dt*1.2)}camera.lookAt(G.camLook);
-  {const ride=G.phase==='ride'&&!G.wipeT,fovT=(G.baseFov||66)+(ride?clamp((G.V-8)*.55,0,9):0),rollT=ride&&!G.air?clamp(-(G.om||0)*.035*G.dir,-.07,.07):0;
+  camFollow(want,look,dt);camera.position.copy(G.camPos);if(G.phase==='paddle'&&G.duckDv>.25){const hy=heightAt(camera.position.x,camera.position.z)-.5*CAMS;if(camera.position.y>hy){camera.position.y=hy;G.camPos.y=hy}}
+  camShake(1,dt);camera.lookAt(G.camLook);
+  {const ride=G.phase==='ride'&&!G.wipeT,fovT=(G.baseFov||66)+(ride?clamp((G.V-8)*.55,0,9)+camRush(dt):0),rollT=ride?camRollT():0;
     G.camRoll=lerp(G.camRoll||0,rollT,1-Math.exp(-dt*3));camera.rotateZ(G.camRoll);
     if(Math.abs(camera.fov-fovT)>.02){camera.fov=lerp(camera.fov,fovT,1-Math.exp(-dt*2.5));camera.updateProjectionMatrix()}}
 }
@@ -8479,7 +8484,7 @@ function resize(){const w=window.innerWidth,h=window.innerHeight;renderer.setSiz
 window.addEventListener('resize',resize);
 let last=performance.now();
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;if(!window.__simOnly)tick(dt);
+  const dt=evenDt(Math.min(.05,(now-last)/1000));last=now;if(!window.__simOnly)tick(dt);
   if(surfer){const P=surfer.root.position;sunLight.position.copy(P).addScaledVector(SUN_DIR,100);sunLight.target.position.copy(P);sunLight.target.updateMatrixWorld()}
   if(!window.__simOnly){gfxWatch(dt);renderFrame(now)}requestAnimationFrame(frame);
 }
@@ -9108,7 +9113,7 @@ const _p2UR=updateRide;updateRide=function(dt){const live=!G.wipeT&&!G.endT;
   _p2UR(dt);if(G.wipeT||G.endT){G.floatT=0;G.layT=0;G.rev=null;return}if(G.layT>0)G.layT-=dt;reverseTick(dt);
   if(!G.air){if(G.floatT>0)floaterTick(dt);else floaterStart()}else G.floatT=0;
   if(!G.rbTip&&reboundReady()&&(trkEasy()?!(G.cutT>.3):waveAt(wx(G.x)).d<5.5)){G.rbTip=1;popup('Hit the foam! Press '+keyName('q'),null,false)}};
-const _p2Place=placeSurfer;placeSurfer=function(){_p2Place();if(G.rev&&G.mode==='play'&&G.phase==='ride'&&!RP.on)surfer.root.rotateY(G.rev.y);if(G.floatT>0&&G.mode==='play'){const p=waveAt(wx(G.x));surfer.root.position.y+=smooth(0,.25,G.floatT)*(.15+p.H*.11)}};// up on the thick of the lip
+const _p2Place=placeSurfer;placeSurfer=function(){_p2Place();if(G.rev&&G.mode==='play'&&G.phase==='ride'&&!RP.on)surfer.root.rotateY(G.rev.y);if(G.mode==='play'&&G.phase==='ride'){RD.fl=lerp(RD.fl,G.floatT>0?1:0,1-Math.exp(-(RD.dt||0)*9));if(RD.fl>.002){const p=waveAt(wx(G.x));surfer.root.position.y+=RD.fl*(.15+p.H*.11)}}};// up on the thick of the lip
 const _p2Pose=poseSurfer;poseSurfer=function(S,mode,t,o){_p2Pose(S,mode,t,o);if(S!==surfer||G.mode!=='play'||G.phase!=='ride'||G.wipeT)return;const {hips,spine,arms,neck}=S;
   if(G.air&&keys['g']){const both=keys[' '];hips.position.y=.6;spine.rotation.set(.8,-.35,.25);neck.rotation.x=-.6;for(const [i,l] of S.legs.entries()){l.hp.rotation.x=-1;l.kn.rotation.x=1.8;l.hp.rotation.z=(i?-1:1)*.4}
     arms[0].sh.rotation.set(.75,0,-.35);arms[0].el.rotation.x=-.15;if(both){arms[1].sh.rotation.set(-.9,0,.1);arms[1].el.rotation.x=-.2}else{arms[1].sh.rotation.set(-.4,0,1.9);arms[1].el.rotation.x=-.3}}// stalefish: back hand reaches behind the knees to the heel rail
@@ -11245,7 +11250,7 @@ const TRK={N:44,p:[],t:0,geo:new THREE.BufferGeometry(),mesh:null};
 function trackTick(dt){const P=TRK.p,on=feelOn();if(!on){if(P.length){P.length=0;TRK.mesh.visible=false}return}
   if(TRK.ride!==G.rideAt){TRK.ride=G.rideAt;P.length=0}
   TRK.t-=dt;for(const q of P)q.a+=dt;while(P.length&&P[0].a>2.1)P.shift();
-  if(TRK.t<=0){TRK.t=.05;if(P.length>=TRK.N-1)P.shift();P.push({x:G.x-.55*G.dir*Math.cos(G.theta),s:clamp(G.s,.01,.97),a:0,u:(TRK.u=(TRK.u||0)+G.V*.05),v:G.air?0:smooth(4,9,G.V)*(1+Math.min(1,Math.abs(G.om)*.35))})}
+  if(TRK.t<=0){TRK.t=.05;if(P.length>=TRK.N-1)P.shift();P.push({x:rdX()-.55*G.dir*Math.cos(G.theta),s:clamp(rdS(),.01,.97),a:0,u:(TRK.u=(TRK.u||0)+G.V*.05),v:G.air?0:smooth(4,9,G.V)*(1+Math.min(1,Math.abs(G.om)*.35))})}
   const n=P.length;TRK.mesh.visible=n>2;if(n<3)return;const pos=TRK.geo.attributes.position.array,at=TRK.geo.attributes.aT.array;
   for(const q of P){q.s=Math.min(.97,q.s+dt*.035);const x=wx(q.x),f=facePos(x,q.s),l=Math.hypot(f.dy,f.dz)||1;q.px=x;q.py=f.y;q.pz=W.crestZ+f.z;q.ny=Math.abs(f.dz)/l;q.nz=Math.abs(f.dy)/l}// the wave draws the foam up the face with it
   for(let i=0;i<TRK.N;i++){const q=P[Math.min(i,n-1)],a=P[Math.max(0,Math.min(i,n-1)-1)],b=P[Math.min(n-1,i+1)];trkA.set(b.px-a.px,b.py-a.py,b.pz-a.pz);trkB.set(0,q.ny,q.nz);trkA.cross(trkB).normalize();
@@ -14264,6 +14269,118 @@ function phgFrame(ms){if(ms>400){PHG.t=PHG.n=PHG.ms=0;return}PHG.t+=ms;PHG.ms+=m
  if(TCH.on){let lv=0;try{const [l,t]=(localStorage.getItem(PHG.key)||'').split('|');if(Date.now()-t<2592e5)lv=+l||0}catch(_){}phgSet(lv,true)}}
 window.__phone={TCH,PHG,PHG_STEPS,phgFrame,phgSet,TSTQ,tchSay};
 /*/PHONE-JS*/
+/*RIDE-JS*/
+/* ================= Smooth ride =================
+   How the ride is drawn, never how it plays: G.x, G.s, G.theta and G.V are only read here, so speed, pumping, tricks and scoring can't change.
+   Physics is allowed to snap (the bounce off the bottom, the lip turning you back, touching down, a cutback starting). On screen each snap is caught
+   as an offset that eases to nothing in about a quarter of a second, so the board always travels on one unbroken line with no added lag. */
+const RD={t:-1,ride:null,on:false,s:{o:0,ov:0},x:{o:0,ov:0},q:new THREE.Quaternion(),qr:new THREE.Quaternion(),qd:new THREE.Quaternion(),qt:9,fl:0,vs:0,rush:0,low:0};
+const rdQ=new THREE.Quaternion(),rdI=new THREE.Quaternion();
+// the water flattens right out in the last few metres of the face, where a tiny step in s is a huge step across it. Squeeze that end up so you sweep through the bottom turn at an even pace
+const rideS=s=>s+.1*Math.pow(1-clamp(s,0,1),8);
+function rdTrack(o,v,dt,acc,free,jump,w){
+  const sp=(v-o.p)/dt,dv=sp-o.v,E=Math.exp(-w*dt),b=o.ov+w*o.o;o.ov=(o.ov-b*w*dt)*E;o.o=(o.o+b*dt)*E;
+  if(Math.abs(dv*dt)>jump)o.o-=dv*dt;// moved in one step: start from where you were
+  else{o.v=sp;const ex=Math.abs(dv)-acc*dt-free;if(ex>0){const e=Math.sign(dv)*ex;o.ov-=e;o.o-=e*dt}}// changed speed in one step: carry the old speed on and ease into the new one
+  o.p=v}
+function rdStep(){const s=rideS(G.s),dt=G.time-RD.t,fresh=RD.ride!==G.rideAt||!RD.on||dt<0||dt>.2||Math.abs(G.x-RD.x.p)>5;
+  if(fresh){for(const [o,v,sp] of [[RD.s,s,0],[RD.x,G.x,G.V*Math.cos(G.theta)]]){o.o=o.ov=0;o.p=v;o.v=sp}RD.qt=9;RD.fl=0;RD.vs=G.V;RD.rush=0;RD.fresh=true}
+  else if(dt>0){rdTrack(RD.s,s,dt,12,.05,.05,15);rdTrack(RD.x,G.x,dt,70,.4,1.2,10)}
+  RD.dt=fresh?0:dt;RD.t=G.time;RD.ride=G.rideAt;RD.on=true}
+const rdOn=()=>RD.on&&G.mode==='play'&&G.phase==='ride'&&RD.ride===G.rideAt;
+const rdS=()=>clamp(rideS(G.s)+(rdOn()?RD.s.o:0),0,1),rdX=()=>G.x+(rdOn()?RD.x.o:0);
+// where you are drawn. Spray, the track and the camera all use it too; riderRaw() is where the physics has you
+const riderRaw=riderWorld;riderWorld=function(){if(G.phase!=='ride')return riderRaw();const s=G.s,x=G.x;G.s=rdS();G.x=rdX();try{return riderRaw()}finally{G.s=s;G.x=x}};
+const _rdPO=peerOrient;peerOrient=function(P,x,s,th,dir,om,air){return _rdPO(P,x,air?s:rideS(s),th,dir,om,air)};
+const _rdPlace=placeSurfer;placeSurfer=function(){
+  if(G.mode!=='play'||G.phase!=='ride'){RD.on=false;return _rdPlace.apply(this,arguments)}
+  rdStep();const r=_rdPlace.apply(this,arguments),q=surfer.root.quaternion,dt=RD.dt;
+  if(RD.fresh){RD.fresh=false;RD.qt=9}
+  else if(dt>0){RD.qt+=dt;if(!G.wipeT&&q.angleTo(RD.qr)>(G.air?20:11)*dt+.06){RD.q.copy(RD.qd).multiply(rdI.copy(q).invert());RD.qt=0}}
+  RD.qr.copy(q);
+  if(RD.qt<.6){const u=RD.qt*16;rdQ.identity().slerp(RD.q,(1+u)*Math.exp(-u));q.premultiply(rdQ)}
+  RD.qd.copy(q);return r};
+/* ---------- the camera ----------
+   Follows on a soft spring that knows how far the target moved, so it trails you by the same distance at any frame rate and an uneven frame doesn't jolt it. */
+const CF={p:new THREE.Vector3(1e9,0,0),l:new THREE.Vector3(),a:{v:new THREE.Vector3(),w:new THREE.Vector3()},b:{v:new THREE.Vector3(),w:new THREE.Vector3()}};
+function cfAxis(c,o,w,k,dt,ax){const v=(w[ax]-o.w[ax])/dt,lag=2*v/k,E=Math.exp(-k*dt),y=c[ax]-o.w[ax]+lag,d=o.v[ax]-v,b=d+k*y;c[ax]=w[ax]-lag+(y+b*dt)*E;o.v[ax]=v+(d-b*k*dt)*E}
+function camFollow(w,l,dt){if(!(dt>0))return;
+  if(CF.p.distanceToSquared(G.camPos)>1e-8||CF.l.distanceToSquared(G.camLook)>1e-8){CF.a.v.set(0,0,0);CF.b.v.set(0,0,0);CF.a.w.copy(w);CF.b.w.copy(l)}// something else moved the camera: start again from there
+  for(const ax of ['x','y','z']){cfAxis(G.camPos,CF.a,w,10,dt,ax);cfAxis(G.camLook,CF.b,l,14,dt,ax)}
+  CF.a.w.copy(w);CF.b.w.copy(l);CF.p.copy(G.camPos);CF.l.copy(G.camLook)}
+// a rumble instead of static: the same strength as before, but the camera sways through it
+function camShake(f,dt){if(!(G.shake>0))return;const k=G.shake*f,t=G.time;
+  if(!CALM){camera.position.x+=k*.65*(Math.sin(t*43)+.55*Math.sin(t*67+1.3));camera.position.y+=k*.65*(Math.sin(t*51+2.1)+.55*Math.sin(t*73+.4))}G.shake=Math.max(0,G.shake-dt*1.2)}
+// the camera surfs too: drops in low beside you through a bottom turn, lifts as you hit the top, looks back with you on a roundhouse, and leans into every arc
+function camRide(w,l,dt){if(CALM||G.wipeT||G.endT&&!RP.on){RD.low=lerp(RD.low,0,1-Math.exp(-dt*4));return}
+  const s=rdS(),load=G.air?0:clamp((Math.abs(G.om||0)*G.V-8)/26,0,1),tgt=load*(smooth(.5,.15,s)-.55*smooth(.7,.95,s));RD.low=lerp(RD.low,tgt,1-Math.exp(-dt*4));
+  const b=1-.8*(G.barrelCam||0),k=RD.low*b*CAMS;w.y-=1.15*k;w.x+=G.dir*1.3*Math.max(0,k);w.z-=.9*Math.max(0,k);
+  const back=smooth(-1.4,-2.7,G.theta)*b;l.x-=G.dir*5*CAMS*back}
+const camRollT=()=>G.air?0:clamp(-(G.om||0)*.055*G.dir,-.13,.13)*(1-.5*(G.barrelCam||0));
+// the view stretches with speed as before, plus a little surge each time a pump, a drop or the spit shoots you forward
+function camRush(dt){RD.vs=lerp(RD.vs,G.V,1-Math.exp(-dt*1.6));const t=CALM||G.air?0:clamp((G.V-RD.vs)*1.3,0,4.5);RD.rush=lerp(RD.rush,t,1-Math.exp(-dt*5));SPIT.push=Math.max(0,SPIT.push-dt*1.4);return RD.rush+(CALM?0:6*smooth(0,1,SPIT.push))}
+/* ---------- the spit ----------
+   A barrel that shuts behind you blows its air out of the mouth. It used to be one puff in one frame. Now it is a blast: hard streaks of droplets and torn mist
+   for most of a second, thinning into a cloud that hangs on the shoulder. One draw call; the graphics card moves every drop by itself,
+   so nothing is worked out per frame here except new drops. Phones and slow computers get fewer, smaller puffs. */
+const SPIT={on:[],push:0,nz:null,N:2400,i:0,t:0,end:0,m:null};
+const spitLite=()=>TCH.on||!GFX.post||PHG.lv>0?.45:1;
+{const g=new THREE.BufferGeometry(),n=SPIT.N,at=(k,z)=>{const a=new THREE.BufferAttribute(new Float32Array(n*z),z).setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};
+  SPIT.p=at('position',3);SPIT.v=at('aV',3);SPIT.a=at('aA',4);SPIT.b=at('aB',3);// aA = born, life, size, growth; aB = drag, strength, kind (0 mist, 1 droplets) plus a random fraction
+  SPIT.m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uScale:sprayMat.uniforms.uScale,uMax:{value:300},uMe:{value:new THREE.Vector3()},uSun:waterUniforms.uSunCol,uSky:waterUniforms.uSky,uFogCol:sprayMat.uniforms.uFogCol,uFogNear:sprayMat.uniforms.uFogNear,uFogFar:sprayMat.uniforms.uFogFar},
+   vertexShader:`attribute vec3 aV;attribute vec4 aA;attribute vec3 aB;uniform float uT,uScale,uMax;uniform vec3 uMe;varying vec4 vA;varying vec3 vB;
+ void main(){float t=uT-aA.x,u=t/aA.y;if(t<0.||u>=1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vA=vec4(0.);vB=vec3(0.);return;}
+  float k=floor(aB.z),e=exp(-aB.x*t),g=mix(1.,6.5,k);vec3 p=position+aV*(1.-e)/aB.x;p.y-=.5*g*t*t;vec4 mv=modelViewMatrix*vec4(p,1.),me=modelViewMatrix*vec4(uMe,1.);gl_Position=projectionMatrix*mv;float d=max(-mv.z,.5);
+  float sz=aA.z+aA.w*t;gl_PointSize=min(sz*uScale/d,uMax);vec4 nr=projectionMatrix*vec4(mv.xy,min(mv.z+sz*.75,-.3),1.);gl_Position.z=nr.z/nr.w*gl_Position.w;// tested against the wave at its near side, so puffs don't get sliced where they touch the face
+ 
+  float a=aB.y*mix(min(1.,t*2.8),min(1.,u*14.),k)*(1.-u)*smoothstep(2.,8.,d);
+  if(d<-me.z+1.)a*=mix(.015,1.,smoothstep(1.,4.6,length(mv.xy*(me.z/mv.z)-me.xy)));// thinner right in front of you, so you can always see what you're doing
+  vec4 v2=modelViewMatrix*vec4(p+aV*e*.02,1.);vec2 s=v2.xy/-v2.z-mv.xy/-mv.z;float l=length(s);s=l>1e-5?s/l:vec2(1.,0.);vA=vec4(a,k,s);vB=vec3(fract(aB.z)*61.,d,u);}`,
+   fragmentShader:`uniform vec3 uFogCol,uSun,uSky;uniform float uFogNear,uFogFar;varying vec4 vA;varying vec3 vB;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec2 c=(gl_PointCoord-.5)*2.;c.y=-c.y;float r=dot(c,c);if(r>1.||vA.x<=0.)discard;vec2 q=vec2(dot(c,vA.zw),dot(c,vec2(-vA.w,vA.z)));float a,l;
+  if(vA.y>.5){float w=1.-smoothstep(.25,1.,length(q*vec2(1.,2.1)));float s=n(vec2(q.x*2.6,q.y*13.)+vB.x);a=w*smoothstep(.42,.78,s);l=1.;}// a handful of droplets, drawn out along the way they are flying
+  else{float s=n(q*vec2(1.7,2.6)+vB.x)*.62+n(q*vec2(4.,7.)-vB.x)*.38;a=(1.-r)*smoothstep(.22+.25*vB.z,.8,s+.3*(1.-r));l=clamp(.62+.3*c.y+.35*(s-.5),0.,1.);}
+  vec3 col=mix(mix(uSky,vec3(.62,.76,.8),.55),vec3(.95,.98,1.)*mix(vec3(1.),uSun,.35),l);col=mix(col,uFogCol,smoothstep(uFogNear,uFogFar,vB.y));gl_FragColor=vec4(col,a*vA.x);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+ }`}));SPIT.m.frustumCulled=false;SPIT.m.renderOrder=3;SPIT.m.visible=false;scene.add(SPIT.m)}
+function spitDrop(x,y,z,vx,vy,vz,born,life,size,grow,drag,al,kind){const i=SPIT.i;SPIT.i=(i+1)%SPIT.N;SPIT.p.setXYZ(i,x,y,z);SPIT.v.setXYZ(i,vx,vy,vz);SPIT.a.setXYZW(i,born,life,size,grow);SPIT.b.setXYZ(i,drag,al,kind+Math.random()*.99);SPIT.end=Math.max(SPIT.end,born+life);SPIT.dirty=true}
+spitAt=function(x,dir,k,base=0){const p=waveAt(x);if(p.c<.15)return;const me=G.mode==='play'&&G.phase==='ride'&&k>=1,hv=clamp(SP.heavy||.7,.45,1.4);
+  if(SPIT.on.length>1)SPIT.on.shift();SPIT.on.push({t:0,len:me?.45+.4*Math.min(1.2,k-.4):.5,k:me?k*(.6+.4*hv):.55*hv,dir,base,r:dir*(x-W.peak)-(W.px-W.peak),n:W.num,a:0,b:0});
+  if(me){spitSound(k*hv);if(!CALM)shake(.05+.07*Math.min(2,k)*hv)}};
+function spitTick(dt){const lite=spitLite();SPIT.t+=dt;if(SPIT.t>900&&SPIT.t>SPIT.end){SPIT.t=SPIT.end=0;SPIT.a.array.fill(0)}
+  for(let i=SPIT.on.length-1;i>=0;i--){const J=SPIT.on[i],u=J.t/J.len;J.t+=dt;if(u>=1||W.num!==J.n||W.state!=='breaking'&&W.state!=='done'){SPIT.on.splice(i,1);continue}
+    const x=W.peak+J.dir*(W.px-W.peak+J.r),p=waveAt(x);if(p.H<.6)continue;section(p);
+    const lz=secLip[(NLIP-1)*2],cz=W.crestZ+lz*.5,cy=p.H*.42,pw=smooth(0,.08,u)*Math.pow(1-u,.8),d=J.dir,C=CAMS,big=Math.sqrt(J.k),R=p.H/C*.32;
+    // the jet: hard streaks in a cone that opens as it leaves the mouth
+    J.a+=1050*J.k*pw*lite*dt;for(;J.a>=1;J.a--){const a=rnd(0,TAU),q=Math.sqrt(Math.random()),v=J.base+rnd(20,62)*(.6+.4*big)*C*(1-.35*q);
+      spitDrop(x+d*rnd(-1.5,2.5),cy+Math.sin(a)*q*.34*p.H,cz+Math.cos(a)*q*.4*lz,d*v,Math.sin(a)*q*7*C+rnd(0,3.5)*C,Math.cos(a)*q*5*C+rnd(1,4)*C,SPIT.t-Math.random()*dt,rnd(.6,1.4),rnd(.7,1.7)*C,1.7*C,rnd(.9,1.5),.95,1)}
+    // torn mist rolling out with it
+    J.b+=165*J.k*pw*lite*dt;for(;J.b>=1;J.b--){const v=J.base*.9+rnd(8,34)*C*(.7+.3*big);
+      spitDrop(x+d*rnd(0,3),cy+rnd(-.2,.42)*p.H,cz+rnd(-.3,.5)*lz,d*v,rnd(.4,4)*C,rnd(1,6)*C,SPIT.t-Math.random()*dt,rnd(1.3,2.7),rnd(1,1.8)*C*Math.max(.8,Math.min(1.5,R)),3.2*C,1.25,.44,0)}}
+  const M=SPIT.m,on=SPIT.t<SPIT.end;if(M.visible!==on)M.visible=on;if(!on)return;
+  if(SPIT.dirty){SPIT.dirty=false;SPIT.p.needsUpdate=SPIT.v.needsUpdate=SPIT.a.needsUpdate=SPIT.b.needsUpdate=true}
+  const U=M.material.uniforms;U.uT.value=SPIT.t;U.uMax.value=(lite<1?190:300)*renderer.getPixelRatio();if(surfer){U.uMe.value.copy(surfer.root.position);U.uMe.value.y+=.8}}
+// air being pushed out: a deep whoosh that opens up and dies away
+function spitSound(k){if(!AC||muted)return;try{if(!SPIT.nz){const n=AC.sampleRate*1.5|0,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;SPIT.nz=b}
+  const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),v=Math.min(.34,.15+.09*k);s.buffer=SPIT.nz;f.type='bandpass';f.Q.value=.5;f.frequency.setValueAtTime(240,t);f.frequency.exponentialRampToValueAtTime(1700,t+.22);f.frequency.exponentialRampToValueAtTime(380,t+1.3);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.09);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+1.45)}catch(e){console.warn(e)}}
+// coming out clean sets off the big one, right behind you
+const _rdBank=bankBarrel;bankBarrel=function(){const t=G.barrelT,r=_rdBank.apply(this,arguments);
+  if(t>=.3&&!G.wipeT&&!G.closed&&G.phase==='ride'){SPIT.on.length=0;const from=rdX(),k=1.5+Math.min(1.1,t*.35);
+    for(let b=5*CAMS;b<26*CAMS;b+=1.5*CAMS){const x=wx(from-b);if(waveAt(x).c<.35)continue;spitAt(x,G.dir,k,G.V);SPIT.push=1;break}
+    if(SPIT.push===1&&!CALM)for(let i=0;i<8;i++)lensDrop(1)}
+  return r};
+{const _t=tick;tick=function(dt){if(G.mode==='story'||G.mode==='play'&&G.paused||G.phase!=='ride'&&G.mode==='play'&&W.state==='idle'){SPIT.on.length=0;SPIT.m.visible=false}else spitTick(dt);return _t.apply(this,arguments)}}
+/* ---------- even frames ----------
+   Browsers report frame times a millisecond or so early or late. Spread that out, keeping the total exact; a frame that was really dropped passes straight through. */
+const FT={avg:1/60,owe:0};
+function evenDt(raw){if(raw<=0||raw>=.05||Math.abs(raw-FT.avg)>.25*FT.avg){const d=raw+FT.owe;FT.owe=0;if(raw>0&&raw<.05)FT.avg+=(raw-FT.avg)*.3;return clamp(d,0,.05)}
+  FT.avg+=(raw-FT.avg)*.08;FT.owe+=raw-FT.avg;const g=FT.owe*.15;FT.owe-=g;return FT.avg+g}
+window.__ride={RD,SPIT,CF,riderRaw:()=>riderRaw(),riderWorld:()=>riderWorld(),rideS,evenDt,spitLite};
+/*/RIDE-JS*/
 })();
 </script>
 
