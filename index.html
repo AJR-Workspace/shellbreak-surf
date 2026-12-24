@@ -8609,26 +8609,26 @@ function tick(dt){G.dt=dt;stSurfTick(dt);if(G.mode==='story'){storyTick(dt);retu
    hello, paddle and catch happen sitting in the water (TUT.on is still false), the rest on the wave (TUT.on is true).
    When a step is waiting for a key the world drops into slow motion, and if nobody finds the key the game presses it for them, so nobody can get stuck. */
 const TUT={on:false,two:false,step:0,t:0,hold:0,taps:0,spLen:null,falls:0,done:0,k:1,auto:null,oops:'',oopsT:0,idle:0,won:0,say:'',sayT:0,rdy:false};
-const TUT_STEPS=['hello','paddle','catch','up','down','pump','barrel','air','out'];
+const TUT_STEPS=['hello','paddle','catch','up','down','steer','pump','barrel','air','out'];
 const TUT_TWO=['hello','catch','snap','cutback','carve','spin','out'];
 const TUT_HELP=9,TUT_MAX=25,TUT_PUMPS=6;// seconds on one step before the game shows it for you; A/D swaps needed
 const tutList=()=>TUT.two?TUT_TWO:TUT_STEPS,tutStep=()=>tutList()[TUT.step];
 const tutLive=()=>RET.ftue===1&&G.mode==='play'&&!G.story&&!ROOM.on&&!CT.on&&!SP.pool&&!RP.on;
 const tutUp=()=>G.dir>0?'a':'d',tutDown=()=>G.dir>0?'d':'a';
 // the keys this step needs right now (only the big turn needs two at once)
-function tutKeys(){const s=tutStep();if(TUT.won||TUT.on&&TUT.sayT>0||G.endT||G.wipeT)return[];return s==='paddle'?['w']:s==='catch'?(G.phase==='paddle'&&tutNear()?['w']:[]):s==='up'?[tutUp()]:s==='down'?[tutDown()]:s==='pump'?[G.lastDir===1?'d':'a']:!TUT.rdy?[]:
+function tutKeys(){const s=tutStep();if(TUT.won||TUT.on&&TUT.sayT>0||G.endT||G.wipeT)return[];return s==='paddle'?['w']:s==='catch'?(G.phase==='paddle'&&tutNear()?['w']:[]):TUT_SPOTS[s]&&!SPT.done?(SPT.need?[SPT.need>0?tutUp():tutDown()]:[]):s==='up'||s==='down'||s==='steer'?[]:s==='pump'?[G.lastDir===1?'d':'a']:!TUT.rdy?[]:
   s==='barrel'?[' ']:s==='air'?(G.air?[]:[tutUp()]):s==='spin'?(G.air&&TUT.spun?[]:[tutUp()]):s==='snap'?['q']:s==='cutback'?['e']:s==='carve'?['shift',tutDown()]:[]}
 const tutNear=()=>W.state==='approach'&&G.pz-W.crestZ<8;
 const tutHeld=()=>{const K=tutKeys();return K.length>0&&K.every(k=>keys[k])};
-function tutGo(n){tutRelease();TUT.step=Math.max(0,tutList().indexOf(n));TUT.t=TUT.hold=TUT.taps=TUT.idle=TUT.won=0;TUT.lastDir=0;TUT.oops='';TUT.rdy=TUT.spun=false;TRL.on=false}
+function tutGo(n){tutRelease();TUT.step=Math.max(0,tutList().indexOf(n));TUT.t=TUT.hold=TUT.taps=TUT.idle=TUT.won=0;TUT.lastDir=0;TUT.oops='';TUT.rdy=TUT.spun=TUT.helped=false;spotOff()}
 function tutPress(K){if(TUT.auto&&TUT.auto.join()===K.join())return;tutRelease();TUT.auto=K.slice();for(const k of K)vkDown(k)}
 function tutRelease(){if(TUT.auto){const K=TUT.auto;TUT.auto=null;for(const k of K)vkUp(k)}}
 function tutSay(t,s){TUT.say=t;TUT.sayT=s||1.5}
 function retTutStart(){if(RET.ftue!==1||TUT.on)return;TUT.on=true;tutGo(TUT.two?'snap':'up');TUT.falls=0;TUT.done=0;G.beachRun=true;TUT.spLen=SP.len;SP.len=1e9;tutSay(TUT.two?'You\'re up!':'You\'re surfing!',1.2)}
-function retTutStop(){tutRelease();TRL.on=false;tutTrailDraw();if(!TUT.on)return;TUT.on=false;SP.len=TUT.spLen;G.tutCurl=false}
-const TUT_YAY={up:'Nice!',down:'You can steer!',pump:'So fast!',barrel:'You got barrelled!',air:'What a jump!',snap:'Big spray!',cutback:'Smooth!',carve:'Huge turn!',spin:'You spun it!'};
+function retTutStop(){tutRelease();spotOff();SPT.fx=0;if(SPT.m)SPT.m.g.visible=false;if(!TUT.on)return;TUT.on=false;SP.len=TUT.spLen;G.tutCurl=false}
+const TUT_YAY={up:'Nice!',down:'You can steer!',steer:'You\'re in control!',pump:'So fast!',barrel:'You got barrelled!',air:'What a jump!',snap:'Big spray!',cutback:'Smooth!',carve:'Huge turn!',spin:'You spun it!'};
 // a step is done: say so, let them enjoy it for a moment, then move on (tutClock does the moving on)
-function retTutNext(late){if(TUT.won)return;tutRelease();TUT.won=.001;TRL.on=false;tutSay(late?'Good try!':TUT_YAY[tutStep()],1.4);sfx('shell')}
+function retTutNext(late){if(TUT.won)return;tutRelease();TUT.won=.001;SPT.on=false;tutSay(late?'Good try!':TUT_YAY[tutStep()],1.4);sfx('shell')}
 function tutOn(){tutGo(tutList()[TUT.step+1]);if(tutStep()==='out'){G.tutCurl=false;TUT.done=1;SP.len=TUT.spLen}}
 // runs before the ride physics every frame while the tutorial wave is going
 function retTutTick(dt){if(!TUT.on)return;if(G.phase!=='ride'){retTutStop();return}const s=tutStep(),won=TUT.won>0;
@@ -8640,31 +8640,62 @@ function retTutTick(dt){if(!TUT.on)return;if(G.phase!=='ride'){retTutStop();retu
   if(G.air){keys.w=keys.s=keys[down]=false;const a=G.air,sp=Math.abs(a.spin);// every jump comes down straight. The spin stops by itself after one full turn, or when there's no time left for more
     if(s!=='spin'||sp>5.3||a.vy<-3){if(s==='spin'&&(sp>5.3||a.vy<-3))TUT.spun=true;keys[up]=false}return}
   G.tutCurl=tube;if(won){if(TUT.two){keys.shift=keys.e=keys.q=keys.a=keys.d=false}return}
-  if(s==='up'&&d<21&&TUT.t<5)TUT.sayT=Math.max(TUT.sayT,.1);// out from under the lip first
-  if(s==='up'||s==='down'||s==='pump')G.s=Math.min(G.s,.8);// stay on the open face, where the camera can see you
+  if((s==='up'||s==='snap')&&d<21&&TUT.t<5)TUT.sayT=Math.max(TUT.sayT,.1);// out from under the lip first
+  if(TUT_SPOTS[s]||s==='pump')G.s=Math.min(G.s,.86);// stay on the open face, where the camera can see you
   const mid=y=>{G.s+=(y-G.s)*Math.min(1,1.5*dt);G.V=Math.max(G.V,12)},calm=Math.abs(G.theta)<.45&&d>13&&!RAIL.own&&!(G.snapT>0);
-  if(s==='up'||s==='down'){if(keys[tutKeys()[0]])TUT.hold+=dt;tutTrailTick(s);if(TUT.hold>.55&&TRL.got>=TRL.N-2||TUT.hold>.95)retTutNext()}
+  if(TUT_SPOTS[s]&&!SPT.done){if(!(TUT.sayT>0)&&spotTick(s,dt)&&(s==='up'||s==='down'||s==='steer'))retTutNext();return}
+  if(s==='up'||s==='down'||s==='steer'){}
   else if(s==='pump'){if(G.lastDir&&G.lastDir!==TUT.lastDir){if(TUT.lastDir)TUT.taps++;TUT.lastDir=G.lastDir;TUT.idle=0}G.V=Math.max(G.V,Math.min(maxSpeed(),10+TUT.taps*1.2));/* every swap shows on the speed dial */if(TUT.taps>=TUT_PUMPS)retTutNext()}
   else if(s==='barrel'){TUT.rdy=!!G.inCurl;G.s+=(.5-G.s)*Math.min(1,1.5*dt);if(G.inCurl&&keys[' '])TUT.hold+=dt;if(TUT.hold>1.4){bankBarrel('you made it out');retTutNext()}}
-  else if(s==='air'||s==='spin'){if(d>17||TUT.t>5)TUT.rdy=true;if(TUT.rdy){G.V=Math.max(G.V,airSpeed()+(s==='spin'?4:1));G.airReady=1}else{keys[up]=false;mid(.4)}}
-  else if(s==='snap'){// the game rides you up to the lip, all you do is hit the key
-    G.V=Math.max(G.V,11);keys[down]=false;keys[up]=(d>21||TUT.t>5)&&G.theta<.65&&G.s<.86;if((d>21||TUT.t>5)&&G.s>.72&&G.theta>.3)TUT.rdy=true;if(TUT.rdy){G.s=clamp(G.s,.72,.9);G.theta=clamp(G.theta,.3,.8);G.snapCD=0}}
+  else if(s==='air'||s==='spin'){if(d>17||TUT.t>5)TUT.rdy=true;if(TUT.rdy&&!keys[up])spotLip();if(TUT.rdy){G.V=Math.max(G.V,airSpeed()+(s==='spin'?4:1));G.airReady=1}else{keys[up]=false;mid(.4)}}
+  else if(s==='snap'){// you've steered to the spot: the game holds you at the lip, all you do is hit the key
+    G.V=Math.max(G.V,11);keys[down]=false;keys[up]=G.theta<.65&&G.s<.86;if(G.s>.72&&G.theta>.3)TUT.rdy=true;if(TUT.rdy){G.s=clamp(G.s,.72,.9);G.theta=clamp(G.theta,.3,.8);G.snapCD=0}}
   else if(s==='cutback'){keys[up]=keys[down]=false;mid(.55);if(calm&&G.s>.35)TUT.rdy=true;G.cutCD=0}
   else if(s==='carve'){keys[up]=false;const both=keys.shift&&keys[down];if(!TUT.rdy){mid(.75);if(calm&&G.s>.55)TUT.rdy=true}if(!TUT.rdy||!both&&!RAIL.own)keys[down]=false;if(both)TUT.hold+=dt;if(RAIL.own&&RAIL.min<-2.1)retTutNext()}}
 // falling off on the tutorial wave just puts you back on, ahead of the curl
 function retTutRecover(){TUT.falls++;const d=waveAt(wx(G.x)).d;G.x+=(10-d);G.V=Math.max(G.V,10);G.s=.6;G.theta=-.2;G.om=0;G.air=null;G.lipT=0;G.barrelT=0;G.barrelPts=0;G.slip=0;railReset()}
-/* the gold trail on the wave: exactly the line you ride if you hold the key, so there is something to steer at */
-const TRL={on:false,N:7,x:[],s:[],got:0,n:0,hit:[],m:null};
-function tutTrailLay(s){const turn=2.6*shapeStats().turn*(.85+.15*clamp(G.V/12,0,1.4)),len=waveAt(wx(G.x)).H*2.4+1,sg=s==='up'?1:-1;let th=G.theta,om=G.om,x=G.x,y=G.s,t=0,i=0;
-  while(i<TRL.N&&t<3){const w=t<.55?sg*turn:-th*1.8;om+=(w-om)*Math.min(1,7/60);th=clamp(th+om/60,-1.25,1.25);x+=G.V*Math.cos(th)/60;y=clamp(y+G.V*Math.sin(th)/60/len,.03,.8);t+=1/60;if(t>=.24+i*.12){TRL.x[i]=x;TRL.s[i]=y;TRL.hit[i]=0;i++}}
-  TRL.on=true;TRL.got=TRL.n=0}
-function tutTrailTick(s){if(!TRL.on||!TUT.hold||TRL.n>=TRL.N)tutTrailLay(s);
-  while(TRL.n<TRL.N&&G.x>=TRL.x[TRL.n]-.4){const ok=Math.abs(G.s-TRL.s[TRL.n])<.3;TRL.hit[TRL.n]=ok?1:-1;if(ok){TRL.got++;sfx('pump')}TRL.n++}}
-function tutTrailDraw(){let m=TRL.m;if(!TRL.on){if(m)m.visible=false;return}
-  if(!m){const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),g=q.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fffbe6');g.addColorStop(.36,'#ffd84d');g.addColorStop(.52,'#ffb300');g.addColorStop(.58,'rgba(255,170,0,.45)');g.addColorStop(1,'rgba(255,170,0,0)');q.fillStyle=g;q.fillRect(0,0,64,64);
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRL.N*3),3));m=TRL.m=new THREE.Points(geo,new THREE.PointsMaterial({map:new THREE.CanvasTexture(c),size:1,transparent:true,depthTest:false,depthWrite:false,fog:false}));m.frustumCulled=false;m.renderOrder=6;scene.add(m)}
-  const P=m.geometry.attributes.position;let v=false;for(let i=0;i<TRL.N;i++){if(TRL.hit[i]){P.setXYZ(i,0,-999,0);continue}const x=wx(TRL.x[i]),f=facePos(x,TRL.s[i]);P.setXYZ(i,x,f.y+.45,W.crestZ+f.z+.3);v=true}
-  P.needsUpdate=true;m.visible=v;m.material.size=(.95+.2*Math.sin(performance.now()/130))*CAMS}
+/* spots on the wave: a glowing pin you steer to, with a gold trail leading there. The game shares the steering: a lot on the first one, less on each one after.
+   A spot waits ahead of you until you start steering for it. Ride past it too high or too low and it comes round again, with more help */
+const TUT_SPOTS={up:[[.78,.8]],down:[[.24,.8]],steer:[[.74,.6],[.28,.45],[.72,.3],[.3,.15]],snap:[[.8,.6]],cutback:[[.5,.6]],carve:[[.74,.5]]};// how high on the wave, and how much help
+const SPT={on:false,n:0,x:0,s:0,h:0,miss:0,need:0,go:false,done:false,oops:0,fx:0,fxX:0,fxS:0,m:null,N:12};
+const tutLen=()=>waveAt(wx(G.x)).H*2.4+1;
+function spotOff(){SPT.on=SPT.go=SPT.done=SPT.held=false;SPT.n=SPT.miss=SPT.need=SPT.oops=0}
+function spotTick(s,dt){const L=TUT_SPOTS[s];if(SPT.done)return true;const [y,h0]=L[SPT.n],up=tutUp(),down=tutDown(),h=Math.min(.9,h0+SPT.miss*.25);SPT.s=y;SPT.oops-=dt;
+  G.V=clamp(G.V,9.5,13);
+  if(!SPT.on||!SPT.go)SPT.x=G.x+Math.max(15,G.V*1.5);SPT.on=true;
+  const len=tutLen(),off=y-(G.s+G.V*Math.sin(G.theta)*.22/len),a=Math.abs(off),dir=Math.sign(off);
+  if(SPT.need?(a<.05||dir!==SPT.need):a>.1)SPT.need=a>.1?dir:0;
+  const k=SPT.need>0?up:down,held=SPT.need&&keys[k];if(held||!SPT.need)SPT.go=true;if(held)SPT.held=true;
+  // the helping hand: on the right key, or with no key needed, the board is drawn onto the line to the spot. It never steers for you while you do nothing
+  if(held||!SPT.need){if(!SPT.need&&h>.35)keys[up]=keys[down]=false;const w=clamp(Math.atan2((y-G.s)*len,Math.max(3,(SPT.x-G.x)*.55)),-1,1);G.theta+=(w-G.theta)*Math.min(1,h*7*dt);if(!SPT.need)G.om*=1-Math.min(1,h*6*dt)}
+  if(SPT.go&&G.x>=SPT.x-.6){
+    if(Math.abs(G.s-y)<.17+.08*h){SPT.fx=1;SPT.fxX=SPT.x;SPT.fxS=y;SPT.n++;SPT.miss=0;sfx('shell');const f=facePos(wx(SPT.x),y);burst(wx(SPT.x),f.y+.3,W.crestZ+f.z+.2,0,3,.5,40,2.4,.8);
+      if(SPT.n>=L.length){SPT.n=L.length-1;SPT.done=true;SPT.on=false;SPT.need=0;return true}}
+    else{SPT.miss++;SPT.oops=2.2}
+    SPT.go=SPT.held=false;SPT.need=0;TUT.idle=0}
+  return false}
+// the jump has a spot too, right where you will leave the wave
+function spotLip(){const turn=2.6*shapeStats().turn*(.85+.15*clamp(G.V/12,0,1.4)),len=tutLen();let th=G.theta,om=G.om,x=G.x,y=G.s;for(let i=0;i<150&&y<.97;i++){om+=(turn-om)*Math.min(1,7/60);th=Math.min(1.25,th+om/60);x+=G.V*Math.cos(th)/60;y+=G.V*Math.sin(th)/60/len}SPT.x=x;SPT.s=.97;SPT.on=true}
+const spotCv=()=>{const c=document.createElement('canvas');c.width=c.height=128;return c};
+function spotBuild(){const g=new THREE.Group(),gold=c=>{const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;return x},tex=draw=>{const c=spotCv();draw(c.getContext('2d'));return gold(c)},flat=map=>new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide});
+  const disc=tex(q=>{const a=q.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'rgba(255,240,170,.95)');a.addColorStop(.55,'rgba(255,209,77,.5)');a.addColorStop(.74,'rgba(255,200,50,.35)');a.addColorStop(.76,'#fff3c0');a.addColorStop(.9,'#ffc62e');a.addColorStop(.92,'rgba(255,190,30,.35)');a.addColorStop(1,'rgba(255,190,30,0)');q.fillStyle=a;q.fillRect(0,0,128,128)}),
+    ring=tex(q=>{q.lineWidth=10;q.strokeStyle='#ffe28a';q.beginPath();q.arc(64,64,56,0,7);q.stroke()}),beam=tex(q=>{const a=q.createLinearGradient(0,0,0,128);a.addColorStop(0,'rgba(255,215,90,0)');a.addColorStop(1,'rgba(255,220,110,.75)');q.fillStyle=a;q.fillRect(0,0,128,128)}),
+    dot=tex(q=>{const a=q.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#fffbe6');a.addColorStop(.36,'#ffd84d');a.addColorStop(.52,'#ffb300');a.addColorStop(.58,'rgba(255,170,0,.45)');a.addColorStop(1,'rgba(255,170,0,0)');q.fillStyle=a;q.fillRect(0,0,128,128)});
+  const plane=new THREE.PlaneGeometry(1,1),D=new THREE.Mesh(plane,flat(disc)),R=new THREE.Mesh(plane,flat(ring)),B=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1,20,1,true),flat(beam)),c=spotCv(),pt=gold(c),P=new THREE.Sprite(new THREE.SpriteMaterial({map:pt,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));P.center.set(.5,0);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(SPT.N*3),3));const T=new THREE.Points(geo,new THREE.PointsMaterial({map:dot,size:1,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));
+  for(const o of [D,R,B,P,T]){o.frustumCulled=false;o.renderOrder=6;g.add(o)}P.renderOrder=7;D.matrixAutoUpdate=R.matrixAutoUpdate=false;scene.add(g);return SPT.m={g,D,R,B,P,T,c,pt,lab:null}}
+// a map pin with a number or the key on it
+function spotPin(m,l){if(m.lab===l)return;m.lab=l;const q=m.c.getContext('2d');q.clearRect(0,0,128,128);q.lineJoin='round';q.beginPath();q.arc(64,48,38,Math.PI*.82,Math.PI*.18);q.lineTo(64,122);q.closePath();q.lineWidth=12;q.strokeStyle='#0b0b0c';q.stroke();q.fillStyle='#ffd166';q.fill();q.fillStyle='#0b0b0c';q.textAlign='center';q.textBaseline='middle';
+  if(l==='^'||l==='v'){const d=l==='^'?1:-1;q.beginPath();q.moveTo(64,49-22*d);q.lineTo(86,49+8*d);q.lineTo(42,49+8*d);q.closePath();q.fill();q.fillRect(56,d>0?53:27,16,18)}else{q.font='900 50px "Nunito",sans-serif';q.fillText(l,64,51)}m.pt.needsUpdate=true}
+const spA=new THREE.Vector3(),spB=new THREE.Vector3(),spC=new THREE.Vector3();
+function spotFlat(o,x,s,size,lift){const X=wx(x),f=facePos(X,s);spB.set(0,f.dy,f.dz).normalize();spA.set(1,0,0);spC.crossVectors(spA,spB);if(spC.y<0)spC.negate();o.matrix.makeBasis(spA.multiplyScalar(size),spB.clone().multiplyScalar(size),spC).setPosition(X+spC.x*lift,f.y+spC.y*lift,W.crestZ+f.z+spC.z*lift);o.matrixWorldNeedsUpdate=true;return spC}
+function spotDraw(dt){let m=SPT.m;const on=SPT.on&&TUT.on&&!G.air&&!G.wipeT&&!TUT.won,fx=SPT.fx>0&&TUT.on;if(!on&&!fx){if(m)m.g.visible=false;return}
+  if(!m)m=spotBuild();m.g.visible=true;const now=performance.now()/1000,s=tutStep(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;m.D.visible=m.B.visible=m.P.visible=m.T.visible=on;m.R.visible=fx;
+  if(fx){SPT.fx-=dt*1.8;spotFlat(m.R,SPT.fxX,SPT.fxS,(3+4.5*(1-SPT.fx))*CAMS,.25);m.R.material.opacity=Math.max(0,SPT.fx)}
+  if(!on)return;const pul=calm?1:1+.08*Math.sin(now*6),n=spotFlat(m.D,SPT.x,SPT.s,4.4*CAMS*pul,.2),X=wx(SPT.x),f=facePos(X,SPT.s),Z=W.crestZ+f.z,h=2.6*CAMS;
+  m.B.position.set(X,f.y+h/2,Z);m.B.scale.set(1.5*CAMS,h,1.5*CAMS);m.P.position.set(X,f.y+(1.1+(calm?0:.25*Math.sin(now*5)))*CAMS,Z);const far=camera.position.distanceTo(m.P.position),z=clamp(far*.17,1.9,6.5);m.P.scale.set(z,z,1);
+  spotPin(m,s==='steer'?String(SPT.n+1):s==='air'||s==='spin'||SPT.need>0?'^':SPT.need<0?'v':'★');
+  const Q=m.T.geometry.attributes.position,ph=calm?0:now*1.6%1;for(let i=0;i<SPT.N;i++){const u=(i+ph)/SPT.N,x=lerp(G.x,SPT.x,u);if(u<.12){Q.setXYZ(i,0,-999,0);continue}const y=lerp(G.s,SPT.s,smooth(0,.8,u)),p=facePos(wx(x),y);Q.setXYZ(i,wx(x),p.y+.4,W.crestZ+p.z+.25)}Q.needsUpdate=true;m.T.material.size=.85*CAMS}
 /* ================= Retention: first wave fast, session goals, combo meter, rank bar after every ride, next unlock =================
    Self-contained. It hooks the game by wrapping a few existing functions (trick, meta*, endRide, careerRide, updateHud...),
    so the rest of the code stays as it was. State lives in save.ret. */
@@ -9042,14 +9073,14 @@ function tutClock(dt){if(!tutLive()||!$('summary').hidden){TUT.k=1;return 1}
     if(s==='paddle'){if(down)TUT.hold+=dt;if(TUT.hold>1.2){tutGo('catch');tutSay('That\'s it!',1.2);sfx('shell')}else if(TUT.t>TUT_HELP)tutPress(['w'])}}
   else if(s==='catch'&&G.phase==='paddle'){if(!tutNear()){TUT.idle=0;if(TUT.auto)tutRelease()}else if(!down){slow=rel<5?.015:.06;if(TUT.idle>TUT_HELP)tutPress(['w'])}}
   else if(TUT.on&&s!=='out'&&!G.wipeT&&!G.endT&&!(G.air&&(s!=='spin'||TUT.spun))){
-    if(!K.length)TUT.idle=0;
+    if(!K.length||down&&s!=='pump')TUT.idle=0;
     if(s==='pump'){if(TUT.idle>1.6)slow=.25;if(TUT.t>TUT_HELP&&TUT.idle>1.2||TUT.t>TUT_HELP*2){if(!(TUT.at>G.time)){TUT.at=G.time+.3;tutPress([TUT.auto?(TUT.auto[0]==='a'?'d':'a'):K[0]])}}else if(TUT.auto)tutRelease()}
-    else if(K.length){if(G.air)slow=down?.5:.12;else if(!down&&TUT.idle>(s==='up'?1.6:s==='snap'?.05:.5))slow=s==='snap'?.05:.1;if(TUT.idle>(G.air?3:TUT_HELP))tutPress(K)}
+    else if(K.length){if(G.air)slow=down?.5:.12;else if(!down&&TUT.idle>(s==='up'?1:s==='snap'&&TUT.rdy?.05:.4))slow=s==='snap'&&TUT.rdy?.05:.1;if(TUT.auto||TUT.idle>(G.air?3:TUT.helped?1.5:TUT_HELP)){TUT.helped=true;tutPress(K)}}
     else if(TUT.auto)tutRelease()}
   else if(TUT.auto)tutRelease();
   // once the game is showing a step, other keys can't cancel it, and no step on the wave lasts longer than TUT_MAX seconds whatever is pressed
   if(TUT.auto){for(const k of TUT.auto)keys[k]=true;for(const o of ['a','d','s'])if(!TUT.auto.includes(o))keys[o]=false}
-  if(TUT.on&&s!=='out'&&!TUT.won&&TUT.t>TUT_MAX&&!G.air&&!G.wipeT&&!G.endT&&tutStep()===s)retTutNext(true);
+  if(TUT.on&&s!=='out'&&!TUT.won&&TUT.t>(s==='steer'?TUT_MAX*1.6:TUT_MAX)&&!G.air&&!G.wipeT&&!G.endT&&tutStep()===s)retTutNext(true);
   TUT.k+=(slow-TUT.k)*Math.min(1,dt*(slow<TUT.k?(s==='snap'?16:7):14));if(s==='catch'&&slow<.05)TUT.k=Math.min(TUT.k,.06);return TUT.k}
 const _tutTick=tick;tick=function(dt){if(G.paused||RET.ftue!==1){if(RET.help>0&&RET.ftue===2)FREE.decided=W.num;/* no one races a beginner for their first waves */_tutTick(dt);if(RET.ftue!==1&&!$('tutor').hidden)tutPaint();return}_tutTick(dt*tutClock(dt));tutPaint()};
 // a snap or a cutback counts the moment it starts
@@ -9059,8 +9090,8 @@ function tutText(){const s=tutStep(),me=!!TUT.auto,up=tutUp(),down=tutDown(),K=t
   if(TUT.won||TUT.sayT>0&&!me)return[TUT.say,'',null,1];
   if(s==='paddle')return show(T?'Hold {w}':'Hold {w} to paddle','Keep holding it down',TUT.hold/1.2);
   if(s==='catch')return K.length?show('Hold {w} now!','Paddle, and the wave picks you up'):['Here comes your wave','Wait for it…',null];
-  if(s==='up')return show('Hold {'+up+'} to go up','Follow the gold trail',TUT.hold/.6);
-  if(s==='down')return show('Hold {'+down+'} to go down','Follow the gold trail',TUT.hold/.6);
+  if(TUT_SPOTS[s]&&!SPT.done){const n=TUT_SPOTS[s].length,p=n>1?SPT.n/n:null,sub=SPT.oops>0?'So close! Here it comes again':n>1?'Spot '+(SPT.n+1)+' of '+n:'Steer to the glowing spot';
+    return SPT.need>0?show('Hold {'+up+'} to go up',sub,p):SPT.need<0?show('Hold {'+down+'} to go down',sub,p):[SPT.held?'Let go, nice line!':'Nice line!',SPT.oops>0||n>1?sub:'Ride through the glowing spot',p]}
   if(s==='pump')return show('Tap {a} {d} {a} {d}','Side to side makes you go faster',TUT.taps/TUT_PUMPS);
   if(s==='barrel')return K.length?show(T?'Hold {space}':'Hold {space} to tuck in','You\'re inside the wave. That\'s a barrel!',TUT.hold/1.4):['The wave is curling over you','Get ready…',null];
   if(s==='air')return G.air?['You\'re flying!','You land by yourself',null]:K.length?show('Hold {'+up+'} to jump','Ride up and off the top'):['Out you come!','',null];
@@ -9082,7 +9113,7 @@ const TUT_PLAN=[['Catch it','Steer','Barrel','Jump'],['Snap','Cutback','Big turn
 // put the words on screen, with each {key} drawn as a key cap
 function tutWrite(e,t){if(e._t===t)return;e._t=t;e.textContent='';for(const p of t.split(/(\{\w+\})/)){const m=/^\{(\w+)\}$/.exec(p);if(!m){if(p)e.append(p);continue}const k=m[1]==='space'?' ':m[1],n=retEl('kbd',null,tutKeyLabel(k));n.dataset.t=k;e.append(n)}}
 function tutPaint(){const el=$('tutor'),on=tutLive()&&$('summary').hidden,B=document.body.classList;B.toggle('tutoring',on);
-  if(el.hidden===on)el.hidden=!on;const pads=document.querySelectorAll('#touchPad button[data-k]');tutTrailDraw();
+  if(el.hidden===on)el.hidden=!on;const pads=document.querySelectorAll('#touchPad button[data-k]');spotDraw(G.dt||.016);
   if(!on){B.remove('tuSpeed');for(const b of pads)b.classList.remove('tOff','tHot');return}
   if(!el._q)tutBuild(el);const Q=el._q,s=tutStep(),hello=s==='hello',K=hello?[]:tutKeys(),L=tutList();B.toggle('tuSpeed',s==='pump');
   el.classList.toggle('hello',hello);Q.hello.hidden=!hello;Q.step.hidden=hello;Q.skip.hidden=!!G.beachBail||s==='out';
