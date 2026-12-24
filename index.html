@@ -8630,7 +8630,7 @@ function retBanner(icon,title,sub,cls){const b=$('retBanner');if(!b)return;b.cla
 
 /* ---------- 1. First wave inside 10 seconds for a brand new player ---------- */
 function retIsNew(){return !RET.ftue&&!(save.waves>0)&&!(M.stats&&M.stats.rides)&&!location.search}
-function retFtueStart(again,two){if(G.mode!=='menu'||ROOM.on||ST.on)return;TUT.two=!!two;RET.ftue=1;RT.tutBack=again?SP.id:null;persist();startGame()}
+function retFtueStart(again,two){if(G.mode!=='menu'||ROOM.on||ST.on)return;clearTimeout(RT.doneT);TUT.two=!!two;RET.ftue=1;RT.tutBack=again?SP.id:null;persist();startGame()}
 // a line of help above the sea on the first few waves after the tutorial
 function retCoach(html,cls){const c=$('coach');if(!c)return;if(!html){c.hidden=true;return}c.hidden=false;
   if(!c._m){c._m=retEl('div','cmsg');c.append(c._m)}
@@ -8719,7 +8719,7 @@ const _retMT=metaTrick;metaTrick=function(name){const n=name.toLowerCase();if(n=
 chProg=function(){};// the old 3 daily challenges are replaced by the 5 daily quests
 const _retMC=metaCatch;metaCatch=function(){_retMC();retEv('catches');if(typeof retDailySpot==='function'&&!G.story&&SP.id===retDailySpot().id)retEv('sotd')};
 const _retMR=metaRide;metaRide=function(complete,score){_retMR(complete,score);if(complete)retEv('ends');retEv('best',score);
-  if(RET.ftue===1){const fin=TUT.done;retTutStop();if(fin)setTimeout(()=>retFtueDone(),2200);else tutGo('catch')}};
+  if(RET.ftue===1){const fin=TUT.done;retTutStop();if(fin)RT.doneT=setTimeout(()=>retFtueDone(),2200);else tutGo('catch')}};
 const _retWipe=wipeout;wipeout=function(reason){if(TUT.on&&!G.wipeT){retComboLose();retTutRecover();return}if(!G.wipeT)retComboLose();_retWipe(reason)};
 const _retCC=closeoutCrash;closeoutCrash=function(){if(TUT.on){W.cx=0;retTutRecover();return}_retCC()};
 const _retUR=updateRide;updateRide=function(dt){retTutTick(dt);_retUR(dt)};
@@ -8986,7 +8986,7 @@ const _tutSum=stSumStory;stSumStory=function(){_tutSum.apply(this,arguments);let
   if(tutRide()){$('sumTitle').textContent=TUT.two?'Nice tricks!':'You can surf!';$('sumReason').textContent=TUT.two?'Mix them together on one wave for a big score':'Now catch one on your own: hold '+tutKeyLabel('w')+' when the wave reaches you'}};
 const tutRide=()=>G.noRecord&&!FP.on&&!G.fpRide&&!ROOM.on&&!G.story;// these results are from a lesson
 // the second lesson, from the results of the first one or from How to play
-function tutTricks(){$('summary').hidden=true;showMenus();retFtueStart(true,true)}
+function tutTricks(){clearTimeout(RT.doneT);retFtueDone();$('summary').hidden=true;showMenus();retFtueStart(true,true)}
 // before each frame: move the step along in real seconds, and say how fast the world should run
 function tutClock(dt){if(!tutLive()||!$('summary').hidden){TUT.k=1;return 1}
   const s=tutStep(),K=tutKeys(),down=tutHeld(),rel=G.pz-W.crestZ;let slow=1;TUT.t+=dt;TUT.idle+=dt;TUT.oopsT-=dt;TUT.sayT-=dt;FREE.decided=W.num;// the other surfers leave this one to you
