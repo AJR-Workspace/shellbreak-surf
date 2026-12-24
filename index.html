@@ -955,7 +955,6 @@ body:has(#summary:not([hidden])) :is(#levelTag,#trickList,#scoreBox,#goalBox,#ma
 .lv .lvAct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.lv .lvAct small{width:100%}.lv .lvIt .btn,.lv .lvAct .btn{font-size:14px;padding:8px 14px}#adminPanel .lv .lvAct input{flex:1;min-width:130px}.lv .lvRed{background:#e2503c;color:#fff}
 /*/LIVE-CSS*/
 /*PEAKS-CSS*/#homeCol .hrow{grid-template-columns:1fr 1fr!important}#homeCol .hc.mini.pk{height:auto;background:linear-gradient(115deg,#0b5fa8,#13a7c0 60%,#38d0b0);display:flex;align-items:center;gap:9px;padding:8px 12px}#homeCol .hc.mini.pk svg{width:40px;height:30px;flex:none}#homeCol .hc.mini.pk b{white-space:normal;line-height:1.02;font-size:20px;overflow:visible}#homeCol .hrow .hc.mini.xm b{font-size:19px}@media(max-width:760px),(max-height:700px){#homeCol .hc.mini.pk svg{display:none}#homeCol .hc.mini.pk b{font-size:17px}#homeCol .hrow .hc.mini.xm b{font-size:16px}}
-/*RING-CSS*/#tmRing{left:66%;transform:translateX(-50%);bottom:calc(190px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:2px;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.55);--g:#fff}#tmRing[hidden]{display:none}#tmRing svg{width:190px;height:190px;overflow:visible;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}#tmRing circle{fill:none}#tmRing .bg{fill:rgba(4,32,43,.34)}#tmRing .ok{stroke:rgba(127,233,208,.42)}#tmRing .pf{stroke:#ffc04d}#tmRing .mv{stroke:var(--g);stroke-width:5}#tmRing b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1;color:var(--g);margin-top:-10px;white-space:nowrap;background:rgba(4,32,43,.72);padding:5px 14px;border-radius:999px}#tmRing b kbd{font:800 17px/1 ui-monospace,Menlo,monospace;padding:4px 10px;border-radius:7px;background:#fff;color:#04202b;text-shadow:none;vertical-align:3px}#tmRing.g0{--g:#ff9a80}#tmRing.g2{--g:#7fe9d0}#tmRing.g3{--g:#ffe27a}#tmRing.done svg{animation:tmPop .3s ease-out}@keyframes tmPop{40%{transform:scale(1.14)}}body.touch #tmRing svg{width:140px;height:140px}body.touch #tmRing b{font-size:20px}body.touch #tmRing{bottom:calc(100px + env(safe-area-inset-bottom,0px))}@media (max-width:760px){body.touch #tmRing{left:70%;bottom:calc(300px + env(safe-area-inset-bottom,0px))}}@media (prefers-reduced-motion:reduce){#tmRing.done svg{animation:none}}body:has(#summary:not([hidden])) #tmRing{visibility:hidden}
 /*WATCH-CSS*/#watchChip{bottom:calc(74px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:40px;border:0;border-radius:999px;background:rgba(4,32,43,.82);color:#fff;font:800 14px/1.2 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;pointer-events:auto;z-index:21}#watchChip[hidden]{display:none}#watchChip span{color:#ffd166}#watchChip kbd{background:#fff;color:#04202b;border-radius:6px;padding:2px 8px;font:inherit}#watchChip:focus-visible{outline:3px solid #ffd166}body.touch #watchChip kbd{display:none}body.touch #watchChip{bottom:auto;top:calc(130px + env(safe-area-inset-top,0px))}body.wfOn #summary{visibility:hidden}body.wfSit #hint,body.wfSit #speedWrap,body.wfSit #scoreBox,body.wfSit #duckBadge{display:none!important}/*/WATCH-CSS*/
 /*FREE-CSS*/
 body.fpOn #gameHud,body.fpOn #toasts,body.fpOn #vig,body.fpOn #lens,body.fpOn #tubeMist,body.fpOn #trickCard,body.fpOn #tutor,body.fpOn #todPop{display:none!important}
@@ -3446,16 +3445,15 @@ function updateAir(dt,st){
 
 /* ================= Paddling ================= */
 // duck dive: push the nose under just before the whitewater hits; too late once it's right on you
-const duckTti=()=>(G.pz-W.crestZ)/Math.max(2,W.speed+Math.max(0,-Math.cos(G.heading))*G.pspeed);// seconds until the wave reaches you
 function duckWindow(){if(!G.paddlingOut||G.duckT>0||G.washT>0||W.state==='idle')return 0;const rel=G.pz-W.crestZ;if(rel<-.5)return 0;
   const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3;if(!white&&p.H<1.2)return 0;
   // the window is about time, not distance: from ~1.8 s before the wave reaches you until the last moment
-  const tti=duckTti();return tti>.12&&tti<1.8?1:tti<=.12?2:tti<4.5?3:0}
+  const tti=rel/Math.max(2,W.speed+Math.max(0,-Math.cos(G.heading))*G.pspeed);return tti>.12&&tti<1.8?1:tti<=.12?2:tti<4.5?3:0}
 function duckFx(y,dv){if(dv<.3)return;const dz=W.crestZ-G.pz,d=y-2.7*CAMS*dv,near=Math.abs(dz)<6*CAMS||G.duckRoll>.4;if(Math.random()<.6)emit(G.px+rnd(-.6,.6),d+rnd(-.2,.5),G.pz+rnd(-.6,.6),rnd(-.3,.3),rnd(1,2.2),rnd(-.3,.3),rnd(.08,.18),.8,rnd(.6,1.2),.4,.2);if(near){const n=G.duckRoll>.4?7:4;for(let k=0;k<n;k++){const z=Math.abs(dz)<6*CAMS?W.crestZ+rnd(-1.5,2.5):G.pz+rnd(-3,3);emit(G.px+rnd(-5,5)*CAMS,y-rnd(0,1.9)*CAMS,z,rnd(-1.5,1.5),rnd(-1.2,1),-W.speed*rnd(.6,1.1),rnd(.25,.7)*CAMS,.42,rnd(.5,1.1),1.2,.9)}}}
 function tryDuck(){const w=duckWindow();if(w===3){popup('Wait for it… press E just before it hits',null,true);return}if(w===1){const tti=(G.pz-W.crestZ)/Math.max(1.5,W.speed+G.pspeed);G.duckT=clamp(tti+1.3,1.7,3);G.duckLen=G.duckT;G.pspeed*=.5;sfx('splash');const y=heightAt(G.px,G.pz);burst(G.px,y,G.pz,0,2,0,30,2,.8)}else if(w===2)popup('Too late to duck-dive!',null,true);else if(G.paddlingOut)popup('Duck-dive just before a wave reaches you',null,true)}
 function waveHits(dt){if(!G.paddlingOut)return;const rel=G.pz-W.crestZ,prev=G.prevRel;G.prevRel=rel;if(W.state==='idle'||!(prev>0&&rel<=0)||G.lastHit===W.num)return;G.lastHit=W.num;// each wave meets you once: it rolls over you and carries on to the beach
   const p=waveAt(G.px),white=(W.state==='breaking'||W.state==='done')&&p.b>.3,y=heightAt(G.px,G.pz);
-  if(G.duckT>0){if(duckMet(white))return;popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);G.duckRoll=1;shake(.18);{const u0=Math.min(.9,1-G.duckT/(G.duckLen||1.25));G.duckT=Math.max(G.duckT,1.15);G.duckLen=G.duckT/(1-u0)}G.pspeed=Math.max(G.pspeed,2.8);return}// pop up out the back with the wave already behind you
+  if(G.duckT>0){popup(white?'Duck-dived it!':'Under it!',null,false);if(white)addShells(1);burst(G.px,y+.5,G.pz-1,0,3,-2,60,4,1);G.duckRoll=1;shake(.18);{const u0=Math.min(.9,1-G.duckT/(G.duckLen||1.25));G.duckT=Math.max(G.duckT,1.15);G.duckLen=G.duckT/(1-u0)}G.pspeed=Math.max(G.pspeed,2.8);return}// pop up out the back with the wave already behind you
   if(white){G.washT=1.1;G.washV=W.speed*.75+1;G.pspeed=0;popup('Washed in! Press E to duck-dive',null,true);burst(G.px,y+.6,G.pz,0,5,3,120,5,1);shake(.3);sfx('wipe')}
   else if(p.H>1.2){G.overT=.9;if(!keys['w']){G.washT=.6;G.washV=3}else popup('Paddled over it',null,false)}}
 function updatePaddle(dt){G.padK=shapeStats().paddle;if(G.walk){storyWalk(dt);return}if(duoDrive(dt))return;G.towing=TOW.on?towTick(dt):duoRope(dt);storyDuckBuffer();
@@ -7070,7 +7068,7 @@ function storyWalkPlace(S){const y=landY(G.px,G.pz)+stDeckY(G.px,G.pz),depth=Mat
   if(depth>.05&&Math.abs(G.pspeed)>.3&&Math.random()<.3)emit(G.px+rnd(-.3,.3),.05,G.pz+rnd(-.3,.3),0,rnd(.4,1),0,rnd(.12,.25),.7,.5,.5,.2)}
 function storyWalkCam(tgt,want,look){const sx=Math.sin(G.heading),sz=Math.cos(G.heading),b=G.lookBack,sg=1-2*b;want.set(tgt.x-sx*4.6*sg,tgt.y+2.3+b*1.5,tgt.z-sz*4.6*sg);look.set(tgt.x+sx*8*sg,tgt.y+1.1,tgt.z+sz*8*sg)}
 // story duck dives: press E a little early and it still goes at the right moment; the camera dips under with you
-function storyDuckBuffer(){if(!G.story||!G.duckQ)return;if(G.duckQ<G.time){G.duckQ=0;return}const w=duckWindow();if(w===1&&duckTti()<.8){G.duckQ=0;tryDuck()}}
+function storyDuckBuffer(){if(!G.story||!G.duckQ)return;if(G.duckQ<G.time){G.duckQ=0;return}const w=duckWindow();if(w===1){G.duckQ=0;tryDuck()}}
 
 /* coming back in: paddle into the shallows (or pick "Ride it in" after a wave), hop off, walk up the beach to the gold marker and get back in the van */
 function storyNearVan(){return !!(G.story&&G.walk&&G.vanAt&&Math.hypot(G.px-G.vanAt.x,G.pz-G.vanAt.z)<3.2)}
@@ -8981,7 +8979,7 @@ const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
  set(on){if(TCH.on===on)return;TCH.on=on;document.body.classList.toggle('touch',on);if(!on)TCH.drop();TCH.ctx=''},
  drop(){for(const id in TCH.ptr){vkUp(TCH.ptr[id].k);TCH.ptr[id].b.classList.remove('on')}TCH.ptr={}},
  tick(){const el=$('touchPad'),show=TCH.on&&!inMenu()&&!RP.on;if(el.hidden===show){el.hidden=!show;if(!show)TCH.drop()}if(!show)return;
-  const c=G.mode==='story'?(CW.on?'club':'story'):G.phase==='ride'?(G.air?'air':G.popOn?'pop':'ride'):G.walk?'walk':duoRole()==='d'?'skiD':DUO.rope?'skiS':ROOM.on?(duoChip()?'paddleJ':'paddle'):towAvail()?'paddleJ':'paddle',key=c+(c==='ride'?G.dir+save.eq.shape:'');document.body.classList.toggle('riding',G.mode==='play'&&G.phase==='ride');if(key===TCH.ctx)return;TCH.ctx=key;
+  const c=G.mode==='story'?(CW.on?'club':'story'):G.phase==='ride'?(G.air?'air':'ride'):G.walk?'walk':duoRole()==='d'?'skiD':DUO.rope?'skiS':ROOM.on?(duoChip()?'paddleJ':'paddle'):towAvail()?'paddleJ':'paddle',key=c+(c==='ride'?G.dir+save.eq.shape:'');document.body.classList.toggle('riding',G.mode==='play'&&G.phase==='ride');if(key===TCH.ctx)return;TCH.ctx=key;
   for(const id in TCH.ptr)if(TCH.ptr[id].b.closest('.tpR')){vkUp(TCH.ptr[id].k);delete TCH.ptr[id]}
   const R=el.querySelector('.tpR');R.innerHTML='';TCH.lab={a:'◀',d:'▶'};const up=c==='ride'?(G.dir>0?'a':'d'):'';
   for(const b of el.querySelectorAll('.tpL button')){const k=b.dataset.k;b.innerHTML=(k==='a'?'◀':'▶')+(up?'<small>'+(k===up?'up':'down')+'</small>':'')}
@@ -13661,66 +13659,6 @@ function wfChip(){if(!wfBtn){const b=wfBtn=retEl('button','hud');b.id='watchChip
 {const cp=[...document.querySelectorAll('#controls .ctl p')].find(x=>/Day \/ night/.test(x.textContent));if(cp)cp.insertAdjacentHTML('beforeend',' · <span class="kbd">F</span> Watch whoever is on a wave')}
 window.__wf={WF,wfKey,wfRiders};
 /*/WATCH-JS*/
-/*RING-JS*/
-/* ================= Timing rings: the pop-up and the duck dive =================
-   A ring closes in on a gold line; press the key as they meet.
-   Takeoff: you slide in lying down, then Space pops you to your feet. Perfect starts you faster and scores, clean is the takeoff as it always was, a bad one is a wobble. It never costs you the wave.
-   Duck dive: E pushes you under as the whitewater arrives (too early and it drags you back), then E again kicks you up out the back (a bonus, nothing to lose).
-   Beginners (trkEasy) get a slower ring, wider timing and no penalties. The tutorial, tow-ins, party waves, retries and free play skip the pop-up. */
-const RING={pop:null,kick:null,g:0,drag:0,say:null,run:0,DUCK:.55};
-const ringPop=()=>{const e=trkEasy();return{t:0,T:e?.95:.72,pf:e?.13:.08,ok:e?.34:.2,easy:e}};
-const ringKick=()=>({t:0,T:.7,pf:.1,ok:.22});
-const ringDuck=()=>{const e=trkEasy();return{pf:e?.2:.14,ok:.4,easy:e}};
-const ringGrade=(d,o)=>Math.abs(d)<=o.pf?3:Math.abs(d)<=o.ok?2:d<0?0:1;// d: seconds after the perfect moment. 0 early, 1 late
-function ringSay(g,txt){RING.say={g,txt,t:.85};if(g===3){RING.run++;sfx('shell')}else if(g<2)RING.run=0;if(g>=2)sfx('tap')}
-const ringRun=()=>RING.run>1?' ×'+RING.run:'';
-// ---- the pop-up
-function popDone(d){const o=RING.pop;if(!o)return;RING.pop=null;G.popOn=false;const g=ringGrade(d,o),bb=save.eq.shape==='bodyboard';BD.c=1.1;BD.cv=0;
-  if(g===3){ringSay(3,'Perfect!'+ringRun());G.V=Math.min(flowCap(),G.V+1.5);G.flow=clamp((G.flow||0)+.15,0,1);trick(bb?'Takeoff: perfect kick-in':'Takeoff: perfect pop-up',150,Math.min(3,RING.run),'Straight into it')}
-  else if(g===2)ringSay(2,bb?'Clean kick-in':'Clean pop-up');
-  else{ringSay(g,g?'A bit slow':'Too early!');if(!o.easy){G.V*=.92;kick(6);BD.sv+=(Math.random()<.5?-1:1)*5;shake(.1)}}}
-const _rgSR=startRide;startRide=function(){const skip=TOW.on||DUO.rope||PF.retry||FP.on||RP.on||tutLive();RING.kick=null;RING.drag=0;RING.say=null;const r=_rgSR.apply(this,arguments);RING.pop=skip||G.phase!=='ride'?null:ringPop();G.popOn=!!RING.pop;return r};
-const _rgUR=updateRide;updateRide=function(dt){_rgUR.apply(this,arguments);const o=RING.pop;if(!o)return;
-  if(G.phase!=='ride'||G.wipeT||G.endT||G.air||G.snapT>0||G.cutT>0){RING.pop=null;G.popOn=false;return}
-  o.t+=dt;if(o.t>o.T+o.ok+.02)popDone(o.t-o.T)};
-const _rgPose=poseSurfer;poseSurfer=function(S,mode,t,o){if(RING.pop&&S===surfer&&mode==='stand'&&G.mode==='play'&&G.phase==='ride'&&!(S.dim&&S.dim.sponge))return _rgPose.call(this,S,'paddle',t,{ph:0,eff:0,gl:1,turn:0});return _rgPose.apply(this,arguments)};
-window.addEventListener('keydown',e=>{if(e.key!==' '||e.repeat||!RING.pop||G.paused||G.mode!=='play'||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;keys[' ']=false;popDone(RING.pop.t-RING.pop.T)});
-// ---- the duck dive
-const _rgDuck=tryDuck;tryDuck=function(){const k=RING.kick;
-  if(k){RING.kick=null;const g=ringGrade(k.t-k.T,k);if(g<2){ringSay(g,g?'Drifted up':'Too early!');return}
-    ringSay(g,g===3?'Perfect!'+ringRun():'Good kick!');if(g===3)addShells(1);const u=clamp(1-G.duckT/(G.duckLen||1.25),0,.9);G.duckT=.3;G.duckLen=G.duckT/(1-u);G.pspeed=g===3?5.2:4.2;return}
-  if(G.duckT>0)return;// already under
-  if(duckWindow()!==1)return _rgDuck.apply(this,arguments);
-  const o=ringDuck(),g=ringGrade(RING.DUCK-duckTti(),o);RING.g=g===0&&o.easy?2:g===1?2:g;_rgDuck.apply(this,arguments);
-  ringSay(RING.g,RING.g===3?'Perfect!'+ringRun():RING.g===2?'Good dive':'Too early!')};
-// the wave has reached you while you're under. True when you went too early and it takes you with it
-function duckMet(white){if(white&&RING.g===0){RING.drag=1;popup('Too early! The whitewater dragged you back',null,true);G.duckRoll=1;shake(.3);G.pspeed=0;G.duckT=Math.max(G.duckT,1);sfx('wipe');return true}
-  RING.kick=ringKick();if(RING.g===3)addShells(2);return false}
-const _rgPad=updatePaddle;updatePaddle=function(dt){const r=_rgPad.apply(this,arguments);if(G.phase!=='paddle'){RING.kick=null;RING.drag=0;return r}
-  if(RING.drag>0){G.pz=Math.min(SHORE_Z-8,G.pz+RING.drag*6*dt);RING.drag-=dt}
-  if(RING.kick){RING.kick.t+=dt;if(RING.kick.t>RING.kick.T+RING.kick.ok||!(G.duckT>0))RING.kick=null}
-  if(ringNow())$('duckBadge').hidden=true;return r};
-{const _rs=resetSession;resetSession=function(){RING.pop=RING.kick=RING.say=null;RING.drag=0;G.popOn=false;return _rs.apply(this,arguments)}}
-// ---- drawing it
-const ringEl=retEl('div','hud');ringEl.id='tmRing';ringEl.hidden=true;ringEl.innerHTML='<svg viewBox="-95 -95 190 190" aria-hidden="true"><circle class="bg" r="92"/><circle class="ok"/><circle class="pf"/><circle class="mv"/></svg><b></b>';$('gameHud').appendChild(ringEl);
-// what the ring is timing right now: left = seconds to go, v = how fast it closes
-function ringNow(){if(G.mode!=='play'||RP.on||G.walk)return null;
-  if(RING.pop)return Object.assign({left:RING.pop.T-RING.pop.t,v:80/RING.pop.T,key:' ',txt:save.eq.shape==='bodyboard'?'Kick!':'Pop up!'},{pf:RING.pop.pf,ok:RING.pop.ok});
-  if(G.phase!=='paddle'||G.towing||duoRole()==='d')return null;
-  if(RING.kick)return{left:RING.kick.T-RING.kick.t,v:75,pf:RING.kick.pf,ok:RING.kick.ok,key:'e',txt:'Kick up!'};
-  const w=duckWindow();if(w!==1&&w!==3)return null;const left=duckTti()-RING.DUCK;if(left>1.5)return null;const o=ringDuck();return{left,v:40,pf:o.pf,ok:o.ok,key:'e',txt:'Duck!'}}
-function ringHud(dt){const s=RING.say,o=ringNow(),q=c=>ringEl.querySelector(c);if(s&&(s.t-=dt)<=0)RING.say=null;
-  const show=!!(o||RING.say)&&$('summary').hidden;if(ringEl.hidden===show)ringEl.hidden=!show;if(!show)return;
-  const R=40;let g=1,h;
-  if(o&&!(RING.say&&RING.say.t>.35)){const d=Math.abs(o.left);g=d<=o.pf?3:d<=o.ok?2:1;q('.ok').setAttribute('r',R);q('.ok').setAttribute('stroke-width',2*o.ok*o.v);q('.pf').setAttribute('r',R);q('.pf').setAttribute('stroke-width',Math.max(5,2*o.pf*o.v));q('.mv').setAttribute('r',clamp(R+o.left*o.v,5,92));
-    h=(TCH.on?'':'<kbd>'+keyName(o.key==='e'?'e':' ')+'</kbd> ')+o.txt;ringEl.className='hud g'+g}
-  else{g=s.g;h=s.txt;ringEl.className='hud done g'+(g===1?0:g)}
-  if(ringEl._h!==h){ringEl._h=h;q('b').innerHTML=h}}
-const _rgHud=updateHud;updateHud=function(){_rgHud.apply(this,arguments);const o=ringNow();if(o&&$('summary').hidden&&!ringEl.hidden)hint((TCH.on?'Tap':'Press')+' <kbd>'+(o.key===' '?'Space':'E')+'</kbd> as the ring meets the gold line'+(o.txt==='Kick up!'?' to shoot up out the back':''));ringHud(G.paused?0:G.dt||.016)};
-TCH.sets.pop=[[' ','Pop up',1]];
-{const c=[...document.querySelectorAll('#controls .ctl')],a=c.find(x=>/Out the back/.test(x.textContent));if(a)a.insertAdjacentHTML('beforeend','<p><b>Pop up:</b> as you catch it a ring closes in. Press <span class="kbd">Space</span> when it meets the gold line. Perfect starts you faster and pays extra shells</p><p><b>Duck dive:</b> same ring with <span class="kbd">E</span> as the whitewater arrives. Too early and it drags you back. Press <span class="kbd">E</span> again to kick up the other side</p>')}
-window.__ring={RING,startRide:()=>startRide(),ringNow,trkEasy,duckTti:()=>duckTti(),popDone};
-/*/RING-JS*/
 /*PEAKS-JS*/
 /* ================= Peaks everywhere =================
    No takeoff zone. Several separate waves are alive at once, each with its own size, kind, direction and bank it breaks on, and you can catch any of them
