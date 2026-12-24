@@ -415,21 +415,23 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
 #levelTag b{font-family:var(--display);font-weight:400;font-size:20px;display:block;line-height:1.1}
 #scoreBox{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);text-align:center}
 #rideScore{font-family:var(--display);font-size:44px;line-height:1;text-shadow:0 3px 0 rgba(4,32,43,.6),0 0 20px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
-#popups{top:max(150px,26%);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+#popups{top:max(150px,26%);left:50%;transform:translateX(-50%);display:flex;width:max-content;flex-direction:column;align-items:center;gap:6px}
 .pop{font-family:var(--display);font-size:34px;color:var(--foam);text-shadow:0 3px 0 var(--sea),0 0 22px rgba(47,196,168,.75);animation:pop 1.7s forwards;white-space:nowrap}
 #bailTxt{top:30%;left:50%;font-family:var(--display);font-size:clamp(54px,9vw,96px);line-height:1;color:var(--sun);text-shadow:0 4px 0 var(--sea),0 0 26px rgba(4,32,43,.55);pointer-events:none;z-index:30}
 .pop small{font-family:var(--body);font-weight:900;font-size:19px;color:var(--sun);margin-left:8px}
 .pop.bad{color:var(--coral)}
-.tcard{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 26px 12px;border-radius:18px;overflow:hidden;
-  background:linear-gradient(160deg,rgba(6,44,58,.92),rgba(9,74,86,.88));box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.18);animation:tcIn 2.3s cubic-bezier(.2,1.4,.4,1) forwards;white-space:nowrap}
-.tcard .tag{font:900 11px var(--body);letter-spacing:.16em;text-transform:uppercase;padding:3px 10px;border-radius:99px;color:#04202b;background:var(--tc,#2fc4a8)}
-.tcard .nm{font-family:var(--display);font-size:38px;line-height:1;background:linear-gradient(180deg,#fff 30%,var(--tc2,#9ffcef));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(4,32,43,.7))}
-.tcard .dt{font:900 15px var(--body);color:#e9fbff;opacity:.9}
-.tcard .row{display:flex;gap:8px}
-.tcard .row span{font:900 14px var(--body);padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12)}
-.tcard .row .pts{color:var(--sun)}
-.tcard::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:tcShine 1.2s .15s ease-out}
-.tcard.air{--tc:#ffc04d;--tc2:#ffe39a}.tcard.barrel{--tc:#2fe0c4;--tc2:#a8fff0}.tcard.turn{--tc:#ff8f6b;--tc2:#ffd0bf}
+/* trick names: brush lettering straight on the picture, no box. The dark edge (::before, under the ::after that holds the colour) keeps it readable over bright water */
+.tcard{--ln:clamp(38px,min(7.6vw,10.5vh),74px);--ink2:#06202e;display:grid;justify-items:center;gap:calc(var(--ln)*.06);max-width:94vw;text-align:center;font-family:"Knewave",var(--display);font-weight:400;animation:tcIn 2.3s cubic-bezier(.2,1.4,.4,1) forwards}
+.tcard .nm{position:relative;isolation:isolate;font-size:var(--ln);line-height:1.08;padding:.04em .16em .24em;margin-bottom:-.2em;text-wrap:balance;color:transparent}
+.tcard .nm::before,.tcard .nm::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;text-wrap:inherit}
+.tcard .nm::before{z-index:-1;color:var(--ink2);-webkit-text-stroke:.17em var(--ink2);stroke-linejoin:round;text-shadow:.05em .08em 0 var(--ink2),0 .1em .35em rgba(4,24,36,.45)}
+.tcard .nm::after{background:linear-gradient(180deg,#fff 18%,var(--tc2,#9ffcef) 46%,var(--tc,#2fc4a8) 82%);-webkit-background-clip:text;background-clip:text}
+.tcard .nm.long{font-size:calc(var(--ln)*.74)}
+.tcard .dt,.tcard .row{color:#fff;-webkit-text-stroke:.24em var(--ink2);paint-order:stroke fill;stroke-linejoin:round}
+.tcard .dt{display:none;font-size:max(17px,calc(var(--ln)*.3));line-height:1.2;text-wrap:balance}.tcard.note .dt,.tcard.g1 .dt{display:block}
+.tcard .row{font-size:max(20px,calc(var(--ln)*.4));line-height:1.1}.tcard .row .pts{color:var(--sun)}
+.tcard.g3 .row::before{content:'Perfect! ';color:#fff}
+.tcard.air{--tc:#ff8a1f;--tc2:#ffd84d}.tcard.barrel{--tc:#12bfae;--tc2:#7dfbe6}.tcard.turn{--tc:#ff4f6d;--tc2:#ffb38a}
 @keyframes tcIn{0%{transform:scale(.3) rotate(-6deg);opacity:0}10%{transform:scale(1.08) rotate(1deg);opacity:1}18%{transform:scale(1) rotate(0)}82%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px) scale(.96)}}
 @keyframes tcShine{to{left:130%}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.12);opacity:1}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
@@ -509,7 +511,7 @@ body.replaying #gameHud,body.replaying #toasts{display:none!important}
   #nameTag{bottom:auto;top:calc(72px + env(safe-area-inset-top,0px));left:50%}
 }
 @media (max-height:620px){#home .stat{display:none}}
-@media (prefers-reduced-motion:reduce){.pop,.bump{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.pop,.bump{animation-duration:.01s}.tcard{animation:none}}
 /* online: account button, sign-in modal, world leaderboard */
 #acctBtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;height:42px;padding:0 12px;font-weight:900;font-size:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;max-width:180px}
 #acctBtn svg{width:20px;height:20px;flex:none}#acctBtn span{overflow:hidden;text-overflow:ellipsis}
@@ -704,7 +706,7 @@ body:has(#stGarage:not([hidden])) #stPrompt,body:has(#stGarage:not([hidden])) #s
 #beatBig[hidden],#landGrade[hidden]{display:none}
 #landGrade{left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:4px;--g:#ff7a59;text-shadow:0 2px 6px rgba(0,0,0,.5)}#landGrade div{width:150px;height:8px;border-radius:9px;background:rgba(0,0,0,.4);overflow:hidden}#landGrade i{display:block;height:100%;background:var(--g)}#landGrade b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;color:var(--g)}
 #landGrade.g1{--g:#ffc04d}#landGrade.g2{--g:#7fe9d0}#landGrade.g3{--g:#ffe27a}
-.tcard.g3 .dt{color:#ffe27a}.tcard.g1 .dt{color:#ffb27a}
+
 #barrelBadge .depth{display:block;height:6px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:4px}#barrelBadge .depth i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe9d0,#ffd166)}
 #summary li.tot{border-top:1px solid var(--line);padding:4px 0;color:#ffd166;position:sticky;bottom:0;background:#08303d}
 .bootErr{max-width:min(460px,calc(100vw - 48px));text-align:center;display:grid;gap:14px;justify-items:center}.bootErr small{line-height:1.5}
@@ -1022,6 +1024,7 @@ body.touch #stPrompt{bottom:calc(206px + env(safe-area-inset-bottom,0px));width:
 @media (orientation:portrait) and (max-width:760px){
 body.touch.tplay #toasts{top:calc(60px + env(safe-area-inset-top,0px));max-width:calc(100vw - 24px)}
 body.touch:not([data-tc=story],[data-tc=club]) #touchPad .tpB{right:auto;left:calc(12px + env(safe-area-inset-left,0px));flex-direction:row}
+#touchPad .tpR .s4{right:calc(96px + env(safe-area-inset-right,0px));bottom:calc(162px + env(safe-area-inset-bottom,0px))}
 body.touch #secHud{top:calc(62px + env(safe-area-inset-top,0px))}
 body.touch #waveLeft{top:calc(74px + env(safe-area-inset-top,0px));width:40vw}body.touch.riding #goalBox{display:none}
 body.touch #comboBox{left:calc(12px + env(safe-area-inset-left,0px));top:calc(112px + env(safe-area-inset-top,0px))}
@@ -1250,7 +1253,8 @@ body.touch #waveLeft{width:38vw}}
         <p><span class="kbd">Q</span> Snap off the top · <span class="kbd">E</span> Cutback (hold it, then <span class="kbd">Q</span> to bounce off the foam)</p>
         <p><span class="kbd">S</span> + <span class="kbd">Q</span> Layback snap · keep carving up on a crumbling lip for a floater</p>
         <p>Timing counts: snap right as you reach the lip, and cut back when there is open wave in front of the foam. Mistime a big one and you fall</p>
-        <p>Hold <span class="kbd">Shift</span> through a snap to slide the tail out. Let go before you spin out</p>
+        <p>Hold <span class="kbd">Shift</span> while you turn for a big carve on the rail. Carve down with open wave ahead and you swing right round to the foam, then let go to come back</p>
+        <p>Press <span class="kbd">Shift</span> as you snap to slide the tail out. Let go before you spin out</p>
         <p>Hold <span class="kbd">Space</span> to tuck into the barrel. Deeper scores more · <span class="kbd">B</span> first person in the tube</p></div>
       <div class="ctl"><h3>3 · In the air</h3>
         <p>Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave. Airs only show up on some open sections (gold on the map), never near the barrel.</p>
@@ -1308,6 +1312,7 @@ body.touch #waveLeft{width:38vw}}
     <div class="tlSec">On the wave</div>
     <div class="tl" data-t="pump"><span>Pump</span><span><kbd>A</kbd><kbd>D</kbd> tap</span></div>
     <div class="tl" data-t="carve"><span>Carve up / down</span><span id="tlCarve"><kbd>A</kbd> / <kbd>D</kbd></span></div>
+    <div class="tl"><span>Rail carve</span><span>hold <kbd>Shift</kbd> + turn</span></div>
     <div class="tl" data-t="snap"><span>Snap (at the top)</span><span><kbd>Q</kbd></span></div>
     <div class="tl" data-t="cutback"><span>Cutback</span><span><kbd>E</kbd></span></div>
     <div class="tl" data-t="stall"><span>Stall (slow down)</span><span><kbd>S</kbd></span></div>
@@ -3128,17 +3133,20 @@ function updateShellHud(b){$('shellCount').textContent=save.shells;$('shellCount
 function addShells(n){if(n<=0)return;save.shells+=n;G.earned+=n;persist();updateShellHud(true);sfx('shell')}
 function popup(text,pts,bad){const d=document.createElement('div');d.className='pop'+(bad?' bad':'');d.textContent=text;if(pts){const s=document.createElement('small');s.textContent=pts;d.appendChild(s)}$('popups').appendChild(d);setTimeout(()=>d.remove(),1800)}
 function flashTrick(t){const el=document.querySelector('#trickList .tl[data-t="'+t+'"]');if(!el)return;el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('hit'),900)}
-function trickCard(kind,name,pts,shells,detail){const box=$('popups');while(box.children.length>2)box.firstChild.remove();
-  const d=document.createElement('div');d.className='tcard '+kind;const tag=document.createElement('span');tag.className='tag';tag.textContent={air:'Air',barrel:'Barrel',turn:'Turn'}[kind]||'Trick';
-  const nm=document.createElement('div');nm.className='nm';nm.textContent=name;d.append(tag,nm);
-  if(detail){const dt=document.createElement('div');dt.className='dt';dt.textContent=detail;d.appendChild(dt)}
-  const row=document.createElement('div');row.className='row';const a=document.createElement('span');a.className='pts';a.textContent='+'+pts.toLocaleString();row.appendChild(a);
-  if(shells){const b=document.createElement('span');b.textContent='+'+shells+' shells';row.appendChild(b)}d.appendChild(row);box.appendChild(d);setTimeout(()=>d.remove(),2300)}
+// a trick's name as lettering on the screen, with its points under it. note = show the detail line too (for messages; bobbled tricks always show why)
+function trickCard(kind,name,pts,shells,detail,note=true){const box=$('popups');while(box.children.length>2)box.firstChild.remove();
+  const d=document.createElement('div');d.className='tcard '+kind+(note?' note':'');
+  const nm=document.createElement('div');nm.className='nm'+(name.length>15?' long':'');nm.textContent=nm.dataset.t=name;d.append(nm);
+  if(pts){const row=document.createElement('div');row.className='row';const a=document.createElement('span');a.className='pts';a.textContent='+'+pts.toLocaleString();row.append(a);const t=/([\d.]+) seconds inside/.exec(detail||'');if(t&&!note)row.append(' '+t[1]+'s');d.append(row)}
+  if(detail){const dt=document.createElement('div');dt.className='dt';dt.textContent=detail;d.append(dt)}
+  box.appendChild(d);setTimeout(()=>d.remove(),2300)}
+// what surfers call it: a flip with a full spin or more is a cork, so 720° is "Cork 7". Only what you read changes; the rest of the game still gets the full name
+function trickLabel(name,detail){const m=/(\d+)° spin/.exec(detail||'');return m&&+m[1]>=360?name.replace(/rodeo flip|flip rotor/i,c=>(/^[A-Z]/.test(c)?'Cork ':'cork ')+Math.floor(m[1]/100)):name}
 function trick(name,points,shells,detail,silent){const n=name.toLowerCase();
   if(n.includes('snap'))flashTrick('snap');else if(n.includes('cutback'))flashTrick('cutback');else if(n.includes('barrel'))flashTrick('barrel');
   else if(G.air||n.includes('air')||n.includes('rotor')||n.includes('flip')||/\d{3}/.test(n)||n.includes('superman')){flashTrick('air');if(/\d{3}/.test(n))flashTrick('360');if(n.includes('flip'))flashTrick('flip');if(n.includes('rotor')||n.includes('reverse'))flashTrick('spin');if(n.includes('grab'))flashTrick('grab');if(n.includes('superman'))flashTrick('super')}
-G.score+=points;G.tricks.push([name,points]);metaTrick(name);$('rideScore').textContent=G.score.toLocaleString();
-  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('end')||/floater|tow-in|rebound|takeoff|rotation|tail slide|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,name,points,shells,detail)}if(shells)addShells(shells)}
+const label=trickLabel(name,detail);G.score+=points;G.tricks.push([label,points]);metaTrick(name);$('rideScore').textContent=G.score.toLocaleString();
+  if(!silent){const kind=n.includes('barrel')?'barrel':(n.includes('snap')||n.includes('cutback')||n.includes('bobbled')||n.includes('end')||/floater|tow-in|rebound|takeoff|rotation|tail slide|^hang /.test(n))?'turn':n==='takeoff'?'turn':'air';trickCard(kind,label,points,shells,detail,false)}if(shells)addShells(shells)}
 const inBarrelZone=p=>p.c>.3&&p.d<7&&p.d>-6;
 function airSectionAt(r){const h=.5+.5*Math.sin(r*.07+W.seed*1.9+1.3);return h>.5&&hollowAt(r)<.6}// a ramp section, roughly a third of the wave
 function airSpot(){const x=wx(G.x),p=waveAt(x);return p.d>12&&!inBarrelZone(p)&&airSectionAt(Math.abs(x-W.peak))}// under the throwing lip: no airs here
@@ -3206,7 +3214,7 @@ function snapTick(dt){if(!(G.snapT>0))return;G.snapT-=dt;const u=clamp(1-G.snapT
   fan(r,.7,.9,.6,.9,Math.round(dt*950*G.snapK*pk),(10+G.V*.42)*Math.sqrt(CAMS),1.6,.45*CAMS,.95,1.1,.6);
   if(G.snapLip&&u>.4&&!G.snapHit){G.snapHit=1;fan(r,.3,.7,.5,1.4,140,8*Math.sqrt(CAMS),2,.6*CAMS,.9,1.3,.8);fan(r,.2,.6,.4,1.2,50,5,2.5,1.4*CAMS,.35,1.6,1.8);shake(.18)}
   if(G.snapT<=0){G.snapT=0;G.snapHit=0;const st=shapeStats();G.V=G.snapV*(1-(.035+.05*clamp(G.snapK-.55,0,1))*(G.snapLip?1.3:1)/(st.grip||1));G.theta=Math.min(G.theta,-.2);G.om=Math.min(G.om,-.8);kick(7);BD.tv+=1.5;BD.wv-=3*G.snapK}}
-function doCutback(){if(G.cutT>0||G.cutCD>0)return;if(G.V<8){popup('Need more speed to cut back',null,true);return}BD.wv-=6;BD.av+=5*G.dir;
+function doCutback(){if(G.cutT>0||G.cutCD>0||RAIL.own)return;if(G.V<8){popup('Need more speed to cut back',null,true);return}BD.wv-=6;BD.av+=5*G.dir;
   G.cutT=1.0;G.cutCD=2;G.V*=.93;trick('Cutback',350,3,'Back to the curl');sfx('splash');shake(.12)}
 
 /* ================= Riding ================= */
@@ -3217,7 +3225,7 @@ function startRide(){freeBeaten();G.nose=0;G.noseT=0;G.h5=G.h10=0;{const sh=save
   G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0;
   const hs=Math.sin(G.heading);G.dir=SP.dir||(hs>.12?1:hs<-.12?-1:(G.px>=W.peak?1:-1));
   G.catchZ=W.crestZ;G.phase='ride';W.caught=true;W.state='breaking';W.speed=2.6*(SP.run||1);W.peak=G.px-G.dir*9;W.px=W.peak;W.owner=myId;
-  G.x=W.peak+9;G.s=.82;G.theta=-.75;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;
+  railReset();G.x=W.peak+9;G.s=.82;G.theta=-.75;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;
   G.bestBarrel=0;G.deepT=0;if(ROOM.on)roomSend('c',{n:W.rid,peak:W.peak,px:W.px,dir:G.dir,cz:W.crestZ});trickCard('turn',G.dir>0?'Going left!':'Going right!',150,3,'Takeoff at '+SP.name.replace(/ \(.*\)/,''));G.score=150;G.tricks.push(['Takeoff',150]);addShells(3);$('rideScore').textContent='150';sfx('splash');
 }
 // party wave: hop onto a wave a friend is already riding, without moving its peak or curl
@@ -3225,7 +3233,7 @@ function joinRide(){G.rideAt=Date.now();metaCatch();G.tubeTotal=0;G.bestBarrel=0
   const side=G.px>=W.peak?1:-1,r=Math.abs(G.px-W.peak),hs=Math.sin(G.heading);
   // near the peak, go the way you're angled (or follow your friend); further out, the side you're on
   G.dir=SP.dir||(r<8?(hs>.15?1:hs<-.15?-1:(W.remoteDir||side)):side);G.catchZ=W.crestZ;G.phase='ride';W.caught=true;
-  G.x=Math.max(W.peak+(G.dir===side?r:0),W.px+3.5);G.s=.8;G.theta=-.7;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;G.deepT=0;
+  railReset();G.x=Math.max(W.peak+(G.dir===side?r:0),W.px+3.5);G.s=.8;G.theta=-.7;G.V=10;G.air=null;G.cutT=0;G.snapCD=0;G.snapT=0;G.snapHit=0;G.barrelT=0;G.lipT=0;G.pumpMeter=0;G.lastDir=0;G.score=0;G.tricks=[];G.earned=0;G.wipeT=0;G.endT=0;G.deepT=0;
   roomSend('c',{n:W.rid,peak:W.peak,px:W.px,dir:G.dir,cz:W.crestZ,join:1});
   trickCard('turn','Party wave!',250,4,'Riding with '+(W.remote?W.remote.name:'a friend'));G.score=250;G.tricks.push(['Party wave',250]);addShells(4);$('rideScore').textContent='250';sfx('splash')}
 function spit(){const p=riderWorld();spitAt(p.x-G.dir*5,G.dir,1,G.V);sfx('splash')}// the blast comes from deep in the tube behind you and rushes past, out of the mouth
@@ -3345,17 +3353,57 @@ $('rpClose').addEventListener('click',replayStop);
 $('rpSlow').addEventListener('click',()=>{RP.speed=RP.speed<1?1:.35;$('rpSlow').classList.toggle('on',RP.speed<1)});
 window.addEventListener('keydown',e=>{if(!RP.on)return;const k=e.key.toLowerCase();if(e.key==='Escape'||e.key==='Enter')replayStop();else if(k>='1'&&k<='9')setRpCam(+k-1);else if(RP.cam===2&&(ARROWS[k]||'wasdqe'.includes(k)&&k.length===1))RPK[ARROWS[k]||k]=true;else if(k==='s')$('rpSlow').click();e.stopImmediatePropagation();e.preventDefault()},true);
 window.addEventListener('keyup',e=>{if(RP.on){const k=ARROWS[e.key.toLowerCase()]||e.key.toLowerCase();if(k.length===1)RPK[k]=false;e.stopImmediatePropagation()}},true);
+/*RAIL-JS*/
+/* ================= Rail carves =================
+   Hold Shift while you turn and you lean your whole weight on the rail. It takes a moment to bite, then the board draws one long smooth arc.
+   Going down it swings right round until you're riding back at the foam; let go (or turn the other way) and it comes round again to face down the line.
+   Nothing here changes a turn made without Shift, so normal steering, pumping and speed are exactly as they were.
+   theta runs past straight down (-90°) to riding back at the curl (-180°) only while RAIL.own is set. */
+const RAIL={k:0,hold:0,own:false,round:false,min:0,stuck:0,cut:0,cd:0,vis:0,mute:false,down:3.4,up:3.1,back:Math.PI+.45,room:9,foam:6.5};
+function railReset(){RAIL.k=RAIL.hold=RAIL.min=RAIL.vis=0;RAIL.own=RAIL.round=false}
+// the Shift you were carving on doesn't also start a spin when you launch, or a tail slide when you snap: press it again for those
+const railShift=()=>!!keys['shift']&&!RAIL.mute;
+function railAir(){if(!keys['shift'])RAIL.mute=false;else if(RAIL.hold>.25)RAIL.mute=true;railReset()}
+function railWant(w,turn,up,down,d,dt){
+  const sh=!!keys['shift'],on=sh&&up!==down&&G.V>6&&!(G.snapT>0)&&!G.sl&&!(G.cutT>0)&&!(G.floatT>0)&&!(G.nose>.2)&&!TUT.on;
+  if(!sh){RAIL.hold=0;RAIL.mute=false}else if(on)RAIL.hold+=dt;
+  RAIL.k+=((on?1:0)-RAIL.k)*Math.min(1,dt*(on?6:4));if(RAIL.k<.004)RAIL.k=0;
+  const th=G.theta,k=RAIL.k;
+  if(!RAIL.own){
+    if(!on)return w;
+    if(up)return Math.min(w*(1+(RAIL.up/2.6-1)*k),(1.4-th)*8);
+    if(d<RAIL.room||th>-.9)return -turn*(1+(RAIL.down/2.6-1)*k);// no open face to come back from: it stays a normal turn down
+    RAIL.own=true;RAIL.round=false;RAIL.min=RAIL.stuck=RAIL.cut=0}
+  RAIL.min=Math.min(RAIL.min,th);
+  if(th<-2&&!RAIL.cut){RAIL.cut=1;G.cutAt=G.time;G.rebounded=0;G.cutHold=0;G.rbTip=0}// from here Q bounces off the foam, the same as after a cutback
+  if(!(on&&down)||d<RAIL.foam||RAIL.stuck>2.2)RAIL.round=true;else if(th<-1.3&&!RAIL.round)RAIL.stuck+=dt;
+  if(RAIL.round){
+    if(th>-.15){railDone();return w}
+    return turn*(on&&up?1.3:1.12)*(G.s<.03?1.35:1)}
+  return Math.max(-turn*RAIL.down/2.6*(.55+.45*k)*(G.s<.03?1.35:1),(-RAIL.back-th)*5)}
+function railDone(){const m=RAIL.min;RAIL.own=RAIL.round=false;RAIL.min=0;if(m>-2.2||G.time<RAIL.cd)return;RAIL.cd=G.time+2;
+  trick('Roundhouse cutback',m<-2.9?450:350,3,'Right round on the rail')}
+// bounced off the foam (Q): the board whips round to face down the line instead of jumping there
+function railPop(){if(!RAIL.own)return;const v=G.theta+.35;railReset();RAIL.vis=v}
+// how hard the rail is loaded, 0 to 1. Worked out from the turn itself, so replays show it too
+const railLean=()=>G.air||G.wipeT?0:clamp((Math.abs(G.om||0)*G.V-24)/22,0,1);
+// a hard carve throws one clean sheet of water off the outside of the turn, whichever way the board is pointing
+function railSpray(r,dt,k){const s=Math.sin(G.theta),c=Math.cos(G.theta),g=G.om>0?1:-1;
+  fan(r,s*g*.9-c*.35,-c*g*.9-s*.35,.75,.75,Math.round(dt*900*k),(6+G.V*.6)*Math.sqrt(CAMS),.8,.15*CAMS,.85,.8,.45)}
+window.__rail={RAIL,railLean};
+/*/RAIL-JS*/
+
 function updateRide(dt){
   const st=shapeStats();
   if(G.wipeT){G.wipeT+=dt;if(W.cx)W.cx-=4*dt;if(G.wipeT>.32&&!G.wipeSplash){G.wipeSplash=1;const q=surfer.root.position;burst(q.x,Math.max(q.y,0),q.z,0,4,1,120,4,1);sfx('splash')}if(G.snapBoard&&!G.snapDone&&G.wipeT>.3)snapBoard();if(G.beachBail)W.crestZ=Math.min(W.crestZ,G.beachBail.cz+1.5);if(G.wipeT>(G.wipeDur||1.3))endRide(!!(G.closed||G.beachBail));return}
   if(G.endT)return;
   const pre=waveAt(wx(G.x)),d=pre.d;
-  if(G.air){updateAir(dt,st);return}
+  if(G.air){railAir();updateAir(dt,st);return}
   const up=G.dir>0?keys['a']:keys['d'],down=G.dir>0?keys['d']:keys['a'],turn=2.6*st.turn*(.85+.15*clamp(G.V/12,0,1.4));
   // carving has momentum: the turn rate eases in and out so lines are smooth arcs instead of snaps
-  let wantOm=up&&!down?turn:down&&!up?-turn:-G.theta*1.8;if(G.snapT>0)wantOm=clamp(((G.snapEnd??-.6)-G.theta)/Math.max(G.snapT,.06),-9,-2.5);G.om+=(wantOm-G.om)*Math.min(1,(G.snapT>0?16:7)*dt);G.theta+=G.om*dt;snapTick(dt);
-  if(G.theta>1.25||G.theta<-1.25){G.theta=clamp(G.theta,-1.25,1.25);G.om*=.3}
-  {const load=Math.abs(G.om)*G.V,grip=(17+G.V*1.15)*(keys[' ']?1.12:1)*(st.grip||1);
+  let wantOm=up&&!down?turn:down&&!up?-turn:-G.theta*1.8;if(G.snapT>0)wantOm=clamp(((G.snapEnd??-.6)-G.theta)/Math.max(G.snapT,.06),-9,-2.5);wantOm=railWant(wantOm,turn,up,down,d,dt);G.om+=(wantOm-G.om)*Math.min(1,(G.snapT>0?16:7)*dt);G.theta+=G.om*dt;snapTick(dt);
+  if(!RAIL.own&&(G.theta>(RAIL.k>.05?1.4:1.25)||G.theta<-1.25)){G.theta=clamp(G.theta,-1.25,1.25);G.om*=.3}
+  {const load=Math.abs(G.om)*G.V,grip=(17+G.V*1.15)*(keys[' ']?1.12:1)*(st.grip||1)*(1+.7*RAIL.k);
     if(load>grip)G.slip=Math.min(1,(G.slip||0)+dt*5*(load-grip)/grip);else G.slip=Math.max(0,(G.slip||0)-dt*2.5);
     if(G.slip>.05){G.om*=1-Math.min(.9,G.slip*4*dt);G.V-=G.slip*3.2*dt;BD.sv+=(Math.random()-.5)*G.slip*8*dt*60*.05;
       const r=faceFrame();fan(r,-.55,G.om>0?-.9:.9,.7,.6,Math.round(dt*200*G.slip),4+G.V*.35,1,.3*CAMS,.85,.6,.4);
@@ -3374,19 +3422,20 @@ function updateRide(dt){
   const climb=G.theta>0&&airNow?.45:1;
   G.V+=(-9.8*.62*Math.sin(G.theta)*climb-.015*G.om*G.om*G.V-.2*G.V*(crouch?.85:1)-stall*2.2*G.V*.2+push)*dt;if(stall&&Math.random()<.5){const q=riderWorld();emit(q.x-.4*G.dir,q.y,q.z+.3,0,rnd(1,3),rnd(.5,2),rnd(.2,.4),.8,.5,.5,.2)}G.V=clamp(G.V,2.5,flowCap());
   {const band=Math.exp(-Math.pow((G.s-.6)/.28,2)),pocket=Math.exp(-Math.pow((d-6)/12,2)),flat=smooth(.25,.05,G.s);
-    G.V+=(1.3*KD().power*band*pocket*(1-Math.abs(G.theta)*.5)-1.1*flat*(G.V>5?1:0))*dt*(.6+.4*CAMS)}
+    G.V+=(1.3*KD().power*band*pocket*Math.max(0,1-Math.abs(G.theta)*.5)-1.1*flat*(G.V>5?1:0))*dt*(.6+.4*CAMS)}
   G.pumpMeter=Math.max(0,G.pumpMeter-dt*.45);
   let dirX=1;if(G.cutT>0){G.cutT-=dt;const u=clamp(1-G.cutT,0,1);dirX=u>.25&&u<.75?-.6:1}
   if(G.snapCD>0)G.snapCD-=dt;if(G.cutCD>0)G.cutCD-=dt;
   const faceLen=pre.H*2.4+1;
-  G.x+=G.V*Math.cos(G.theta)*dirX*dt;if(SP.pool)G.x=Math.max(G.x,W.peak-14);G.s+=G.V*Math.sin(G.theta)*dt/faceLen;
-  if(G.s<0){G.s=0;if(G.theta<0){G.theta=Math.max(G.theta,.15);G.V*=.985}}
-  if(G.s>1){const vUp=G.V*Math.sin(G.theta);if(airNow&&G.theta>.05)launchAir(Math.max(vUp,Math.max(G.V,airSpeed())*.6),st);else{G.s=1;G.theta=Math.min(G.theta,-.25);G.om=Math.min(G.om,0)}}
+  G.x+=G.V*Math.cos(G.theta)*dirX*(G.theta<-Math.PI/2?.4:1)*dt;if(SP.pool)G.x=Math.max(G.x,W.peak-14);G.s+=G.V*Math.sin(G.theta)*dt/faceLen;
+  if(G.s<0){G.s=0;if(G.theta<0&&!RAIL.own){const v=G.theta;G.theta=Math.max(G.theta,.15);RAIL.vis=clamp(RAIL.vis+v-G.theta,-1.3,0);G.V*=.985}}
+  if(G.s>1){const vUp=G.V*Math.sin(G.theta);if(airNow&&G.theta>.05)launchAir(Math.max(vUp,Math.max(G.V,airSpeed())*.6),st);else if(RAIL.own){G.s=1;RAIL.round=true}else{G.s=1;G.theta=Math.min(G.theta,-.25);G.om=Math.min(G.om,0)}}
   const p=riderWorld();
   if(G.V>6){const n=(up||down)?3:1;for(let i=0;i<n;i++)emit(p.x-.6*G.dir,p.y+.05,p.z+.25,rnd(-3,-1)*G.dir,rnd(1.5,3.5)+G.V*.12,rnd(.5,3),rnd(.15,.4),.9,rnd(.35,.7),.5,.2)}
   {const r=faceFrame(),carve=Math.abs(G.om)*G.V;
     // hard carves throw a sheet of spray off the outside rail; harder and faster = more
-    if(carve>14){const k=Math.min(1,(carve-14)/26),cnt=Math.round(dt*240*k);fan(r,-.35,G.om>0?-.7:.7,.9,.7,cnt,5+G.V*.45,1,.32*CAMS,.85,.7,.4)}
+    if(RAIL.k>.3)railSpray(r,dt,RAIL.k*Math.min(1,carve/34));
+    else if(carve>14){const k=Math.min(1,(carve-14)/26),cnt=Math.round(dt*240*k);fan(r,-.35,G.om>0?-.7:.7,.9,.7,cnt,5+G.V*.45,1,.32*CAMS,.85,.7,.4)}
     // cutback: a roostertail arcing out behind you
     if(G.cutT>0){const u=1-G.cutT;if(u>.2&&u<.8)fan(r,-.6,.5,.8,1.1,Math.round(dt*300),9+G.V*.35,1.2,.4*CAMS,.9,1,.6)}
     // bottom turn spray
@@ -3693,21 +3742,21 @@ function placeSurfer(){
     return}
   const r=riderWorld();let y=r.y;if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,hS=heightAt(r.x,r.z),under=smooth(.2,.7,T)*(1-smooth(D-.8,D-.42,T));y=lerp(r.y,hS,smooth(.15,.9,T))-(G.wipeBig?2.2:1.1)*CAMS*under;if(under>.5&&Math.random()<.3)emit(r.x+rnd(-.6,.6),hS,r.z+rnd(-.6,.6),0,rnd(.3,.8),0,rnd(.12,.25),.8,.4,.5,.3)}
   vB.set(0,r.f.dy,r.f.dz).normalize();vC.set(0,-r.f.dz,r.f.dy).normalize();
-  const th=G.air?Math.max(G.theta,.6):G.theta;
+  const th=G.air?Math.max(G.theta,.6):G.theta+RAIL.vis;RAIL.vis*=Math.exp(-(G.dt||.016)*9);
   vA.set(Math.cos(th)*G.dir,0,0).addScaledVector(vB,Math.sin(th)).normalize();
   if(G.cutT>0){const sw=Math.sin(Math.PI*clamp(1-G.cutT,0,1));vA.applyAxisAngle(vC,sw*2.6*G.dir)}
   if(G.snapT>0){const u=1-G.snapT/(G.snapDur||.32);vA.applyAxisAngle(vC,-Math.sin(Math.PI*u)*.5*G.snapK*G.dir)}// tail kicks round past the line of travel
   vR.crossVectors(vC,vA).normalize();
   if(!G.air&&!G.wipeT){// lean into the turn: tilt the body toward where the board is carving
-    const sg=-vR.dot(vB)>=0?1:-1,bank=clamp(G.om*.2,-.55,.55)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
+    const sg=(-vR.dot(vB)>=0?1:-1)*(Math.cos(th)<0?-1:1),ln=railLean(),bank=clamp(G.om*.2,-.55,.55)*(1-.2*ln)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
   if(G.wipeT&&G.wipeT>(G.wipeDur||1.3)-1.3){vA.y=0;vA.normalize();vC.set(0,1,0);vR.crossVectors(vC,vA).normalize()}// floating at the surface: sit level on the water
   mtx.makeBasis(vR,vC,vA);S.root.quaternion.setFromRotationMatrix(mtx);
   if(G.air){y=G.air.y;eAir.set(G.air.flip,G.air.spin,0,'YXZ');qAir.setFromEuler(eAir);S.root.quaternion.multiply(qAir)}
   S.root.position.set(r.x,y+.03,r.z);if(G.wipeT)S.root.position.addScaledVector(vA,(G.wipeV||8)*.42*(1-Math.exp(-3*G.wipeT)));if(G.wipeT&&G.beachBail)bailPlace(S);
   const dt=G.dt||.016,steer=(keys['a']?1:keys['d']?-1:0)*G.dir,gT=clamp((G.om||0)*G.V*.045,-1,1);
-  let cT=keys[' ']?1:G.inCurl?.78:.3+.25*Math.abs(gT)+.1*(keys['a']||keys['d']?1:0);
+  let cT=keys[' ']?1:G.inCurl?.78:.3+.25*Math.abs(gT)+.1*(keys['a']||keys['d']?1:0)+.3*railLean();
   if(G.air){const vy=G.air.vy||0;cT=vy>2?.55:vy<-3?.15:.35}
-  spr('c',cT,70,9,dt);spr('k',keys[' ']&&!G.air&&!G.wipeT?1:0,40,11,dt);spr('t',G.air?0:gT*.38,38,8,dt);spr('w',G.air?0:-gT*.55,26,6,dt);
+  spr('c',cT,70,9,dt);spr('k',keys[' ']&&!G.air&&!G.wipeT?1:0,40,11,dt);spr('t',G.air?0:gT*(.38+.12*railLean()),38,8,dt);spr('w',G.air?0:-gT*.55,26,6,dt);
   spr('f',clamp((G.V-10)*.04,-.4,.5)+(G.s>.8?-.2:0),20,7,dt);spr('s',0,30,4,dt);spr('a',G.air?0:gT,14,3.2,dt);
   if(G.wipeT&&G.beachBail){bailPose(S)}
   else if(G.wipeT){const T=G.wipeT,D=G.wipeDur||1.3,tPop=D-(G.wipeBig?1.25:.95);// the board pops up and floats first, then you surface and climb back on
@@ -5093,7 +5142,7 @@ function roomTick(dt){if(ROOM.me&&((ROOM.me.ss||'')!==(G.story?G.story.id:'')||!
 let hudT=0;
 function peerOrient(P,x,s,th,dir,om,air){const f=facePos(x,s);vB.set(0,f.dy,f.dz).normalize();vC.set(0,-f.dz,f.dy).normalize();const t=air?Math.max(th,.6):th;
   vA.set(Math.cos(t)*dir,0,0).addScaledVector(vB,Math.sin(t)).normalize();vR.crossVectors(vC,vA).normalize();
-  if(!air){const sg=-vR.dot(vB)>=0?1:-1,bank=clamp(om*.2,-.55,.55)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
+  if(!air){const sg=(-vR.dot(vB)>=0?1:-1)*(Math.cos(t)<0?-1:1),bank=clamp(om*.2,-.55,.55)*sg;vC.applyAxisAngle(vA,bank);vR.crossVectors(vC,vA).normalize()}
   mtx.makeBasis(vR,vC,vA);P.S.root.quaternion.setFromRotationMatrix(mtx);if(air){eAir.set(air.flip,air.spin,0,'YXZ');qAir.setFromEuler(eAir);P.S.root.quaternion.multiply(qAir)}return f}
 function roomPos(m){const P=ROOM.peers[m.id];if(!P)return;const O=P.k,V=P.kv||(P.kv={x:0,z:0,s:0,th:0,sp:0,fl:0});
   if(P.k&&P.k.po!=='wipe'&&m.po==='wipe')P.t=0;
@@ -8885,9 +8934,9 @@ updateAir=function(dt,st){
   const a=G.air;a.t+=dt;a.vy-=12*dt;a.y+=a.vy*dt;G.x+=a.vx*dt;if(SP.pool)G.x=Math.max(G.x,W.peak-14);
   const spin=6.5*(.8+.2*st.air),flip=5.6;
   // spins and flips carry on a touch after you let go, so you have to let go early (Shift = fast spin)
-  {const easy=trkEasy(true),e=easy?1:1-Math.exp(-12*dt),ws=(keys['a']?spin:0)-(keys['d']?spin:0)+(keys['shift']?11*G.dir:0),wf=(keys['w']?flip:0)-(keys['s']?flip:0);a.ws=lerp(a.ws||0,ws,e);a.wf=lerp(a.wf||0,wf,e);const kd=Math.sign(ws);if(kd&&kd!==a.kd){a.sw=(a.sw??-1)+1;a.kd=kd}a.spin+=a.ws*dt;a.flip+=a.wf*dt;a.big=Math.max(a.big||0,Math.abs(a.spin),Math.abs(a.flip)*2)}
+  {const easy=trkEasy(true),e=easy?1:1-Math.exp(-12*dt),ws=(keys['a']?spin:0)-(keys['d']?spin:0)+(railShift()?11*G.dir:0),wf=(keys['w']?flip:0)-(keys['s']?flip:0);a.ws=lerp(a.ws||0,ws,e);a.wf=lerp(a.wf||0,wf,e);const kd=Math.sign(ws);if(kd&&kd!==a.kd){a.sw=(a.sw??-1)+1;a.kd=kd}a.spin+=a.ws*dt;a.flip+=a.wf*dt;a.big=Math.max(a.big||0,Math.abs(a.spin),Math.abs(a.flip)*2)}
   // let go on the way down and you square up for the landing: gently, so when you let go decides the grade (beginners get more help)
-  if(a.vy<0){const k=Math.min(1,(trkEasy(true)?5:trkHop(a)?2.5:.6)*dt);if(!keys['a']&&!keys['d']&&!keys['shift'])a.spin+=(Math.round(a.spin/Math.PI)*Math.PI-a.spin)*k;if(!keys['w']&&!keys['s'])a.flip+=(Math.round(a.flip/TAU)*TAU-a.flip)*k}
+  if(a.vy<0){const k=Math.min(1,(trkEasy(true)?5:trkHop(a)?2.5:.6)*dt);if(!keys['a']&&!keys['d']&&!railShift())a.spin+=(Math.round(a.spin/Math.PI)*Math.PI-a.spin)*k;if(!keys['w']&&!keys['s'])a.flip+=(Math.round(a.flip/TAU)*TAU-a.flip)*k}
   if(keys[' '])a.grabT+=dt;if(keys['q'])a.supT+=dt;if(keys['g'])a.stT=(a.stT||0)+dt;if(keys[' ']||keys['q']||keys['g'])a.heldT=a.t;
   if(!(a.vy<0&&a.y<=facePos(wx(G.x),1).y))return;
   const g=landGrade(a),GR=GRADES[g],e=landErr(a),half=Math.round(Math.abs(a.spin)/Math.PI),flips=Math.round(Math.abs(a.flip)/TAU);PF.grade={g,t:G.time};(G.grades=G.grades||[]).push(g);
@@ -8965,7 +9014,7 @@ function floaterTick(dt){const up=G.dir>0?'a':'d',d=waveAt(wx(G.x)).d;G.floatT+=
 // ---- layback snap (hold S and press Q), roundhouse rebound (hold E in a cutback to come all the way back, then Q off the foam), late drops
 const _p2Trick=trick;trick=function(name,points,shells,detail,silent){if(PF.lay&&/snap/i.test(name)){name='Layback snap';points=Math.round(points*1.25)+150;shells+=2;detail='Laid right back into the wave'}_p2Trick(name,points,shells,detail,silent)};
 function reboundReady(){return !!G.cutAt&&G.time-G.cutAt>.45&&G.time-G.cutAt<3&&!G.rebounded&&!G.air&&waveAt(wx(G.x)).d<8}
-const _p2Snap=doSnap;doSnap=function(){if(reboundReady()){G.rebounded=1;G.cutT=0;G.theta=-.35;G.om=-1.5;G.s=clamp(G.s,.5,.9);G.V=Math.min(flowCap(),G.V+2);G.flow=clamp((G.flow||0)+.25,0,1);G.snapCD=Math.max(G.snapCD,.8);kick(12);BD.wv+=5;shake(.2);const r=faceFrame();fan(r,-.2,.7,.6,1.3,190,10*Math.sqrt(CAMS),2,.55*CAMS,.95,1.2,.8);sfx('splash');trick('Roundhouse rebound',Math.round(600+G.V*12),5,'Full roundhouse, banked off the whitewater');return}
+const _p2Snap=doSnap;doSnap=function(){if(reboundReady()){G.rebounded=1;G.cutT=0;railPop();G.theta=-.35;G.om=-1.5;G.s=clamp(G.s,.5,.9);G.V=Math.min(flowCap(),G.V+2);G.flow=clamp((G.flow||0)+.25,0,1);G.snapCD=Math.max(G.snapCD,.8);kick(12);BD.wv+=5;shake(.2);const r=faceFrame();fan(r,-.2,.7,.6,1.3,190,10*Math.sqrt(CAMS),2,.55*CAMS,.95,1.2,.8);sfx('splash');trick('Roundhouse rebound',Math.round(600+G.V*12),5,'Full roundhouse, banked off the whitewater');return}
   if(keys['s']&&!(G.snapCD>0)&&!(G.snapT>0)){PF.lay=1;const was=G.snapT;try{_p2Snap()}finally{PF.lay=0}if(G.snapT>0&&!(was>0))G.layT=.95;return}_p2Snap()};
 const _p2Cut=doCutback;doCutback=function(){const was=G.cutT>0;_p2Cut();if(!was&&G.cutT>0){G.cutAt=G.time;G.cutHold=0;G.rebounded=0;G.rbTip=0}};
 const _p2SR=startRide;startRide=function(){const rel=G.pz-W.crestZ,late=!TOW.on&&!DUO.rope&&rel<2.6*WSF&&W.crestZ>-36;_p2SR();G.floatT=0;G.floatCD=0;G.layT=0;G.rev=null;G.cutAt=0;
@@ -9046,7 +9095,7 @@ const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
   for(const id in TCH.ptr)if(TCH.ptr[id].b.closest('.tpR')){vkUp(TCH.ptr[id].k);delete TCH.ptr[id]}
   const R=el.querySelector('.tpR');R.innerHTML='';TCH.lab={a:'◀',d:'▶'};const up=c==='ride'?(G.dir>0?'a':'d'):'';
   for(const b of el.querySelectorAll('.tpL button')){const k=b.dataset.k;b.innerHTML=(k==='a'?'◀':'▶')+(up?'<small>'+(k===up?'up':'down')+'</small>':'')}
-  (c==='ride'&&/^(longboard|bodyboard)$/.test(save.eq.shape)?[...TCH.sets.ride,['w',save.eq.shape==='longboard'?'Nose':'Kick']]:TCH.sets[c]).forEach(([k,n,big],i)=>{const b=retEl('button',big?'big':'s'+i,n);b.type='button';b.dataset.k=k;TCH.lab[k]=n;R.appendChild(b)})}};
+  (c==='ride'&&/^(longboard|bodyboard)$/.test(save.eq.shape)?[...TCH.sets.ride,['w',save.eq.shape==='longboard'?'Nose':'Kick']]:c==='ride'?[...TCH.sets.ride,['shift','Carve']]:TCH.sets[c]).forEach(([k,n,big],i)=>{const b=retEl('button',big?'big':'s'+i,n);b.type='button';b.dataset.k=k;TCH.lab[k]=n;R.appendChild(b)})}};
 {const t=retEl('div');t.id='touchPad';t.hidden=true;t.innerHTML='<div class="tpL"><button type="button" data-k="a" aria-label="Left">◀</button><button type="button" data-k="d" aria-label="Right">▶</button></div><div class="tpR"></div><div class="tpB"><button type="button" class="tpP" aria-label="Pause">II</button></div>';document.body.appendChild(t);
  t.addEventListener('contextmenu',e=>e.preventDefault());
  t.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();initAudio();if(b.classList.contains('tpP')){setPaused(true);return}if(b.dataset.k==='chat'){if($('chatBox').hidden)openChat();else closeChat();return}if(TCH.ptr[e.pointerId])return;TCH.ptr[e.pointerId]={k:b.dataset.k,b};b.classList.add('on');vkDown(b.dataset.k)});
@@ -9059,7 +9108,7 @@ const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
 window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TCH.set(true);else if(e.pointerType==='mouse')TCH.set(false)},true);
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)TCH.set(true);
 const _p2Tick=tick;tick=function(dt){_p2Tick(dt);TCH.tick()};
-{const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y 360, or hold it through a snap for a tail slide · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
+{const g=document.querySelector('#controls .ctlGrid');if(g){const d=retEl('div','ctl');d.innerHTML='<h3>Controller</h3><p>Stick or d-pad: steer, carve and pump</p><p>RT paddle · LT stall · A tuck or grab</p><p>X snap or superman · B cutback or duck-dive</p><p>Y + turn for a rail carve, Y as you snap for a tail slide, Y in the air for a 360 · RB stalefish · LB barrel view</p><p>Start pauses. On a phone, buttons show on the screen</p>';g.appendChild(d)}}
 Object.assign(window.__perf,{phys:dt=>{G.dt=dt;G.time+=dt;updateWaveTime(dt);updateRide(dt)},VK,PAD,TCH,padPoll,doSnap:()=>doSnap(),doCutback:()=>doCutback(),reboundReady,airName});
 /*/PERF2-JS*/
 /*PERF3-JS*/
@@ -11087,9 +11136,9 @@ const _flPlace=placeSurfer;placeSurfer=function(){
     feelSpring('lift',b*.05*rough,240,16,dt);BD.cv-=b*rough*dt*7;
     feelSpring('trim',clamp((G.V-FEEL.lastV)/Math.max(dt,.004)*.018,-.12,.12)-(keys['s']?.17:0)+(keys[' ']?.03:0)+b*.022*rough,90,13,dt)}
   else{FEEL.slope=null;FEEL.load=0;feelSpring('lift',0,240,16,dt);feelSpring('trim',-.05,60,10,dt)}
-  FEEL.lastV=G.V;feelSpring('roll',air?0:clamp(G.om*G.V*.016,-.42,.42),130,15,dt);
+  FEEL.lastV=G.V;feelSpring('roll',air?0:clamp(G.om*G.V*.016,-.42,.42)*(1-.4*railLean()),130,15,dt);
   _flPlace();
-  const S=surfer,H=S.holder,ff=riderWorld().f;trkA.set(1,0,0).applyQuaternion(S.root.quaternion);const side=trkA.y*ff.dy+trkA.z*ff.dz<=0?1:-1;// which rail faces up the wave
+  const S=surfer,H=S.holder,ff=riderWorld().f;trkA.set(1,0,0).applyQuaternion(S.root.quaternion);const side=(trkA.y*ff.dy+trkA.z*ff.dz<=0?1:-1)*(Math.cos(G.theta)<0?-1:1);// which rail faces up the wave
   // rail and trim: the board and the feet on it tip together, the hips and shoulders lag behind and stay over the board
   const roll=FEEL.roll*side;H.rotation.z+=roll;H.rotation.x+=FEEL.trim;S.body.rotation.x+=FEEL.trim*.6;S.body.position.x+=Math.sin(roll)*-.05;S.hips.position.x+=Math.sin(FEEL.trim)*.4;
   S.root.position.y+=FEEL.lift*CAMS-.05*Math.abs(FEEL.roll)};// a buried rail sits a touch lower in the water
@@ -11143,11 +11192,11 @@ const _bdPose=poseSurfer;poseSurfer=function(S,mode,t,o={}){
 /*/BOARDS-JS*/
 /*SLIDE-JS*/
 /* ================= Shift tail slide =================
-   Hold Shift through a snap and the tail lets go: the board swings side-on and skids down the face until you let go of Shift.
+   Press Shift as you snap and the tail lets go: the board swings side-on and skids down the face until you let go of Shift.
    Nothing here runs unless Shift is held in a snap, so normal turns, speed and grip are untouched. */
 const SLIDE={max:1.1,good:.7,min:.15,swing:1.3};// longest slide, shortest one that scores (seconds), how far the tail comes round (radians)
 // on a phone there's no spare button, so keep your thumb on Snap instead (a normal tap is over before this kicks in)
-const slideKey=()=>!!keys['shift']||(TCH.on&&!!keys['q']&&G.snapT<(G.snapDur||.32)*.35);
+const slideKey=()=>!!keys['shift']&&RAIL.hold<.4||(TCH.on&&!!keys['q']&&G.snapT<(G.snapDur||.32)*.35);
 function slideEnd(){const L=G.sl;G.sl=null;if(!L||L.t<SLIDE.min)return;kick(8);BD.wv-=3;
   const ok=L.t>=SLIDE.good&&!trkEasy();
   trick('Tail slide',Math.round((trkEasy()?200+L.t*300:150+L.t*L.t*420)*(ok?1.3:1)),3,L.t.toFixed(1)+'s with the fins out'+(ok?' · caught it just in time ×1.3':''))}
@@ -11170,7 +11219,7 @@ const _slPlace=placeSurfer;placeSurfer=function(){_slPlace.apply(this,arguments)
 const _slPose=poseSurfer;poseSurfer=function(S,mode,t,o){_slPose.apply(this,arguments);if(S!==surfer||mode!=='stand'||!(G.slY>0)||G.mode!=='play'||G.phase!=='ride'||G.air||S.dim&&S.dim.sponge)return;
   const u=clamp(G.slY/SLIDE.swing,0,1);S.spine.rotation.y+=.55*u*G.dir;S.neck.rotation.y+=.45*u*G.dir;// board and hips go side-on, chest and eyes stay down the line
   for(const [i,a] of S.arms.entries())a.sh.rotation.z=lerp(a.sh.rotation.z,(i?1:-1)*1.45,.7*u)};
-{const at=$('tlAirs'),d=retEl('div','tl');d.dataset.t='p2';d.innerHTML='<span>Tail slide</span><span>hold <kbd>Shift</kbd> through a snap</span>';at.parentNode.insertBefore(d,at)}
+{const at=$('tlAirs'),d=retEl('div','tl');d.dataset.t='p2';d.innerHTML='<span>Tail slide</span><span>press <kbd>Shift</kbd> as you snap</span>';at.parentNode.insertBefore(d,at)}
 /*/SLIDE-JS*/
 /*ART-JS*/
 /* ================= Island art pass =================
@@ -14040,6 +14089,7 @@ const TCHN={w:'Paddle',e:'Duck',c:'Look',j:'Jet ski',' ':'Tuck',q:'Snap',s:'Stal
 // spoken tips are written for a keyboard: "Press J" becomes "Tap Jet ski"
 function tchSay(t){if(!TCH.on||typeof t!=='string')return t;if(/^On your board! W to/.test(t))return 'On your board! Hold Paddle, and tap Duck under the whitewash';if(/Press J for the jet ski/.test(t))return t.replace('Press J for the jet ski','Tap Jet ski');const nm=k=>{k=k==='Space'?' ':k.toLowerCase();return TCH.name(k)||TCHN[k]||k.toUpperCase()};
   return t.replace(/\b(press|hold|tap) (Space|Shift|[A-Z])\b/gi,(m,v,k)=>/^(Space|Shift|[A-Z])$/.test(k)?(/^press$/i.test(v)?(v[0]==='P'?'Tap':'tap'):v)+' '+nm(k):m).replace(/\(A or D\)/g,'(◀ or ▶)')}
+{const _k=keyName;keyName=function(k){return TCH.on&&!PAD.on&&!TCH.name(k)&&TCHN[k]||_k(k)}}
 {const _p=popup;popup=function(t,s,b){return _p(tchSay(t),tchSay(s),b)}}
 /* ---------- the small buttons beside pause: chat in a room, and the van's extras in story mode ---------- */
 const TCHB={story:[['tab','📱','Phone and map'],['l','💡','Headlights'],['h','📣','Horn'],['r','↺','Back on the road']],room:[['chat','💬','Chat']]};
@@ -14065,7 +14115,7 @@ document.addEventListener('gesturestart',e=>{if(G.mode!=='menu')e.preventDefault
 /* ---------- how to play, for thumbs ---------- */
 {const g=document.querySelector('#controls .ctlGrid'),k=t=>'<span class="kbd">'+t+'</span>',c=(h,...p)=>'<div class="ctl"><h3>'+h+'</h3>'+p.map(x=>'<p>'+x+'</p>').join('')+'</div>',d=retEl('div','tchOnly');d.id='ctlTouch';g.classList.add('tchOff');for(const p of document.querySelectorAll('#controls .tip'))if(/Arrow keys/.test(p.textContent))p.classList.add('tchOff');
   d.innerHTML=c('1 · Out the back','Hold '+k('Paddle')+' to move, '+k('◀')+' '+k('▶')+' to steer','Hold '+k('Look')+' to look back at the waves','The <b>yellow buoys</b> mark the takeoff zone. Face the beach and hold '+k('Paddle')+' as the wave lifts you','Tap '+k('Duck')+' to go under a wave that is about to break on you','On days of 10 ft or more, '+k('Jet ski')+' gets you towed in')
-  +c('2 · On the wave','The arrows say which one goes <b>up</b> and which goes <b>down</b>. You can touch anywhere around them','Rock your thumb from one arrow to the other in a steady rhythm to pump for speed',k('Snap')+' at the top of the wave · '+k('Cutback')+' when you are far ahead of the foam','Hold '+k('Tuck')+' in the barrel · '+k('Stall')+' slows you down so the barrel catches up','Keep holding '+k('Snap')+' to slide the tail out. Let go before you spin out')
+  +c('2 · On the wave','The arrows say which one goes <b>up</b> and which goes <b>down</b>. You can touch anywhere around them','Rock your thumb from one arrow to the other in a steady rhythm to pump for speed',k('Snap')+' at the top of the wave · '+k('Cutback')+' when you are far ahead of the foam','Hold '+k('Tuck')+' in the barrel · '+k('Stall')+' slows you down so the barrel catches up','Hold '+k('Carve')+' while you turn for a big, long carve','Keep holding '+k('Snap')+' to slide the tail out. Let go before you spin out')
   +c('3 · In the air','Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave',k('◀')+' '+k('▶')+' or '+k('Spin')+' to spin · '+k('Flip')+' to flip',k('Grab')+', '+k('Stalefish')+' or '+k('Superman')+' for style','Let go early and get the board straight before you land')
   +c('4 · Story mode',k('Go')+' '+k('Brake')+' '+k('◀')+' '+k('▶')+' to drive · drag the picture to look around','Tap the gold message when you reach a beach or a shop','📱 map and phone · 💡 headlights · 📣 horn · ↺ back on the road');
   g.after(d);
