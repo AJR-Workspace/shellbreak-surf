@@ -988,6 +988,68 @@ body.fpTall{background:#02090d}
 .upd .upAct{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.upd .upAct a{color:#c7dbe2;font-size:13px}.upd .upAct small{flex-basis:100%;font-size:13px;line-height:1.4;color:#ffe2a8}
 .upd .upMsg:empty{display:none}
 /*/UPD-CSS*/
+/*PHONE-CSS*/
+/* phones and tablets: nothing sits on top of anything else, and nothing needs a keyboard */
+html{overscroll-behavior:none}body.touch{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}body.touch :is(button,a,label){touch-action:manipulation}
+body.touch :is(#gameHud,#storyHud,#chapHud,#toasts){user-select:none;-webkit-user-select:none}
+body.touch :is(input:not([type=checkbox],[type=range]),select,textarea){font-size:16px!important}/* smaller text makes iPhones zoom the page in */
+#touchPad button::before{content:'';position:absolute;inset:-6px;border-radius:50%}#touchPad .tpL button::before{inset:-14px -4px -20px}
+#touchPad .tpR button{font-size:12px;letter-spacing:-.01em}#touchPad .tpR .big{font-size:17px}
+#touchPad .tpB{position:absolute;display:flex;flex-direction:row-reverse;gap:8px;top:calc(12px + env(safe-area-inset-top,0px));right:calc(118px + env(safe-area-inset-right,0px))}
+#touchPad .tpB button,#touchPad .tpB .tpP{position:relative;inset:auto;width:42px;height:42px;font-size:18px}#touchPad .tpB .tpP{font-size:14px}#touchPad .tpB button::before{inset:-4px}
+.tchOnly{display:none}body.touch .tchOnly{display:grid}body.touch .tchOff{display:none!important}
+/* while you wait for a wave the score is always 0, so the space goes to the tips */
+body.touch:not(.riding) #scoreBox{display:none}
+body.touch #comboBox{left:calc(50% + 78px)}
+body.touch #popups{width:max-content;max-width:94vw}body.touch .pop{white-space:normal;text-align:center;font-size:clamp(20px,5.6vmin,30px);line-height:1.15}body.touch #popups>:nth-last-child(n+3){display:none}
+body.touch:has(#duoCard:not([hidden])) :is(#hint,#goalBox,#watchChip,#popups,#coach){visibility:hidden}
+body.touch #todBtn kbd,body.touch #todPop kbd,body.touch #todPop b+span,body.touch #stHelp{display:none!important}
+/* messages are one slim line while you surf, one at a time */
+body.touch.tplay #toasts{width:max-content;max-width:calc(100vw - 230px);grid-template-columns:minmax(0,1fr)}body.touch.tplay .toast{padding:6px 12px;gap:8px;border-radius:99px}body.touch.tplay .toast .ti{font-size:17px}body.touch.tplay .toast b{font-size:14px;line-height:1.15}body.touch.tplay .toast small{display:none}body.touch.tplay .toast>div{min-width:0}
+/* chat */
+body.touch:has(#chat.open) :is(#hint,#coach,#secHud,#comboBox){visibility:hidden}body.touch #chat.open{z-index:40;top:calc(62px + env(safe-area-inset-top,0px));bottom:auto}
+/* story mode */
+body.touch[data-tc=story] #touchPad .tpB,body.touch[data-tc=club] #touchPad .tpB{right:calc(146px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}
+body.touch #stMap{width:120px;height:120px}
+body.touch #stSpeed{right:auto;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(120px + env(safe-area-inset-bottom,0px));padding:4px 12px}
+body.touch #stPrompt{pointer-events:auto;cursor:pointer;z-index:21;font-size:16px;padding:10px 14px;box-shadow:inset 0 0 0 2px var(--sun)}body.touch #stPrompt.dim{box-shadow:none}
+body.touch:has(#stPhone:not([hidden])) :is(#touchPad,#chapHud,#stPrompt),body.touch:has(#stTp:not([hidden])) :is(#touchPad,#chapHud,#stPrompt){display:none!important}body.touch #stPhone :is(.pfoot,.ptabs button[data-t=keys]){display:none}body.touch #stPrompt kbd{display:none}
+body.touch #stPhone{z-index:22;height:min(600px,calc(100dvh - 90px))}
+@media (orientation:portrait){
+body.touch[data-tc=story] #touchPad .tpB,body.touch[data-tc=club] #touchPad .tpB{flex-direction:column;right:calc(16px + env(safe-area-inset-right,0px));top:calc(144px + env(safe-area-inset-top,0px))}
+body.touch #chapHud{max-width:calc(100vw - 86px);box-sizing:border-box}body.touch #stTop{max-width:calc(100vw - 162px);min-width:0;box-sizing:border-box}body.touch #stTop b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch #stPrompt{bottom:calc(206px + env(safe-area-inset-bottom,0px));width:max-content}}
+@media (orientation:portrait) and (max-width:760px){
+body.touch.tplay #toasts{top:calc(60px + env(safe-area-inset-top,0px));max-width:calc(100vw - 24px)}
+body.touch:not([data-tc=story],[data-tc=club]) #touchPad .tpB{right:auto;left:calc(12px + env(safe-area-inset-left,0px));flex-direction:row}
+body.touch #secHud{top:calc(62px + env(safe-area-inset-top,0px))}
+body.touch #waveLeft{top:calc(74px + env(safe-area-inset-top,0px));width:40vw}body.touch.riding #goalBox{display:none}
+body.touch #comboBox{left:calc(12px + env(safe-area-inset-left,0px));top:calc(112px + env(safe-area-inset-top,0px))}
+body.touch #speedWrap{left:calc(12px + env(safe-area-inset-left,0px));transform:none;bottom:calc(114px + env(safe-area-inset-bottom,0px))}
+body.touch #hint{top:calc(108px + env(safe-area-inset-top,0px))}body.touch #watchChip{top:calc(200px + env(safe-area-inset-top,0px))}
+body.touch #duoCard{top:calc(110px + env(safe-area-inset-top,0px))}}
+@media (orientation:landscape){
+body.touch #stSpeed{left:auto;bottom:auto;right:calc(146px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));padding:1px 12px}
+body.touch #stPrompt{bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:min(330px,calc(100vw - 380px))}
+body.touch #popups{top:104px}body.touch #watchChip{top:calc(150px + env(safe-area-inset-top,0px))}
+body.touch #duoCard{top:calc(66px + env(safe-area-inset-top,0px))}}
+/* a small phone held sideways is not a phone held upright */
+@media (orientation:landscape) and (max-width:760px){
+body.touch #speedWrap{bottom:calc(10px + env(safe-area-inset-bottom,0px))}body.touch #hint{top:calc(66px + env(safe-area-inset-top,0px));max-width:44vw}
+body.touch #coach{bottom:calc(112px + env(safe-area-inset-bottom,0px))}body.touch #landGrade{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body.touch #waveLeft{width:38vw}}
+/* short screens: the button you need is always in sight */
+@media (max-height:560px){
+#heatCard{padding:8px}#heatCard .card{padding:12px 18px;gap:6px;width:min(560px,100%);max-height:calc(100dvh - 16px)}#heatCard .trophy{font-size:30px}#heatCard h2{font-size:25px}#heatCard p{margin:0}#heatBody{gap:6px}
+#heatBody>.btn{position:sticky;bottom:0;z-index:2}#heatBody>.btn+.btn{position:static}
+#pause .card{padding:14px 20px;gap:8px}#pause h2{font-size:26px;margin:0}
+.screen{padding-top:calc(58px + env(safe-area-inset-top,0px))}#locker .panel{top:calc(58px + env(safe-area-inset-top,0px));padding-top:12px}#locker .panel h2{font-size:24px;margin:0}#spots .wrap{top:calc(58px + env(safe-area-inset-top,0px))}
+#spotPanel>.btn{font-size:20px!important;padding:8px!important}#spots #spotPanel{top:8px;bottom:8px;max-height:none}#spots #spotPanel .spHero{height:58px}#spots #spotPanel .spHero .lbl{display:none}}
+@media (max-height:560px) and (max-width:860px){.screen,.screen.modal{padding-bottom:calc(42px + env(safe-area-inset-bottom,0px))}#locker .panel{bottom:calc(42px + env(safe-area-inset-bottom,0px))}#spots .wrap{bottom:calc(42px + env(safe-area-inset-bottom,0px))!important}#career .card{max-height:calc(100dvh - 104px)}}
+@media (max-height:560px){body:has(#pause:not([hidden])) #pause,#pause.screen.modal{padding-block:8px}}
+.pTools{gap:8px;grid-auto-flow:column;grid-auto-columns:1fr}
+#ctlTouch{gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+/*/PHONE-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -8976,7 +9038,7 @@ window.addEventListener('keydown',e=>{if(e.isTrusted&&PAD.on){PAD.on=false;docum
 
 /* ---------- touch: two thumbs. Left thumb carves (and pumps), right thumb does the tricks; the labels change with what you're doing ---------- */
 const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
- sets:{paddle:[['w','Paddle',1],['e','Duck'],['c','Look']],paddleJ:[['w','Paddle',1],['e','Duck'],['c','Look'],['j','Jet ski']],skiD:[['w','Gas',1],['s','Brake'],['shift','Boost'],['j','Team']],skiS:[[' ','Let go',1],['c','Look'],['j','Team']],ride:[[' ','Tuck',1],['q','Snap'],['e','Cutback'],['s','Stall']],air:[[' ','Grab',1],['g','Stalefish'],['w','Flip'],['shift','Spin']],walk:[['w','Walk',1],['e','Van']],story:[['w','Go',1],['s','Brake'],['e','Use'],['v','View']]},
+ sets:{paddle:[['w','Paddle',1],['e','Duck'],['c','Look']],paddleJ:[['w','Paddle',1],['e','Duck'],['c','Look'],['j','Jet ski']],skiD:[['w','Gas',1],['s','Brake'],['shift','Boost'],['j','Team']],skiS:[[' ','Let go',1],['c','Look'],['j','Team'],['e','Rope']],ride:[[' ','Tuck',1],['q','Snap'],['e','Cutback'],['s','Stall']],air:[[' ','Grab',1],['g','Stalefish'],['w','Flip'],['shift','Spin'],['q','Superman']],walk:[['w','Walk',1],['e','Van'],['shift','Jog']],story:[['w','Go',1],['s','Brake'],['e','Use'],['v','View']]},
  set(on){if(TCH.on===on)return;TCH.on=on;document.body.classList.toggle('touch',on);if(!on)TCH.drop();TCH.ctx=''},
  drop(){for(const id in TCH.ptr){vkUp(TCH.ptr[id].k);TCH.ptr[id].b.classList.remove('on')}TCH.ptr={}},
  tick(){const el=$('touchPad'),show=TCH.on&&!inMenu()&&!RP.on;if(el.hidden===show){el.hidden=!show;if(!show)TCH.drop()}if(!show)return;
@@ -8985,11 +9047,14 @@ const TCH={on:false,ctx:'',ptr:{},lab:{},name(k){return TCH.lab[k]||''},
   const R=el.querySelector('.tpR');R.innerHTML='';TCH.lab={a:'◀',d:'▶'};const up=c==='ride'?(G.dir>0?'a':'d'):'';
   for(const b of el.querySelectorAll('.tpL button')){const k=b.dataset.k;b.innerHTML=(k==='a'?'◀':'▶')+(up?'<small>'+(k===up?'up':'down')+'</small>':'')}
   (c==='ride'&&/^(longboard|bodyboard)$/.test(save.eq.shape)?[...TCH.sets.ride,['w',save.eq.shape==='longboard'?'Nose':'Kick']]:TCH.sets[c]).forEach(([k,n,big],i)=>{const b=retEl('button',big?'big':'s'+i,n);b.type='button';b.dataset.k=k;TCH.lab[k]=n;R.appendChild(b)})}};
-{const t=retEl('div');t.id='touchPad';t.hidden=true;t.innerHTML='<div class="tpL"><button type="button" data-k="a" aria-label="Left">◀</button><button type="button" data-k="d" aria-label="Right">▶</button></div><div class="tpR"></div><button type="button" class="tpP" aria-label="Pause">II</button>';document.body.appendChild(t);
+{const t=retEl('div');t.id='touchPad';t.hidden=true;t.innerHTML='<div class="tpL"><button type="button" data-k="a" aria-label="Left">◀</button><button type="button" data-k="d" aria-label="Right">▶</button></div><div class="tpR"></div><div class="tpB"><button type="button" class="tpP" aria-label="Pause">II</button></div>';document.body.appendChild(t);
  t.addEventListener('contextmenu',e=>e.preventDefault());
- t.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();initAudio();if(b.classList.contains('tpP')){setPaused(true);return}if(TCH.ptr[e.pointerId])return;TCH.ptr[e.pointerId]={k:b.dataset.k,b};b.classList.add('on');vkDown(b.dataset.k)});
- // sliding the left thumb from one arrow to the other pumps too
- t.addEventListener('pointermove',e=>{const P=TCH.ptr[e.pointerId];if(!P||!P.b.closest('.tpL'))return;const h=document.elementFromPoint(e.clientX,e.clientY),b=h&&h.closest&&h.closest('.tpL button');if(!b||b===P.b)return;P.b.classList.remove('on');vkUp(P.k);P.b=b;P.k=b.dataset.k;b.classList.add('on');vkDown(P.k)});
+ t.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();initAudio();if(b.classList.contains('tpP')){setPaused(true);return}if(b.dataset.k==='chat'){if($('chatBox').hidden)openChat();else closeChat();return}if(TCH.ptr[e.pointerId])return;TCH.ptr[e.pointerId]={k:b.dataset.k,b};b.classList.add('on');vkDown(b.dataset.k)});
+ // the whole bottom left corner steers: the arrow nearest your thumb is the one you press, and sliding across pumps
+ const side=(x,now)=>{const [a,d]=t.querySelectorAll('.tpL button'),m=(a.getBoundingClientRect().right+d.getBoundingClientRect().left)/2;return x<m-(now==='d'?6:0)?a:x>m+(now==='a'?6:0)?d:now==='a'?a:d};
+ window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target!==canvas||t.hidden||!t.querySelector('.tpL').getClientRects().length||TCH.ptr[e.pointerId]||e.clientX>innerWidth*.45||e.clientY<innerHeight-Math.min(innerHeight*.5,240))return;
+  e.preventDefault();e.stopImmediatePropagation();initAudio();const b=side(e.clientX);TCH.ptr[e.pointerId]={k:b.dataset.k,b};b.classList.add('on');vkDown(b.dataset.k)},true);
+ window.addEventListener('pointermove',e=>{const P=TCH.ptr[e.pointerId];if(!P||!P.b.closest('.tpL'))return;const b=side(e.clientX,P.k);if(b===P.b)return;P.b.classList.remove('on');vkUp(P.k);P.b=b;P.k=b.dataset.k;b.classList.add('on');vkDown(P.k)});
  const up=e=>{const P=TCH.ptr[e.pointerId];if(!P)return;delete TCH.ptr[e.pointerId];P.b.classList.remove('on');vkUp(P.k)};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}
 window.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')TCH.set(true);else if(e.pointerType==='mouse')TCH.set(false)},true);
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)TCH.set(true);
@@ -13969,6 +14034,58 @@ function pkStop(){if(!PKS.on)return;if(TOW.on)towStop();pkSkis({});if(ROOM.on&&R
 {const row=document.querySelector('#homeCol .hrow');if(row){const b=retEl('button','hc mini pk');b.type='button';b.id='hcPeaks';b.innerHTML='<svg viewBox="0 0 80 60" aria-hidden="true" fill="#eafcff"><path d="M2 54Q18 50 24 22Q32 50 46 54z" opacity=".75"/><path d="M26 56Q46 50 54 6Q62 50 78 56z"/></svg><b>Peaks everywhere</b>';b.addEventListener('click',()=>{b.blur();pkStart()});row.appendChild(b)}}
 window.__pk={PKS,pkStart,pkStop,W,G,TOW,ZONE};
 /*/PEAKS-JS*/
+/*PHONE-JS*/
+/* ================= Phones and tablets: every action has a button, messages keep out of the way, and the picture adapts to the phone ================= */
+const TCHN={w:'Paddle',e:'Duck',c:'Look',j:'Jet ski',' ':'Tuck',q:'Snap',s:'Stall',shift:'Spin',v:'View',g:'Stalefish',a:'◀',d:'▶'};
+// spoken tips are written for a keyboard: "Press J" becomes "Tap Jet ski"
+function tchSay(t){if(!TCH.on||typeof t!=='string')return t;if(/^On your board! W to/.test(t))return 'On your board! Hold Paddle, and tap Duck under the whitewash';if(/Press J for the jet ski/.test(t))return t.replace('Press J for the jet ski','Tap Jet ski');const nm=k=>{k=k==='Space'?' ':k.toLowerCase();return TCH.name(k)||TCHN[k]||k.toUpperCase()};
+  return t.replace(/\b(press|hold|tap) (Space|Shift|[A-Z])\b/gi,(m,v,k)=>/^(Space|Shift|[A-Z])$/.test(k)?(/^press$/i.test(v)?(v[0]==='P'?'Tap':'tap'):v)+' '+nm(k):m).replace(/\(A or D\)/g,'(◀ or ▶)')}
+{const _p=popup;popup=function(t,s,b){return _p(tchSay(t),tchSay(s),b)}}
+/* ---------- the small buttons beside pause: chat in a room, and the van's extras in story mode ---------- */
+const TCHB={story:[['tab','📱','Phone and map'],['l','💡','Headlights'],['h','📣','Horn'],['r','↺','Back on the road']],room:[['chat','💬','Chat']]};
+function tchBar(){const c=TCH.ctx.replace(/[-\d].*$/,''),k=c==='story'?(ST.boat&&ST.boat.on?'':'story'):ROOM.on&&G.mode==='play'?'room':'',box=$('touchPad').querySelector('.tpB');
+  if(document.body.dataset.tc!==c)document.body.dataset.tc=c;if(box._k===k)return;box._k=k;for(const b of [...box.querySelectorAll('[data-k]')])b.remove();
+  for(const [key,ico,say] of TCHB[k]||[]){const b=retEl('button',null,ico);b.type='button';b.dataset.k=key;b.setAttribute('aria-label',say);box.appendChild(b)}}
+{const _t=TCH.tick;TCH.tick=function(){_t();const p=TCH.on&&(G.mode==='play'||G.mode==='story')&&$('summary').hidden;if(TCH.pl!==p){TCH.pl=p;document.body.classList.toggle('tplay',p)}if(!$('touchPad').hidden)tchBar();tchToasts()}}
+$('stPrompt').addEventListener('click',()=>{if(TCH.on&&!G.paused){vkDown('e');vkUp('e')}});
+{const i=$('chatIn');i.enterKeyHint='send';const ph=i.placeholder;i.addEventListener('focus',()=>{i.placeholder=TCH.on?'Say something nice…':ph});i.addEventListener('blur',()=>{if(TCH.on)setTimeout(()=>{if(document.activeElement!==i&&!$('chatBox').hidden)closeChat()},250)})}
+/* ---------- messages wait until the ride is over, then show one at a time ---------- */
+const TSTQ=[];{const _t=toast;toast=function(a,b,c){if(TCH.on&&G.mode==='play'){if(TSTQ.length<6)TSTQ.push([a,b,c]);return}return _t(a,b,c)};
+  TCH.say=q=>_t(q[0],q[1],q[2])}
+function tchToasts(){if(!TSTQ.length||G.mode==='play'&&(G.phase==='ride'||G.paused||!$('summary').hidden)||$('toasts').children.length)return;TCH.say(TSTQ.shift())}
+/* ---------- sound and pause when you switch apps or lock the phone ---------- */
+document.addEventListener('visibilitychange',()=>{if(!TCH.on)return;if(document.hidden){TCH.drop();if((G.mode==='play'&&$('summary').hidden||G.mode==='story')&&!G.paused)setPaused(true);if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}else if(AC&&AC.state!=='running')AC.resume().catch(()=>{})});
+// iPhones stop the sound after a call or an alarm, and only a tap may start it again
+window.addEventListener('pointerup',()=>{if(TCH.on&&AC&&AC.state!=='running'&&!document.hidden)AC.resume().catch(()=>{})},true);
+document.addEventListener('gesturestart',e=>{if(G.mode!=='menu')e.preventDefault()},{passive:false});
+{const _s=shake;let at=0;shake=function(a){_s(a);const n=performance.now();if(TCH.on&&a>.1&&n-at>220&&navigator.vibrate){at=n;try{navigator.vibrate(Math.round(clamp(a*160,18,70)))}catch(_){}}}}
+/* ---------- pause menu: sound and full screen ---------- */
+{const d=retEl('div','pTools tchOnly'),s=retEl('button','btn ghost'),f=retEl('button','btn ghost','Full screen');s.type=f.type='button';s.id='pSound';const nm=()=>{s.textContent=muted?'Sound off':'Sound on';f.textContent=fpIsFull()?'Exit full screen':'Full screen'};
+  s.onclick=()=>{initAudio();toggleMute();nm()};f.onclick=()=>fpFull(!fpIsFull());d.append(s);if(document.fullscreenEnabled||document.webkitFullscreenEnabled)d.append(f);$('pHome').before(d);document.addEventListener('fullscreenchange',nm);const _p=setPaused;setPaused=function(p){const r=_p.apply(this,arguments);if(p)nm();return r};nm()}
+/* ---------- how to play, for thumbs ---------- */
+{const g=document.querySelector('#controls .ctlGrid'),k=t=>'<span class="kbd">'+t+'</span>',c=(h,...p)=>'<div class="ctl"><h3>'+h+'</h3>'+p.map(x=>'<p>'+x+'</p>').join('')+'</div>',d=retEl('div','tchOnly');d.id='ctlTouch';g.classList.add('tchOff');for(const p of document.querySelectorAll('#controls .tip'))if(/Arrow keys/.test(p.textContent))p.classList.add('tchOff');
+  d.innerHTML=c('1 · Out the back','Hold '+k('Paddle')+' to move, '+k('◀')+' '+k('▶')+' to steer','Hold '+k('Look')+' to look back at the waves','The <b>yellow buoys</b> mark the takeoff zone. Face the beach and hold '+k('Paddle')+' as the wave lifts you','Tap '+k('Duck')+' to go under a wave that is about to break on you','On days of 10 ft or more, '+k('Jet ski')+' gets you towed in')
+  +c('2 · On the wave','The arrows say which one goes <b>up</b> and which goes <b>down</b>. You can touch anywhere around them','Rock your thumb from one arrow to the other in a steady rhythm to pump for speed',k('Snap')+' at the top of the wave · '+k('Cutback')+' when you are far ahead of the foam','Hold '+k('Tuck')+' in the barrel · '+k('Stall')+' slows you down so the barrel catches up','Keep holding '+k('Snap')+' to slide the tail out. Let go before you spin out')
+  +c('3 · In the air','Build speed until <b>AIR AVAILABLE</b> lights up, then ride up off the top of the wave',k('◀')+' '+k('▶')+' or '+k('Spin')+' to spin · '+k('Flip')+' to flip',k('Grab')+', '+k('Stalefish')+' or '+k('Superman')+' for style','Let go early and get the board straight before you land')
+  +c('4 · Story mode',k('Go')+' '+k('Brake')+' '+k('◀')+' '+k('▶')+' to drive · drag the picture to look around','Tap the gold message when you reach a beach or a shop','📱 map and phone · 💡 headlights · 📣 horn · ↺ back on the road');
+  g.after(d);
+  // these are typed into the page with keyboard letters
+  const L=[...document.querySelectorAll('#stIntro kbd')].map((e,i)=>[e,e.textContent,i?'Duck':'Use']).concat([...document.querySelectorAll('.poToggle kbd')].map(e=>[e,e.textContent,'Duck'])),lab=()=>{for(const [e,a,b] of L)e.textContent=TCH.on?b:a};const _s=TCH.set;TCH.set=function(on){_s(on);lab()};lab()}
+// turning the phone sideways shows far more of the wave: said once
+{const _g=startGame;startGame=function(){const r=_g.apply(this,arguments);if(TCH.on&&innerHeight>innerWidth&&innerWidth<600&&!save.turnTip&&RET.ftue!==1){save.turnTip=1;persist();TSTQ.unshift(['📱','Turn your phone sideways to see more',''])}return r}}
+/* ---------- picture quality: sharp to start with, and it steps down only as far as this phone needs ----------
+   sharpness goes first because it is the hardest thing to notice on a small screen. The step is remembered for three days */
+const PHG={lv:0,ms:0,t:0,n:0,at:0,was:0,flat:0,cap:false,key:'hang10.gfx'},PHG_STEPS=[[1.75,1,1],[1.4,1,1],[1.15,1,1],[1.15,0,1],[1,0,0],[.8,0,0]];
+function phgSet(lv,keep){PHG.lv=clamp(lv,0,PHG_STEPS.length-1);const [r,p,s]=PHG_STEPS[PHG.lv];GFX.post=!!p&&renderer.capabilities.isWebGL2;GFX.shadows=!!s;sunLight.castShadow=!!s;renderer.setPixelRatio(Math.min(devicePixelRatio||1,r));resize();PHG.t=PHG.n=PHG.ms=0;if(!keep)try{localStorage.setItem(PHG.key,PHG.lv+'|'+Date.now())}catch(_){}}
+// ms = length of one real frame
+function phgFrame(ms){if(ms>400){PHG.t=PHG.n=PHG.ms=0;return}PHG.t+=ms;PHG.ms+=ms;PHG.n++;if(PHG.t<2500)return;const a=PHG.ms/PHG.n;PHG.t=PHG.n=PHG.ms=0;if(PHG.cap)return;
+  if(PHG.was){// did the last step help? A phone in battery saver holds 30 a second whatever we draw, so then the good picture comes back
+    if(a>PHG.was*.93)PHG.flat++;else PHG.flat=0;PHG.was=0;if(PHG.flat>=2&&a>31&&a<36){PHG.cap=true;phgSet(PHG.lv-2);return}}
+  if(a>24&&PHG.lv<PHG_STEPS.length-1){PHG.was=a;phgSet(PHG.lv+1)}}
+{const _w=gfxWatch;gfxWatch=function(dt){if(!TCH.on||FP.on||FM.on)return _w(dt);const n=performance.now(),d=n-PHG.at;PHG.at=n;if((G.mode==='play'||G.mode==='story')&&!G.paused&&!document.hidden)phgFrame(d);else PHG.t=PHG.n=PHG.ms=0};
+ if(TCH.on){let lv=0;try{const [l,t]=(localStorage.getItem(PHG.key)||'').split('|');if(Date.now()-t<2592e5)lv=+l||0}catch(_){}phgSet(lv,true)}}
+window.__phone={TCH,PHG,PHG_STEPS,phgFrame,phgSet,TSTQ,tchSay};
+/*/PHONE-JS*/
 })();
 </script>
 
