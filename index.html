@@ -1137,6 +1137,13 @@ body.touch .tcard{--ln:clamp(30px,min(6vw,9.5vh),52px)}body.touch .pop{text-alig
 #nameTag{left:54.4%;bottom:auto;top:calc(40vh - 38px);font-size:19px}
 body:has(#home:not([hidden])) #toasts{width:360px}}
 /*/STAGE-CSS*/
+/*SEAS-CSS*/
+#xmasCard.ny{border-color:rgba(255,209,102,.7);background:linear-gradient(180deg,rgba(44,22,96,.95),rgba(10,14,48,.95))}#xmasCard.ny::before{background:linear-gradient(90deg,#ffd166,#ff6fae,#5fe3d0,#ffd166)}#xmasCard.ny .xSnow{animation:none}
+#hcXmas.ny{background:#14123e}#hcXmas.ny .fl,#hcXmas.ny .hat{display:none}
+#seasBig{position:fixed;left:0;right:0;top:20vh;z-index:40;pointer-events:none;text-align:center;font:400 clamp(34px,6.5vw,92px)/1 var(--display);color:#ffe9a8;text-shadow:0 4px 0 rgba(20,10,50,.6),0 6px 30px rgba(0,0,0,.55);padding:0 12px}
+#xmasCard .xList li{grid-template-columns:25px 1fr}
+#seasBig[hidden]{display:none}
+/*/SEAS-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -1628,6 +1635,19 @@ for(const k in LOCKER)for(const s of LOCKER[k].sections)for(const sl of s.slots)
   for(let y=2026,m=11;y<endY||(y===endY&&m<=endM);m===11?(y++,m=0):m++){const k=String(y).slice(2)+String(m+1).padStart(2,'0'),lab=MON[m]+' \''+String(y).slice(2);
     for(const [v,nm,tr,pr] of [[0,'Season board',15,0],[1,'Season champ board',30,0],[2,'Pass board',1,1],[3,'Pass gold board',20,1],[4,'Pass legend board',30,1]]){const id='artSzn'+k+'v'+v;if(ITEM[id])continue;
       const it={id,name:(pr?'🎟️ ':'🌊 ')+lab+' '+nm,price:1e9,excl:(pr?'the '+lab+' premium season pass':'the '+lab+' season pass')+' (tier '+tr+')',lock:'🔒 '+lab+' pass',hint:'A reward from the '+lab+' season pass'+(pr?' premium track':'')+'. Only that month.',szn:{k,v,y,m}};it.cat='art';sl.items.push(it);ITEM[id]=it}}}
+/*SEAS-ITEMS*/for(const [id,name,when] of [['artXmas26','🎄 Christmas Day 2026','Christmas Day 2026'],['artNY27','🎆 New Year 2027','New Year 2027']]){const it={id,name,price:1e9,excl:'players who surfed on '+when,lock:'🔒 '+when,hint:'It came in the '+when+' present.',cat:'art'};SLOT.art.items.push(it);ITEM[id]=it}
+// the two boards that come in the presents
+function seasArt(art,g){if(art==='artXmas26'){const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#0c5a3a');gr.addColorStop(.5,'#0a3f2b');gr.addColorStop(1,'#0c5a3a');g.fillStyle=gr;g.fillRect(0,0,128,512);
+   g.save();g.beginPath();g.rect(0,0,128,150);g.rect(0,392,128,120);g.clip();g.lineWidth=17;for(let i=-4;i<22;i++){g.strokeStyle=i%2?'#d3202c':'#fff6ee';g.beginPath();g.moveTo(-20,i*24+40);g.lineTo(148,i*24-50);g.stroke()}g.restore();
+   g.fillStyle='#ffd166';g.fillRect(0,146,128,6);g.fillRect(0,390,128,6);
+   g.save();g.translate(64,268);g.scale(1,-1);const c=['#ff5a5f','#ffd166','#5bc8ff','#ff9ad5'];g.fillStyle='#5a3d2c';g.fillRect(-6,-86,12,16);for(let i=0;i<4;i++){g.fillStyle=i%2?'#2fae6c':'#38c47c';const w=46-i*9,y=-72+i*32;g.beginPath();g.moveTo(-w,y);g.lineTo(w,y);g.lineTo(0,y+52);g.fill()}
+   for(let i=0;i<11;i++){g.fillStyle=c[i%4];g.beginPath();g.arc(Math.sin(i*2.3)*(30-i*2.2),-64+i*12,4.6,0,TAU);g.fill()}g.fillStyle='#ffe27a';g.beginPath();for(let i=0;i<10;i++){const a=Math.PI/2+i*TAU/10,r=i%2?6:15;g.lineTo(Math.cos(a)*r,84+Math.sin(a)*r)}g.fill();g.restore();
+   g.fillStyle='#fff';for(let i=0;i<46;i++){g.globalAlpha=.85;g.beginPath();g.arc((i*47)%128,158+(i*61)%226,1+i%3*.7,0,TAU);g.fill()}g.globalAlpha=1}
+  else if(art==='artNY27'){const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#2a1458');gr.addColorStop(.5,'#0b1033');gr.addColorStop(1,'#141c52');g.fillStyle=gr;g.fillRect(0,0,128,512);
+   [[34,430,34,'#ffd166'],[92,360,40,'#ff6fae'],[36,130,38,'#5fe3d0'],[92,70,34,'#ffd166'],[98,468,22,'#8fb8ff'],[24,40,20,'#ff8a5c']].forEach(([x,y,r,c])=>{g.strokeStyle=g.fillStyle=c;g.lineWidth=1.8;for(let i=0;i<18;i++){const a=i*TAU/18,k=i%2?.72:1;g.beginPath();g.moveTo(x+Math.cos(a)*r*.25,y+Math.sin(a)*r*.25);g.lineTo(x+Math.cos(a)*r*k,y+Math.sin(a)*r*k);g.stroke();g.beginPath();g.arc(x+Math.cos(a)*r*k,y+Math.sin(a)*r*k,2.2,0,TAU);g.fill()}});
+   g.fillStyle='#fff';for(let i=0;i<60;i++){g.globalAlpha=.3+i%4*.15;g.fillRect((i*53)%128,(i*89)%512,1.6,1.6)}g.globalAlpha=1;
+   g.fillStyle='#ffd166';g.fillRect(0,196,128,5);g.fillRect(0,298,128,5);g.save();g.translate(64,250);g.scale(1,-1);g.textAlign='center';g.textBaseline='middle';g.font='900 46px "Arial Black",Nunito,sans-serif';g.lineWidth=7;g.strokeStyle='#0b1033';g.fillStyle='#ffe9a8';g.strokeText('2027',0,0,118);g.fillText('2027',0,0,118);g.restore()}}
+/*/SEAS-ITEMS*/
 for(const k in defaultSave.eq)if(!save.eq[k]||!ITEM[save.eq[k]])save.eq[k]=defaultSave.eq[k];
 const owns=id=>!ITEM[id].price||save.owned.includes(id);
 // water temperature: how warm your suit is against how warm it needs to be today
@@ -2352,7 +2372,7 @@ function boardTexture(col,art,pnt){
     g.strokeStyle='rgba(255,241,214,.55)';g.lineWidth=5;for(let y=40;y<512;y+=46){g.beginPath();g.moveTo(14,y+18);g.lineTo(64,y);g.lineTo(114,y+18);g.stroke()}
     g.fillStyle='#ffd23a';g.strokeStyle='#5a1408';g.lineWidth=4;g.beginPath();g.moveTo(78,90);g.lineTo(40,270);g.lineTo(66,270);g.lineTo(48,430);g.lineTo(92,230);g.lineTo(66,230);g.lineTo(86,90);g.closePath();g.fill();g.stroke();
     g.fillStyle='#ffd23a';g.fillRect(0,0,6,512);g.fillRect(122,0,6,512)}
-  isleArt(art,g);
+  isleArt(art,g);seasArt(art,g);
   if(art==='artLegend'){const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#0a1638');gr.addColorStop(.5,'#1b2f6b');gr.addColorStop(1,'#0a1638');g.fillStyle=gr;g.fillRect(0,0,128,512);
     g.save();g.translate(64,256);for(let i=0;i<24;i++){g.rotate(TAU/24);g.fillStyle=i%2?'rgba(255,214,102,.22)':'rgba(255,214,102,.08)';g.beginPath();g.moveTo(0,0);g.lineTo(-14,-300);g.lineTo(14,-300);g.fill()}g.restore();
     g.fillStyle='#e3b341';g.fillRect(4,0,4,512);g.fillRect(120,0,4,512);g.fillStyle='#fff3c4';g.fillRect(10,0,1.5,512);g.fillRect(116.5,0,1.5,512);
@@ -13503,7 +13523,7 @@ window.__duo={FARW,NEWV,newvShow,DUO,duoRole,duoOpen,duoFree};
 /* ---------- things the developers change for everyone from the admin panel: on/off switches, an announcement on the home page, and player lookup ---------- */
 const LIVE={off:new Set(),ann:null,at:0,tab:null,draft:'',days:7,q:'',sort:'seen',seq:0};
 const liveOff=k=>LIVE.off.has(k);
-const LIVE_SW=[['shop','🛍️','Shell Shop','The Shop button and everything you pay for with real money.'],['holiday','🎄','Holiday Swell','The Christmas card, presents, beach snow, lights and tree.'],['locals','🏄','AI surfers','The computer surfers sitting in the lineup and catching waves.'],
+const LIVE_SW=[['shop','🛍️','Shell Shop','The Shop button and everything you pay for with real money.'],['holiday','🎄','Seasonal events','Christmas and New Year: the card, presents, beach lights, snow, Santa and fireworks.'],['locals','🏄','AI surfers','The computer surfers sitting in the lineup and catching waves.'],
   ['sharks','🦈','Sharks','Shark fins, jumping sharks and the Shark day twist.'],['chat','💬','Room chat','Messages between players in rooms.'],['story','🚐','Story mode','Driftwood Island and Story mode together.']];
 /* ---- what each switch does in the game ---- */
 const _lvOS=openShop;openShop=function(){if(liveOff('shop')){toast('🛍️','The shop is closed','Check back soon');return}return _lvOS.apply(this,arguments)};
@@ -14466,6 +14486,116 @@ function evenDt(raw){if(raw<=0||raw>=.05||Math.abs(raw-FT.avg)>.25*FT.avg){const
   FT.avg+=(raw-FT.avg)*.08;FT.owe+=raw-FT.avg;const g=FT.owe*.15;FT.owe-=g;return FT.avg+g}
 window.__ride={RD,SPIT,CF,riderRaw:()=>riderRaw(),riderWorld:()=>riderWorld(),rideS,evenDt,spitLite};
 /*/RIDE-JS*/
+/*SEAS-JS*/
+/* ================= Seasonal events: each one starts and ends by itself, on the player's own calendar =================
+   1-24 Dec Holiday Swell, 25 Dec Christmas Day, 26-30 Dec the countdown, 31 Dec and 1 Jan New Year, then nothing until next December.
+   To look at one early, open the game with ?season=xmas, count, newyear, dec or off. A preview never gives out presents or shells. */
+const SEAS={id:null,pre:null,chk:0,sl:null,wait:9,gift:null,fw:null,fwT:2,finale:0};
+try{const q=new URLSearchParams(location.search).get('season');if(['xmas','count','newyear','dec','off'].includes(q))SEAS.pre=q}catch(e){}
+function seasAt(d){const m=d.getMonth(),n=d.getDate();return m===11?(n<25?'dec':n===25?'xmas':n<31?'count':'newyear'):m===0&&n===1?'newyear':'off'}
+const seasYear=d=>d.getMonth()===11&&d.getDate()>25?d.getFullYear()+1:d.getFullYear();// New Year belongs to the year that is starting
+const seasIs=(...k)=>!liveOff('holiday')&&k.includes(SEAS.id);
+const seasKey=()=>SEAS.id==='xmas'?'xmas'+seasYear(new Date()):SEAS.id==='newyear'?'ny'+seasYear(new Date()):null;// the one big present of this event, if it has one
+const seasOpened=()=>{const k=seasKey();return k?!!(M.seas&&M.seas[k]):M.gift===dayKey()};
+const SEAS_TXT={
+ xmas:()=>({tile:'Christmas Day',small:'Today only',ico:'❄',sub:'Double shells all day',list:[['🎁','500 shells and a Christmas board'],['🐚','Double shells on every wave'],['🎅','Santa drops presents in the lineup'],['🎄','Snow, lights and festive gear']],btn:'🎁 Open your Christmas present',done:'🎁 Opened. Merry Christmas!'}),
+ count:()=>{const n=31-new Date().getDate();return {tile:'New Year Countdown',small:'Until 1 January',ico:'✨',sub:SEAS.pre||n<1?'Fireworks over the water':n+(n===1?' sleep':' sleeps')+' to New Year’s Eve',list:[['🎆','Fireworks over the water'],['✨','Gold lights on the beach'],['🎁','A present every day'],['⏳','Big show and a new board on 31 Dec']],btn:'🎁 Open today’s present',done:'🎁 Opened today. Come back tomorrow!'}},
+ newyear:()=>{const y=SEAS.pre?new Date().getFullYear()+1:seasYear(new Date());return {tile:'Happy New Year',small:'31 Dec and 1 Jan',ico:'✨',sub:'The big fireworks show',list:[['🎆','The big fireworks show'],['⏱️','Live countdown at midnight'],['🎁','500 shells and a '+y+' board'],['🌙','Night sky (N for day)']],btn:'🎁 Open your New Year present',done:'🎁 Opened. Happy New Year!'}}};
+const SEAS_NY='<defs><linearGradient id="hnS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140f3c"/><stop offset=".7" stop-color="#4a2a86"/><stop offset="1" stop-color="#b0508f"/></linearGradient></defs>';
+function seasPic(w,h,L){const b=(x,y,r,c)=>{let s='';for(let i=0;i<16;i++){const a=i*TAU/16,k=i%2?.68:1,X=x+Math.cos(a)*r*k,Y=y+Math.sin(a)*r*k;s+='<path d="M'+(x+Math.cos(a)*r*.25).toFixed(1)+' '+(y+Math.sin(a)*r*.25).toFixed(1)+'L'+X.toFixed(1)+' '+Y.toFixed(1)+'" stroke="'+c+'" stroke-width="1.6"/><circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="2" fill="'+c+'"/>'}return s};
+ return SEAS_NY+'<rect width="'+w+'" height="'+h+'" fill="url(#hnS)"/>'+L.map(a=>b(...a)).join('')+'<path d="M0 '+(h*.82)+'q'+w/8+' -8 '+w/4+' 0t'+w/4+' 0 '+w/4+' 0 '+w/4+' 0V'+h+'H0z" fill="#0f6f8f"/>'}
+function seasTile(){const b=$('hcXmas'),ny=seasIs('count','newyear'),T=SEAS_TXT[SEAS.id];b.classList.toggle('ny',ny);
+ const a=b.querySelector('svg.scn'),p=b.querySelector('.sgP svg');if(!SEAS.art)SEAS.art=[a&&a.innerHTML,p&&p.innerHTML];
+ if(SEAS.artNy!==ny){SEAS.artNy=ny;if(a)a.innerHTML=ny?seasPic(440,78,[[300,34,26,'#ffd166'],[356,26,20,'#ff6fae'],[404,40,24,'#5fe3d0']]):SEAS.art[0];if(p)p.innerHTML=ny?seasPic(240,150,[[70,46,36,'#ffd166'],[150,34,28,'#ff6fae'],[200,66,26,'#5fe3d0'],[118,76,18,'#8fb8ff']]):SEAS.art[1]}
+ const nm=T?T().tile:'Holiday Swell',ready=!seasOpened(),sub=(ready?'🎁 Present ready':T?T().sub:hmXmas());for(const e of b.querySelectorAll('.tx b,.sgT b'))e.textContent=nm;
+ $('hxSub').textContent=sub;const s=b.querySelector('.sgT small');if(s)s.textContent=sub;
+ const g=$('sgBtn')&&$('sgBtn').querySelector('.bang');if(g&&T&&ready&&!b.hidden)g.hidden=false}
+function seasCard(){const T=SEAS_TXT[SEAS.id],c=$('xmasCard');if(!SEAS.card)SEAS.card=[c.querySelector('.xHead').innerHTML,c.querySelector('.xList').innerHTML];c.classList.toggle('ny',seasIs('count','newyear'));
+ if(!T){c.querySelector('.xHead').innerHTML=SEAS.card[0];c.querySelector('.xList').innerHTML=SEAS.card[1];return}
+ const t=T(),h=c.querySelector('.xHead'),l=c.querySelector('.xList');h.querySelector('small').textContent=t.small;h.querySelector('b').textContent=t.tile;for(const i of h.querySelectorAll('.xSnow'))i.textContent=t.ico;
+ l.innerHTML='';for(const [i,x] of t.list){const li=retEl('li');li.append(retEl('span',null,i),x);l.appendChild(li)}}
+const _ssRX=refreshXmas;refreshXmas=function(){_ssRX();const T=SEAS_TXT[SEAS.id],b=$('xGift');if(SEAS.pre){b.disabled=true;b.textContent='Preview only';return}if(!T)return;const d=seasOpened();b.disabled=d;b.textContent=d?T().done:T().btn};
+const _ssHC=renderHomeCards;renderHomeCards=function(){_ssHC();try{seasTile()}catch(e){console.warn(e)}};
+/* ---- presents: one big one for the event, whatever was opened earlier that day ---- */
+const _ssOP=openPresent;openPresent=function(){if(SEAS.pre||liveOff('holiday')||SEAS.id==='off')return;seasCheck();const k=seasKey();
+ if(!k){if(M.gift===dayKey())return;const n0=save.shells;if(SEAS.id!=='count')return _ssOP();M.gift=dayKey();const n=Math.round(rnd(30,120));save.shells=n0+n;persist();updateShellHud(true);sfx('shell');toast('🎁','Happy holidays!','Your present: +'+n+' shells');refreshXmas();seasTile();return}
+ if(seasOpened())return;(M.seas=M.seas||{})[k]=1;M.gift=dayKey();const x=SEAS.id==='xmas',id=(x?'artXmas':'artNY')+String(seasYear(new Date())).slice(2),it=ITEM[id],nu=it&&!save.owned.includes(id);if(nu)save.owned.push(id);
+ save.shells+=500;persist();updateShellHud(true);sfx('shell');toast('🎁',x?'Merry Christmas!':'Happy New Year!','+500 shells'+(nu?' and the '+it.name.replace(/^\S+ /,'')+' board. Find it in your board locker, under Artwork':''));refreshXmas();seasTile()};
+$('xGift').removeEventListener('click',_lvOP);$('xGift').addEventListener('click',()=>openPresent());
+const _ssAS=addShells;addShells=function(n){return _ssAS.call(this,seasIs('xmas')&&!SEAS.pre&&n>0?n*2:n)};
+/* ---- what shows for each event ---- */
+const _ssEQ=randEq;randEq=function(){const e=_ssEQ.apply(this,arguments);if(!seasIs('xmas','dec')&&(e.head==='headSanta'||e.head==='headElf'))e.head='headNone';return e};
+const SEAS_COL=XMAS.cols,SEAS_GOLD=['#ffd166','#fff1c0','#ffb52e','#ffffff','#ffd98a'].map(c=>new THREE.Color(c));
+const _ssLS=liveShow;liveShow=function(){_ssLS();const on=!liveOff('holiday')&&SEAS.id!=='off',xm=on&&seasIs('xmas','dec');$('hcXmas').hidden=$('hfUpdates').hidden=!on;if(!on)$('xmasCard').classList.remove('show');
+ XMAS.snow.visible=XMAS.tree.visible=xm;XMAS.poles.visible=XMAS.bulbs.visible=on;XMAS.cols=xm?SEAS_COL:SEAS_GOLD;XMAS.blink=-1;
+ if(!seasIs('xmas')){if(SEAS.sl)SEAS.sl.visible=false;SEAS.fly=0;if(SEAS.gift)SEAS.gift.visible=false;SEAS.drop=null}if(!seasIs('count','newyear')&&SEAS.fw)SEAS.fw.visible=false};
+function seasCheck(){const id=SEAS.pre||seasAt(new Date());if(id===SEAS.id)return;const was=SEAS.id;SEAS.id=id;const hats=was!==null&&(was==='xmas'||was==='dec')!==(id==='xmas'||id==='dec')||was===null&&id!=='xmas'&&id!=='dec';
+ liveShow();seasCard();refreshXmas();renderHomeCards();
+ // New Year is a night show, unless you've picked a time of day yourself. N still flips it
+ if(id==='newyear'&&TOD.h==null){SEAS.tod=true;todSet(21.5,true)}else if(was==='newyear'&&SEAS.tod){SEAS.tod=false;if(TOD.h===21.5)todSet(null,true)}
+ if(hats&&LINEUP.length&&G.mode==='menu')buildLineup()}
+// the card opens by itself once per event, when nothing else is on the home page
+function seasHello(){const k=SEAS.pre||seasKey()||(SEAS.id==='count'?'count'+seasYear(new Date()):null);if(!k||!SEAS_TXT[SEAS.id]||liveOff('holiday')||SEAS.hi===k||M.seasHi===k)return;
+ if(G.mode!=='menu'||$('home').hidden||!$('heatCard').hidden||!$('controls').hidden||!save.waves||$('metaCard').classList.contains('show')||$('homeCol').classList.contains('modes')||(SEAS.idle=(SEAS.idle||0)+.5)<1.5)return;
+ SEAS.hi=k;if(!SEAS.pre){M.seasHi=k;persist()}if(!$('xmasCard').classList.contains('show'))homePanel('xmasCard')}
+/* ---- Santa: a sleigh and six reindeer over the sea, dropping a present near the take-off zone ---- */
+function seasSleigh(){const S=new THREE.Group(),L=[],R='#c3202c',D='#8c121d',Y='#ffc53a',W1='#fff6ee';const tube=(pts,r,c)=>{const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),24,r,6);fpart(L,g,c,0,0,0)};
+ const sh=new THREE.Shape();sh.moveTo(1.5,.5);sh.quadraticCurveTo(1.95,1.0,1.7,1.45);sh.quadraticCurveTo(1.1,1.0,.4,1.0);sh.lineTo(-.7,1.0);sh.quadraticCurveTo(-1.1,1.1,-1.35,1.9);sh.quadraticCurveTo(-1.75,1.7,-1.5,.5);sh.lineTo(1.5,.5);
+ const bg=new THREE.ExtrudeGeometry(sh,{depth:1.3,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2,curveSegments:10});bg.translate(0,0,-.65);bg.rotateY(-Math.PI/2);fpart(L,bg,R,0,0,0);
+ fpart(L,fbox(1.2,.12,1.9),D,0,1.02,-.15);for(const s of [-1,1]){tube([[s*.72,.1,-1.7],[s*.72,.06,0],[s*.72,.1,1.6],[s*.72,.5,2.2],[s*.72,.95,2.1],[s*.72,.95,1.8]],.055,Y);for(const z of [-1,.9])fpart(L,fbox(.07,.5,.07),Y,s*.72,.3,z);tube([[s*.72,1.95,-1.4],[s*.72,1.12,-.8],[s*.72,1.06,.4],[s*.72,1.5,1.7]],.045,Y)}
+ // the sack and some presents behind him
+ const sk=new THREE.SphereGeometry(.62,14,10);sk.scale(1,1.15,.85);fpart(L,sk,'#7a5230',0,1.6,-.85);fpart(L,new THREE.TorusGeometry(.2,.07,6,12),Y,0,2.22,-.85,Math.PI/2);for(const [x,y,z,c] of [[.4,1.98,-.5,'#2a62c9'],[-.42,1.95,-.6,'#1f8a4c'],[.1,2.25,-.6,'#ff8fd0']]){fpart(L,fbox(.34,.34,.34),c,x,y,z,.2,.5,.1);fpart(L,fbox(.36,.36,.07),W1,x,y,z,.2,.5,.1)}
+ // the driver
+ const bd=new THREE.SphereGeometry(.42,14,10);bd.scale(1,1.12,.9);fpart(L,bd,R,0,1.5,.25);fpart(L,new THREE.TorusGeometry(.4,.06,6,18),'#1d1814',0,1.42,.25,Math.PI/2);fpart(L,fbox(.14,.12,.04),Y,0,1.42,.67);fpart(L,new THREE.SphereGeometry(.23,14,10),'#f0c3a0',0,2.1,.3);const be=new THREE.SphereGeometry(.23,12,8);be.scale(1,1.15,.75);fpart(L,be,W1,0,1.95,.42);
+ fpart(L,new THREE.TorusGeometry(.21,.065,8,18),W1,0,2.23,.28,Math.PI/2-.15);fpart(L,new THREE.ConeGeometry(.2,.5,12),R,0,2.46,.2,-.35);fpart(L,new THREE.SphereGeometry(.08,8,6),W1,0,2.68,.1);
+ for(const s of [-1,1]){const a=new THREE.CylinderGeometry(.1,.12,.62,8);fpart(L,a,R,s*.4,1.62,.52,1.15,0,-s*.2);fpart(L,new THREE.SphereGeometry(.11,8,6),'#1d1814',s*.36,1.76,.84);tube([[s*.36,1.76,.86],[s*.5,1.45,3],[s*.55,1.35,8.6]],.018,'#4a2c1a')}
+ for(const o of L)o.leg=0;S.add(new THREE.Mesh(fillMerge(L),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide})));
+ const n=6,g=deerGeo(true);g.setAttribute('aAnim',new THREE.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));const im=new THREE.InstancedMesh(g,deerMat(),n),m=new THREE.Matrix4();im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3);im.frustumCulled=false;for(let i=0;i<n;i++)im.setMatrixAt(i,m.makeTranslation(i%2?.62:-.62,.35,3.7+(i>>1)*2.5));S.add(im);S.userData.im=im;
+ S.traverse(o=>{o.layers.enable(1);o.frustumCulled=false});S.scale.setScalar(1.7);S.visible=false;scene.add(S);return S}
+function seasBox(){const S=new THREE.Group(),L=[];fpart(L,fbox(1.1,.85,1.1),'#d3202c',0,.42,0);fpart(L,fbox(1.18,.2,1.18),'#e8323e',0,.88,0);for(const r of [0,Math.PI/2])fpart(L,fbox(1.2,.9,.2),'#fff6ee',0,.45,0,0,r);for(const s of [-1,1]){const t=new THREE.TorusGeometry(.2,.07,6,14);t.scale(1.25,1,1);fpart(L,t,'#fff6ee',s*.24,1.12,0,0,0,s*.35)}
+ S.add(new THREE.Mesh(fillMerge(L),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5})));
+ const C=[],cs=['#d3202c','#fff6ee'];for(let i=0;i<8;i++){const g=new THREE.SphereGeometry(1.5,4,6,i*TAU/8,TAU/8,0,1.25);fpart(C,g,cs[i%2],0,2.6,0)}for(let i=0;i<4;i++){const a=i*TAU/4+.4,g=new THREE.CylinderGeometry(.015,.015,2.5,4);fpart(C,g,'#fff6ee',Math.cos(a)*.72,2.0,Math.sin(a)*.72,Math.sin(a)*.55,0,-Math.cos(a)*.55)}
+ const p=new THREE.Mesh(fillMerge(C),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide}));S.add(p);S.userData.chute=p;
+ const bm=new THREE.Mesh(new THREE.CylinderGeometry(.08,.5,9,16,1,true),new THREE.MeshBasicMaterial({color:'#ffd0d4',transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));bm.position.y=5;S.add(bm);S.userData.beam=bm;S.traverse(o=>o.layers.enable(1));S.visible=false;scene.add(S);return S}
+function seasBells(){if(!AC||muted)return;try{const t=AC.currentTime;for(let i=0;i<14;i++)for(const f of [2350,3520]){const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.19+(i%2?.02:0);o.frequency.value=f*(1+(i%3)*.012);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.022*Math.sin((i+1)/15*Math.PI)+.0002,s+.008);g.gain.exponentialRampToValueAtTime(.0001,s+.16);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.18)}}catch(e){}}
+// which way the camera looks: out to sea on the beach, back at the shore in the line-up
+const seasFace=()=>camera.matrixWorld.elements[10]>0?-1:1;
+function seasSanta(dt){if(G.mode==='play'&&G.paused)return;const play=G.mode==='play'&&G.phase==='paddle';
+ if(!SEAS.fly){if((SEAS.wait-=dt)<0){if(!SEAS.sl)SEAS.sl=seasSleigh();SEAS.fly=.001;SEAS.dir=Math.random()<.5?1:-1;SEAS.x0=camera.position.x;SEAS.zs=seasFace();SEAS.z0=camera.position.z;SEAS.dropped=!play||!!SEAS.drop;seasBells()}}
+ else{const S=SEAS.sl,u=(SEAS.fly+=dt)/19,d=SEAS.dir;if(u>=1){SEAS.fly=0;SEAS.wait=rnd(28,45);S.visible=false}
+  else{const x=SEAS.x0+d*(u-.5)*230,dy=Math.cos(u*TAU*1.5)*.09;S.visible=true;S.position.set(x,(SEAS.zs>0?21:15)+Math.sin(u*TAU*1.5)*2.5,SEAS.z0+SEAS.zs*(62+Math.sin(u*Math.PI)*8));S.rotation.set(-dy,d*Math.PI/2,0,'YXZ');const a=S.userData.im.geometry.attributes.aAnim;for(let i=0;i<6;i++)a.setXYZ(i,SEAS.fly*9+(i>>1)*.8+(i%2)*.5,1.1,0);a.needsUpdate=true;
+   if(!SEAS.dropped&&play&&(x-ZONE.x)*d>-6){SEAS.dropped=true;const q=rnd(0,TAU),r=rnd(8,17);SEAS.drop={x:ZONE.x+Math.cos(q)*r*1.3,z:ZONE.z+Math.sin(q)*r*.5+2,x0:x,z0:S.position.z,y0:S.position.y,t:0,seed:q};if(!SEAS.told){SEAS.told=1;toast('🎅','Santa dropped a present!','Paddle to it before it drifts away')}}}}
+ const D=SEAS.drop;if(!D)return;if(!SEAS.gift)SEAS.gift=seasBox();const B=SEAS.gift,f=Math.min(1,(D.t+=dt)/7),y=heightAt(D.x,D.z),e=1-(1-f)*(1-f);B.visible=play;B.userData.chute.visible=f<1;B.userData.beam.visible=f>=1;
+ B.position.set(lerp(D.x0,D.x,e),lerp(D.y0,y-.2,f)+(f<1?0:Math.sin(D.t*2)*.07),lerp(D.z0,D.z,e));B.rotation.set(f<1?Math.sin(D.t*2)*.14:Math.sin(D.t*1.3)*.08,D.seed+D.t*.3,f<1?Math.cos(D.t*1.6)*.12:0);
+ if(play&&f>=1&&Math.hypot(G.px-D.x,G.pz-D.z)<2.6){SEAS.drop=null;B.visible=false;burst(D.x,y,D.z,0,3,0,80,3,1);if(SEAS.pre){toast('🎁','Got it!','Preview only, no shells');return}const n=Math.round(rnd(60,150));save.shells+=n;persist();updateShellHud(true);sfx('shell');toast('🎁','Santa’s present!','+'+n+' shells');return}
+ if(D.t>60||f>=1&&W.state==='approach'&&W.crestZ>D.z-2){SEAS.drop=null;B.visible=false}}
+/* ---- fireworks, in front of wherever you're looking ---- */
+const FWN=4200;
+function seasFwMake(){const g=new THREE.BufferGeometry(),at=(k,z)=>{const a=new THREE.BufferAttribute(new Float32Array(FWN*z),z).setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);return a};const p=at('position',3),v=at('aV',3),c=at('aC',3),a=at('aA',4);for(let i=0;i<FWN;i++)a.setXYZW(i,-99,1,0,0);
+ const m=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uS:sprayMat.uniforms.uScale},vertexShader:`attribute vec3 aV,aC;attribute vec4 aA;uniform float uT,uS;varying vec4 vC;
+ void main(){float t=uT-aA.x,u=t/aA.y;if(t<0.||u>=1.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);return;}
+  vec3 p=position+(aA.w>.5?aV*t:aV*(1.-exp(-1.9*t))/1.9);if(aA.w<.5)p.y-=1.5*t*t;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aA.z*uS/max(-mv.z,1.)*(1.-u*.5),1.5,40.);
+  float tw=u>.55?.6+.4*sin(uT*30.+position.x*9.+aV.x*7.):1.;vC=vec4(mix(vec3(1.),aC,smoothstep(0.,.16,u)),(1.-u*u)*tw);}`,
+  fragmentShader:`varying vec4 vC;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.35,r);if(a*vC.a<.01)discard;gl_FragColor=vec4(mix(vC.rgb,vec3(1.),smoothstep(.45,0.,r)*.5),a*vC.a);}`}));
+ m.frustumCulled=false;m.renderOrder=2;m.userData={p,v,c,a,i:0,t:0};m.layers.enable(1);scene.add(m);return m}
+const FWC=['#ffc93d','#ff4f9a','#3fe0c8','#5f9bff','#ff6a3d','#b57bff','#ffffff'].map(c=>new THREE.Color(c));
+function seasFire(big){const U=SEAS.fw.userData,sg=seasFace(),x=camera.position.x+rnd(-80,80),z=camera.position.z+sg*rnd(100,135),y=sg>0?rnd(34,52):rnd(20,38),up=rnd(.9,1.3),t=U.t;const put=(x,y,z,vx,vy,vz,c,b,l,s,k)=>{const i=U.i;U.i=(i+1)%FWN;U.p.setXYZ(i,x,y,z);U.v.setXYZ(i,vx,vy,vz);U.c.setXYZ(i,c.r,c.g,c.b);U.a.setXYZW(i,b,l,s,k)};
+ for(let i=0;i<9;i++)put(x,2,z,0,(y-2)/up,0,FWC[0],t+i*.03,up-i*.03,.9-i*.07,1);
+ const c=FWC[Math.floor(Math.random()*FWC.length)],c2=FWC[Math.floor(Math.random()*FWC.length)],n=big?230:150,v=big?rnd(42,54):rnd(28,40),ring=Math.random()<.22;
+ for(let i=0;i<n;i++){const h=1-2*(i+.5)/n,a=i*2.39996,r=Math.sqrt(1-h*h),in2=i%3===0,s=v*(in2?.55:1)*rnd(.94,1.04);if(ring&&!in2){const q=i*TAU/n;put(x,y,z,Math.cos(q)*s,Math.sin(q)*s,0,c,t+up,rnd(1.6,2.3),1.7,0)}else put(x,y,z,Math.cos(a)*r*s,h*s,Math.sin(a)*r*s,in2?c2:c,t+up,rnd(1.7,2.7),1.7,0)}
+ for(const k of ['p','v','c','a'])U[k].needsUpdate=true;seasBoom(up+.45,big)}
+function seasBoom(wait,big){if(!AC||muted)return;try{if(!SEAS.nz){const n=AC.sampleRate|0,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);SEAS.nz=b}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime+wait;s.buffer=SEAS.nz;f.type='lowpass';f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(90,t+.7);g.gain.value=big?.2:.11;s.connect(f).connect(g).connect(AC.destination);s.start(t)}catch(e){}}
+function seasSky(dt){if(!SEAS.fw)SEAS.fw=seasFwMake();const F=SEAS.fw,U=F.userData,show=seasIs('newyear');F.visible=true;if(G.mode==='play'&&G.paused)return;U.t+=dt;F.material.uniforms.uT.value=U.t;
+ SEAS.finale=Math.max(0,SEAS.finale-dt);if((SEAS.fwT-=dt)>0)return;const ride=G.mode==='play'&&G.phase==='ride',fin=SEAS.finale>0;SEAS.fwT=(fin?rnd(.25,.6):show?rnd(1,2.6):rnd(5,10))*(ride?2:1);seasFire(fin||show&&Math.random()<.35)}
+/* ---- midnight on New Year's Eve ---- */
+function seasMid(){const d=new Date(),eve=d.getMonth()===11&&d.getDate()===31&&d.getHours()===23&&d.getMinutes()===59&&d.getSeconds()>=50,hny=d.getMonth()===0&&d.getDate()===1&&d.getHours()===0&&d.getMinutes()===0&&d.getSeconds()<8,on=(eve||hny)&&!liveOff('holiday')&&!SEAS.pre;let b=$('seasBig');
+ if(!on){if(b)b.hidden=true;return}if(!b){b=retEl('div');b.id='seasBig';b.setAttribute('role','status');document.body.appendChild(b)}b.hidden=false;const s=eve?String(60-d.getSeconds()):'Happy New Year '+d.getFullYear()+'!';if(b.textContent!==s){b.textContent=s;if(hny)SEAS.finale=25}}
+const _ssUX=updateXmas;updateXmas=function(dt){if((SEAS.chk-=dt)<=0){SEAS.chk=.2;seasCheck();seasMid()}if((SEAS.hiT=(SEAS.hiT||0)-dt)<=0){SEAS.hiT=.5;seasHello()}if(liveOff('holiday')||SEAS.id==='off')return;
+ if(seasIs('xmas','dec')){_ssUX(dt);if(SEAS.id==='xmas')seasSanta(dt);return}
+ const k=Math.floor(G.time*1.4);if(k!==XMAS.blink){XMAS.blink=k;const n=XMAS.bulbs.count;for(let i=0;i<n;i++)XMAS.bulbs.setColorAt(i,XMAS.cols[(i+k)%5]);XMAS.bulbs.instanceColor.needsUpdate=true}seasSky(dt)};
+seasCheck();
+window.__seas={SEAS,seasAt,seasFire};
+/*/SEAS-JS*/
 })();
 </script>
 
