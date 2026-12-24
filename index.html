@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><!--OG--><meta name="description" content="Paddle out, get barrelled and explore a whole surf island. No download and no account needed."><meta property="og:type" content="website"><meta property="og:site_name" content="Hang 10"><meta property="og:url" content="https://hang10.surf/"><meta property="og:title" content="Hang 10: free surfing game in your browser"><meta property="og:description" content="Paddle out, get barrelled and explore a whole surf island. No download and no account needed."><meta property="og:image" content="https://hang10.surf/share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A surfer riding a big blue wave in Hang 10"><meta name="twitter:card" content="summary_large_image"><!--/OG--><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* painted home backdrop (home + locker) */
 #homeArt{position:fixed;inset:0;display:none;background:#27325f}
 #homeArt svg{width:100%;height:100%;display:block}
@@ -1168,6 +1168,29 @@ body:has(#home:not([hidden])) #toasts{width:360px}}
 body.lvOn #topbar,body.lvOn #nameTag,body.lvOn .hfoot,body.lvOn #logo10,body.lvOn #vig{display:none!important}
 @media (max-width:640px){#lvCam .lvBot{flex-direction:column;align-items:stretch}.lvWho{max-width:none}.lvActs .btn{flex:1;font-size:17px;padding:9px 10px}}
 /*/LINEUP-CSS*/
+/*FB-CSS*/
+/* "How was that?" after the third wave: a small card over the ride results */
+#fbCard{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:6;box-sizing:border-box;width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px 18px 16px;border-radius:18px;background:#0b2f3d;color:#fff;box-shadow:0 0 0 3px #fff,0 18px 50px rgba(0,16,24,.65);font:700 14.5px/1.35 var(--body);text-align:left}
+#fbCard h3{font:400 26px/1.1 var(--display);margin:0 40px 4px 0}
+#fbCard p{margin:0 0 12px;opacity:.88}
+#fbCard .fbX{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:900 18px var(--body);cursor:pointer}
+#fbCard .fbMood{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#fbCard .fbMood button{border:0;border-radius:14px;padding:10px 4px;background:rgba(255,255,255,.1);color:#fff;font:800 14px var(--body);cursor:pointer;display:grid;gap:2px;justify-items:center}
+#fbCard .fbMood span{font-size:30px;line-height:1.15}
+#fbCard .fbMore{margin-top:14px}#fbCard .fbMore b{display:block;margin-bottom:7px}
+#fbCard .fbTags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+#fbCard .fbTags button{border:0;border-radius:99px;min-height:40px;padding:8px 14px;background:rgba(255,255,255,.1);color:#fff;font:800 14px var(--body);cursor:pointer}
+#fbCard button[aria-pressed=true]{background:#ffc04d;color:#04202b}
+#fbCard textarea{display:block;box-sizing:border-box;width:100%;height:62px;resize:none;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:#12323f;font:700 16px/1.3 var(--body)}
+#fbCard .fbSend{margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:flex-end}#fbCard .fbSend span{flex:1;font-size:13px}
+#fbCard :is(button,textarea):focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-height:480px){#fbCard{width:min(620px,calc(100vw - 28px));padding:12px 14px}#fbCard .fbMore{margin-top:9px}#fbCard .fbMood button{display:flex;justify-content:center;align-items:center;gap:7px;padding:6px}#fbCard .fbMood span{font-size:22px}#fbCard p{margin-bottom:8px}#fbCard textarea{height:42px}#fbCard .fbSend{margin-top:8px}#fbCard .fbTags{margin-bottom:8px;gap:6px}#fbCard .fbTags button{padding:6px 10px;font-size:13px}#fbCard .fbSend .btn{padding:8px 20px}}
+@media (prefers-reduced-motion:no-preference){#fbCard{animation:fbIn .28s ease-out}@keyframes fbIn{from{opacity:0;transform:translateY(16px)}}}
+.fbk{margin-top:12px;display:grid;gap:12px;font:700 13.5px Nunito,sans-serif}.fbk[hidden]{display:none}
+.fbk .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fbk .box,.fbk .fbIt{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 13px}.fbk h4{margin:0 0 8px;font:900 14px Nunito,sans-serif}
+.fbk .ln{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.fbk .fbIt p{margin:5px 0 0;font-size:15px;overflow-wrap:anywhere}.fbk .fbIt small,.fbk .nt{opacity:.8}
+/*/FB-CSS*/
 </style>
 
 <div id="loading"><div>Waxing the board…<small>Building the waves</small></div></div>
@@ -14710,6 +14733,49 @@ const lvRider=()=>FREE.riders[0]||(ROOM.on?Object.values(ROOM.peers).find(P=>P.v
  setInterval(()=>{if(typeof playMe==='function'||!FR.lobby||!NET.token||!FR.lobby.presenceState()[myId])return;if(JSON.stringify({name:NET.name,room:ROOM.on?ROOM.code:'',play:G.mode==='play',sp:SP.id})!==LV.sent)lobbyTrack()},3000)}
 window.__lv={LV,lvOpen,lvOff};
 /*/LINEUP-JS*/
+/*FB-JS*/
+/* ---------- "How was that?" after a player's third wave. Anonymous: no name, no account and no visit id goes with an answer ---------- */
+const FBK={KEY:'shellbreak.feedback',s:{n:0,asked:0,done:false},t:0,on:false,busy:false,
+  MOOD:[['love','😍','Loved it'],['ok','🙂','It was OK'],['bad','😕','Not for me']],
+  TAG:[['hard','Too hard'],['confusing','Confusing'],['slow','Slow or jerky'],['controls','Controls'],['bored','Got boring'],['broken','Something broke']]};
+try{const o=JSON.parse(localStorage.getItem(FBK.KEY)||'null');if(o)FBK.s={n:+o.n||0,asked:+o.asked||0,done:!!o.done}}catch(_){}
+const fbKeep=()=>{try{localStorage.setItem(FBK.KEY,JSON.stringify(FBK.s))}catch(_){}};
+function fbShut(){clearTimeout(FBK.t);const c=$('fbCard');if(c)c.remove()}
+function fbShow(){if($('fbCard')||$('summary').hidden||G.mode==='menu'||RP.on)return;FBK.s.asked++;fbKeep();
+  const c=danEl('div'),pick=new Set();let mood=null;c.id='fbCard';c.setAttribute('role','dialog');c.setAttribute('aria-labelledby','fbH');
+  const h=danEl('h3',null,'How’s the game so far?');h.id='fbH';const x=danEl('button','fbX','✕');x.setAttribute('aria-label','No thanks');x.onclick=()=>{FBK.s.done=true;fbKeep();fbShut();$('sumNext').focus({preventScroll:true})};
+  const ms=danEl('div','fbMood'),more=danEl('div','fbMore'),tg=danEl('div','fbTags'),ta=danEl('textarea'),row=danEl('div','fbSend'),say=danEl('span',null,'Please don’t write your name or how to contact you.'),go=danEl('button','btn gold','Send');more.hidden=true;say.setAttribute('role','status');
+  const toggles=(L,box,cb)=>{for(const [k,a,b] of L){const e=danEl('button',null,b?null:a);if(b)e.append(danEl('span',null,a),b);e.setAttribute('aria-pressed',false);e.onclick=()=>cb(k,e);box.appendChild(e)}};
+  toggles(FBK.MOOD,ms,(k,e)=>{mood=k;for(const q of ms.children)q.setAttribute('aria-pressed',q===e);more.hidden=false});
+  toggles(FBK.TAG,tg,(k,e)=>{pick.has(k)?pick.delete(k):pick.add(k);e.setAttribute('aria-pressed',pick.has(k))});
+  ta.maxLength=200;ta.placeholder='What should we fix or add?';ta.setAttribute('aria-label','What should we fix or add?');
+  go.onclick=async()=>{if(FBK.busy||!mood)return;FBK.busy=go.disabled=true;say.textContent='Sending…';
+    try{await rpc('surf_feedback',{p_info:{mood,tags:[...pick],text:ta.value.trim(),device:visDevice(),waves:FBK.s.n,dev:amDev()}});FBK.s.done=true;fbKeep();
+      if(c.isConnected){c.replaceChildren(danEl('h3',null,'Thanks! 🤙'),danEl('p',null,'That helps make the game better.'));setTimeout(()=>{if(c.isConnected){fbShut();$('sumNext').focus({preventScroll:true})}},1600)}}
+    catch(e){go.disabled=false;say.textContent='That didn’t send. Try again.'}finally{FBK.busy=false}};
+  // typing or pressing a button here must not start the next wave behind the card
+  c.addEventListener('keydown',e=>{if(e.key==='Escape'){x.click();e.preventDefault()}e.stopPropagation()});
+  row.append(say,go);more.append(danEl('b',null,'Did anything get in the way? (you can skip this)'),tg,ta,row);
+  c.append(x,h,danEl('p',null,'Tap one. It’s anonymous.'),ms,more);$('summary').appendChild(c)}
+// asked after the third wave, and once more three waves later if it was left unanswered
+const _fbSS=stSumStory;stSumStory=function(){_fbSS.apply(this,arguments);fbShut();if(FBK.s.done||SANDBOX)return;FBK.s.n++;fbKeep();
+  if(ROOM.on||CT.on||tutRide())return;if(FBK.s.asked<2&&FBK.s.n>=3*(FBK.s.asked+1))FBK.t=setTimeout(fbShow,1500)};
+new MutationObserver(()=>{if($('summary').hidden)fbShut()}).observe($('summary'),{attributes:true,attributeFilter:['hidden']});
+/* the Feedback slide in the admin panel */
+function fbDraw(w,A){w.replaceChildren();const nm=(L,k)=>{const r=L.find(q=>q[0]===k);return r?(r[2]?r[1]+' '+r[2]:r[1]):k},cols=danEl('div','cols');
+  const bx=(t,L,C)=>{const b=danEl('div','box');b.appendChild(danEl('h4',null,t));for(const q of L){const l=danEl('div','ln');l.append(danEl('span',null,nm(L,q[0])),danEl('b',null,danNum(C&&C[q[0]])));b.appendChild(l)}return b};
+  cols.append(bx(danNum(A.total)+(A.total===1?' answer':' answers'),FBK.MOOD,A.moods),bx('What got in the way',FBK.TAG,A.tags));w.appendChild(cols);
+  if(!A.rows.length)w.appendChild(danEl('div','nt','No answers yet. Players are asked after their third wave.'));
+  for(const r of A.rows){const it=danEl('div','fbIt');it.append(danEl('small',null,nm(FBK.MOOD,r.mood)+' · '+(DAN_DEV[r.device]||r.device)+' · '+new Date(r.at).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+(r.dev?' · from a developer, not counted':'')));
+    if(r.tags.length)it.appendChild(danEl('div',null,r.tags.map(k=>nm(FBK.TAG,k)).join(', ')));if(r.text)it.appendChild(danEl('p',null,r.text));w.appendChild(it)}}
+async function fbLoad(w){w.replaceChildren(danEl('div','nt','Loading…'));try{const A=await rpc('surf_dev_feedback',{p_token:NET.token});if(w.isConnected)fbDraw(w,A)}
+  catch(e){const b=danEl('button','btn','Try again');b.onclick=()=>fbLoad(w);w.replaceChildren(danEl('div','nt',e.code==='not_dev'?'Feedback is only for the developer accounts.':'Couldn’t load the feedback. Check the connection.'),b)}}
+const _fbAO=adminOpen;adminOpen=function(){_fbAO.apply(this,arguments);const P=$('adminPanel');if(!P)return;const card=P.querySelector('.card'),tabs=card.querySelector('.atabs');if(!tabs)return;
+  const mine=danEl('button',null,'💬 Feedback'),pane=danEl('div','fbk');mine.setAttribute('role','tab');mine.setAttribute('aria-selected',false);tabs.appendChild(mine);
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==mine){FBK.on=false;pane.remove();mine.setAttribute('aria-selected',false)}});
+  mine.onclick=()=>{tabs.children[0].click();FBK.on=true;for(let e=tabs.nextElementSibling;e;e=e.nextElementSibling)e.hidden=true;for(const b of tabs.children)b.setAttribute('aria-selected',b===mine);card.appendChild(pane);card.scrollTop=0;fbLoad(pane)};
+  if(FBK.on)mine.onclick()};
+/*/FB-JS*/
 })();
 </script>
 
