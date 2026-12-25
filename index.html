@@ -12059,7 +12059,27 @@ function btFrame(dt){if(!ST.water)return;btSeaInit();if(!BT.now)BT.now={value:0}
   if(BT.fx)BT.fx=BT.fx.filter(f=>{const live=f.W.seen!=null&&ST.t-f.W.seen<.5&&f.m.parent;f.W.sk.visible=f.W.sk.visible&&!!live;if(live||f.m.parent&&f.m.visible)return true;f.W.wk.m.visible=false;if(f.m.parent)return true;ST.scene.remove(f.W.wk.m,f.W.sk);f.W.wk.g.dispose();f.W.sk.geometry.dispose();f.W.sk.material.dispose();BT.wakes.delete(f.m);return false});
   const H=ISL.harbour;if(H&&H.fleet&&Math.hypot(camera.position.x-H.cx,camera.position.z-H.cz)<400)H.fleet.forEach((b,i)=>{b.rotation.z=Math.sin(ST.t*1.1+i*1.9)*.022;b.position.y=(b.userData.y0==null?(b.userData.y0=b.position.y):b.userData.y0)+Math.sin(ST.t*.8+i)*.025});
   if(on&&ST.sun){const b=ST.boat;ST.sun.position.set(b.x,0,b.z).addScaledVector(SUN_DIR,150);ST.sun.target.position.set(b.x,0,b.z);ST.sun.target.updateMatrixWorld()}}
-{const _t=storyTick;storyTick=function(dt){if(btOn()){btSeaInit();if(!BT.now)BT.now={value:0}}_t(dt);try{btFrame(dt)}catch(e){if(!BT.err){BT.err=1;console.error('boats',e)}}}}
+{const _t=storyTick;storyTick=function(dt){if(btOn()){btSeaInit();if(!BT.now)BT.now={value:0}}_t(dt);try{btFrame(dt);btCompass()}catch(e){if(!BT.err){BT.err=1;console.error('boats',e)}}}}
+/* ---------- the way home: a compass at the top of the screen. The big arrow always points back to the harbour (up is where the bow points),
+   the little letters turn with the boat, and it goes green when you're heading straight for land ---------- */
+{const st=document.createElement('style');st.textContent=`#btComp{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);text-align:center;pointer-events:none}#btComp[hidden]{display:none}
+#btComp canvas{display:block;width:116px;height:116px;margin:0 auto}
+#btComp b,#btComp span{display:block;white-space:nowrap;color:#fff;paint-order:stroke fill;-webkit-text-stroke:4px rgba(4,32,46,.72);line-height:1.15}#btComp b{font:400 21px var(--display)}#btComp span{font:800 13px var(--body);margin-top:1px}#btComp.on b{color:#8df0a0}
+body.touch #btComp canvas{width:88px;height:88px}body.touch #btComp b{font-size:17px}body.touch #btComp span{font-size:12px}
+@media (orientation:portrait){body.touch #btComp{left:auto;right:calc(16px + env(safe-area-inset-right,0px));top:calc(190px + env(safe-area-inset-top,0px));transform:none;width:120px}}
+body:has(#stPhone:not([hidden])).touch #btComp{display:none}`;document.head.appendChild(st);
+ const d=document.createElement('div');d.id='btComp';d.hidden=true;d.setAttribute('role','img');d.innerHTML='<canvas width="232" height="232"></canvas><b></b><span></span>';$('storyHud').appendChild(d)}
+function btCompass(){const el=$('btComp'),b=ST.boat,P=ISL.harbour&&ISL.harbour.pontoon;if(!btOn()||!P||b.anchored){el.hidden=true;return}
+  const dx=P.x-b.x,dz=P.z-b.z,m=Math.hypot(dx,dz);if(m<30){el.hidden=true;return}el.hidden=false;
+  const hd=Math.atan2(Math.sin(b.yaw),-Math.cos(b.yaw)),to=wrapAng(Math.atan2(dx,-dz)-hd),on=Math.abs(to)<(el._on?.24:.17),c=el.firstChild.getContext('2d');el._on=on;el.classList.toggle('on',on);
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,116,116);c.translate(58,58);c.lineCap='round';c.lineJoin='round';
+  // the dial: a thin ring, ticks and N E S W, all edged dark so they stand out on sky, sea and night
+  for(const [w,col] of [[6,MINK],[2.5,'#fff']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(0,0,35,0,TAU);c.stroke();for(let i=0;i<8;i++){if(i%2===0)continue;const a=i/8*TAU-hd;c.beginPath();c.moveTo(Math.sin(a)*35,-Math.cos(a)*35);c.lineTo(Math.sin(a)*42,-Math.cos(a)*42);c.stroke()}}
+  c.font='900 15px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';['N','E','S','W'].forEach((t,i)=>{const a=i/4*TAU-hd,x=Math.sin(a)*48,y=-Math.cos(a)*48;c.strokeStyle=MINK;c.lineWidth=5;c.strokeText(t,x,y+.5);c.fillStyle=i?'#fff':'#ff8a6a';c.fillText(t,x,y+.5)});
+  // the arrow home
+  c.save();c.rotate(to);c.beginPath();c.moveTo(0,-30);c.lineTo(18,20);c.lineTo(0,10);c.lineTo(-18,20);c.closePath();c.strokeStyle=MINK;c.lineWidth=7;c.stroke();c.fillStyle=on?'#6fe58a':'#ffd166';c.fill();c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.moveTo(0,-30);c.lineTo(18,20);c.lineTo(0,10);c.closePath();c.fill();c.restore();
+  const km=m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km',t1='Harbour '+km,t2=on?'Straight ahead':Math.abs(to)>2.6?'Behind you':to>0?'Turn right':'Turn left';
+  if(el._t!==t1+t2){el._t=t1+t2;if(document.body.classList.contains('touch')){const q=$('chapHud'),up=innerHeight>innerWidth&&q?q.getBoundingClientRect().bottom:0;el.style.top=up?Math.max(190,Math.round(up))+'px':''}/* upright phones: under the chapter card */el.children[1].textContent=t1;el.children[2].textContent=t2;el.setAttribute('aria-label','Way back to the harbour: '+km+', '+t2)}}
 Object.assign(window.__story.boat,{BT,BTU,BSP,btSea,btAmp,btPose,stBoatStart,stBoatE,stBoatMesh});
 /*/BOAT-JS*/
 window.__surf={duckWindow:()=>duckWindow(),tryDuck:()=>tryDuck(),sim:(sec)=>{for(let t=0;t<sec;t+=1/60)tick(1/60)},GFX,scene,SEA,XMAS,openPresent,ridges,newSet,M,award,toast,treasure,ensureDaily,refreshMeta,rebuild:rebuildSurfer,save,LINEUP,BD,G,W,keys,startGame,go,startRide,chooseSpot,airSpot:()=>airSpot(),landMesh,landY,S:()=>surfer,cam:camera,spawnWave,waveMesh,facePos,waveAt,section:(p)=>{section(p);return [Array.from(secMain),Array.from(secLip)]}};
